@@ -23,11 +23,11 @@ struct TopBar: View {
             .layoutPriority(1)
             Spacer(minLength: 12)
             HStack(spacing: 2) {
-                Button("PDF Kaydet", systemImage: "square.and.arrow.down") { state.savePDF() }
+                Button("PDF Kaydet", systemImage: "square.and.arrow.down") { Task { await state.savePDF() } }
                     .keyboardShortcut("s")
                     .disabled(!state.canSave)
                     .help("A4 PDF olarak kaydet (⌘S)")
-                Button("Yazdır", systemImage: "printer") { state.printPage() }
+                Button("Yazdır", systemImage: "printer") { Task { await state.printPage() } }
                     .keyboardShortcut("p")
                     .disabled(!state.canSave)
                     .help(loc("Gerçek boyutta, \(AppState.fullScale) ölçekle yazdır (⌘P)"))

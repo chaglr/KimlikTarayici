@@ -11,7 +11,7 @@ struct OutputInspector: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     PanelSection(title: loc("A4 sayfa")) {
-                        PagePreview(layout: state.layout, images: state.pageImages)
+                        PageSetPreview(pages: state.previewPages)
                             .frame(maxHeight: 170)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
@@ -97,14 +97,14 @@ struct OutputInspector: View {
     private var actions: some View {
         VStack(spacing: 8) {
             Button {
-                state.savePDF()
+                Task { await state.savePDF() }
             } label: {
                 Label("A4 PDF Kaydet…", systemImage: "square.and.arrow.down").frame(maxWidth: .infinity)
             }
             .buttonStyle(.pillProminent)
             .disabled(!state.canSave)
             Button {
-                state.printPage()
+                Task { await state.printPage() }
             } label: {
                 Label(loc("Yazdır (\(AppState.fullScale))…"), systemImage: "printer").frame(maxWidth: .infinity)
             }

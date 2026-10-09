@@ -104,10 +104,10 @@ struct BatchWorkspace: View {
             }
             .buttonStyle(.pill)
         } else {
-            Button("PDF Kaydet…", systemImage: "square.and.arrow.down") { state.savePDF() }
+            Button("PDF Kaydet…", systemImage: "square.and.arrow.down") { Task { await state.savePDF() } }
                 .buttonStyle(.pill)
                 .disabled(!state.canSave)
-            Button("Yazdır…", systemImage: "printer") { state.printPage() }
+            Button("Yazdır…", systemImage: "printer") { Task { await state.printPage() } }
                 .buttonStyle(.pill)
                 .disabled(!state.canSave)
         }
@@ -128,7 +128,7 @@ private struct BatchCardList: View {
                     .opacity(0.7)
                 } else {
                     ForEach(Array(batch.items.enumerated()), id: \.element.id) { index, item in
-                        row(number: index + 1, front: item.front.current, back: item.back?.current, name: item.template?.name)
+                        row(number: index + 1, front: item.front.thumbnail, back: item.back?.thumbnail, name: item.template?.name)
                     }
                 }
             }
@@ -137,7 +137,7 @@ private struct BatchCardList: View {
         .scrollIndicators(.automatic)
     }
 
-    private func row(number: Int, front: ScanImage?, back: ScanImage?, name: String?) -> some View {
+    private func row(number: Int, front: CGImage?, back: CGImage?, name: String?) -> some View {
         HStack(spacing: 14) {
             Text(verbatim: "\(number)")
                 .font(Theme.display(30))
@@ -164,14 +164,15 @@ private struct BatchCardList: View {
 
 /// A scanned side at card proportions, or a dim ring in a dashed outline while it is still missing.
 struct CardThumbnail: View {
-    let image: ScanImage?
+    /// The side's thumbnail (`SideImage.thumbnail`).
+    let image: CGImage?
     let placeholder: String
     var maxWidth: CGFloat = 220
 
     var body: some View {
         ZStack {
             if let image {
-                Image(decorative: image.cgImage, scale: 1)
+                Image(decorative: image, scale: 1)
                     .resizable()
                     .scaledToFit()
                     .clipShape(.rect(cornerRadius: 6))

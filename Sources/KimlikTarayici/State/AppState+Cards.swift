@@ -75,4 +75,16 @@ extension AppState {
             ? loc("Şimdi kartı çevirin ve “Sıradakini Tara”ya basın (\(step.card.name) – arka yüz).")
             : loc("Şimdi sıradaki kartı koyun: \(step.card.name) – ön yüz.")
     }
+
+    /// The preview's pages with the sides placed on each (thumbnails for the small page).
+    var previewPages: [(layout: PageLayout, sides: [SideImage])] {
+        guard let layout else { return [] }
+        return [(layout, cards.flatMap(\.pageSides))]
+    }
+
+    /// The pages as they are saved and printed.
+    var outputPages: [OutputPage] {
+        guard let layout else { return [] }
+        return [OutputPage(layout: layout, images: pageImages)]
+    }
 }

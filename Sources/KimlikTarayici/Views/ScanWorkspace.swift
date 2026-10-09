@@ -97,7 +97,7 @@ struct SideTile: View {
         if !isUsed {
             emptyState(title: loc("Arka yüz yok"), detail: loc("Bu belge türü tek yüzlü."), ring: false)
         } else if let image {
-            CropImageView(image: image) { state.crop(side, to: $0) }
+            CropImageView(image: image) { rect in Task { await state.crop(side, to: rect) } }
                 .padding(EdgeInsets(top: 12, leading: 12, bottom: 56, trailing: 12))
         } else {
             emptyState(title: loc("Henüz taranmadı"), detail: loc("Kartı cama koyup “Sıradakini Tara”ya basın."), ring: true)
@@ -125,11 +125,11 @@ struct SideTile: View {
             Button("Dosyadan", systemImage: "folder") { Task { await state.importFile(side) } }
                 .labelStyle(.iconOnly)
                 .help("Görüntü veya PDF dosyasından al")
-            Button("Döndür", systemImage: "rotate.right") { state.rotate(side) }
+            Button("Döndür", systemImage: "rotate.right") { Task { await state.rotate(side) } }
                 .labelStyle(.iconOnly)
                 .help("90° döndür")
                 .disabled(image == nil)
-            Button("Sıfırla", systemImage: "arrow.uturn.backward") { state.reset(side) }
+            Button("Sıfırla", systemImage: "arrow.uturn.backward") { Task { await state.reset(side) } }
                 .labelStyle(.iconOnly)
                 .help("Kırpmayı sıfırla; sonra kartın çevresini sürükleyerek elle seçebilirsiniz")
                 .disabled(image == nil)

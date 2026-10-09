@@ -117,8 +117,8 @@ private struct BatchNamingView: View {
             Text(verbatim: loc("Kart \(index + 1) / \(state.batch.items.count)")).themeLabel()
             Text("Ne taradınız?").font(Theme.display(34))
             HStack(spacing: 10) {
-                CardThumbnail(image: item?.front.current, placeholder: CardSide.front.title, maxWidth: 200)
-                CardThumbnail(image: item?.back?.current, placeholder: loc("Arka yüz yok"), maxWidth: 200)
+                CardThumbnail(image: item?.front.thumbnail, placeholder: CardSide.front.title, maxWidth: 200)
+                CardThumbnail(image: item?.back?.thumbnail, placeholder: loc("Arka yüz yok"), maxWidth: 200)
             }
             .id(index)
             .transition(.opacity)

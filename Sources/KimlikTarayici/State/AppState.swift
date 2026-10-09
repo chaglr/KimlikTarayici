@@ -59,6 +59,7 @@ final class AppState {
     /// How long the scanner may stay silent during a scan before the scan is abandoned.
     static let stallLimit: TimeInterval = 20
     private let defaults = UserDefaults.standard
+    let processor = ImageProcessor.shared
 
     static let manualScannerID = "manual"
     /// "%100" in Turkish, "100 %" in German: printing and saving always use real size.
@@ -172,7 +173,8 @@ final class AppState {
             status = loc("\(side.title): hızlı ön izleme taranıyor…")
             let preview = try await previewImage(client, caps: caps)
             enter(.locating)
-            let cardRect = await ImageWork.run { AutoCrop.detectCard(in: preview) }
+            let analysis = try await processor.analyse(preview)
+            let cardRect = analysis.cardRect
             let region = cardRect.map { ESCLClient.region(forPixelRect: $0, dpi: preview.dpi) }
             status = region == nil
                 ? loc("\(side.title): kart bulunamadı, tüm cam \(dpi) dpi taranıyor…")
@@ -181,11 +183,10 @@ final class AppState {
             enter(.scanning)
             let data = try await client.scanPlaten(dpi: dpi, color: color, capabilities: caps, region: region)
             enter(.processing)
-            let scanDPI = Double(dpi)
-            let image = try await ImageWork.perform { try ImageLoader.load(data, dpi: scanDPI) }
-            await accept(image, for: side, cardID: cardID)
+            let image = try await processor.load(data, dpi: Double(dpi))
+            try await accept(image, for: side, cardID: cardID)
             status += " " + guidance
-            var notes = await ImageWork.run { AutoCrop.glassWarnings(in: preview).map(\.message) }
+            var notes = analysis.warnings.map(\.message)
             if let cardRect {
                 let edges = AutoCrop.touchedEdges(cardRect, of: preview).map(\.title)
                 if !edges.isEmpty {
@@ -203,38 +204,47 @@ final class AppState {
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             let cardID = selectedCard.id
-            let image = try await ImageWork.perform { try ImageLoader.load(Data(contentsOf: url)) }
-            await accept(image, for: side, cardID: cardID)
+            let image = try await processor.load(contentsOf: url)
+            try await accept(image, for: side, cardID: cardID)
         } catch {
             present(error)
         }
     }
 
-    func rotate(_ side: CardSide) {
-        guard let rotated = image(for: side)?.rotatedClockwise() else { return }
-        cards[selectedIndex].images[side]?.current = rotated
+    func rotate(_ side: CardSide) async {
+        await edit(side) { await $0.rotated($1) }
     }
 
-    func reset(_ side: CardSide) {
-        guard let original = selectedCard.images[side]?.original else { return }
-        cards[selectedIndex].images[side]?.current = original
+    func reset(_ side: CardSide) async {
+        guard await edit(side, { await $0.restored($1) }) else { return }
         status = loc("Orijinal tarama geri geldi. Kartın çevresini fareyle sürükleyerek seçebilirsiniz.")
     }
 
-    func crop(_ side: CardSide, to pixelRect: CGRect) {
-        guard let cropped = image(for: side)?.cropped(to: pixelRect) else { return }
-        cards[selectedIndex].images[side]?.current = cropped
+    func crop(_ side: CardSide, to pixelRect: CGRect) async {
+        guard await edit(side, { await $0.cropped($1, to: pixelRect) }) else { return }
         status = loc("Elle kırpıldı. PDF kaydetmeden önce iki yüzü kontrol edin.")
     }
 
-    func savePDF() {
+    /// Replaces a side of the selected card with an edited copy made off the main actor.
+    @discardableResult
+    private func edit(
+        _ side: CardSide, _ change: @Sendable (ImageProcessor, SideImage) async -> SideImage?
+    ) async -> Bool {
+        let cardID = selectedCard.id
+        guard let current = selectedCard.images[side], let edited = await change(processor, current),
+              let index = cards.firstIndex(where: { $0.id == cardID }) else { return false }
+        cards[index].images[side] = edited
+        return true
+    }
+
+    func savePDF() async {
         guard canSave, let layout else { return }
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.pdf]
         panel.nameFieldStringValue = fileBaseName + ".pdf"
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
-            try PDFComposer.write(pageImages, layout: layout, to: url, limit: fileSizeLimit)
+            try await processor.writePDF(outputPages, to: url, limit: fileSizeLimit)
             let bytes = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
             let size = ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
             status = loc("Kaydedildi: \(url.lastPathComponent) — \(size) · A4 · \(layout.arrangement.title)")
@@ -245,10 +255,13 @@ final class AppState {
     }
 
     /// Sends the page straight to a printer at 100 % scale (real card size).
-    func printPage() {
-        guard canSave, let layout else { return }
+    func printPage() async {
+        let pages = outputPages
+        guard canSave, !pages.isEmpty else { return }
         do {
-            try PagePrinter.print(pageImages, layout: layout, jobTitle: fileBaseName)
+            // Full quality for paper.
+            let data = try await processor.pdfData(pages)
+            try PagePrinter.print(data, jobTitle: fileBaseName)
             status = loc("Yazdırma işi gönderildi (A4, \(Self.fullScale) ölçek – kartlar gerçek boyutta).")
         } catch {
             present(error)
@@ -257,13 +270,13 @@ final class AppState {
 
     // MARK: - Private
 
-    private func accept(_ image: ScanImage, for side: CardSide, cardID: CardEntry.ID) async {
+    private func accept(_ image: ScanImage, for side: CardSide, cardID: CardEntry.ID) async throws {
         // Front and back are the same card, so the side already scanned tells the size to expect.
         let otherSide: CardSide = side == .front ? .back : .front
         let expected = cards.first { $0.id == cardID }?.images[otherSide]?.cardSize
-        let card = await ImageWork.run { Deskew.extractCard(from: image, expectedSize: expected) }
+        let (sideImage, card) = try await processor.extractCard(from: image, expectedSize: expected)
         guard let index = cards.firstIndex(where: { $0.id == cardID }) else { return }
-        cards[index].images[side] = SideImage(original: image, current: card.image, cardSize: card.cardSize)
+        cards[index].images[side] = sideImage
         if cards[index].template == nil { cardAwaitingTemplate = cardID }
         let size = card.image.sizeInMillimeters
         let label = "\(cards[index].name) – \(side.inlineTitle)"
@@ -319,7 +332,7 @@ final class AppState {
     func previewImage(_ client: ESCLClient, caps: ScannerCapabilities) async throws -> ScanImage {
         let previewDPI = caps.platenResolutions.filter { $0 >= 75 }.min() ?? 75
         let data = try await client.scanPlaten(dpi: previewDPI, color: .color, capabilities: caps)
-        return try await ImageWork.perform { try ImageLoader.load(data, dpi: Double(previewDPI)) }
+        return try await processor.load(data, dpi: Double(previewDPI))
     }
 
     func resolvedCapabilities(_ client: ESCLClient) async throws -> ScannerCapabilities {

@@ -1,50 +1,14 @@
 import KimlikCore
 import SwiftUI
 
-/// Scaled A4 page showing exactly where the PDF will place each side.
-/// Clicking the page (or the magnifier) opens a large zoomable "A4 Önizleme" sheet.
-struct PagePreview: View {
-    let layout: PageLayout?
-    let images: [ScanImage]
-
-    @State private var showsSheet = false
-    @State private var isHovering = false
-
-    var body: some View {
-        Button { showsSheet = true } label: {
-            PageSheetContent(layout: layout, images: images)
-                .aspectRatio(PageLayout.a4.width / PageLayout.a4.height, contentMode: .fit)
-                .overlay(alignment: .bottomTrailing) {
-                    if isHovering {
-                        Image(systemName: "magnifyingglass")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(Theme.accent)
-                            .padding(7)
-                            .background(.black.opacity(0.72), in: .circle)
-                            .padding(6)
-                            .transition(.opacity)
-                    }
-                }
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .onHover { isHovering = $0 }
-        .animation(.easeOut(duration: 0.15), value: isHovering)
-        .help("Büyütmek için tıklayın")
-        .accessibilityLabel("A4 önizlemeyi büyüt")
-        .accessibilityValue(loc("A4 sayfa, \(images.count) kart"))
-        .sheet(isPresented: $showsSheet) {
-            PageZoomSheet(layout: layout, images: images)
-        }
-    }
-}
-
 /// Preview of several pages: shows the current page with a small lime "1 / 2" pager and opens the zoom sheet
 /// for that page. With a single page the pager is hidden.
 ///
-/// Usage: `PageSetPreview(pages: layouts.indices.map { (layouts[$0], imagesPerPage[$0]) })`.
+/// The small page draws the sides' thumbnails; the zoom sheet draws the full scans.
+///
+/// Usage: `PageSetPreview(pages: plan.pages.indices.map { (plan.pages[$0], sidesPerPage[$0]) })`.
 struct PageSetPreview: View {
-    let pages: [(layout: PageLayout, images: [ScanImage])]
+    let pages: [(layout: PageLayout, sides: [SideImage])]
 
     @State private var index = 0
     @State private var showsSheet = false
@@ -56,7 +20,7 @@ struct PageSetPreview: View {
         VStack(spacing: 8) {
             if let page = pages[safe: current] {
                 Button { showsSheet = true } label: {
-                    PageSheetContent(layout: page.layout, images: page.images)
+                    PageSheetContent(layout: page.layout, images: page.sides.map(\.thumbnail))
                         .aspectRatio(PageLayout.a4.width / PageLayout.a4.height, contentMode: .fit)
                         .overlay(alignment: .bottomTrailing) {
                             if isHovering {
@@ -76,9 +40,9 @@ struct PageSetPreview: View {
                 .animation(.easeOut(duration: 0.15), value: isHovering)
                 .help("Büyütmek için tıklayın")
                 .accessibilityLabel("A4 önizlemeyi büyüt")
-                .accessibilityValue(loc("A4 sayfa, \(page.images.count) kart"))
+                .accessibilityValue(loc("A4 sayfa, \(page.sides.count) kart"))
                 .sheet(isPresented: $showsSheet) {
-                    PageZoomSheet(layout: page.layout, images: page.images)
+                    PageZoomSheet(layout: page.layout, images: page.sides.map(\.current.cgImage))
                 }
             }
             if pages.count > 1 {
@@ -115,7 +79,7 @@ private extension Array {
 /// The paper with its card images; resolution independent, so it stays crisp at any size.
 struct PageSheetContent: View {
     let layout: PageLayout?
-    let images: [ScanImage]
+    let images: [CGImage]
 
     var body: some View {
         ZStack {
@@ -132,7 +96,7 @@ struct PageSheetContent: View {
                         x: frame.minX * scale, y: frame.minY * scale,
                         width: frame.width * scale, height: frame.height * scale
                     )
-                    context.draw(Image(decorative: image.cgImage, scale: 1).interpolation(.high), in: rect)
+                    context.draw(Image(decorative: image, scale: 1).interpolation(.high), in: rect)
                 }
             }
         }
@@ -142,7 +106,7 @@ struct PageSheetContent: View {
 /// Large "A4 Önizleme" sheet on a dark background with the same zoom/pan behaviour as the card previews.
 struct PageZoomSheet: View {
     let layout: PageLayout?
-    let images: [ScanImage]
+    let images: [CGImage]
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {

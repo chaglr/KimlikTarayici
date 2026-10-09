@@ -125,8 +125,8 @@ private struct CardRailIcon: View {
 
     var body: some View {
         Group {
-            if let front = card.images[.front]?.current {
-                Image(decorative: front.cgImage, scale: 1)
+            if let front = card.images[.front]?.thumbnail {
+                Image(decorative: front, scale: 1)
                     .resizable()
                     .scaledToFit()
                     .clipShape(.rect(cornerRadius: 3))

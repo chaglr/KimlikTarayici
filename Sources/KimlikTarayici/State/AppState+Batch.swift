@@ -78,11 +78,10 @@ extension AppState {
         status = loc("\(pass): hızlı ön izleme taranıyor…")
         let preview = try await previewImage(client, caps: caps)
         enter(.locating)
-        let rects = await ImageWork.run { MultiCard.detectCards(in: preview) }
+        let analysis = try await processor.analyse(preview)
+        let rects = analysis.cardRects
         // Several objects on the glass are the point here; only the open lid is worth a warning.
-        let glassNotes = await ImageWork.run {
-            AutoCrop.glassWarnings(in: preview).filter { $0 != .severalObjects }.map(\.message)
-        }
+        let glassNotes = analysis.warnings.filter { $0 != .severalObjects }.map(\.message)
         guard let first = rects.first, let region = MultiCard.scanRegion(for: rects, previewDPI: preview.dpi) else {
             status = loc("\(pass): camda kart bulunamadı.")
             let hint = loc("""
@@ -97,19 +96,15 @@ extension AppState {
         enter(.scanning)
         let data = try await client.scanPlaten(dpi: dpi, color: color, capabilities: caps, region: region)
         enter(.processing)
-        let (scanDPI, previewDPI) = (Double(dpi), preview.dpi)
         // A back has the size of the front at the same position.
         let expected = side == .back ? batch.items.map(\.front.cardSize) : []
-        let cut = try await ImageWork.perform {
-            let scan = try ImageLoader.load(data, dpi: scanDPI)
-            let crops = MultiCard.crops(of: rects, previewDPI: previewDPI, from: scan, region: region)
-            return crops.enumerated().map { index, crop in
-                (crop, Deskew.extractCard(from: crop, expectedSize: index < expected.count ? expected[index] : nil))
-            }
-        }
-        let sides = cut.map { SideImage(original: $0.0, current: $0.1.image, cardSize: $0.1.cardSize) }
+        let scan = try await processor.load(data, dpi: Double(dpi))
+        let cut = try await processor.extractCards(
+            from: scan, rects: rects, previewDPI: preview.dpi, region: region, expected: expected
+        )
+        let sides = cut.map(\.side)
         var notes = glassNotes + Self.edgeNotes(rects, in: preview)
-        for (index, card) in cut.map(\.1).enumerated() {
+        for (index, card) in cut.map(\.card).enumerated() {
             if !card.foundEdges {
                 notes.append(loc("Kart \(index + 1): sınırı bulunamadı; Tekli modda kartı seçip elle kırpabilirsiniz."))
             } else if card.sizeMismatch, side == .back {

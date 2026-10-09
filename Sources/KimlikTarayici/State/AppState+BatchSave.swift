@@ -18,7 +18,7 @@ extension AppState {
         // Let the sheet close before the save panel opens.
         Task {
             try? await Task.sleep(for: .milliseconds(350))
-            savePDF()
+            await savePDF()
         }
     }
 
@@ -70,8 +70,8 @@ extension AppState {
         let jobs = pageJobs(in: folder)
         let limit = fileSizeLimit
         do {
-            try await ImageWork.perform {
-                for job in jobs { try PDFComposer.write(job.images, layout: job.layout, to: job.url, limit: limit) }
+            for job in jobs {
+                try await processor.writePDF([OutputPage(layout: job.layout, images: job.images)], to: job.url, limit: limit)
             }
             batch.savedFolder = folder
             status = loc("Kaydedildi: \(jobs.map(\.url.lastPathComponent).joined(separator: ", "))")
