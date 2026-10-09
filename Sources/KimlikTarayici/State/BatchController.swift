@@ -142,9 +142,11 @@ final class BatchController {
         session.afterSheet = .chooseFolder
     }
 
-    /// Takes the saved cards out of the list again and asks once more how to save them.
+    /// Takes the saved cards out of the list again and asks once more how to save them. Edits made to them
+    /// in the list (rotate, crop, rescan) are kept.
     func changeLayout() {
         guard session.phase == .done, !scanner.isScanning else { return }
+        takeBackEdits()
         deck.remove(session.committedCardIDs)
         session.committedCardIDs = []
         session.layout = nil
@@ -174,9 +176,10 @@ final class BatchController {
         }
     }
 
-    /// Writes one PDF per batch card into `folder`; returns the files.
+    /// Writes one PDF per batch card into `folder`, as the cards are in the list now (with any edits made
+    /// there since); returns the files.
     func exportSeparatePages(to folder: URL) async -> [URL] {
-        let entries = session.items.enumerated().map { $1.cardEntry(number: $0 + 1) }
+        let entries = deck.cards.filter { session.committedCardIDs.contains($0.id) }
         let files = await export.exportSeparatePages(entries, to: folder)
         if !files.isEmpty { session.savedFolder = folder }
         return files
@@ -187,6 +190,16 @@ final class BatchController {
     private func askForLayout() {
         session.phase = .choosing
         session.showsChoice = true
+    }
+
+    /// Copies the committed cards' current images and types from the list back into the batch items.
+    private func takeBackEdits() {
+        for (index, cardID) in session.committedCardIDs.enumerated() where session.items.indices.contains(index) {
+            guard let card = deck.cards.first(where: { $0.id == cardID }) else { continue }
+            if let front = card.images[.front] { session.items[index].front = front }
+            session.items[index].back = card.images[.back] ?? session.items[index].back
+            session.items[index].template = card.template
+        }
     }
 
     private func commitCards() {
@@ -232,7 +245,8 @@ final class BatchController {
         scanner.expectScan(of: rects.dropFirst().reduce(first) { $0.union($1) }, in: preview)
         scanner.enter(.scanning)
         let data = try await client.scanPlaten(
-            dpi: dpi, color: settings.color, capabilities: caps, region: region, onBusy: scanner.busyReporter
+            dpi: dpi, color: try ScanController.color(settings.color, supportedBy: caps), capabilities: caps,
+            region: region, onBusy: scanner.busyReporter
         )
         scanner.enter(.processing)
         // A back has the size of the front at the same position.

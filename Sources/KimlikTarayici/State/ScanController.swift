@@ -117,9 +117,19 @@ final class ScanController {
         if let recent { return recent }
         let previewDPI = caps.platenResolutions.filter { $0 >= 75 }.min() ?? 75
         let data = try await client.scanPlaten(
-            dpi: previewDPI, color: .color, capabilities: caps, onBusy: busyReporter
+            dpi: previewDPI, color: try Self.color(.color, supportedBy: caps), capabilities: caps, onBusy: busyReporter
         )
         return try await processor.load(data, dpi: Double(previewDPI))
+    }
+
+    /// The colour mode to request: `preferred` when the scanner offers it, else one it does offer (gray when
+    /// it has no colour mode). Throws when the scanner cannot deliver JPEG, the only format requested.
+    static func color(_ preferred: ScanColor, supportedBy caps: ScannerCapabilities) throws -> ScanColor {
+        guard caps.documentFormats.contains(where: { $0.caseInsensitiveCompare("image/jpeg") == .orderedSame }) else {
+            throw ScanSetupError.noJPEG
+        }
+        if caps.colorModes.contains(preferred) { return preferred }
+        return caps.colorModes.contains(.gray) ? .gray : caps.colorModes.first ?? preferred
     }
 
     func enter(_ next: ScanPhase) {
@@ -172,7 +182,8 @@ final class ScanController {
         expectScan(of: cardRect, in: preview)
         enter(.scanning)
         let data = try await client.scanPlaten(
-            dpi: dpi, color: settings.color, capabilities: caps, region: region, onBusy: busyReporter
+            dpi: dpi, color: try Self.color(settings.color, supportedBy: caps), capabilities: caps, region: region,
+            onBusy: busyReporter
         )
         enter(.processing)
         let image = try await processor.load(data, dpi: Double(dpi))
@@ -212,6 +223,15 @@ final class ScanController {
         guard let phase else { return }
         let elapsed = (clock.now - phaseStart) / .seconds(1)
         progress = max(progress, estimator.progress(in: phase, elapsed: elapsed))
+    }
+}
+
+/// A scanner whose capabilities rule out the scan this app requests.
+enum ScanSetupError: LocalizedError {
+    case noJPEG
+
+    var errorDescription: String? {
+        loc("This scanner does not offer JPEG images, which ID Scanner needs.")
     }
 }
 

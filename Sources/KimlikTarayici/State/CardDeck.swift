@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import KimlikCore
 
@@ -13,6 +14,8 @@ final class CardDeck {
     private let board: StatusBoard
     private let settings: OutputSettings
     private let processor: ImageProcessor
+    /// The latest image edit; the next one waits for it, so quick edits build on each other.
+    private var lastEdit: Task<Bool, Never>?
 
     init(board: StatusBoard, settings: OutputSettings, processor: ImageProcessor = .shared) {
         self.board = board
@@ -152,18 +155,41 @@ final class CardDeck {
     }
 
     func crop(_ side: CardSide, to pixelRect: CGRect) async {
-        guard await edit(side, { await $0.cropped($1, to: pixelRect) }) else { return }
+        // The rectangle was drawn on the image shown now; it means nothing on an image edited meanwhile.
+        let shown = image(for: side)?.cgImage
+        guard await edit(side, expecting: shown, { await $0.cropped($1, to: pixelRect) }) else { return }
         board.status = loc("Cropped by hand. Check both sides before saving the PDF.")
     }
 
-    /// Replaces a side of the selected card with an edited copy made off the main actor.
+    /// Replaces a side of the selected card with an edited copy made off the main actor. Edits run one after
+    /// another, each on the result of the one before. `expecting`: the edit is skipped unless the side still
+    /// shows this image when its turn comes.
     @discardableResult
     private func edit(
-        _ side: CardSide, _ change: @Sendable (ImageProcessor, SideImage) async -> SideImage?
+        _ side: CardSide, expecting expected: CGImage? = nil,
+        _ change: @escaping @Sendable (ImageProcessor, SideImage) async -> SideImage?
     ) async -> Bool {
         let cardID = selectedCard.id
-        guard let current = selectedCard.images[side], let edited = await change(processor, current),
-              let index = cards.firstIndex(where: { $0.id == cardID }) else { return false }
+        let previous = lastEdit
+        let task = Task { [weak self] in
+            _ = await previous?.value
+            return await self?.apply(change, to: side, of: cardID, expecting: expected) ?? false
+        }
+        lastEdit = task
+        return await task.value
+    }
+
+    private func apply(
+        _ change: @Sendable (ImageProcessor, SideImage) async -> SideImage?, to side: CardSide,
+        of cardID: CardEntry.ID, expecting expected: CGImage?
+    ) async -> Bool {
+        guard let start = cards.first(where: { $0.id == cardID })?.images[side],
+              expected.map({ $0 === start.current.cgImage }) ?? true,
+              let edited = await change(processor, start),
+              let index = cards.firstIndex(where: { $0.id == cardID }),
+              // A new scan may have replaced the side while the edit was made.
+              cards[index].images[side]?.current.cgImage === start.current.cgImage
+        else { return false }
         cards[index].images[side] = edited
         return true
     }
