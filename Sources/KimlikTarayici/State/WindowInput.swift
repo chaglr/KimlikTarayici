@@ -49,14 +49,20 @@ extension AppState {
     func importDroppedFiles(_ urls: [URL]) async {
         guard !scanner.isScanning, !isImporting, documents.canEdit else { return }
         isImporting = true
-        defer { isImporting = false }
+        var skippedPages = false
+        defer {
+            isImporting = false
+            presentImportWarning(pagesSkipped: skippedPages)
+        }
         let mode = scanMode
         if mode == .multi, batch.session.phase != .done { scanMode = .single }
         for url in urls where InputFileTypes.accepts(url) {
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             do {
-                let images = try await scanner.processor.run { try ImageLoader.loadPages(Data(contentsOf: url)) }
+                let result = try await scanner.processor.run { try ImageLoader.loadPages(Data(contentsOf: url)) }
+                skippedPages = skippedPages || result.skippedPages > 0
+                let images = result.images
                 switch mode {
                 case .photos: try await photos.importImages(images)
                 case .documents: try await documents.importImages(images)
@@ -68,6 +74,12 @@ extension AppState {
                 }
             } catch { board.present(error) }
         }
+    }
+
+    private func presentImportWarning(pagesSkipped: Bool) {
+        guard pagesSkipped else { return }
+        let warning = loc("Only the first 50 pages were imported.")
+        board.warning = [board.warning, warning].compactMap { $0 }.joined(separator: "\n")
     }
 
     var canShare: Bool {

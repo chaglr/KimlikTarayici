@@ -129,6 +129,12 @@ public enum ImageLoadError: LocalizedError {
     }
 }
 
+/// Imported images and the number of PDF pages omitted by the import limit.
+public struct ImageLoadResult: Sendable {
+    public let images: [ScanImage]
+    public let skippedPages: Int
+}
+
 public enum ImageLoader {
     /// Images above this many pixels are refused before decoding (a 200 MP bitmap is ~800 MB).
     static let maxPixelCount = 200_000_000
@@ -156,14 +162,19 @@ public enum ImageLoader {
         return result.applyingEXIFOrientation(orientation)
     }
 
-    /// Decodes every PDF page, or the first frame of an image file.
-    public static func loadPages(_ data: Data) throws -> [ScanImage] {
-        guard data.starts(with: Array("%PDF".utf8)) else { return [try load(data)] }
+    /// Decodes up to the PDF page limit, or the first frame of an image file.
+    public static func loadPages(_ data: Data) throws -> ImageLoadResult {
+        guard data.starts(with: Array("%PDF".utf8)) else {
+            return ImageLoadResult(images: [try load(data)], skippedPages: 0)
+        }
         guard let provider = CGDataProvider(data: data as CFData), let document = CGPDFDocument(provider),
               document.numberOfPages > 0 else { throw ImageLoadError.unreadable }
-        return try (1...document.numberOfPages).map {
-            try rasterizeFirstPDFPage(data, dpi: defaultDPI, pageNumber: $0)
+        let count = min(document.numberOfPages, InputLimits.maxPDFPages)
+        let images = try (1...count).map { pageNumber in
+            guard let page = document.page(at: pageNumber) else { throw ImageLoadError.unreadable }
+            return try rasterizePDFPage(page, dpi: defaultDPI)
         }
+        return ImageLoadResult(images: images, skippedPages: document.numberOfPages - count)
     }
 
     static func rasterizeFirstPDFPage(_ data: Data, dpi: Double, pageNumber: Int = 1) throws -> ScanImage {
@@ -172,6 +183,10 @@ public enum ImageLoader {
             let document = CGPDFDocument(provider),
             let page = document.page(at: pageNumber)
         else { throw ImageLoadError.unreadable }
+        return try rasterizePDFPage(page, dpi: dpi)
+    }
+
+    private static func rasterizePDFPage(_ page: CGPDFPage, dpi: Double) throws -> ScanImage {
         let box = page.getBoxRect(.cropBox)
         let turned = page.rotationAngle % 180 != 0
         let pageWidth = turned ? box.height : box.width, pageHeight = turned ? box.width : box.height

@@ -101,6 +101,12 @@ public enum ScanTuning {
     public static let landscapeRatio = 1.3
 }
 
+/// Limits for importing dropped files.
+public enum InputLimits {
+    /// Maximum number of pages rasterized from one PDF to bound import memory use.
+    public static let maxPDFPages = 50
+}
+
 /// Glass of an A4 flatbed scanner, in eSCL units (1/300 inch).
 public enum Glass {
     public static let a4WidthUnits = 2480
