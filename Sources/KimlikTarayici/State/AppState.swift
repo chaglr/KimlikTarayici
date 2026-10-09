@@ -13,6 +13,7 @@ final class AppState {
     let scanner: ScanController
     let export: ExportService
     let batch: BatchController
+    private let readyNotifier: ScannerReadyNotifier
 
     /// Single: one card at a time (guided). Batch: several cards per pass, see `BatchController`.
     var scanMode = ScanMode.single {
@@ -29,6 +30,12 @@ final class AppState {
         batch = BatchController(
             scanner: scanner, connection: connection, settings: settings, deck: deck, board: board, export: export
         )
+        readyNotifier = ScannerReadyNotifier(board: board)
+        connection.printer.onUnreachable = { [readyNotifier] in readyNotifier.prepare() }
+        connection.printer.onBackOnline = { [weak self] in
+            guard let self, !scanner.isScanning else { return }
+            readyNotifier.scannerIsBack(name: connection.scannerName)
+        }
     }
 
     /// Whether the A4 PDF of the list can be saved or printed. A batch is saved from its own panel: as one PDF,

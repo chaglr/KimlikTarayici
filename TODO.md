@@ -34,5 +34,5 @@ State: test hang fixed (see 1). Earlier: commits 9b8eb53, dfc5693, fb58a87, 795f
 ## 5. Done on 2026-10-09 (orchestrated: Codex + Claude subagents + Gemini review)
 - Remembered scanner address is verified by its eSCL UUID / make-and-model before reuse (Codex; reviewed and fixed).
 - Accessibility/HIG pass on the views; dead code removed and magic numbers named (no behaviour change).
-- Old "Kimlik Tarayıcı.app" moved to the Trash; stale worktrees removed. 159 tests green.
+- Old Turkish-named .app moved to the Trash; stale worktrees removed. 159 tests green.
 - Left for the user: confirmation for deleting a template, VoiceOver reading of the check/dash marks in the card list, and the small dismiss button on the warning banner.

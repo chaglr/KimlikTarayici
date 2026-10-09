@@ -23,7 +23,10 @@ final class PrinterMonitor {
             case .searching: loc("Searching the network for an AirScan scanner.")
             case .ready: loc("The scanner is on the network and ready to scan.")
             case .busy: loc("The scanner is busy with a job (scan, copy or print).")
-            case .unreachable: loc("The scanner is not responding. It may be asleep, or its Wi-Fi connection may have dropped.")
+            case .unreachable: loc("""
+                The scanner is not responding. It may have switched itself off or gone to sleep (press its power button), \
+                or its Wi-Fi connection may have dropped.
+                """)
             case .problem: loc("The scanner has stopped or reports an error; check the printer's display.")
             }
         }
@@ -34,6 +37,10 @@ final class PrinterMonitor {
     /// Since when the scanner has stopped answering; nil while it answers.
     private(set) var unreachableSince: Date?
     private(set) var baseURL: URL?
+    /// Called when the scanner stops answering (not again until it has answered in between).
+    var onUnreachable: (@MainActor () -> Void)?
+    /// Called when the scanner is ready again after being unreachable for at least `backOnlineThreshold`.
+    var onBackOnline: (@MainActor () -> Void)?
 
     var host: String? { baseURL?.host() }
     var webPage: URL? { baseURL.flatMap { ESCLClient.webPageURL(for: $0) } }
@@ -57,6 +64,8 @@ final class PrinterMonitor {
     static let statusTimeout: TimeInterval = 3
     /// Slice of the wait between checks after which a wake-up or pause change is noticed.
     static let wakeCheckSlice = Duration.milliseconds(500)
+    /// Outage after which a scanner answering again is announced; shorter blips stay quiet.
+    static let backOnlineThreshold: TimeInterval = 30
 
     /// Polling stops while a scan runs (the scan itself is the liveness check) or the app is in the background.
     var isPaused = false {
@@ -139,6 +148,9 @@ final class PrinterMonitor {
             case .processing, .testing: .busy
             case .stopped, .down: .problem
             }
+            if health == .ready, let since = unreachableSince, Date.now.timeIntervalSince(since) >= Self.backOnlineThreshold {
+                onBackOnline?()
+            }
             unreachableSince = nil
             failures = 0
         } catch is CancellationError {
@@ -158,7 +170,10 @@ final class PrinterMonitor {
     private func markUnreachable() {
         health = .unreachable
         failures += 1
-        unreachableSince = unreachableSince ?? .now
+        if unreachableSince == nil {
+            unreachableSince = .now
+            onUnreachable?()
+        }
         lastChecked = .now
     }
 }

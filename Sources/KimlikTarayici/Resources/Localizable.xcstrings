@@ -145,6 +145,54 @@
         }
       }
     },
+    "%@ is ready to scan again." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ yeniden taramaya hazır."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist wieder bereit zum Scannen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ est de nouveau prêt à numériser."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vuelve a estar listo para escanear."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ è di nuovo pronto per la scansione."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is weer klaar om te scannen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ jest znów gotowy do skanowania."
+          }
+        }
+      }
+    },
     "%@: card edge not found. Drag around the card in the image to crop it." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -9867,6 +9915,54 @@
         }
       }
     },
+    "Scanner Ready" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarayıcı hazır"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanner bereit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanner prêt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escáner listo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanner pronto"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanner klaar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skaner gotowy"
+          }
+        }
+      }
+    },
     "Scanner is busy, waiting… %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12234,50 +12330,50 @@
         }
       }
     },
-    "The scanner is not responding. It may be asleep, or its Wi-Fi connection may have dropped." : {
+    "The scanner is not responding. It may have switched itself off or gone to sleep (press its power button), or its Wi-Fi connection may have dropped." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tarayıcı yanıt vermiyor. Uyku modunda olabilir ya da Wi-Fi bağlantısı kopmuş olabilir."
+            "value" : "Tarayıcı yanıt vermiyor. Kendini kapatmış ya da uykuya geçmiş olabilir (güç düğmesine basın) veya Wi-Fi bağlantısı kopmuş olabilir."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Scanner antwortet nicht. Vielleicht ist er im Ruhezustand oder die WLAN-Verbindung ist unterbrochen."
+            "value" : "Der Scanner antwortet nicht. Er hat sich vielleicht selbst ausgeschaltet oder ist im Ruhezustand (Ein/Aus-Taste drücken), oder die WLAN-Verbindung ist abgebrochen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le scanner ne répond pas. Il est peut-être en veille ou sa connexion Wi-Fi est coupée."
+            "value" : "Le scanner ne répond pas. Il s’est peut-être éteint ou mis en veille (appuyez sur son bouton d’alimentation), ou sa connexion Wi-Fi a été interrompue."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El escáner no responde. Puede que esté en reposo o que se haya perdido la conexión Wi-Fi."
+            "value" : "El escáner no responde. Puede que se haya apagado solo o esté en reposo (pulse su botón de encendido), o que se haya perdido su conexión Wi-Fi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo scanner non risponde. Potrebbe essere in stop o la connessione Wi-Fi potrebbe essersi interrotta."
+            "value" : "Lo scanner non risponde. Potrebbe essersi spento da solo o essere in stop (premi il tasto di accensione), oppure la connessione Wi-Fi si è interrotta."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De scanner reageert niet. Mogelijk staat hij in de sluimerstand of is de wifiverbinding verbroken."
+            "value" : "De scanner reageert niet. Hij heeft zichzelf misschien uitgeschakeld of staat in slaapstand (druk op de aan/uit-knop), of de wifiverbinding is verbroken."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skaner nie odpowiada. Może być w trybie uśpienia albo połączenie Wi-Fi zostało przerwane."
+            "value" : "Skaner nie odpowiada. Mógł się sam wyłączyć lub przejść w stan uśpienia (naciśnij przycisk zasilania) albo zerwało się połączenie Wi-Fi."
           }
         }
       }
