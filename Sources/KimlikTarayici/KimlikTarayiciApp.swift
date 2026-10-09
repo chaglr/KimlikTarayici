@@ -8,7 +8,8 @@ struct KimlikTarayiciApp: App {
 
     var body: some Scene {
         Window("Kimlik Tarayıcı", id: "main") {
-            ContentView(state: state)
+            ContentView()
+                .environment(state)
         }
         .defaultSize(width: 1100, height: 660)
         .windowResizability(.contentMinSize)

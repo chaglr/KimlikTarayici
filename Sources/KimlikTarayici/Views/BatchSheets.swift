@@ -3,15 +3,16 @@ import SwiftUI
 
 /// After a batch: "Nasıl kaydedilsin?", then for separate pages "Kart k / N – Ne taradınız?" one card at a time.
 struct BatchSaveSheet: View {
-    @Bindable var state: AppState
+    @Environment(AppState.self) private var state
 
     var body: some View {
         Group {
             // Stays on the naming page while the sheet closes after the last card.
-            if state.batch.phase == .naming || (state.batch.phase == .done && state.batch.layout == .separatePages) {
-                BatchNamingView(state: state)
+            let session = state.batch.session
+            if session.phase == .naming || (session.phase == .done && session.layout == .separatePages) {
+                BatchNamingView()
             } else {
-                BatchLayoutChoiceView(state: state)
+                BatchLayoutChoiceView()
             }
         }
         .padding(26)
@@ -21,11 +22,11 @@ struct BatchSaveSheet: View {
 }
 
 private struct BatchLayoutChoiceView: View {
-    @Bindable var state: AppState
+    @Environment(AppState.self) private var state
     @Environment(\.dismiss) private var dismiss
 
-    private var count: Int { state.batch.items.count }
-    private var onPage: Int { state.cardsKeptWithBatch + count }
+    private var count: Int { state.batch.session.items.count }
+    private var onPage: Int { state.deck.scannedCardCount + count }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -35,14 +36,14 @@ private struct BatchLayoutChoiceView: View {
                 ChoiceTile(
                     title: loc("Tek sayfa"), systemImage: "doc.text",
                     detail: loc("Tüm kartlar tek A4'te: ön yüz solda, arka yüz sağda, alt alta.") + " "
-                        + loc("Dosya adı: \(AppState.generalFileName(count: onPage)).pdf"),
+                        + loc("Dosya adı: \(CardDeck.generalFileName(count: onPage)).pdf"),
                     note: onePageNote
-                ) { state.chooseOnePage() }
+                ) { state.batch.chooseOnePage() }
                 ChoiceTile(
                     title: loc("Ayrı sayfalar"), systemImage: "doc.on.doc",
                     detail: loc("Her kart kendi A4 PDF'inde. Kartların türünü sırayla soracağım; her dosya o türün adını alır."),
                     note: nil
-                ) { state.chooseSeparatePages() }
+                ) { state.batch.chooseSeparatePages() }
             }
             HStack {
                 Spacer()
@@ -55,9 +56,9 @@ private struct BatchLayoutChoiceView: View {
 
     private var onePageNote: String? {
         var parts: [String] = []
-        if state.cardsKeptWithBatch > 0 { parts.append(loc("Listedeki \(state.cardsKeptWithBatch) kartın yanına eklenir.")) }
-        if onPage > AppState.realSizeCardLimit {
-            parts.append(loc("A4'e gerçek boyutta en fazla \(AppState.realSizeCardLimit) kart sığar."))
+        if state.deck.scannedCardCount > 0 { parts.append(loc("Listedeki \(state.deck.scannedCardCount) kartın yanına eklenir.")) }
+        if onPage > OutputSettings.realSizeCardLimit {
+            parts.append(loc("A4'e gerçek boyutta en fazla \(OutputSettings.realSizeCardLimit) kart sığar."))
             parts.append(loc("Fazlası küçültülerek yerleşir."))
         }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
@@ -106,15 +107,15 @@ private struct ChoiceTile: View {
 
 /// "Kart k / N – Ne taradınız?" with that card's sides and the template tiles.
 private struct BatchNamingView: View {
-    @Bindable var state: AppState
+    @Environment(AppState.self) private var state
     @Environment(\.dismiss) private var dismiss
 
-    private var index: Int { state.batch.namingIndex }
-    private var item: BatchItem? { state.batch.items.indices.contains(index) ? state.batch.items[index] : nil }
+    private var index: Int { state.batch.session.namingIndex }
+    private var item: BatchItem? { state.batch.session.items.indices.contains(index) ? state.batch.session.items[index] : nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(verbatim: loc("Kart \(index + 1) / \(state.batch.items.count)")).themeLabel()
+            Text(verbatim: loc("Kart \(index + 1) / \(state.batch.session.items.count)")).themeLabel()
             Text("Ne taradınız?").font(Theme.display(34))
             HStack(spacing: 10) {
                 CardThumbnail(image: item?.front.thumbnail, placeholder: CardSide.front.title, maxWidth: 200)
@@ -124,13 +125,13 @@ private struct BatchNamingView: View {
             .transition(.opacity)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 10)], spacing: 10) {
                 ForEach(state.templates.all) { template in
-                    TemplateTile(template: template) { state.nameBatchCard(template) }
+                    TemplateTile(template: template) { state.batch.nameCard(template) }
                 }
             }
             SheetDivider()
-            NewTemplateForm(state: state) { state.nameBatchCard($0) }
+            NewTemplateForm { state.batch.nameCard($0) }
             HStack {
-                Button(index == 0 ? loc("Geri") : loc("Önceki kart")) { state.previousBatchCard() }
+                Button(index == 0 ? loc("Geri") : loc("Önceki kart")) { state.batch.previousCard() }
                     .buttonStyle(.pill)
                 Spacer()
                 Button("Sonra") { dismiss() }

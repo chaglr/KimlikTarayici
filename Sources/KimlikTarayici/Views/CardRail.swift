@@ -3,21 +3,21 @@ import SwiftUI
 
 /// Mint-style navigation rail: one item per document on the page, "Kart Ekle" and "Kalıplar" at the bottom.
 struct CardRail: View {
-    @Bindable var state: AppState
+    @Environment(AppState.self) private var state
     @State private var showsAddMenu = false
 
     var body: some View {
         VStack(spacing: 6) {
             ScrollView {
                 VStack(spacing: 6) {
-                    ForEach(state.cards) { card in
+                    ForEach(state.deck.cards) { card in
                         cardItem(card)
                     }
                 }
                 .padding(.vertical, 10)
             }
             .scrollIndicators(.never)
-            .disabled(state.isScanning)
+            .disabled(state.scanner.isScanning)
 
             Button {
                 showsAddMenu = true
@@ -28,10 +28,10 @@ struct CardRail: View {
             }
             .buttonStyle(.plain)
             .keyboardShortcut("n")
-            .disabled(state.isScanning)
+            .disabled(state.scanner.isScanning)
             .help("Sayfaya kart ekle (⌘N)")
             .popover(isPresented: $showsAddMenu, arrowEdge: .trailing) {
-                AddCardMenu(state: state) { showsAddMenu = false }
+                AddCardMenu { showsAddMenu = false }
             }
 
             Button {
@@ -55,10 +55,10 @@ struct CardRail: View {
     }
 
     private func cardItem(_ card: CardEntry) -> some View {
-        let isSelected = card.id == state.selectedCardID
-        let isScanning = state.isScanning && state.scanMode == .single && state.selectedCard.id == card.id
+        let isSelected = card.id == state.deck.selectedCardID
+        let isScanning = state.scanner.isScanning && state.scanMode == .single && state.deck.selectedCard.id == card.id
         return Button {
-            state.selectedCardID = card.id
+            state.deck.selectedCardID = card.id
         } label: {
             RailItem(title: card.name, isSelected: isSelected) {
                 CardRailIcon(card: card, isSelected: isSelected, isScanning: isScanning)
@@ -69,14 +69,13 @@ struct CardRail: View {
         .contextMenu {
             Menu("Tür") {
                 ForEach(state.templates.all) { template in
-                    Button(template.name) { state.setTemplate(template, for: card.id) }
+                    Button(template.name) { state.deck.setTemplate(template, for: card.id) }
                 }
             }
             Button("Kaldır", role: .destructive) {
-                state.selectedCardID = card.id
-                state.removeSelectedCard()
+                state.deck.removeCard(card.id)
             }
-            .disabled(state.cards.count < 2)
+            .disabled(state.deck.cards.count < 2)
         }
     }
 
@@ -154,7 +153,7 @@ private struct CardRailIcon: View {
 
 /// Popover listing the templates to add a card with, plus "decide after scanning".
 private struct AddCardMenu: View {
-    @Bindable var state: AppState
+    @Environment(AppState.self) private var state
     let close: () -> Void
 
     var body: some View {
@@ -162,13 +161,13 @@ private struct AddCardMenu: View {
             Text("Kart Ekle").themeLabel().padding(.horizontal, 10).padding(.bottom, 6)
             ForEach(state.templates.all) { template in
                 AddCardRow(title: template.name, detail: template.hasBack ? loc("ön + arka") : loc("yalnız ön")) {
-                    state.addCard(template)
+                    state.deck.addCard(template)
                     close()
                 }
             }
             Rectangle().fill(Theme.surfaceStroke).frame(height: 1).padding(.vertical, 6)
             AddCardRow(title: loc("Türü taradıktan sonra seç"), detail: nil) {
-                state.addCard()
+                state.deck.addCard()
                 close()
             }
         }

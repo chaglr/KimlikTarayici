@@ -4,7 +4,7 @@ import SwiftUI
 /// The A4 page as it will be saved or printed and the page settings, on dark Mint panels.
 /// The settings scroll; Save and Print stay pinned at the bottom so they are never cut off.
 struct OutputInspector: View {
-    @Bindable var state: AppState
+    @Environment(AppState.self) private var state
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -12,7 +12,7 @@ struct OutputInspector: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     PanelSection(title: loc("A4 sayfa")) {
-                        PageSetPreview(pages: state.previewPages)
+                        PageSetPreview(pages: state.export.previewPages)
                             .frame(maxHeight: 170)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
@@ -38,57 +38,55 @@ struct OutputInspector: View {
         PanelSection(title: loc("Tarayıcı")) {
             SettingRow(title: loc("Durum")) {
                 HStack(spacing: 6) {
-                    StatusDot(health: state.printer.health)
-                    Text(state.printer.health.title)
+                    StatusDot(health: state.connection.printer.health)
+                    Text(state.connection.printer.health.title)
                 }
             }
             SettingRow(title: loc("Adres")) {
                 HStack(spacing: 4) {
-                    Text(state.printer.host ?? "–").textSelection(.enabled).lineLimit(1)
-                    Button("Web sayfasını aç", systemImage: "safari") { state.printer.webPage.map { openURL($0) } }
+                    Text(state.connection.printer.host ?? "–").textSelection(.enabled).lineLimit(1)
+                    Button("Web sayfasını aç", systemImage: "safari") { state.connection.printer.webPage.map { openURL($0) } }
                         .buttonStyle(.themeIcon)
-                        .disabled(state.printer.webPage == nil)
+                        .disabled(state.connection.printer.webPage == nil)
                         .help("Yazıcının kendi web sayfasını tarayıcıda aç")
                 }
             }
             Group {
                 SettingRow(title: loc("Cihaz")) {
-                    Picker("Cihaz", selection: $state.selectedScannerID) {
-                        ForEach(state.discovery.scanners) { Text($0.name).tag(Optional($0.id)) }
-                        Text("IP adresi ile…").tag(Optional(AppState.manualScannerID))
+                    Picker("Cihaz", selection: Bindable(state.connection).selectedScannerID) {
+                        ForEach(state.connection.discovery.scanners) { Text($0.name).tag(Optional($0.id)) }
+                        Text("IP adresi ile…").tag(Optional(ScannerConnection.manualScannerID))
                     }
                     .frame(maxWidth: 150)
                 }
-                if state.selectedScannerID == AppState.manualScannerID {
-                    TextField("IP adresi", text: $state.manualAddress, prompt: Text("192.168.1.20"))
-                        .themeField()
-                        .onSubmit { Task { await state.refreshCapabilities() } }
+                if state.connection.selectedScannerID == ScannerConnection.manualScannerID {
+                    ManualAddressField(connection: state.connection)
                 }
                 SettingRow(title: loc("Çözünürlük")) {
-                    Picker("Çözünürlük", selection: $state.dpi) {
-                        ForEach(state.resolutions, id: \.self) { Text(verbatim: "\($0) dpi").tag($0) }
+                    Picker("Çözünürlük", selection: Bindable(state.settings).dpi) {
+                        ForEach(state.connection.resolutions, id: \.self) { Text(verbatim: "\($0) dpi").tag($0) }
                     }
                 }
-                ThemeSegmented(selection: $state.color, options: ScanColor.allCases) { $0.title }
+                ThemeSegmented(selection: Bindable(state.settings).color, options: ScanColor.allCases) { $0.title }
             }
-            .disabled(state.isScanning)
+            .disabled(state.scanner.isScanning)
         }
     }
 
     private var pageSection: some View {
         PanelSection(title: loc("Sayfa")) {
             SettingRow(title: loc("Yerleşim")) {
-                Picker("Yerleşim", selection: $state.arrangement) {
+                Picker("Yerleşim", selection: Bindable(state.settings).arrangement) {
                     ForEach(Arrangement.allCases) { Text($0.title).tag($0) }
                 }
             }
             SettingRow(title: loc("Boyut")) {
-                Picker("Boyut", selection: $state.sizeMode) {
+                Picker("Boyut", selection: Bindable(state.settings).sizeMode) {
                     ForEach(SizeMode.allCases) { Text($0.title).tag($0) }
                 }
             }
             SettingRow(title: loc("Dosya")) {
-                Picker("Dosya", selection: $state.fileSizeLimit) {
+                Picker("Dosya", selection: Bindable(state.settings).fileSizeLimit) {
                     ForEach(FileSizeLimit.allCases) { Text($0.title).tag($0) }
                 }
             }
@@ -107,7 +105,7 @@ struct OutputInspector: View {
             Button {
                 Task { await state.printPage() }
             } label: {
-                Label(loc("Yazdır (\(AppState.fullScale))…"), systemImage: "printer").frame(maxWidth: .infinity)
+                Label(loc("Yazdır (\(OutputSettings.fullScale))…"), systemImage: "printer").frame(maxWidth: .infinity)
             }
             .buttonStyle(.pill)
             .disabled(!state.canSave)

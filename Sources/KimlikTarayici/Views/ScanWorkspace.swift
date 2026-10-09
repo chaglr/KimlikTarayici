@@ -3,17 +3,17 @@ import SwiftUI
 
 /// Front and back of the selected card side by side, with warnings and the status line underneath.
 struct ScanWorkspace: View {
-    @Bindable var state: AppState
+    @Environment(AppState.self) private var state
 
     var body: some View {
         VStack(spacing: 12) {
             Spacer(minLength: 0)
             HStack(alignment: .top, spacing: 12) {
-                SideTile(side: .front, state: state)
-                SideTile(side: .back, state: state)
+                SideTile(side: .front)
+                SideTile(side: .back)
             }
             Spacer(minLength: 0)
-            if let warning = state.warning {
+            if let warning = state.board.warning {
                 Label(warning, systemImage: "exclamationmark.triangle.fill")
                     .font(.callout.weight(.medium))
                     .foregroundStyle(Theme.warning)
@@ -23,7 +23,7 @@ struct ScanWorkspace: View {
                     .background(Theme.warning.opacity(0.10), in: .rect(cornerRadius: 14))
                     .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.warning.opacity(0.35), lineWidth: 1))
             }
-            Text(state.status)
+            Text(state.board.status)
                 .font(.callout)
                 .foregroundStyle(Theme.textSecondary)
                 .lineLimit(2)
@@ -37,13 +37,13 @@ struct ScanWorkspace: View {
 /// One side of the card: the image (drag to crop by hand) with its controls on a dark surface.
 struct SideTile: View {
     let side: CardSide
-    @Bindable var state: AppState
+    @Environment(AppState.self) private var state
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var flashing = false
 
-    private var isUsed: Bool { state.selectedCard.sides.contains(side) }
-    private var image: ScanImage? { state.image(for: side) }
-    private var isScanningThis: Bool { state.scanningSide == side }
+    private var isUsed: Bool { state.deck.selectedCard.sides.contains(side) }
+    private var image: ScanImage? { state.deck.image(for: side) }
+    private var isScanningThis: Bool { state.scanner.scanningSide == side }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -64,7 +64,7 @@ struct SideTile: View {
                     .scaleEffect(flashing ? 0.97 : 1)
                     .opacity(flashing ? 0.6 : 1)
                 if isScanningThis {
-                    ScanProgressOverlay(phase: state.scanPhase, progress: state.scanProgress) { state.cancelScan() }
+                    ScanProgressOverlay(phase: state.scanner.phase, progress: state.scanner.progress) { state.scanner.cancel() }
                         .clipShape(.rect(cornerRadius: 16))
                         .transition(.opacity)
                 }
@@ -75,16 +75,13 @@ struct SideTile: View {
                 isScanningThis || flashing ? Theme.accent.opacity(0.6) : Theme.surfaceStroke, lineWidth: 1
             ))
         }
-        .onChange(of: state.scanningSide) { old, new in
+        .onChange(of: state.scanner.scanningSide) { old, new in
             guard old == side, new == nil, image != nil else { return }
-            flash()
+            flashing = true
         }
-    }
-
-    /// Briefly dims and springs the freshly scanned image in.
-    private func flash() {
-        flashing = true
-        Task {
+        // Briefly dims and springs the freshly scanned image in.
+        .task(id: flashing) {
+            guard flashing else { return }
             try? await Task.sleep(for: .milliseconds(30))
             withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .spring(response: 0.5, dampingFraction: 0.65)) {
                 flashing = false
@@ -97,7 +94,7 @@ struct SideTile: View {
         if !isUsed {
             emptyState(title: loc("Arka yüz yok"), detail: loc("Bu belge türü tek yüzlü."), ring: false)
         } else if let image {
-            CropImageView(image: image) { rect in Task { await state.crop(side, to: rect) } }
+            CropImageView(image: image) { rect in Task { await state.deck.crop(side, to: rect) } }
                 .padding(EdgeInsets(top: 12, leading: 12, bottom: 56, trailing: 12))
         } else {
             emptyState(title: loc("Henüz taranmadı"), detail: loc("Kartı cama koyup “Sıradakini Tara”ya basın."), ring: true)
@@ -118,18 +115,18 @@ struct SideTile: View {
     private var controls: some View {
         HStack(spacing: 14) {
             Button(image == nil ? loc("Tara") : loc("Yeniden tara"), systemImage: "scanner") {
-                Task { await state.scan(side) }
+                Task { await state.scanner.scan(side) }
             }
-            .disabled(!state.canStartScan)
-            .help(state.printer.health == .unreachable ? loc("Tarayıcıya ulaşılamıyor") : loc("Bu yüzü tara"))
-            Button("Dosyadan", systemImage: "folder") { state.requestImport(side) }
+            .disabled(!state.scanner.canStart)
+            .help(state.connection.printer.health == .unreachable ? loc("Tarayıcıya ulaşılamıyor") : loc("Bu yüzü tara"))
+            Button("Dosyadan", systemImage: "folder") { state.export.requestImport(side) }
                 .labelStyle(.iconOnly)
                 .help("Görüntü veya PDF dosyasından al")
-            Button("Döndür", systemImage: "rotate.right") { Task { await state.rotate(side) } }
+            Button("Döndür", systemImage: "rotate.right") { Task { await state.deck.rotate(side) } }
                 .labelStyle(.iconOnly)
                 .help("90° döndür")
                 .disabled(image == nil)
-            Button("Sıfırla", systemImage: "arrow.uturn.backward") { Task { await state.reset(side) } }
+            Button("Sıfırla", systemImage: "arrow.uturn.backward") { Task { await state.deck.reset(side) } }
                 .labelStyle(.iconOnly)
                 .help("Kırpmayı sıfırla; sonra kartın çevresini sürükleyerek elle seçebilirsiniz")
                 .disabled(image == nil)

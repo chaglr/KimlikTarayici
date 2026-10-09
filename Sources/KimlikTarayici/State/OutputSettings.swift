@@ -1,0 +1,52 @@
+import Foundation
+import KimlikCore
+
+/// Every UserDefaults key the app uses.
+enum DefaultsKey: String {
+    case scanner, manualAddress, lastScannerURL
+    case dpi, color, arrangement, sizeMode, fileSizeLimit, overflow
+    case lastExportFolder
+}
+
+extension UserDefaults {
+    func set(_ value: Any?, for key: DefaultsKey) { set(value, forKey: key.rawValue) }
+    func object(for key: DefaultsKey) -> Any? { object(forKey: key.rawValue) }
+    func string(for key: DefaultsKey) -> String? { string(forKey: key.rawValue) }
+    func url(for key: DefaultsKey) -> URL? { url(forKey: key.rawValue) }
+}
+
+/// Scan resolution and colour, and how the cards are placed on the page and saved; persisted.
+@MainActor
+@Observable
+final class OutputSettings {
+    var dpi: Int { didSet { defaults.set(dpi, for: .dpi) } }
+    var color: ScanColor { didSet { defaults.set(color.rawValue, for: .color) } }
+    var arrangement: Arrangement { didSet { defaults.set(arrangement.rawValue, for: .arrangement) } }
+    var sizeMode: SizeMode { didSet { defaults.set(sizeMode.rawValue, for: .sizeMode) } }
+    var fileSizeLimit: FileSizeLimit { didSet { defaults.set(fileSizeLimit.rawValue, for: .fileSizeLimit) } }
+    /// What happens to cards that do not fit one page at real size.
+    var overflow: Overflow { didSet { defaults.set(overflow.rawValue, for: .overflow) } }
+
+    /// A4 fits four ID cards (front and back) at real size.
+    static let realSizeCardLimit = 4
+    /// "%100" in Turkish, "100 %" in German: printing and saving always use real size.
+    static var fullScale: String { 1.0.formatted(.percent) }
+
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        dpi = defaults.object(for: .dpi) as? Int ?? 300
+        color = ScanColor(rawValue: defaults.string(for: .color) ?? "") ?? .color
+        arrangement = Arrangement(rawValue: defaults.string(for: .arrangement) ?? "") ?? .automatic
+        sizeMode = SizeMode(rawValue: defaults.string(for: .sizeMode) ?? "") ?? .actual
+        fileSizeLimit = FileSizeLimit(rawValue: defaults.object(for: .fileSizeLimit) as? Int ?? -1) ?? .twoMB
+        overflow = Overflow(rawValue: defaults.string(for: .overflow) ?? "") ?? .newPage
+    }
+
+    /// Keeps the resolution valid for the scanner: the supported value nearest 300 dpi otherwise.
+    func adopt(resolutions: [Int]) {
+        guard !resolutions.isEmpty, !resolutions.contains(dpi) else { return }
+        dpi = resolutions.min { abs($0 - 300) < abs($1 - 300) } ?? 300
+    }
+}

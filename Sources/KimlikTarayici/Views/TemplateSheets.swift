@@ -4,7 +4,7 @@ import SwiftUI
 /// "Ne taradınız?" – asked once after the first scan of a card whose type is not known yet.
 struct TemplatePickerSheet: View {
     let cardID: CardEntry.ID
-    @Bindable var state: AppState
+    @Environment(AppState.self) private var state
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -15,14 +15,14 @@ struct TemplatePickerSheet: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 10)], spacing: 10) {
                 ForEach(state.templates.all) { template in
                     TemplateTile(template: template) {
-                        state.setTemplate(template, for: cardID)
+                        state.deck.setTemplate(template, for: cardID)
                         dismiss()
                     }
                 }
             }
             SheetDivider()
-            NewTemplateForm(state: state) { template in
-                state.setTemplate(template, for: cardID)
+            NewTemplateForm { template in
+                state.deck.setTemplate(template, for: cardID)
                 dismiss()
             }
             HStack {
@@ -76,7 +76,7 @@ struct TemplateTile: View {
 
 /// Lists the user's own templates with delete, plus a form to add more.
 struct TemplateManagerSheet: View {
-    @Bindable var state: AppState
+    @Environment(AppState.self) private var state
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -108,7 +108,7 @@ struct TemplateManagerSheet: View {
                 .themeSurface(cornerRadius: 14)
             }
             SheetDivider()
-            NewTemplateForm(state: state) { _ in }
+            NewTemplateForm { _ in }
             HStack {
                 Spacer()
                 Button("Bitti") { dismiss() }
@@ -124,7 +124,7 @@ struct TemplateManagerSheet: View {
 
 /// Adds a German template; names are stored in plain ASCII (ü → ue, ß → ss).
 struct NewTemplateForm: View {
-    @Bindable var state: AppState
+    @Environment(AppState.self) private var state
     let onAdd: (DocumentTemplate) -> Void
     @State private var name = ""
     @State private var hasBack = true

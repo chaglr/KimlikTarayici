@@ -3,27 +3,27 @@ import SwiftUI
 
 /// Çoklu mode: the step header, one row per card found (front and back), and the actions of the step.
 struct BatchWorkspace: View {
-    @Bindable var state: AppState
+    @Environment(AppState.self) private var state
 
-    private var batch: BatchSession { state.batch }
+    private var batch: BatchSession { state.batch.session }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             header
             ZStack {
                 BatchCardList(batch: batch)
-                if state.isScanning {
-                    ScanProgressOverlay(phase: state.scanPhase, progress: state.scanProgress) { state.cancelScan() }
+                if state.scanner.isScanning {
+                    ScanProgressOverlay(phase: state.scanner.phase, progress: state.scanner.progress) { state.scanner.cancel() }
                         .transition(.opacity)
                 }
             }
             .clipShape(.rect(cornerRadius: 16))
             .background(Theme.surface, in: .rect(cornerRadius: 16))
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(
-                state.isScanning ? Theme.accent.opacity(0.6) : Theme.surfaceStroke, lineWidth: 1
+                state.scanner.isScanning ? Theme.accent.opacity(0.6) : Theme.surfaceStroke, lineWidth: 1
             ))
             .frame(maxHeight: .infinity)
-            if let warning = state.warning {
+            if let warning = state.board.warning {
                 Label(warning, systemImage: "exclamationmark.triangle.fill")
                     .font(.callout.weight(.medium))
                     .foregroundStyle(Theme.warning)
@@ -34,7 +34,7 @@ struct BatchWorkspace: View {
                     .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.warning.opacity(0.35), lineWidth: 1))
             }
             actions
-            Text(state.status)
+            Text(state.board.status)
                 .font(.callout)
                 .foregroundStyle(Theme.textSecondary)
                 .lineLimit(2)
@@ -42,7 +42,7 @@ struct BatchWorkspace: View {
                 .padding(.horizontal, 4)
         }
         .padding(14)
-        .animation(.easeInOut(duration: 0.3), value: state.isScanning)
+        .animation(.easeInOut(duration: 0.3), value: state.scanner.isScanning)
     }
 
     private var header: some View {
@@ -68,29 +68,29 @@ struct BatchWorkspace: View {
     private var actions: some View {
         HStack(spacing: 8) {
             Button {
-                Task { await state.runBatchStep() }
+                Task { await state.batch.runStep() }
             } label: {
-                Label(state.batchStepTitle, systemImage: batch.phase == .done ? "plus" : "scanner")
+                Label(state.batch.stepTitle, systemImage: batch.phase == .done ? "plus" : "scanner")
             }
             .buttonStyle(.pillProminent)
-            .disabled(!state.canRunBatchStep)
+            .disabled(!state.batch.canRunStep)
             if batch.phase == .backs {
                 if batch.backCountMismatch != nil {
-                    Button("Yine de devam et") { state.acceptMismatchedBacks() }
+                    Button("Yine de devam et") { state.batch.acceptMismatchedBacks() }
                         .buttonStyle(.pill)
-                        .disabled(state.isScanning)
+                        .disabled(state.scanner.isScanning)
                 }
-                Button("Arka yüz yok") { state.skipBacks() }
+                Button("Arka yüz yok") { state.batch.skipBacks() }
                     .buttonStyle(.pill)
-                    .disabled(state.isScanning)
+                    .disabled(state.scanner.isScanning)
                     .help("Kartların arka yüzü yok (ör. pasaport): yalnız ön yüzlerle devam et")
             }
             if batch.phase == .done { doneActions }
             Spacer(minLength: 8)
             if batch.phase != .done, batch.phase != .fronts || !batch.items.isEmpty {
-                Button("Baştan başla", systemImage: "arrow.counterclockwise") { state.restartBatch() }
+                Button("Baştan başla", systemImage: "arrow.counterclockwise") { state.batch.restart() }
                     .buttonStyle(.pill)
-                    .disabled(state.isScanning)
+                    .disabled(state.scanner.isScanning)
                     .help("Bu çoklu taramayı bırakıp ön yüzlerden yeniden başla; listeye eklenen kartlar kalır")
             }
         }
@@ -100,7 +100,7 @@ struct BatchWorkspace: View {
     private var doneActions: some View {
         if batch.layout == .separatePages {
             Button(batch.savedFolder == nil ? loc("Klasöre Kaydet…") : loc("Yeniden Kaydet…"), systemImage: "folder") {
-                state.requestFolderExport()
+                state.export.requestFolderExport()
             }
             .buttonStyle(.pill)
         } else {

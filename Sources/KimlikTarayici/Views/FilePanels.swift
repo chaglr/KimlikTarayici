@@ -24,79 +24,79 @@ struct PDFFile: FileDocument {
 
 /// The window's error alert, save panel, open panels and print panel, driven by the requests in `AppState`.
 private struct FilePanels: ViewModifier {
-    @Bindable var state: AppState
+    @Environment(AppState.self) private var state
 
     private static let imageTypes: [UTType] = [.jpeg, .png, .tiff, .heic, .pdf]
 
     func body(content: Content) -> some View {
         content
-            .alert(isPresented: present(\.presentedError), error: state.presentedError) { _ in
-                Button("Tamam") { state.presentedError = nil }
+            .alert(isPresented: present(state.board, \.presentedError), error: state.board.presentedError) { _ in
+                Button("Tamam") { state.board.presentedError = nil }
             } message: { error in
                 Text(error.failureReason ?? "")
             }
             .fileExporter(
-                isPresented: present(\.exportRequest),
-                document: state.exportRequest.map { PDFFile(data: $0.data) },
+                isPresented: present(state.export, \.exportRequest),
+                document: state.export.exportRequest.map { PDFFile(data: $0.data) },
                 contentType: .pdf,
-                defaultFilename: state.exportRequest?.fileName
+                defaultFilename: state.export.exportRequest?.fileName
             ) { result in
-                if let url = state.finishExport(result) { Finder.reveal([url]) }
+                if let url = state.export.finishExport(result) { Finder.reveal([url]) }
             }
-            .fileDialogDefaultDirectory(state.exportFolder)
+            .fileDialogDefaultDirectory(state.export.exportFolder)
             .fileImporter(
-                isPresented: present(\.importRequest),
-                allowedContentTypes: state.importRequest == .folder ? [.folder] : Self.imageTypes
+                isPresented: present(state.export, \.importRequest),
+                allowedContentTypes: state.export.importRequest == .folder ? [.folder] : Self.imageTypes
             ) { result in
                 handleImport(result)
             }
             .fileDialogConfirmationLabel(choosesFolder ? Text("Buraya Kaydet") : nil)
             .fileDialogMessage(choosesFolder ? Text("Her kart bu klasöre ayrı bir A4 PDF olarak kaydedilecek.") : nil)
-            .onChange(of: state.printRequest?.id) {
-                guard let job = state.printRequest else { return }
-                state.printRequest = nil
+            .onChange(of: state.export.printRequest?.id) {
+                guard let job = state.export.printRequest else { return }
+                state.export.printRequest = nil
                 do {
                     try PagePrinter.print(job.data, jobTitle: job.title)
                 } catch {
-                    state.present(error)
+                    state.board.present(error)
                 }
             }
     }
 
-    private var choosesFolder: Bool { state.importRequest == .folder }
+    private var choosesFolder: Bool { state.export.importRequest == .folder }
 
     private func handleImport(_ result: Result<URL, any Error>) {
-        let request = state.pendingImport
-        state.importRequest = nil
+        let request = state.export.pendingImport
+        state.export.importRequest = nil
         switch (request, result) {
         case (.image(let side), .success(let url)):
             Task { await state.importFile(url, for: side) }
         case (.folder, .success(let folder)):
             Task {
-                let files = await state.exportSeparatePages(to: folder)
+                let files = await state.batch.exportSeparatePages(to: folder)
                 if !files.isEmpty { Finder.reveal(files) }
             }
         case (.folder, .failure):
-            state.folderNotChosen()
+            state.export.folderNotChosen()
         case (_, .failure(let error)):
-            state.present(error)
+            state.board.present(error)
         case (nil, _):
             break
         }
     }
 
     /// A Bool binding that is true while the optional request is set; closing the panel clears it.
-    private func present<T>(_ keyPath: ReferenceWritableKeyPath<AppState, T?>) -> Binding<Bool> {
+    private func present<Root: AnyObject, T>(_ root: Root, _ keyPath: ReferenceWritableKeyPath<Root, T?>) -> Binding<Bool> {
         Binding(
-            get: { state[keyPath: keyPath] != nil },
-            set: { if !$0 { state[keyPath: keyPath] = nil } }
+            get: { root[keyPath: keyPath] != nil },
+            set: { if !$0 { root[keyPath: keyPath] = nil } }
         )
     }
 }
 
 extension View {
-    func filePanels(state: AppState) -> some View {
-        modifier(FilePanels(state: state))
+    func filePanels() -> some View {
+        modifier(FilePanels())
     }
 }
 

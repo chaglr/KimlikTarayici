@@ -4,17 +4,17 @@ import SwiftUI
 /// Mint's minimal top bar: scanner menu and status on the left, the lime scan action in the middle,
 /// small icon buttons on the right.
 struct TopBar: View {
-    @Bindable var state: AppState
+    @Environment(AppState.self) private var state
     @Binding var showsInspector: Bool
     @Binding var showsManualAddress: Bool
 
     var body: some View {
         HStack(spacing: 10) {
-            ScannerMenu(state: state, showsManualAddress: $showsManualAddress)
-            PrinterStatusButton(state: state)
-            ThemeSegmented(selection: $state.scanMode, options: ScanMode.allCases) { $0.title }
+            ScannerMenu(showsManualAddress: $showsManualAddress)
+            PrinterStatusButton()
+            ThemeSegmented(selection: Bindable(state).scanMode, options: ScanMode.allCases) { $0.title }
                 .frame(width: 130)
-                .disabled(state.isScanning)
+                .disabled(state.scanner.isScanning)
                 .help("Tekli: kartları tek tek tarar. Çoklu: camdaki tüm kartları birlikte tarar.")
             Spacer(minLength: 12)
             mainAction
@@ -30,7 +30,7 @@ struct TopBar: View {
                 Button("Yazdır", systemImage: "printer") { Task { await state.printPage() } }
                     .keyboardShortcut("p")
                     .disabled(!state.canSave)
-                    .help(loc("Gerçek boyutta, \(AppState.fullScale) ölçekle yazdır (⌘P)"))
+                    .help(loc("Gerçek boyutta, \(OutputSettings.fullScale) ölçekle yazdır (⌘P)"))
             }
             .buttonStyle(.themeIcon)
             Button("Önizleme", systemImage: "sidebar.right") {
@@ -48,22 +48,22 @@ struct TopBar: View {
     private var mainAction: some View {
         if state.scanMode == .multi {
             Button {
-                Task { await state.runBatchStep() }
+                Task { await state.batch.runStep() }
             } label: {
-                Label(state.batchStepTitle, systemImage: state.isScanning ? "hourglass" : "square.stack.3d.down.right")
+                Label(state.batch.stepTitle, systemImage: state.scanner.isScanning ? "hourglass" : "square.stack.3d.down.right")
                     .lineLimit(1)
             }
-            .disabled(!state.canRunBatchStep)
+            .disabled(!state.batch.canRunStep)
             .help("⌘T – çoklu taramanın sıradaki adımı")
         } else {
             Button {
                 Task { await state.scanNext() }
             } label: {
-                Label(state.nextStepTitle, systemImage: state.isScanning ? "hourglass" : "scanner")
+                Label(state.deck.nextStepTitle, systemImage: state.scanner.isScanning ? "hourglass" : "scanner")
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
-            .disabled(!state.canStartScan)
+            .disabled(!state.scanner.canStart)
             .help("⌘T – sıradaki eksik yüzü tarar")
         }
     }
@@ -72,24 +72,24 @@ struct TopBar: View {
 /// One compact menu for scanner, resolution and colour, labelled with the current choice
 /// (this line replaces the window subtitle, which the hidden title bar no longer shows).
 struct ScannerMenu: View {
-    @Bindable var state: AppState
+    @Environment(AppState.self) private var state
     @Binding var showsManualAddress: Bool
 
     var body: some View {
         Menu {
-            Picker("Tarayıcı", selection: $state.selectedScannerID) {
-                ForEach(state.discovery.scanners) { Text($0.name).tag(Optional($0.id)) }
-                Text("IP adresi ile…").tag(Optional(AppState.manualScannerID))
+            Picker("Tarayıcı", selection: Bindable(state.connection).selectedScannerID) {
+                ForEach(state.connection.discovery.scanners) { Text($0.name).tag(Optional($0.id)) }
+                Text("IP adresi ile…").tag(Optional(ScannerConnection.manualScannerID))
             }
             .pickerStyle(.inline)
-            if state.selectedScannerID == AppState.manualScannerID {
+            if state.connection.selectedScannerID == ScannerConnection.manualScannerID {
                 Button("IP adresini değiştir…") { showsManualAddress = true }
             }
             Divider()
-            Picker("Çözünürlük", selection: $state.dpi) {
-                ForEach(state.resolutions, id: \.self) { Text(verbatim: "\($0) dpi").tag($0) }
+            Picker("Çözünürlük", selection: Bindable(state.settings).dpi) {
+                ForEach(state.connection.resolutions, id: \.self) { Text(verbatim: "\($0) dpi").tag($0) }
             }
-            Picker("Renk", selection: $state.color) {
+            Picker("Renk", selection: Bindable(state.settings).color) {
                 ForEach(ScanColor.allCases) { Text($0.title).tag($0) }
             }
         } label: {
@@ -105,7 +105,7 @@ struct ScannerMenu: View {
         .font(.system(size: 12, weight: .medium))
         .foregroundStyle(Theme.textPrimary)
         .themeOutlineCapsule()
-        .disabled(state.isScanning)
+        .disabled(state.scanner.isScanning)
         .help("Tarayıcı, çözünürlük ve renk")
     }
 }
@@ -113,16 +113,7 @@ struct ScannerMenu: View {
 /// "HP OfficeJet · 300 dpi · Renkli" – the scanner choice in one line.
 enum ScannerSummary {
     @MainActor
-    static func scannerName(for state: AppState) -> String {
-        if state.selectedScannerID == AppState.manualScannerID {
-            return state.manualAddress.isEmpty ? loc("IP adresi girilmedi") : state.manualAddress
-        }
-        let found = state.discovery.scanners.first { $0.id == state.selectedScannerID }?.name
-        return found.map { $0.components(separatedBy: " [").first ?? $0 } ?? loc("Tarayıcı aranıyor…")
-    }
-
-    @MainActor
     static func text(for state: AppState) -> String {
-        "\(scannerName(for: state)) · \(state.dpi) dpi · \(state.color.title)"
+        "\(state.connection.scannerName) · \(state.settings.dpi) dpi · \(state.settings.color.title)"
     }
 }
