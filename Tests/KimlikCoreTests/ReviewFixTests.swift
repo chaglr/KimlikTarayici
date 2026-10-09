@@ -130,6 +130,8 @@ struct ReviewFixTests {
         let preview = ESCLClient.jobXML(dpi: 75, color: .color, capabilities: caps, isPreview: true)
         #expect(preview.contains("<scan:Intent>Preview</scan:Intent>"))
         #expect(!ESCLClient.jobXML(dpi: 300, color: .color, capabilities: caps).contains("Intent"))
+        #expect(ESCLClient.jobXML(dpi: 300, color: .color, capabilities: caps, intent: .photo).contains("<scan:Intent>Photo</scan:Intent>"))
+        #expect(!ESCLClient.jobXML(dpi: 300, color: .color, capabilities: .fallback, intent: .photo).contains("Intent"))
         #expect(!ESCLClient.jobXML(dpi: 75, color: .color, capabilities: .fallback, isPreview: true).contains("Intent"))
     }
 

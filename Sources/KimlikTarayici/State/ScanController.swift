@@ -186,7 +186,7 @@ final class ScanController {
         enter(.scanning)
         let data = try await client.scanPlaten(
             dpi: dpi, color: try Self.color(settings.color, supportedBy: caps), capabilities: caps, region: region,
-            onBusy: busyReporter
+            intent: settings.scanIntent, onBusy: busyReporter
         )
         enter(.processing)
         let image = try await processor.load(data, dpi: Double(dpi))

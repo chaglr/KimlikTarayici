@@ -241,7 +241,7 @@ final class BatchController {
         scanner.enter(.scanning)
         let data = try await client.scanPlaten(
             dpi: dpi, color: try ScanController.color(settings.color, supportedBy: caps), capabilities: caps,
-            region: region, onBusy: scanner.busyReporter
+            region: region, intent: settings.scanIntent, onBusy: scanner.busyReporter
         )
         scanner.enter(.processing)
         // A back has the size of the front at the same position.

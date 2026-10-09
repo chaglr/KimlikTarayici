@@ -63,6 +63,8 @@ extension ButtonStyle where Self == HoverTileButtonStyle {
 struct WarningBanner: View {
     let text: String
     var onDismiss: (() -> Void)?
+    /// Click target of the dismiss button in points (HIG: at least 28 on macOS).
+    private static let dismissTarget: CGFloat = 28
 
     init(text: String, onDismiss: (() -> Void)? = nil) {
         self.text = text
@@ -77,10 +79,11 @@ struct WarningBanner: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let onDismiss {
                 Button(action: onDismiss) {
-                    Label("Dismiss warning", systemImage: "xmark")
+                    Label("Dismiss warning", systemImage: "xmark.circle.fill")
                         .labelStyle(.iconOnly)
-                        .font(.caption.weight(.semibold))
+                        .font(.title3)
                         .foregroundStyle(Theme.warning)
+                        .frame(minWidth: Self.dismissTarget, minHeight: Self.dismissTarget)
                         .contentShape(.rect)
                 }
                 .buttonStyle(.plain)

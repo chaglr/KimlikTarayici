@@ -125,12 +125,15 @@ public struct ESCLClient: Sendable {
     /// waited so far each time the scanner reports busy (409/503) and the request is about to be retried.
     public func scanPlaten(
         dpi: Int, color: ScanColor, capabilities: ScannerCapabilities, region: CGRect? = nil,
-        isPreview: Bool = false, onBusy: (@Sendable (Int) -> Void)? = nil
+        isPreview: Bool = false, intent: ScanIntent = .automatic, onBusy: (@Sendable (Int) -> Void)? = nil
     ) async throws -> Data {
         var request = URLRequest(url: baseURL.appending(path: "ScanJobs"))
         request.httpMethod = "POST"
         request.setValue("text/xml", forHTTPHeaderField: "Content-Type")
-        request.httpBody = Data(Self.jobXML(dpi: dpi, color: color, capabilities: capabilities, region: region, isPreview: isPreview).utf8)
+        let settings = Self.jobXML(
+            dpi: dpi, color: color, capabilities: capabilities, region: region, isPreview: isPreview, intent: intent
+        )
+        request.httpBody = Data(settings.utf8)
 
         let jobURL = try await createJob(request, onBusy: onBusy)
         do {
@@ -323,14 +326,16 @@ public struct ESCLClient: Sendable {
 extension ESCLClient {
     static let previewIntent = "Preview"
 
-    /// `isPreview` asks for the scanner's quick preview mode (`scan:Intent` Preview) when it offers one.
+    /// `isPreview` asks for the scanner's quick preview mode (`scan:Intent` Preview), otherwise `intent` is
+    /// sent; either only when the scanner offers it.
     static func jobXML(
-        dpi: Int, color: ScanColor, capabilities: ScannerCapabilities, region: CGRect? = nil, isPreview: Bool = false
+        dpi: Int, color: ScanColor, capabilities: ScannerCapabilities, region: CGRect? = nil, isPreview: Bool = false,
+        intent: ScanIntent = .automatic
     ) -> String {
         // A4 portrait by default, always clipped to the glass.
         let area = scanArea(region: region, capabilities: capabilities).integral
-        let intent = isPreview && capabilities.intents.contains(previewIntent)
-            ? "\n  <scan:Intent>\(previewIntent)</scan:Intent>" : ""
+        let requested = isPreview ? previewIntent : intent.esclValue
+        let intent = requested.flatMap { capabilities.intents.contains($0) ? "\n  <scan:Intent>\($0)</scan:Intent>" : nil } ?? ""
         let (x, y, width, height) = (Int(area.minX), Int(area.minY), Int(area.width), Int(area.height))
         return """
         <?xml version="1.0" encoding="UTF-8"?>

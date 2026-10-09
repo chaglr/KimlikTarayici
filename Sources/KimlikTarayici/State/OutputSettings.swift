@@ -4,7 +4,7 @@ import KimlikCore
 /// Every UserDefaults key the app uses.
 enum DefaultsKey: String {
     case scanner, manualAddress, lastScannerURL
-    case dpi, color, arrangement, sizeMode, fileSizeLimit, overflow
+    case dpi, color, scanIntent, arrangement, sizeMode, fileSizeLimit, overflow
     case lastExportFolder
 }
 
@@ -21,6 +21,7 @@ extension UserDefaults {
 final class OutputSettings {
     var dpi: Int { didSet { defaults.set(dpi, for: .dpi) } }
     var color: ScanColor { didSet { defaults.set(color.rawValue, for: .color) } }
+    var scanIntent: ScanIntent { didSet { defaults.set(scanIntent.rawValue, for: .scanIntent) } }
     var arrangement: Arrangement { didSet { defaults.set(arrangement.rawValue, for: .arrangement) } }
     var sizeMode: SizeMode { didSet { defaults.set(sizeMode.rawValue, for: .sizeMode) } }
     var fileSizeLimit: FileSizeLimit { didSet { defaults.set(fileSizeLimit.rawValue, for: .fileSizeLimit) } }
@@ -62,6 +63,7 @@ final class OutputSettings {
         self.defaults = defaults
         dpi = defaults.object(for: .dpi) as? Int ?? Self.defaultDPI
         color = ScanColor(rawValue: defaults.string(for: .color) ?? "") ?? .color
+        scanIntent = ScanIntent(rawValue: defaults.string(for: .scanIntent) ?? "") ?? .automatic
         arrangement = Arrangement(rawValue: defaults.string(for: .arrangement) ?? "") ?? .automatic
         sizeMode = SizeMode(rawValue: defaults.string(for: .sizeMode) ?? "") ?? .actual
         fileSizeLimit = FileSizeLimit(rawValue: defaults.object(for: .fileSizeLimit) as? Int ?? -1) ?? .twoMB

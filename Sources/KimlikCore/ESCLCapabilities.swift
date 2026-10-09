@@ -8,6 +8,26 @@ public enum ScanColor: String, CaseIterable, Identifiable, Sendable {
     public var title: String { self == .color ? loc("Full Color") : loc("Gray") }
 }
 
+/// How the scanner tunes the scan (`scan:Intent`). Automatic leaves it to the scanner.
+public enum ScanIntent: String, CaseIterable, Identifiable, Sendable {
+    case automatic
+    case photo = "Photo"
+    case document = "TextAndGraphic"
+
+    public var id: Self { self }
+
+    public var title: String {
+        switch self {
+        case .automatic: loc("Automatic")
+        case .photo: loc("Photo")
+        case .document: loc("Text and graphics")
+        }
+    }
+
+    /// The eSCL value, nil for automatic.
+    public var esclValue: String? { self == .automatic ? nil : rawValue }
+}
+
 public struct ScannerCapabilities: Sendable, Equatable {
     public var uuid: String?
     public var makeAndModel: String?
