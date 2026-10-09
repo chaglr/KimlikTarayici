@@ -11,6 +11,8 @@ public enum ScanColor: String, CaseIterable, Identifiable, Sendable {
 }
 
 public struct ScannerCapabilities: Sendable, Equatable {
+    public var uuid: String?
+    public var makeAndModel: String?
     public var version: String
     public var platenResolutions: [Int]
     /// Glass size in 1/300 inch.
@@ -41,8 +43,11 @@ public struct ScannerCapabilities: Sendable, Equatable {
 
     public init(
         version: String, platenResolutions: [Int], maxWidth: Int, maxHeight: Int,
-        colorModes: [ScanColor] = ScanColor.allCases, documentFormats: [String] = ["image/jpeg"]
+        colorModes: [ScanColor] = ScanColor.allCases, documentFormats: [String] = ["image/jpeg"],
+        uuid: String? = nil, makeAndModel: String? = nil
     ) {
+        self.uuid = uuid
+        self.makeAndModel = makeAndModel
         self.version = version
         self.platenResolutions = platenResolutions
         self.maxWidth = maxWidth
@@ -65,7 +70,8 @@ public struct ScannerCapabilities: Sendable, Equatable {
             maxWidth: platen?.firstDescendant("MaxWidth").flatMap { Self.glassUnits($0.value) } ?? Self.fallback.maxWidth,
             maxHeight: platen?.firstDescendant("MaxHeight").flatMap { Self.glassUnits($0.value) } ?? Self.fallback.maxHeight,
             colorModes: modes.isEmpty ? ScanColor.allCases : Array(Set(modes)).sorted { $0.rawValue < $1.rawValue },
-            documentFormats: formats.isEmpty ? ["image/jpeg"] : formats
+            documentFormats: formats.isEmpty ? ["image/jpeg"] : formats,
+            uuid: root.firstDescendant("UUID")?.value, makeAndModel: root.firstDescendant("MakeAndModel")?.value
         )
     }
 
