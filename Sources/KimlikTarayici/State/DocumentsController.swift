@@ -100,14 +100,16 @@ final class DocumentsController {
     }
 
     func rotate(_ id: DocumentPage.ID) async {
-        guard canEdit, let index = pages.firstIndex(where: { $0.id == id }) else { return }
+        guard canEdit, let source = pages.first(where: { $0.id == id })?.image else { return }
         isEditing = true
         defer { isEditing = false }
         do {
-            if let image = try await scanner.processor.rotateDocument(pages[index].image) {
-                pages[index].image = image
-                pages[index].thumbnail = try await scanner.processor.documentThumbnail(image)
-            }
+            // Undo can insert pages while we await, so indices shift. Re-resolve the page by id after each await.
+            guard let rotated = try await scanner.processor.rotateDocument(source) else { return }
+            let thumbnail = try await scanner.processor.documentThumbnail(rotated)
+            guard let index = pages.firstIndex(where: { $0.id == id }) else { return }
+            pages[index].image = rotated
+            pages[index].thumbnail = thumbnail
         } catch { board.present(error) }
     }
 
