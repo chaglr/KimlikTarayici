@@ -44,6 +44,12 @@ final class ScannerConnection {
 
     var isManual: Bool { selectedScannerID == Self.manualScannerID }
 
+    /// The remembered scanner while it is not announced (asleep or off), so the device picker still shows the selection.
+    var offlineScannerID: String? {
+        guard let id = selectedScannerID, !isManual, discovery.scanner(matching: id) == nil else { return nil }
+        return id
+    }
+
     /// Changes when another scanner or address is chosen or the network list changes; capabilities are
     /// fetched again then.
     var refreshKey: String {

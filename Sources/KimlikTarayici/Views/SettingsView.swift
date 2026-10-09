@@ -60,6 +60,9 @@ private struct ScannerSettingsTab: View {
         Form {
             Picker("Device", selection: $connection.selectedScannerID) {
                 ForEach(connection.discovery.scanners) { Text($0.name).tag(Optional($0.id)) }
+                if let offline = connection.offlineScannerID {
+                    Text("Saved Scanner (Offline)").tag(Optional(offline))
+                }
                 Text("By IP Address…").tag(Optional(ScannerConnection.manualScannerID))
             }
             if connection.isManual {

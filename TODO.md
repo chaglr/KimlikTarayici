@@ -19,9 +19,10 @@ State: test hang fixed (see 1). Earlier: commits 9b8eb53, dfc5693, fb58a87, 795f
 - The crash fix (ImageProcessor without a custom executor): watch for new reports in `~/Library/Logs/DiagnosticReports/KimlikTarayici-*`.
 
 ## 3. Open minor items
-- Device picker: when the remembered scanner is asleep, the selection is not in the list. Show an "(offline)" item.
-- A manual crop keeps the auto-measured cardSize. Clear or recompute it after a crop.
-- Decide the stall timeout: 300 s now, 90 s is the alternative.
+- Done: the device picker shows "Saved Scanner (Offline)" while the remembered scanner is not announced.
+- Done: a manual crop sets cardSize to the crop's size, because the crop marks the card.
+- Check in the app: the offline item in Settings > Scanner while the printer sleeps.
+- Decision for the user: the stall timeout is 300 s now; 90 s is the alternative.
 
 ## 4. Proposal: Apple Intelligence (user asked, not approved yet)
 - Use the Foundation Models framework (on-device LLM, macOS 26) together with Vision OCR. Everything stays on device, which fits ID privacy.

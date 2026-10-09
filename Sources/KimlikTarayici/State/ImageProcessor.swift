@@ -77,9 +77,14 @@ final class ImageProcessor: Sendable {
         }
     }
 
+    /// A manual crop marks where the card is, so its size replaces the automatic measurement.
     func cropped(_ side: SideImage, to pixelRect: CGRect) async -> SideImage? {
         await perform {
-            side.current.cropped(to: pixelRect).map { Self.makeSide(original: side.original, current: $0, cardSize: side.cardSize) }
+            side.current.cropped(to: pixelRect).map { crop in
+                let size = crop.sizeInMillimeters
+                let cardSize = CGSize(width: max(size.width, size.height), height: min(size.width, size.height))
+                return Self.makeSide(original: side.original, current: crop, cardSize: cardSize)
+            }
         }
     }
 
