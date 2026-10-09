@@ -1,0 +1,64 @@
+import Foundation
+
+/// Pure helpers for AirScan (eSCL) Bonjour services: TXT records, the eSCL root URL and matching a
+/// remembered scanner against the ones currently announced. No networking.
+public enum ScannerService {
+    /// Parses a DNS TXT record (length-prefixed `key=value` strings). Keys are lowercased; a key without
+    /// `=` gets an empty value; the first occurrence of a key wins.
+    public static func parseTXT(_ data: Data) -> [String: String] {
+        var result: [String: String] = [:]
+        var index = data.startIndex
+        while index < data.endIndex {
+            let length = Int(data[index])
+            let start = data.index(after: index)
+            let end = data.index(start, offsetBy: length, limitedBy: data.endIndex) ?? data.endIndex
+            if let entry = String(bytes: data[start..<end], encoding: .utf8), !entry.isEmpty {
+                let parts = entry.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
+                let key = parts[0].lowercased()
+                if !key.isEmpty, result[key] == nil { result[key] = parts.count > 1 ? String(parts[1]) : "" }
+            }
+            index = end
+        }
+        return result
+    }
+
+    /// The eSCL resource path from the TXT record (`rs`), without slashes; `eSCL` when missing.
+    public static func resourcePath(txt: [String: String]) -> String {
+        let value = txt.first { $0.key.lowercased() == "rs" }?.value ?? ""
+        let trimmed = value.trimmingCharacters(in: CharacterSet(charactersIn: "/ "))
+        return trimmed.isEmpty ? "eSCL" : trimmed
+    }
+
+    /// A stable id for the scanner: the TXT `UUID` (lowercased) when announced, otherwise the service name.
+    /// Instance names can change (HP appends a suffix such as "[7F5AB4]"), the UUID does not.
+    public static func identifier(txt: [String: String], name: String) -> String {
+        let uuid = txt.first { $0.key.lowercased() == "uuid" }?.value.trimmingCharacters(in: .whitespaces) ?? ""
+        return uuid.isEmpty ? name : uuid.lowercased()
+    }
+
+    /// `http://host:port/rs`. `host` may be a DNS-SD host target with a trailing dot ("HP….local."), an
+    /// IPv4 address or an IPv6 address (bracketed here; a zone such as `%en0` is dropped).
+    public static func baseURL(host: String, port: UInt16, resourcePath: String) -> URL? {
+        var host = host.hasSuffix(".") ? String(host.dropLast()) : host
+        guard !host.isEmpty, port > 0 else { return nil }
+        if host.contains(":") {
+            host = "[" + (host.split(separator: "%").first.map(String.init) ?? host) + "]"
+        }
+        let path = resourcePath.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        return URL(string: "http://\(host):\(port)/\(path)")
+    }
+
+    /// The name without a bracketed suffix: "HP OfficeJet Pro 8020 [7F5AB4]" → "HP OfficeJet Pro 8020".
+    public static func baseName(_ name: String) -> String {
+        (name.components(separatedBy: " [").first ?? name).trimmingCharacters(in: .whitespaces)
+    }
+
+    /// The candidate that a remembered selection (an id, or an older name-based id) refers to: same id,
+    /// then same name, then same name without the bracketed suffix.
+    public static func match(stored: String, in candidates: [(id: String, name: String)]) -> String? {
+        if let exact = candidates.first(where: { $0.id == stored || $0.id == stored.lowercased() }) { return exact.id }
+        if let named = candidates.first(where: { $0.name == stored }) { return named.id }
+        let base = baseName(stored)
+        return candidates.first { baseName($0.name) == base }?.id
+    }
+}

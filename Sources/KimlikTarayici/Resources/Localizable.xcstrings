@@ -10705,6 +10705,54 @@
         }
       }
     },
+    "Yerel ağ izni yok: Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ'dan Kimlik Tarayıcı'ya izin verin." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Zugriff auf das lokale Netzwerk: Erlauben Sie ihn für Kimlik Tarayıcı unter Systemeinstellungen › Datenschutz & Sicherheit › Lokales Netzwerk."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Local Network access: allow Kimlik Tarayıcı in System Settings › Privacy & Security › Local Network."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas d'accès au réseau local : autorisez Kimlik Tarayıcı dans Réglages Système › Confidentialité et sécurité › Réseau local."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin acceso a la red local: permite Kimlik Tarayıcı en Ajustes del Sistema › Privacidad y seguridad › Red local."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun accesso alla rete locale: consenti Kimlik Tarayıcı in Impostazioni di Sistema › Privacy e sicurezza › Rete locale."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen toegang tot lokaal netwerk: sta Kimlik Tarayıcı toe in Systeeminstellingen › Privacy en beveiliging › Lokaal netwerk."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak dostępu do sieci lokalnej: zezwól aplikacji Kimlik Tarayıcı w Ustawieniach systemowych › Prywatność i ochrona › Sieć lokalna."
+          }
+        }
+      }
+    },
     "Yerleşim" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,

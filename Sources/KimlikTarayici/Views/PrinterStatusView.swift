@@ -65,7 +65,7 @@ private struct PrinterDetails: View {
     @Environment(\.openSettings) private var openSettings
 
     private var name: String {
-        connection.discovery.scanners.first { $0.id == connection.selectedScannerID }?.name
+        connection.discovery.scanner(matching: connection.selectedScannerID)?.name
             ?? (connection.isManual ? loc("Elle girilen adres") : loc("Tarayıcı"))
     }
 
@@ -78,6 +78,9 @@ private struct PrinterDetails: View {
             }
             Text(connection.printer.health.detail).font(.callout).foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
+            if let problem = connection.discovery.problem {
+                WarningBanner(text: problem)
+            }
             Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 5) {
                 GridRow {
                     Text("Cihaz").foregroundStyle(Theme.textSecondary)

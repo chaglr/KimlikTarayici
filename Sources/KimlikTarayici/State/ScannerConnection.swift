@@ -51,8 +51,8 @@ final class ScannerConnection {
     /// Short device name ("HP OfficeJet"), the typed address, or what is missing.
     var scannerName: String {
         if isManual { return manualAddress.isEmpty ? loc("IP adresi girilmedi") : manualAddress }
-        let found = discovery.scanners.first { $0.id == selectedScannerID }?.name
-        return found.map { $0.components(separatedBy: " [").first ?? $0 } ?? loc("Tarayıcı aranıyor…")
+        return discovery.scanner(matching: selectedScannerID).map { ScannerService.baseName($0.name) }
+            ?? loc("Tarayıcı aranıyor…")
     }
 
     func commitManualAddress(_ text: String) {
@@ -68,13 +68,12 @@ final class ScannerConnection {
         startMonitoring()
     }
 
-    /// Picks the first discovered scanner when nothing usable is selected yet.
+    /// Keeps the remembered scanner (matched by UUID, or by name for selections saved before) or picks the
+    /// first discovered one when nothing usable is selected yet.
     func adoptDiscoveredScanner() {
-        let ids = discovery.scanners.map(\.id)
-        guard let first = ids.first else { return }
-        if selectedScannerID == nil || (!isManual && !ids.contains(selectedScannerID ?? "")) {
-            selectedScannerID = first
-        }
+        guard !isManual, let first = discovery.scanners.first else { return }
+        let match = discovery.scanner(matching: selectedScannerID)
+        if selectedScannerID != (match ?? first).id { selectedScannerID = (match ?? first).id }
     }
 
     func refreshCapabilities() async {
@@ -111,11 +110,10 @@ final class ScannerConnection {
             url = manual
         } else {
             let lastKnown = defaults.url(for: .lastScannerURL)
-            guard let scanner = discovery.scanners.first(where: { $0.id == selectedScannerID }) ?? discovery.scanners.first
-            else {
+            guard let scanner = discovery.scanner(matching: selectedScannerID) ?? discovery.scanners.first else {
                 // Not announced on the network (yet): try where it answered last time.
                 if let lastKnown { return lastKnown }
-                throw ESCLError.unreachable(loc("Ağda AirScan tarayıcı bulunamadı; IP adresini elle girin"))
+                throw ESCLError.unreachable(discovery.problem ?? loc("Ağda AirScan tarayıcı bulunamadı; IP adresini elle girin"))
             }
             do {
                 url = try await discovery.resolve(scanner)
@@ -147,7 +145,7 @@ final class ScannerConnection {
     /// A selected scanner whose address cannot be found counts as offline, not as "still searching".
     private func lookupForMonitor() async -> PrinterMonitor.Lookup {
         if let url = try? await baseURL() { return .found(url) }
-        let selected = isManual || discovery.scanners.contains { $0.id == selectedScannerID }
+        let selected = isManual || discovery.scanner(matching: selectedScannerID) != nil
         return selected ? .offline : .noScanner
     }
 
