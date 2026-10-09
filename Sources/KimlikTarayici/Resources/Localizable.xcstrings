@@ -487,55 +487,55 @@
         }
       }
     },
-    "Searchable PDF (OCR)" : {
+    "Searchable PDF for documents (OCR)" : {
       "generatesSymbol" : false,
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Searchable PDF (OCR)"
+            "value" : "Searchable PDF for documents (OCR)"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Durchsuchbares PDF (OCR)"
+            "value" : "Durchsuchbares PDF für Dokumente (OCR)"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aranabilir PDF (OCR)"
+            "value" : "Belgeler için aranabilir PDF (OCR)"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PDF interrogeable (OCR)"
+            "value" : "PDF interrogeable pour les documents (OCR)"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PDF con búsqueda (OCR)"
+            "value" : "PDF con búsqueda para documentos (OCR)"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PDF ricercabile (OCR)"
+            "value" : "PDF ricercabile per i documenti (OCR)"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doorzoekbare PDF (OCR)"
+            "value" : "Doorzoekbare PDF voor documenten (OCR)"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przeszukiwalny PDF (OCR)"
+            "value" : "Przeszukiwalny PDF dla dokumentów (OCR)"
           }
         }
       }

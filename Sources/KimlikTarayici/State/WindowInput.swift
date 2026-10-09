@@ -111,7 +111,7 @@ extension AppState {
                     let plan = export.plan(for: [card])
                     let pages = zip(plan.pages, plan.split([card.pageImages])).map(OutputPage.init)
                     let url = folder.appending(path: "Card_\(index + 1).pdf")
-                    try await scanner.processor.writePDF(pages, to: url, limit: settings.fileSizeLimit, searchable: settings.searchablePDF)
+                    try await scanner.processor.writePDF(pages, to: url, limit: settings.fileSizeLimit, searchable: false)
                     urls.append(url)
                 }
             } else {
@@ -124,7 +124,9 @@ extension AppState {
                     pages = zip(plan.pages, plan.split(cards.map(\.pageImages))).map(OutputPage.init)
                 }
                 let url = folder.appending(path: "Scan.pdf")
-                try await scanner.processor.writePDF(pages, to: url, limit: settings.fileSizeLimit, searchable: settings.searchablePDF)
+                // Only documents get the OCR text layer; ID card PDFs stay image-only.
+                let searchable = scanMode == .documents && settings.searchablePDF
+                try await scanner.processor.writePDF(pages, to: url, limit: settings.fileSizeLimit, searchable: searchable)
                 urls = [url]
             }
             shareURLs = urls

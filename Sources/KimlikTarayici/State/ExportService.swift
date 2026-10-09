@@ -82,7 +82,7 @@ final class ExportService {
         let pages = outputPages
         guard let first = pages.first else { return }
         do {
-            let data = try await processor.pdfData(pages, limit: settings.fileSizeLimit, searchable: settings.searchablePDF)
+            let data = try await processor.pdfData(pages, limit: settings.fileSizeLimit, searchable: false)
             let summary = ["A4", pages.count > 1 ? loc("Pages: \(pages.count)") : nil, first.layout.arrangement.title]
             exportRequest = PDFExport(data: data, fileName: deck.fileBaseName, summary: summary.compactMap(\.self).joined(separator: " · "))
         } catch {
@@ -113,7 +113,7 @@ final class ExportService {
         guard !pages.isEmpty else { return }
         do {
             // Full quality for paper.
-            let data = try await processor.pdfData(pages, searchable: settings.searchablePDF)
+            let data = try await processor.pdfData(pages, searchable: false)
             board.status = loc("Opening the print panel…")
             printRequest = PrintJob(data: data, title: deck.fileBaseName)
         } catch {
@@ -158,7 +158,7 @@ final class ExportService {
             // Write next to the target under a hidden name, then move into place: no half-written PDFs.
             let partial = folder.appending(path: ".\(UUID().uuidString).pdf.part")
             do {
-                try await processor.writePDF([job.page], to: partial, limit: settings.fileSizeLimit, searchable: settings.searchablePDF)
+                try await processor.writePDF([job.page], to: partial, limit: settings.fileSizeLimit, searchable: false)
                 try FileManager.default.moveItem(at: partial, to: job.url)
                 written.append(job.url)
             } catch {
