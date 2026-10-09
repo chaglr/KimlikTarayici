@@ -60,6 +60,7 @@ private struct TemplateTileLabel: View {
                 .font(.title3)
                 .foregroundStyle(highlighted ? Theme.accent : Theme.textSecondary)
                 .frame(width: 26)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(template.name).font(.body.weight(.medium)).lineLimit(1)
                 Text(template.hasBack ? loc("Front + back") : loc("Front only"))
@@ -98,6 +99,9 @@ struct TemplateManagerContent: View {
                         }
                         .padding(.horizontal, 12)
                         .padding(.vertical, 4)
+                        // Names the row, so VoiceOver tells the identical "Delete Template" buttons apart.
+                        .accessibilityElement(children: .contain)
+                        .accessibilityLabel(Text(verbatim: template.name))
                     }
                 }
                 .themeSurface(cornerRadius: 14)

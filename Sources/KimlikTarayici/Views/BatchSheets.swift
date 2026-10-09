@@ -110,6 +110,7 @@ private struct ChoiceTileLabel: View {
             Image(systemName: systemImage)
                 .font(.largeTitle)
                 .foregroundStyle(highlighted ? Theme.accent : Theme.textSecondary)
+                .accessibilityHidden(true)
             Text(title).font(.title3.weight(.semibold))
             Text(detail).font(.callout).foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)

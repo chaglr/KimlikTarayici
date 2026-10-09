@@ -239,15 +239,17 @@ struct ZoomableCanvas<Content: View>: View {
 
     private func controls(state: ZoomState, size: CGSize) -> some View {
         HStack(spacing: 2) {
-            controlButton("minus", help: loc("Zoom Out (⌘−)")) { step(1 / 1.5, size: size) }
+            controlButton("minus", label: loc("Zoom Out"), help: loc("Zoom Out (⌘−)")) { step(1 / 1.5, size: size) }
                 .disabled(state.scale <= ZoomState.minScale)
             Text(Double(state.scale).formatted(.percent.precision(.fractionLength(0))))
-                .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                .font(.caption.weight(.semibold).monospacedDigit())
                 .foregroundStyle(Theme.accent)
                 .frame(minWidth: 46)
-            controlButton("plus", help: loc("Zoom In (⌘+)")) { step(1.5, size: size) }
+            controlButton("plus", label: loc("Zoom In"), help: loc("Zoom In (⌘+)")) { step(1.5, size: size) }
                 .disabled(state.scale >= ZoomState.maxScale)
-            controlButton("arrow.up.left.and.down.right.magnifyingglass", help: loc("Zoom to Fit (⌘0)")) {
+            controlButton(
+                "arrow.up.left.and.down.right.magnifyingglass", label: loc("Zoom to Fit"), help: loc("Zoom to Fit (⌘0)")
+            ) {
                 withAnimation(.easeOut(duration: 0.18)) { zoom = ZoomState() }
             }
             .disabled(!state.isZoomed)
@@ -256,16 +258,17 @@ struct ZoomableCanvas<Content: View>: View {
         .themeGlass(in: .capsule)
     }
 
-    private func controlButton(_ symbol: String, help: String, action: @escaping () -> Void) -> some View {
+    private func controlButton(_ symbol: String, label: String, help: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.caption.weight(.semibold))
                 .frame(width: 26, height: 24)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .foregroundStyle(Theme.textPrimary)
         .help(help)
+        .accessibilityLabel(label)
     }
 }
 
