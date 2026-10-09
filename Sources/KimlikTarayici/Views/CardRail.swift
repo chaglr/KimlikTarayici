@@ -87,12 +87,13 @@ struct CardRail: View {
                     .font(.caption)
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
-                    .accessibilityLabel(Text(verbatim: spokenProgress(of: card)))
+                    .accessibilityHidden(true)
             }
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
-        .accessibilityValue(Text(verbatim: IntelligenceActivity.shared.isRecognizing(card.id) ? loc("Running") : ""))
+        .accessibilityLabel(Text(verbatim: card.name))
+        .accessibilityValue(Text(verbatim: accessibilityProgress(of: card)))
         .help(Text(verbatim: "\(card.name) – \(progress(of: card))"))
         .contextMenu {
             if isEditable {
@@ -115,6 +116,16 @@ struct CardRail: View {
         guard card.hasBack else { return loc("Front \(front)") }
         let back = card.images[.back] == nil ? "–" : "✓"
         return loc("Front \(front) · Back \(back)")
+    }
+
+    /// Scan progress and recognition details for the combined accessibility row.
+    private func accessibilityProgress(of card: CardEntry) -> String {
+        var parts = [spokenProgress(of: card)]
+        if state.intelligence.policy.recognizeDocuments, let info = card.cardInfo {
+            parts.append(info.docType.title)
+        }
+        if IntelligenceActivity.shared.isRecognizing(card.id) { parts.append(loc("Running")) }
+        return parts.joined(separator: ", ")
     }
 
     /// `progress(of:)` in words, because VoiceOver reads the check and dash marks literally.

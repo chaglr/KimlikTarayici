@@ -87,6 +87,8 @@ struct WarningBanner: View {
                         .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Dismiss warning")
+                .help("Dismiss warning")
             }
         }
         .padding(.horizontal, 14)
