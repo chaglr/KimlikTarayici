@@ -8,9 +8,14 @@ public struct ScanImage: @unchecked Sendable {
     public let cgImage: CGImage
     public let dpi: Double
 
+    /// Resolution assumed when none (or an invalid one) is given: Quartz's default of one pixel per point.
+    static let fallbackDPI = Units.pointsPerInch
+    /// Smallest crop, in pixels per side, worth keeping; anything thinner is a degenerate selection.
+    static let minimumCropPixels = 4.0
+
     public init(cgImage: CGImage, dpi: Double) {
         self.cgImage = cgImage
-        self.dpi = dpi.isFinite && dpi > 0 ? dpi : 72
+        self.dpi = dpi.isFinite && dpi > 0 ? dpi : Self.fallbackDPI
     }
 
     public var pixelSize: CGSize { CGSize(width: cgImage.width, height: cgImage.height) }
@@ -24,7 +29,8 @@ public struct ScanImage: @unchecked Sendable {
     public func cropped(to pixelRect: CGRect) -> ScanImage? {
         let bounds = CGRect(origin: .zero, size: pixelSize)
         let rect = pixelRect.integral.intersection(bounds)
-        guard rect.width >= 4, rect.height >= 4, let part = cgImage.cropping(to: rect) else { return nil }
+        guard rect.width >= Self.minimumCropPixels, rect.height >= Self.minimumCropPixels,
+              let part = cgImage.cropping(to: rect) else { return nil }
         return ScanImage(cgImage: part, dpi: dpi)
     }
 
@@ -133,7 +139,7 @@ public enum ImageLoader {
             $0 >= minimumTrustedDPI ? $0 : nil
         }
         let orientation = (properties?[kCGImagePropertyOrientation] as? NSNumber)?.intValue ?? 1
-        var result = ScanImage(cgImage: image, dpi: dpi ?? fileDPI ?? defaultDPI)
+        let result = ScanImage(cgImage: image, dpi: dpi ?? fileDPI ?? defaultDPI)
         return result.applyingEXIFOrientation(orientation)
     }
 
@@ -147,7 +153,7 @@ public enum ImageLoader {
         let turned = page.rotationAngle % 180 != 0
         let pageWidth = turned ? box.height : box.width, pageHeight = turned ? box.width : box.height
         guard pageWidth > 0, pageHeight > 0, dpi > 0 else { throw ImageLoadError.unreadable }
-        let wanted = dpi / 72
+        let wanted = dpi / Units.pointsPerInch
         let scale = min(wanted, maxPDFEdge / max(pageWidth, pageHeight), (Double(maxPDFPixelCount) / (pageWidth * pageHeight)).squareRoot())
         let width = max(1, Int((pageWidth * scale).rounded(.up))), height = max(1, Int((pageHeight * scale).rounded(.up)))
         guard let context = ScanImage.makeContext(width: width, height: height) else { throw ImageLoadError.unreadable }
@@ -159,7 +165,7 @@ public enum ImageLoader {
         context.clip(to: box)
         context.drawPDFPage(page)
         guard let image = context.makeImage() else { throw ImageLoadError.unreadable }
-        return ScanImage(cgImage: image, dpi: scale < wanted ? 72 * scale : dpi)
+        return ScanImage(cgImage: image, dpi: scale < wanted ? Units.pointsPerInch * scale : dpi)
     }
 }
 

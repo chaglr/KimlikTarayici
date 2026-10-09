@@ -92,6 +92,12 @@ public struct PageLayout: Sendable, Equatable {
     public static let idCardLongSide = CardGeometry.id1LongSide
     /// How far (mm) an image's long side may differ from ID-1 plus margin and still be treated as a margined card.
     static let idCardMarginTolerance = 1.5
+    /// Default page margin in millimetres.
+    public static let defaultMargin = 10.0
+    /// Default gap in millimetres between documents.
+    public static let defaultGap = 12.0
+    /// Default gap in millimetres between the sides of one document.
+    public static let defaultSideGap = 3.0
 
     /// The arrangement actually used; never `.automatic`.
     public let arrangement: Arrangement
@@ -104,7 +110,8 @@ public struct PageLayout: Sendable, Equatable {
     /// Single document convenience: its sides on one page.
     public init(
         sizes: [CGSize], arrangement: Arrangement, sizeMode: SizeMode,
-        page: CGSize = PageLayout.a4, margin: Double = 10, gap: Double = 12, sideGap: Double = 3
+        page: CGSize = PageLayout.a4, margin: Double = defaultMargin, gap: Double = defaultGap,
+        sideGap: Double = defaultSideGap
     ) {
         self.init(
             cards: [sizes], arrangement: arrangement, sizeMode: sizeMode,
@@ -124,7 +131,8 @@ public struct PageLayout: Sendable, Equatable {
     /// Oversized content is scaled down uniformly, never up.
     public init(
         cards: [[CGSize]], arrangement requested: Arrangement, sizeMode: SizeMode,
-        page: CGSize = PageLayout.a4, margin: Double = 10, gap: Double = 12, sideGap: Double = 3,
+        page: CGSize = PageLayout.a4, margin: Double = defaultMargin, gap: Double = defaultGap,
+        sideGap: Double = defaultSideGap,
         cardSizes: [[CGSize?]]? = nil
     ) {
         self.page = page

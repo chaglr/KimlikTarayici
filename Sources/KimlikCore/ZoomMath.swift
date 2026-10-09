@@ -19,7 +19,10 @@ public struct ZoomState: Sendable, Equatable {
         self.offset = offset
     }
 
-    public var isZoomed: Bool { scale > 1.001 }
+    /// Scales up to this still count as unzoomed, absorbing floating-point rounding around 1.
+    static let unzoomedTolerance: CGFloat = 1.001
+
+    public var isZoomed: Bool { scale > Self.unzoomedTolerance }
 
     /// The content rectangle at scale 1.
     public static func fitRect(content: CGSize, in view: CGSize) -> CGRect {

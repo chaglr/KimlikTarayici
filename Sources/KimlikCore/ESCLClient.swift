@@ -140,7 +140,7 @@ public struct ESCLClient: Sendable {
         } catch {
             // Free the scanner on an unstructured task (it does not inherit this task's cancellation) and
             // wait for it, so a finished scan call means the job is gone, e.g. when the app quits.
-            let client = ESCLClient(baseURL: baseURL, requestTimeout: 5, session: session, sleep: sleep)
+            let client = ESCLClient(baseURL: baseURL, requestTimeout: Self.cleanupTimeout, session: session, sleep: sleep)
             Log.scanner.debug("Scan failed, deleting job: \(error.localizedDescription, privacy: .public)")
             await Task { await client.cancelJob(jobURL) }.value
             throw error
@@ -162,7 +162,7 @@ public struct ESCLClient: Sendable {
                 lostPosts += 1
                 guard lostPosts <= Self.lostPostRetries, await scannerIsProvablyIdle() else { throw ESCLError.indeterminateJob(detail) }
                 Log.scanner.debug("Job request lost, scanner idle; retrying")
-                try await sleep(.milliseconds(300))
+                try await sleep(Self.retryPause)
                 continue
             }
             switch response.statusCode {
@@ -173,7 +173,7 @@ public struct ESCLClient: Sendable {
                 return url
             case 409, 503:
                 let hinted = response.value(forHTTPHeaderField: "Retry-After").flatMap { Double($0.trimmingCharacters(in: .whitespaces)) }
-                let delay = hinted.map { min(max($0, 1), 30) } ?? min(Double(attempt + 1), 5)
+                let delay = hinted.map { min(max($0, Self.minRetryHint), Self.maxRetryHint) } ?? min(Double(attempt + 1), Self.maxBusyWait)
                 guard waited + delay <= Self.busyBudget else { throw ESCLError.busy }
                 waited += delay
                 attempt += 1
@@ -212,15 +212,15 @@ public struct ESCLClient: Sendable {
     private func nextDocument(of jobURL: URL) async throws -> (Data, HTTPURLResponse) {
         let documentURL = jobURL.appending(path: "NextDocument")
         var waited = 0.0
-        for attempt in 0..<120 {
+        for attempt in 0..<Self.maxDocumentPolls {
             try Task.checkCancellation()
             let (data, response) = try await send(URLRequest(url: documentURL), limit: Self.maxImageBytes)
             let delay: Double
             switch response.statusCode {
             case 200 where !data.isEmpty: return (data, response)
-            case 200: delay = min(0.25 * Double(1 << min(attempt, 4)), 2)
-            case 503: delay = 1
-            case 404 where waited < Self.notReadyGrace: delay = 1
+            case 200: delay = min(Self.emptyPollDelay * Double(1 << min(attempt, Self.maxEmptyPollDoublings)), Self.maxEmptyPollWait)
+            case 503: delay = Self.documentRetryDelay
+            case 404 where waited < Self.notReadyGrace: delay = Self.documentRetryDelay
             case 404, 410: throw ESCLError.noDocument
             default: throw ESCLError.rejected(response.statusCode)
             }
@@ -318,7 +318,7 @@ public struct ESCLClient: Sendable {
                 guard transient, !retried else { throw ESCLError.unreachable(error.localizedDescription) }
                 retried = true
                 Log.scanner.debug("Retrying after \(error.localizedDescription, privacy: .public)")
-                try await sleep(.milliseconds(300))
+                try await sleep(Self.retryPause)
             }
         }
     }
@@ -350,4 +350,23 @@ public struct ESCLClient: Sendable {
 extension ESCLClient {
     /// How long a scan request may sit without any data before it counts as stalled.
     public static let stallTimeout: TimeInterval = 90
+
+    /// Request timeout for deleting a failed job; cleanup must not hold up the error for long.
+    static let cleanupTimeout: TimeInterval = 5
+    /// Pause before resending a request after a dropped connection.
+    static let retryPause = Duration.milliseconds(300)
+    /// Bounds in seconds for a busy scanner's `Retry-After` hint.
+    static let minRetryHint = 1.0
+    static let maxRetryHint = 30.0
+    /// Longest wait in seconds between busy retries when the scanner gives no hint (it grows by 1 s per attempt).
+    static let maxBusyWait = 5.0
+    /// Most NextDocument requests per job before the scan counts as timed out.
+    static let maxDocumentPolls = 120
+    /// First wait in seconds after an empty NextDocument reply; it doubles up to `maxEmptyPollDoublings` times.
+    static let emptyPollDelay = 0.25
+    static let maxEmptyPollDoublings = 4
+    /// Longest wait in seconds between NextDocument requests after empty replies.
+    static let maxEmptyPollWait = 2.0
+    /// Wait in seconds after a NextDocument reply saying the scanner is busy or the page is not ready yet.
+    static let documentRetryDelay = 1.0
 }

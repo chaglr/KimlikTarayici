@@ -37,6 +37,18 @@ public struct ScanProgressEstimator: Sendable {
     private static let referenceSeconds = 12.0
     /// Scan time grows with dpi to this power (4 s at 300 dpi against 12 s at 600).
     private static let dpiExponent = 1.585
+    /// Share of a card scan's time that does not depend on the scanned area…
+    private static let fixedTimeShare = 0.35
+    /// …and the share that grows with the scanned area.
+    private static let areaTimeShare = 0.65
+    /// Smallest area fraction used for the estimate, so a tiny region never predicts zero time.
+    private static let minimumAreaFraction = 0.01
+    /// Lowest dpi used for the estimate.
+    private static let minimumDPI = 75
+    /// The expected duration spans this many time constants of the easing curve (about 92 % of the slice).
+    private static let timeConstantsPerPhase = 2.5
+    /// Highest share of a slice the easing may reach before the phase really ends.
+    private static let maxEasedShare = 0.98
 
     public var dpi: Int
     /// Fraction of the glass the high-resolution scan covers; nil scans everything.
@@ -56,9 +68,9 @@ public struct ScanProgressEstimator: Sendable {
         case .processing: return 2.0
         case .scanning:
             // About 12 s for a card at 600 dpi and 4 s at 300 dpi: time grows with dpi^1.585.
-            let area = min(max(areaFraction ?? 1, 0.01), 1)
-            let dpiFactor = pow(Double(max(dpi, 75)) / Self.referenceDPI, Self.dpiExponent)
-            return Self.referenceSeconds * dpiFactor * (0.35 + 0.65 * area / Self.cardAreaFraction)
+            let area = min(max(areaFraction ?? 1, Self.minimumAreaFraction), 1)
+            let dpiFactor = pow(Double(max(dpi, Self.minimumDPI)) / Self.referenceDPI, Self.dpiExponent)
+            return Self.referenceSeconds * dpiFactor * (Self.fixedTimeShare + Self.areaTimeShare * area / Self.cardAreaFraction)
         }
     }
 
@@ -66,8 +78,8 @@ public struct ScanProgressEstimator: Sendable {
     /// the phase's slice, and strictly below its upper bound.
     public func progress(in phase: ScanPhase, elapsed: Double) -> Double {
         let slice = phase.slice
-        let tau = expectedDuration(of: phase) / 2.5
+        let tau = expectedDuration(of: phase) / Self.timeConstantsPerPhase
         let eased = 1 - exp(-max(elapsed, 0) / tau)
-        return slice.lowerBound + (slice.upperBound - slice.lowerBound) * min(eased, 0.98)
+        return slice.lowerBound + (slice.upperBound - slice.lowerBound) * min(eased, Self.maxEasedShare)
     }
 }

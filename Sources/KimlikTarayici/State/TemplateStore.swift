@@ -17,8 +17,6 @@ final class TemplateStore {
 
     var all: [DocumentTemplate] { DocumentTemplate.builtIn + custom }
 
-    func isCustom(_ template: DocumentTemplate) -> Bool { custom.contains(template) }
-
     /// Adds a template; returns nil for an empty name or one that already exists.
     @discardableResult
     func add(name: String, hasBack: Bool) -> DocumentTemplate? {
