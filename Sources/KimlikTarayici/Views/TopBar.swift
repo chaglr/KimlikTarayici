@@ -30,11 +30,13 @@ struct TopBar: View {
             } label: {
                 // Colour on the icon only: a style set on the button itself would also override the system's
                 // dimmed look and leave the glass looking blank.
+                // The window tint colours this glass in the accent, so the icon stays in the primary colour.
                 Image(systemName: "sidebar.right")
-                    .foregroundStyle(showsInspector ? Theme.accent : Theme.textPrimary)
+                    .foregroundStyle(Theme.textPrimary)
                     .accessibilityLabel("Preview")
             }
             .buttonStyle(.glass)
+            .tint(nil)
             .controlSize(.large)
             .help("Show/hide the A4 preview panel (⌥⌘I)")
         }
