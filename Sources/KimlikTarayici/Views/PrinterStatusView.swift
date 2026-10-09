@@ -13,7 +13,7 @@ extension PrinterMonitor.Health {
     }
 }
 
-/// "● HP OfficeJet · Ready" on a glass capsule; click for details and actions.
+/// Short device name and a status dot on a glass capsule; click for details and actions.
 struct ScannerStatusControl: View {
     /// Narrowest the capsule gets: the status dot and the start of the name.
     private static let minimumWidth: CGFloat = 60
@@ -26,11 +26,11 @@ struct ScannerStatusControl: View {
         } label: {
             HStack(spacing: 7) {
                 StatusDot(health: connection.printer.health)
-                Text(verbatim: "\(connection.scannerName) · \(connection.printer.health.title)")
+                Text(verbatim: connection.scannerName)
                     .font(.callout.weight(.medium))
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
-                    .truncationMode(.middle)
+                    .truncationMode(.tail)
             }
             .frame(minWidth: Self.minimumWidth, maxWidth: 260, alignment: .leading)
             .padding(.horizontal, 12)
@@ -41,6 +41,8 @@ struct ScannerStatusControl: View {
         .buttonStyle(.plain)
         // Only the height is fixed: in a narrow window the name is shortened instead of pushing the bar wider.
         .fixedSize(horizontal: false, vertical: true)
+        .accessibilityLabel(Text(verbatim: connection.scannerName))
+        .accessibilityValue(Text(verbatim: connection.printer.health.title))
         .help(loc("Scanner network status: \(connection.printer.health.title)"))
         .popover(isPresented: $showsDetails, arrowEdge: .bottom) {
             PrinterDetailsPopover(connection: connection) { showsDetails = false }

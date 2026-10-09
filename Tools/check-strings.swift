@@ -65,6 +65,9 @@ func values(of localization: [String: Any], key: String, where place: String) ->
         }
         if unit["state"] as? String != "translated" { fail("\(place): \"\(key)\" \(label) is not marked translated") }
         if text.trimmingCharacters(in: .whitespaces).isEmpty { fail("\(place): \"\(key)\" \(label) is empty") }
+        if key.contains("Apple Intelligence"), !text.contains("Apple Intelligence") {
+            fail("\(place): \"\(key)\" \(label) must preserve the Apple Intelligence brand name")
+        }
         return (label, text)
     }
     if let variations = localization["variations"] as? [String: Any] {

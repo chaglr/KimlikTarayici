@@ -32,18 +32,21 @@ struct IntelligenceIndicator: View {
 
     var body: some View {
         Button { showsPopover.toggle() } label: {
-            Label {
-                Text(verbatim: "\(loc("Intelligence")) · \(status)")
-            } icon: {
-                Image(systemName: NSImage(systemSymbolName: "apple.intelligence", accessibilityDescription: nil) == nil
-                      ? "sparkles" : "apple.intelligence")
+            ViewThatFits(in: .horizontal) {
+                Label {
+                    Text(verbatim: "Apple Intelligence")
+                } icon: {
+                    intelligenceIcon
+                }
+                .fixedSize()
+                intelligenceIcon
             }
-            .lineLimit(1)
         }
         .buttonStyle(.glass)
         .modifier(IntelligenceGlow(active: activity.isWorking, cornerRadius: 20, staticUnderReduceMotion: true))
-        .accessibilityLabel(Text(verbatim: "\(loc("Intelligence")), \(status)"))
+        .accessibilityLabel(Text(verbatim: "Apple Intelligence, \(status)"))
         .accessibilityValue(Text(verbatim: status == loc("Unavailable") ? reason : status))
+        .help(Text(verbatim: "Apple Intelligence · \(status)"))
         .popover(isPresented: $showsPopover) { popover }
         .onChange(of: showsPopover) { _, _ in availability = SystemLanguageModel.default.availability }
         .onChange(of: scenePhase) { _, _ in availability = SystemLanguageModel.default.availability }
@@ -53,6 +56,11 @@ struct IntelligenceIndicator: View {
                 do { try await Task.sleep(for: .seconds(2)) } catch { return }
             }
         }
+    }
+
+    private var intelligenceIcon: some View {
+        Image(systemName: NSImage(systemSymbolName: "apple.intelligence", accessibilityDescription: nil) == nil
+              ? "sparkles" : "apple.intelligence")
     }
 
     private var popover: some View {
