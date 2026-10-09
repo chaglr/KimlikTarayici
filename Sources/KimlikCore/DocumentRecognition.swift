@@ -195,7 +195,7 @@ public enum DocumentRecognition {
         trace.record(.visionOCR, state: .running)
         report(trace)
         do {
-            let lines = try recognizedText(image)
+            let lines = try recognizedLines(image, languageCorrection: false).map(\.text)
             trace.record(.visionOCR, state: .done, duration: start.duration(to: .now))
             report(trace)
             return lines
@@ -206,15 +206,25 @@ public enum DocumentRecognition {
         }
     }
 
-    private static func recognizedText(_ image: ScanImage) throws -> [String] {
+    public struct TextLine: Sendable {
+        public let text: String
+        /// Normalized image coordinates, with a bottom-left origin.
+        public let boundingBox: CGRect
+    }
+
+    /// Blocking Vision work: call only on ImageProcessor's dispatch queue.
+    public static func recognizedLines(_ image: ScanImage, languageCorrection: Bool = true) throws -> [TextLine] {
         let pixels = image.pixelSize
         let working = image.scaled(by: min(1, 2000 / max(pixels.width, pixels.height, 1))) ?? image
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
-        request.usesLanguageCorrection = false
+        request.usesLanguageCorrection = languageCorrection
         request.automaticallyDetectsLanguage = true
         try VNImageRequestHandler(cgImage: working.cgImage, options: [:]).perform([request])
-        return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+        return (request.results ?? []).compactMap { observation in
+            guard let text = observation.topCandidates(1).first?.string else { return nil }
+            return TextLine(text: text, boundingBox: observation.boundingBox)
+        }
     }
 
     public static func recognize(

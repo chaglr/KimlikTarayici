@@ -7,6 +7,7 @@ enum DefaultsKey: String {
     case brightness, contrast
     case dpi, color, scanIntent, arrangement, sizeMode, fileSizeLimit, overflow
     case useAppleIntelligence, recognizeDocuments, suggestFileNames, autoSelectTemplate, warnExpired
+    case searchablePDF
     case lastExportFolder
 }
 
@@ -28,6 +29,8 @@ final class OutputSettings {
         brightness = nil
         contrast = nil
     }
+
+    var searchablePDF: Bool { didSet { defaults.set(searchablePDF, for: .searchablePDF) } }
 
     var dpi: Int { didSet { defaults.set(dpi, for: .dpi) } }
     var color: ScanColor { didSet { defaults.set(color.rawValue, for: .color) } }
@@ -71,6 +74,7 @@ final class OutputSettings {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        searchablePDF = defaults.object(for: .searchablePDF) as? Bool ?? true
         brightness = defaults.object(for: .brightness) as? Int
         contrast = defaults.object(for: .contrast) as? Int
         dpi = defaults.object(for: .dpi) as? Int ?? Self.defaultDPI

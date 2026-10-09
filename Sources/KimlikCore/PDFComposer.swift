@@ -1,4 +1,5 @@
 import CoreGraphics
+import CoreText
 import Foundation
 
 public enum PDFComposerError: LocalizedError {
@@ -37,15 +38,16 @@ public enum PDFComposer {
     private static let scaleSearchQuality = 0.85
 
     /// Writes a single page with each image drawn into its frame (millimetres, top-left origin).
+    /// Searchable output performs blocking Vision work; call on ImageProcessor's dispatch queue.
     public static func write(
-        _ images: [ScanImage], layout: PageLayout, to url: URL, limit: FileSizeLimit = .none
+        _ images: [ScanImage], layout: PageLayout, to url: URL, limit: FileSizeLimit = .none, searchable: Bool = false
     ) throws {
-        try write(pages: [(images, layout)], to: url, limit: limit)
+        try write(pages: [(images, layout)], to: url, limit: limit, searchable: searchable)
     }
 
     /// Writes one PDF page per entry; the size limit applies to the whole file.
     public static func write(
-        pages: [(images: [ScanImage], layout: PageLayout)], to url: URL, limit: FileSizeLimit = .none
+        pages: [(images: [ScanImage], layout: PageLayout)], to url: URL, limit: FileSizeLimit = .none, searchable: Bool = false
     ) throws {
         guard let first = pages.first?.layout else { throw PDFComposerError.cannotCreate }
         var mediaBox = CGRect(
@@ -53,16 +55,18 @@ public enum PDFComposer {
             width: first.page.width * pointsPerMillimetre, height: first.page.height * pointsPerMillimetre
         )
         guard let context = CGContext(url as CFURL, mediaBox: &mediaBox, nil) else { throw PDFComposerError.cannotCreate }
+        defer { context.closePDF() }
         let totalPixels = pages.flatMap(\.images).map { $0.pixelSize.width * $0.pixelSize.height }.reduce(0, +)
         for page in pages {
-            try draw(page.images, layout: page.layout, into: context, totalPixels: totalPixels, limit: limit)
+            try draw(page, into: context, totalPixels: totalPixels, limit: limit, searchable: searchable)
         }
-        context.closePDF()
     }
 
     private static func draw(
-        _ images: [ScanImage], layout: PageLayout, into context: CGContext, totalPixels: Double, limit: FileSizeLimit
+        _ page: (images: [ScanImage], layout: PageLayout), into context: CGContext,
+        totalPixels: Double, limit: FileSizeLimit, searchable: Bool
     ) throws {
+        let (images, layout) = page
         var mediaBox = CGRect(
             x: 0, y: 0, width: layout.page.width * pointsPerMillimetre, height: layout.page.height * pointsPerMillimetre
         )
@@ -86,8 +90,38 @@ public enum PDFComposer {
                 height: frame.height * pointsPerMillimetre
             )
             context.draw(embedded, in: rect)
+            if searchable {
+                // OCR failure must never prevent saving the scanned image.
+                let lines = (try? DocumentRecognition.recognizedLines(image)) ?? []
+                drawText(lines, in: rect, into: context)
+            }
         }
         context.endPDFPage()
+    }
+
+    private static func drawText(
+        _ lines: [DocumentRecognition.TextLine], in frame: CGRect, into context: CGContext
+    ) {
+        let font = CTFontCreateWithName("Helvetica" as CFString, 12, nil)
+        for recognized in lines {
+            let box = recognized.boundingBox
+            let target = CGRect(x: frame.minX + box.minX * frame.width, y: frame.minY + box.minY * frame.height,
+                                width: box.width * frame.width, height: box.height * frame.height)
+            let text = NSAttributedString(string: recognized.text, attributes: [
+                NSAttributedString.Key(kCTFontAttributeName as String): font
+            ])
+            let line = CTLineCreateWithAttributedString(text)
+            let bounds = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+            guard bounds.width > 0, bounds.height > 0, target.width > 0, target.height > 0 else { continue }
+            context.saveGState()
+            context.translateBy(x: target.minX, y: target.minY)
+            context.scaleBy(x: target.width / bounds.width, y: target.height / bounds.height)
+            context.textMatrix = .identity
+            context.textPosition = CGPoint(x: -bounds.minX, y: -bounds.minY)
+            context.setTextDrawingMode(.invisible)
+            CTLineDraw(line, context)
+            context.restoreGState()
+        }
     }
 
     /// Highest JPEG quality that fits `budget`; scales the image down only when even low quality is too big.

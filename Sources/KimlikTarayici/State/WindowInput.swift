@@ -99,7 +99,7 @@ extension AppState {
                     let plan = export.plan(for: [card])
                     let pages = zip(plan.pages, plan.split([card.pageImages])).map(OutputPage.init)
                     let url = folder.appending(path: "Card_\(index + 1).pdf")
-                    try await scanner.processor.writePDF(pages, to: url, limit: settings.fileSizeLimit)
+                    try await scanner.processor.writePDF(pages, to: url, limit: settings.fileSizeLimit, searchable: settings.searchablePDF)
                     urls.append(url)
                 }
             } else {
@@ -112,7 +112,7 @@ extension AppState {
                     pages = zip(plan.pages, plan.split(cards.map(\.pageImages))).map(OutputPage.init)
                 }
                 let url = folder.appending(path: "Scan.pdf")
-                try await scanner.processor.writePDF(pages, to: url, limit: settings.fileSizeLimit)
+                try await scanner.processor.writePDF(pages, to: url, limit: settings.fileSizeLimit, searchable: settings.searchablePDF)
                 urls = [url]
             }
             shareURLs = urls
