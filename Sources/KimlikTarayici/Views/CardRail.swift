@@ -79,6 +79,7 @@ struct CardRail: View {
                     .font(.caption)
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
+                    .accessibilityLabel(Text(verbatim: spokenProgress(of: card)))
             }
         }
         .padding(.vertical, 2)
@@ -104,6 +105,14 @@ struct CardRail: View {
         guard card.hasBack else { return loc("Front \(front)") }
         let back = card.images[.back] == nil ? "–" : "✓"
         return loc("Front \(front) · Back \(back)")
+    }
+
+    /// `progress(of:)` in words, because VoiceOver reads the check and dash marks literally.
+    private func spokenProgress(of card: CardEntry) -> String {
+        let front = card.images[.front] == nil ? loc("Front not scanned") : loc("Front scanned")
+        guard card.hasBack else { return front }
+        let back = card.images[.back] == nil ? loc("Back not scanned") : loc("Back scanned")
+        return [front, back].formatted(.list(type: .and))
     }
 }
 

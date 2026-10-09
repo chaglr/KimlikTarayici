@@ -74,6 +74,8 @@ private struct TemplateTileLabel: View {
 /// The user's own templates with delete, plus a form to add more (Settings › Templates).
 struct TemplateManagerContent: View {
     @Environment(AppState.self) private var state
+    /// The template waiting for the user to confirm its deletion.
+    @State private var pendingDeletion: DocumentTemplate?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -91,7 +93,7 @@ struct TemplateManagerContent: View {
                             Text(template.hasBack ? loc("front + back") : loc("front only")).foregroundStyle(Theme.textSecondary)
                             Spacer()
                             Button("Delete Template", systemImage: "trash", role: .destructive) {
-                                state.templates.remove(template)
+                                pendingDeletion = template
                             }
                             .labelStyle(.iconOnly)
                             .buttonStyle(.borderless)
@@ -110,6 +112,16 @@ struct TemplateManagerContent: View {
             NewTemplateForm { _ in }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .confirmationDialog(
+            Text(verbatim: loc("Delete “\(pendingDeletion?.name ?? "")”?")),
+            isPresented: Binding(get: { pendingDeletion != nil }, set: { if !$0 { pendingDeletion = nil } }),
+            presenting: pendingDeletion
+        ) { template in
+            Button("Delete", role: .destructive) { state.templates.remove(template) }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("This cannot be undone.")
+        }
     }
 }
 
