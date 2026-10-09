@@ -1,18 +1,10 @@
 # TODO (continue from here in a fresh session)
 
-State: HEAD after commits 9b8eb53, dfc5693, fb58a87, 795fd38, ed43304, 067bd3f, which together fixed the 13 Codex review findings. Build and swiftlint are clean.
+State: test hang fixed (see 1). Earlier: commits 9b8eb53, dfc5693, fb58a87, 795fd38, ed43304, 067bd3f, which together fixed the 13 Codex review findings. Build and swiftlint are clean.
 
-## 1. Test hang (blocking)
-- `swift test` passes 154 tests and then hangs. It is stopped by `perl -e 'alarm 300; exec @ARGV' swift test`.
-- The tests that never finish are the Vision/Deskew ones: `tiltedCardComesOutStraightLandscapeAtRealSize`, `dustAroundTheCardChangesNeitherAngleNorSize`, `inkRectangleFindsTiltAndSizeWithoutVision`, `upsideDownCardIsTurnedByItsText`, `straightenedCardHasNoDarkBorder`, `previewRegionKeepsTiltedCardCorners`, `autoCropFindsCard`, and also the new `allEXIFOrientationsComeOutUpright`.
-- Suspects, all from commit 9b8eb53:
-  - The InkRectangle dilation-radius clamp.
-  - `Int(saturating:)`.
-  - `ScanImage.flippedHorizontally`.
-  - The finite-DPI change.
-- Possible alternative cause: Vision suites running in parallel and deadlocking. Check that every Vision suite is `.serialized`.
-- Before running tests: `pkill -f swiftpm-testing-helper`, because leftover helpers compete for the CPU.
-- Bisect with `git stash` / `git checkout 9b8eb53~1 -- Sources/KimlikCore`, or run with `--filter <suite>` to locate the hang.
+## 1. Test hang: fixed
+- Cause: `createJob` resent a lost POST /ScanJobs forever while the status looked idle. The test status XML had two root elements, so the lenient parser never saw the `JobUri` → infinite loop (a real device could hit it too).
+- Fix: at most `ESCLClient.lostPostRetries` (2) resends, plus a new bounding test. `swift test` runs 145 tests in about 35 s.
 
 ## 2. Verify in the app (needs the user and the printer)
 - The ad-hoc re-sign may reset the Local Network permission. The scanner showed "Unreachable" even though curl got 200.

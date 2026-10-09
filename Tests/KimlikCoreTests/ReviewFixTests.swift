@@ -109,12 +109,24 @@ struct ReviewFixTests {
     }
 
     @Test func idleStatusWithJobUriCountsAsNotProvablyIdle() async {
-        let status = Data("<pwg:State>Idle</pwg:State><scan:JobUri>/eSCL/ScanJobs/2</scan:JobUri>".utf8)
+        let status = Data("""
+        <scan:ScannerStatus xmlns:pwg="p" xmlns:scan="s"><pwg:State>Idle</pwg:State>
+        <scan:Jobs><scan:JobInfo><pwg:JobUri>/eSCL/ScanJobs/2</pwg:JobUri></scan:JobInfo></scan:Jobs></scan:ScannerStatus>
+        """.utf8)
         let client = make("retryjob.test") { request in
             request.httpMethod == "POST" ? .fail(.networkConnectionLost) : .http(200, [:], status)
         }
         await #expect(throws: ESCLError.self) { _ = try await client.scanPlaten(dpi: 300, color: .color, capabilities: .fallback) }
         #expect(StubProtocol.requests(host: "retryjob.test").filter { $0.httpMethod == "POST" }.count == 1)
+    }
+
+    @Test func lostPostRetriesAreBoundedEvenWhenScannerStaysIdle() async {
+        let client = make("retryloop.test") { request in
+            request.httpMethod == "POST" ? .fail(.networkConnectionLost) : .http(200, [:], Self.idleStatus)
+        }
+        await #expect(throws: ESCLError.self) { _ = try await client.scanPlaten(dpi: 300, color: .color, capabilities: .fallback) }
+        let posts = StubProtocol.requests(host: "retryloop.test").filter { $0.httpMethod == "POST" }.count
+        #expect(posts == 1 + ESCLClient.lostPostRetries)
     }
 
     // MARK: ID-card size mode

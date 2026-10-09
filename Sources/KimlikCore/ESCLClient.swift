@@ -45,6 +45,8 @@ public struct ESCLClient: Sendable {
 
     /// How long POST /ScanJobs keeps retrying while the scanner says it is busy.
     static let busyBudget = 60.0
+    /// How often a POST /ScanJobs lost in transit is resent while the scanner proves it is idle with no job.
+    static let lostPostRetries = 2
     /// How long a 404 on NextDocument right after job creation counts as "not ready yet".
     static let notReadyGrace = 5.0
     /// Largest accepted XML/text reply (status, capabilities, job creation).
@@ -148,6 +150,7 @@ public struct ESCLClient: Sendable {
     private func createJob(_ request: URLRequest, onBusy: (@Sendable (Int) -> Void)?) async throws -> URL {
         var waited = 0.0
         var attempt = 0
+        var lostPosts = 0
         while true {
             try Task.checkCancellation()
             let response: HTTPURLResponse
@@ -156,7 +159,8 @@ public struct ESCLClient: Sendable {
             } catch ESCLError.unreachable(let detail) {
                 // The POST may have reached the scanner before the connection dropped; a blind retry could
                 // start a second scan. Retry only when the status proves the scanner is idle with no job.
-                guard await scannerIsProvablyIdle() else { throw ESCLError.indeterminateJob(detail) }
+                lostPosts += 1
+                guard lostPosts <= Self.lostPostRetries, await scannerIsProvablyIdle() else { throw ESCLError.indeterminateJob(detail) }
                 Log.scanner.debug("Job request lost, scanner idle; retrying")
                 try await sleep(.milliseconds(300))
                 continue
