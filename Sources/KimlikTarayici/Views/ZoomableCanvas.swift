@@ -251,12 +251,12 @@ private struct ScrollWheelZoom: NSViewRepresentable {
     @MainActor final class Monitor: NSView {
         var isActive = false
         var handler: (@MainActor (NSEvent) -> Bool)?
-        private var token: Any?
+        /// Only touched on the main thread; `nonisolated(unsafe)` lets the plain deinit read it.
+        nonisolated(unsafe) private var token: Any?
 
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
-            if let token { NSEvent.removeMonitor(token) }
-            token = nil
+            removeMonitor()
             guard window != nil else { return }
             token = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
                 nonisolated(unsafe) let captured = event
@@ -270,7 +270,14 @@ private struct ScrollWheelZoom: NSViewRepresentable {
 
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
-        isolated deinit {
+        private func removeMonitor() {
+            if let token { NSEvent.removeMonitor(token) }
+            token = nil
+        }
+
+        // A plain deinit: AppKit releases views on the main thread, and an `isolated deinit` on an NSView
+        // subclass corrupted the main thread's executor tracking (crashes in MainActor checks during hit-testing).
+        deinit {
             if let token { NSEvent.removeMonitor(token) }
         }
     }
