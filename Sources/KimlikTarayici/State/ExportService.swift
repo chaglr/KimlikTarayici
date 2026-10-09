@@ -39,11 +39,13 @@ final class ExportService {
     /// The loaded cards spread over A4 pages (real size, extra pages or shrinking per `settings.overflow`).
     var plan: PagePlan { plan(for: deck.cardsOnPage) }
 
-    /// `cards` spread over A4 pages under the current page settings.
+    /// `cards` spread over A4 pages under the current page settings. The measured card sizes let ID-card
+    /// size print the card itself at 85.6 mm rather than the card plus its margin of glass.
     func plan(for cards: [CardEntry]) -> PagePlan {
         PagePlan(
             cards: cards.map { $0.pageImages.map(\.sizeInMillimeters) },
-            arrangement: settings.arrangement, sizeMode: settings.sizeMode, overflow: settings.overflow
+            arrangement: settings.arrangement, sizeMode: settings.sizeMode, overflow: settings.overflow,
+            cardSizes: cards.map { $0.pageSides.map(\.cardSize) }
         )
     }
 
@@ -190,7 +192,8 @@ final class ExportService {
         return zip(cards, names).map { entry, name in
             let images = entry.pageImages
             let layout = PageLayout(
-                cards: [images.map(\.sizeInMillimeters)], arrangement: settings.arrangement, sizeMode: settings.sizeMode
+                cards: [images.map(\.sizeInMillimeters)], arrangement: settings.arrangement, sizeMode: settings.sizeMode,
+                cardSizes: [entry.pageSides.map(\.cardSize)]
             )
             return PageJob(page: OutputPage(layout: layout, images: images), url: folder.appending(path: name + ".pdf"))
         }
