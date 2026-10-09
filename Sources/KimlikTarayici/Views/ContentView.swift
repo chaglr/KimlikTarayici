@@ -7,13 +7,29 @@ import SwiftUI
 struct ContentView: View {
     @Environment(AppState.self) private var state
     @State private var showsInspector = true
+    /// The A4 panel over the content, used when the window is too narrow for it as a column.
+    @State private var showsInspectorOverlay = false
+    @State private var windowWidth: CGFloat = 0
     @State private var zoomRouter = ZoomRouter()
+
+    /// Below this width the A4 panel no longer fits as a column next to the card rail and the workspace.
+    private static let inspectorBreakpoint: CGFloat = 1120
+    private static let minimumWidth: CGFloat = 760
+    /// Keeps the overlaid panel below the top bar.
+    private static let overlayTopInset: CGFloat = 56
+
+    private var hasRoomForInspector: Bool { windowWidth == 0 || windowWidth >= Self.inspectorBreakpoint }
+
+    /// The panel button shows and hides the column, or in a narrow window the overlay.
+    private var inspectorToggle: Binding<Bool> {
+        hasRoomForInspector ? $showsInspector : $showsInspectorOverlay
+    }
 
     var body: some View {
         HStack(spacing: 0) {
             if state.scanMode.usesCards { CardRail() }
             VStack(spacing: 0) {
-                TopBar(showsInspector: $showsInspector)
+                TopBar(showsInspector: inspectorToggle)
                 switch state.scanMode {
                 case .documents:
                     DocumentsWorkspace()
@@ -28,11 +44,27 @@ struct ContentView: View {
                     singleWorkspace
                 }
             }
-            .frame(maxWidth: .infinity)
+            .frame(minWidth: 0, maxWidth: .infinity)
             .animation(.easeInOut(duration: 0.25), value: state.scanMode)
-            if showsInspector, state.scanMode.usesCards {
+            if showsInspector, hasRoomForInspector, state.scanMode.usesCards {
                 OutputInspector()
                     .transition(.move(edge: .trailing).combined(with: .opacity))
+            }
+        }
+        .overlay(alignment: .trailing) {
+            if showsInspectorOverlay, !hasRoomForInspector, state.scanMode.usesCards {
+                OutputInspector()
+                    .background(Theme.background)
+                    .shadow(radius: 12)
+                    .padding(.top, Self.overlayTopInset)
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
+            }
+        }
+        // Measure the space the window offers, not the content: a too-wide row must not keep the panel open.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background {
+            GeometryReader { proxy in
+                Color.clear.onChange(of: proxy.size.width, initial: true) { _, width in windowWidth = width }
             }
         }
         .foregroundStyle(Theme.textPrimary)
@@ -40,7 +72,7 @@ struct ContentView: View {
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle("ID Scanner")
         .navigationSubtitle(ScannerSummary.text(for: state))
-        .frame(minWidth: 980, minHeight: 560)
+        .frame(minWidth: Self.minimumWidth, minHeight: 560)
         .environment(\.zoomRouter, zoomRouter)
         .focusedSceneValue(\.appState, state)
         .focusedSceneValue(\.inspectorVisible, $showsInspector)

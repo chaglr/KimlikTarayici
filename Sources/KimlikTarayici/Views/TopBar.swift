@@ -10,14 +10,8 @@ struct TopBar: View {
     var body: some View {
         HStack(spacing: 10) {
             ScannerStatusControl(connection: state.connection)
-            Picker("Mode", selection: Bindable(state).scanMode) {
-                ForEach(ScanMode.allCases) { Text($0.title).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .fixedSize()
+            ModePicker(mode: Bindable(state).scanMode)
                 .disabled(state.scanner.isScanning)
-                .help("Single: scans cards one at a time. Batch: scans all cards on the glass together.")
             Spacer(minLength: 12)
             mainAction
                 .buttonStyle(.glassProminent)
@@ -99,5 +93,39 @@ struct TopBar: View {
             .disabled(!state.scanner.canStart)
             .help("⌘T – scans the next missing side")
         }
+    }
+}
+
+/// The scan mode switch, as wide as the window allows: text segments, then symbol segments, then a menu.
+private struct ModePicker: View {
+    @Binding var mode: ScanMode
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            Picker("Mode", selection: $mode) {
+                ForEach(ScanMode.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .fixedSize()
+            Picker("Mode", selection: $mode) {
+                ForEach(ScanMode.allCases) { mode in
+                    Image(systemName: mode.symbol).accessibilityLabel(mode.title).help(mode.title).tag(mode)
+                }
+            }
+            .pickerStyle(.segmented)
+            .fixedSize()
+            Picker("Mode", selection: $mode) {
+                ForEach(ScanMode.allCases) { mode in
+                    Label { Text(verbatim: mode.title) } icon: { Image(systemName: mode.symbol) }.tag(mode)
+                }
+            }
+            .pickerStyle(.menu)
+            .fixedSize()
+        }
+        .labelsHidden()
+        .help("""
+            Single: one card at a time. Batch: all cards on the glass. \
+            Photos: old photos at the highest resolution. Documents: pages from the feeder.
+            """)
     }
 }

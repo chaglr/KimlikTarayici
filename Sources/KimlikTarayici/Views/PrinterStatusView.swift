@@ -15,6 +15,8 @@ extension PrinterMonitor.Health {
 
 /// "● HP OfficeJet · Ready" on a glass capsule; click for details and actions.
 struct ScannerStatusControl: View {
+    /// Narrowest the capsule gets: the status dot and the start of the name.
+    private static let minimumWidth: CGFloat = 60
     let connection: ScannerConnection
     @State private var showsDetails = false
 
@@ -30,14 +32,15 @@ struct ScannerStatusControl: View {
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
-            .frame(maxWidth: 260)
+            .frame(minWidth: Self.minimumWidth, maxWidth: 260, alignment: .leading)
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
             .themeGlass(in: .capsule)
             .contentShape(.capsule)
         }
         .buttonStyle(.plain)
-        .fixedSize()
+        // Only the height is fixed: in a narrow window the name is shortened instead of pushing the bar wider.
+        .fixedSize(horizontal: false, vertical: true)
         .help(loc("Scanner network status: \(connection.printer.health.title)"))
         .popover(isPresented: $showsDetails, arrowEdge: .bottom) {
             PrinterDetailsPopover(connection: connection) { showsDetails = false }

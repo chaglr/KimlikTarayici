@@ -8101,6 +8101,54 @@
         }
       }
     },
+    "No pages yet" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz sayfa yok"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Seiten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune page pour l’instant"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay páginas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora nessuna pagina"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog geen pagina’s"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak stron"
+          }
+        }
+      }
+    },
     "No photo found on the glass, so the whole glass was scanned. Leave at least 1 cm between photos." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -8193,6 +8241,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nie znaleziono zdjęcia, skanowanie całej szyby w %lld dpi…"
+          }
+        }
+      }
+    },
+    "No photos yet" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz fotoğraf yok"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Fotos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune photo pour l’instant"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay fotos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora nessuna foto"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog geen foto’s"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak zdjęć"
           }
         }
       }
@@ -13898,50 +13994,50 @@
         }
       }
     },
-    "Single: scans cards one at a time. Batch: scans all cards on the glass together." : {
+    "Single: one card at a time. Batch: all cards on the glass. Photos: old photos at the highest resolution. Documents: pages from the feeder." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tekli: kartları tek tek tarar. Çoklu: camdaki tüm kartları birlikte tarar."
+            "value" : "Tekli: kartlar tek tek. Toplu: camdaki bütün kartlar. Fotoğraflar: eski fotoğraflar en yüksek çözünürlükte. Belgeler: besleyiciden sayfalar."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einzeln: scannt die Karten nacheinander. Mehrere: scannt alle Karten auf dem Glas zusammen."
+            "value" : "Einzeln: eine Karte nach der anderen. Stapel: alle Karten auf dem Glas. Fotos: alte Fotos in höchster Auflösung. Dokumente: Seiten aus dem Einzug."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Simple : numérise les cartes une à une. Multiple : numérise ensemble toutes les cartes de la vitre."
+            "value" : "Unique : une carte à la fois. Lot : toutes les cartes sur la vitre. Photos : anciennes photos à la résolution maximale. Documents : pages du chargeur."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Simple: escanea las tarjetas de una en una. Múltiple: escanea juntas todas las tarjetas del cristal."
+            "value" : "Individual: una tarjeta cada vez. Lote: todas las tarjetas del cristal. Fotos: fotos antiguas a la máxima resolución. Documentos: páginas del alimentador."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Singola: scansiona le tessere una alla volta. Multipla: scansiona insieme tutte le tessere sul vetro."
+            "value" : "Singola: una carta alla volta. Lotto: tutte le carte sul vetro. Foto: vecchie foto alla massima risoluzione. Documenti: pagine dall’alimentatore."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enkel: scant de kaarten één voor één. Meerdere: scant alle kaarten op de glasplaat tegelijk."
+            "value" : "Enkel: één kaart tegelijk. Batch: alle kaarten op de glasplaat. Foto’s: oude foto’s in de hoogste resolutie. Documenten: pagina’s uit de invoer."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jedna: skanuje karty pojedynczo. Wiele: skanuje razem wszystkie karty na szybie."
+            "value" : "Pojedynczo: jedna karta naraz. Seria: wszystkie karty na szybie. Zdjęcia: stare zdjęcia w najwyższej rozdzielczości. Dokumenty: strony z podajnika."
           }
         }
       }

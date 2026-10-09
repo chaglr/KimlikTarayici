@@ -16,10 +16,19 @@ struct DocumentsWorkspace: View {
                     .disabled(!state.documents.canSave)
             }
             .disabled(!state.documents.canEdit)
-            ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 180))], spacing: 16) {
-                    ForEach(Array(state.documents.pages.enumerated()), id: \.element.id) { index, page in
-                        pageTile(page, index: index)
+            if state.documents.pages.isEmpty {
+                ContentUnavailableView {
+                    Label("No pages yet", systemImage: "doc.on.doc")
+                } description: {
+                    Text("Load the paper face up in the feeder, or scan a single page on the glass.")
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollView {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 180))], spacing: 16) {
+                        ForEach(Array(state.documents.pages.enumerated()), id: \.element.id) { index, page in
+                            pageTile(page, index: index)
+                        }
                     }
                 }
             }

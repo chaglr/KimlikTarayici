@@ -7,6 +7,15 @@ enum ScanMode: String, CaseIterable, Identifiable, Sendable {
     var id: Self { self }
     /// Single and Batch work on ID cards (card rail, A4 page preview); Photos and Documents have their own output.
     var usesCards: Bool { self == .single || self == .multi }
+    /// SF Symbol for the compact mode switch.
+    var symbol: String {
+        switch self {
+        case .single: "person.text.rectangle"
+        case .multi: "rectangle.stack"
+        case .photos: "photo.on.rectangle.angled"
+        case .documents: "doc.on.doc"
+        }
+    }
     var title: String {
         switch self {
         case .single: loc("Single")
