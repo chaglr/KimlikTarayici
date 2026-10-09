@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// Anchors the system sharing menu in the window. Each share's files sit in their own folder under `PrivateTemp`,
-/// which is removed once the picker is dismissed without a choice, or the chosen service finishes or fails.
+/// Anchors the system sharing menu in the window. Each share's files sit in their own folder under `PrivateTemp`.
+/// The folder is removed when the chosen service finishes or fails, when the next share starts, or at quit.
 struct SharingPresenter: NSViewRepresentable {
     @Binding var urls: [URL]
 
@@ -38,8 +38,8 @@ struct SharingPresenter: NSViewRepresentable {
         }
 
         func sharingServicePicker(_ sharingServicePicker: NSSharingServicePicker, didChoose service: NSSharingService?) {
-            // A nil service means the picker was dismissed; a chosen service reports back through its own delegate.
-            if service == nil { removeFolder() }
+            // Keep the files when the picker closes: the sharing extensions read them after the picker opens,
+            // and removing them here left the service list empty. They are removed on the next share or at quit.
         }
 
         func sharingServicePicker(
