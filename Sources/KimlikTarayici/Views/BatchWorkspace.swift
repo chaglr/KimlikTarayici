@@ -26,6 +26,9 @@ struct BatchWorkspace: View {
             if let warning = state.board.warning {
                 WarningBanner(text: warning) { state.board.warning = nil }
             }
+            if batch.hasPairingMismatch {
+                WarningBanner(text: StatusBoard.pairingWarning)
+            }
             actions
             StatusLine(text: state.board.status)
         }
@@ -116,6 +119,7 @@ struct BatchWorkspace: View {
 
 /// The cards in glass order: number, front, back; dashed placeholders for what is still to be scanned.
 private struct BatchCardList: View {
+    @Environment(AppState.self) private var state
     let batch: BatchSession
 
     var body: some View {
@@ -128,13 +132,21 @@ private struct BatchCardList: View {
                     .opacity(0.7)
                 } else {
                     ForEach(Array(batch.items.enumerated()), id: \.element.id) { index, item in
-                        row(number: index + 1, front: item.front.thumbnail, back: item.back?.thumbnail, name: item.template?.name)
+                        row(number: index + 1, front: item.front.thumbnail, back: item.back?.thumbnail,
+                            name: recognizedType(at: index, item: item) ?? item.template?.name)
                     }
                 }
             }
             .padding(14)
         }
         .scrollIndicators(.automatic)
+    }
+
+    private func recognizedType(at index: Int, item: BatchItem) -> String? {
+        if batch.committedCardIDs.indices.contains(index) {
+            return state.deck.cards.first { $0.id == batch.committedCardIDs[index] }?.cardInfo?.docType.title
+        }
+        return item.cardInfo?.docType.title
     }
 
     private func row(number: Int, front: CGImage?, back: CGImage?, name: String?) -> some View {

@@ -15,10 +15,16 @@ struct BatchItem: Identifiable {
     var back: SideImage?
     /// Chosen one by one in the "Separate pages" flow.
     var template: DocumentTemplate?
+    var scanDate = Date.now
+    var recognition: [CardSide: CardInfo] = [:]
+    var cardInfo: CardInfo? { recognition[.front] ?? recognition[.back] }
 
     /// The card as it goes into the card list; without a template it is called "Card <number>".
     func cardEntry(number: Int) -> CardEntry {
         var entry = CardEntry(template: template)
+        entry.isBatchCard = true
+        entry.recognition = recognition
+        entry.scanDate = scanDate
         entry.label = loc("Card \(number)")
         entry.backless = back == nil
         entry.images[.front] = front
@@ -71,6 +77,7 @@ enum BatchLayout {
 struct BatchSession {
     var phase = BatchPhase.fronts
     var items: [BatchItem] = []
+    var hasPairingMismatch: Bool { items.contains { $0.recognition.sidesDisagree } }
     /// Cards found by the last backs pass when that differs from the number of fronts.
     var backCountMismatch: Int?
     /// The "How should they be saved?" sheet (layout choice, then naming).

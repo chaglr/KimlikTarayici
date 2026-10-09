@@ -64,15 +64,15 @@ public struct ESCLClient: Sendable {
         return URLSession(configuration: configuration)
     }()
 
-    /// `requestTimeout` is how long a request may sit without data; a whole-glass scan at high
-    /// resolution can take minutes, while a status check should give up within seconds.
-    public init(baseURL: URL, requestTimeout: TimeInterval = 300) {
+    /// `requestTimeout` is how long a request may sit without data (`stallTimeout` for scans), while a
+    /// status check should give up within seconds.
+    public init(baseURL: URL, requestTimeout: TimeInterval = stallTimeout) {
         self.init(baseURL: baseURL, requestTimeout: requestTimeout, session: Self.sharedSession) { try await Task.sleep(for: $0) }
     }
 
     /// Test seam: custom session (URLProtocol stub) and sleeper (no real waiting).
     init(
-        baseURL: URL, requestTimeout: TimeInterval = 300, session: URLSession,
+        baseURL: URL, requestTimeout: TimeInterval = stallTimeout, session: URLSession,
         sleep: @escaping @Sendable (Duration) async throws -> Void
     ) {
         self.baseURL = baseURL
@@ -345,4 +345,9 @@ public struct ESCLClient: Sendable {
     }
 
     private static let chunkSize = 64 * 1024
+}
+
+extension ESCLClient {
+    /// How long a scan request may sit without any data before it counts as stalled.
+    public static let stallTimeout: TimeInterval = 90
 }

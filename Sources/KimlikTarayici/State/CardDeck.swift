@@ -16,6 +16,7 @@ final class CardDeck {
     private let processor: ImageProcessor
     /// The latest image edit; the next one waits for it, so quick edits build on each other.
     private var lastEdit: Task<Bool, Never>?
+    private let recognition = RecognitionTasks()
 
     init(board: StatusBoard, settings: OutputSettings, processor: ImageProcessor = .shared) {
         self.board = board
@@ -64,6 +65,9 @@ final class CardDeck {
     /// without a type gets a general name instead (`Kimlikler_3_2026-10-09`).
     var fileBaseName: String {
         let onPage = cardsOnPage
+        if onPage.contains(where: { $0.cardInfo != nil }) {
+            return onPage.map { $0.suggestedFileName ?? ASCIIName.fileName(for: [$0.name]) }.joined(separator: "_")
+        }
         if onPage.contains(where: { $0.template == nil && $0.label != nil }) {
             return Self.generalFileName(count: onPage.count)
         }
@@ -89,6 +93,7 @@ final class CardDeck {
 
     func removeCard(_ cardID: CardEntry.ID) {
         guard cards.count > 1, let index = cards.firstIndex(where: { $0.id == cardID }) else { return }
+        recognition.cancel(cardID)
         cards.remove(at: index)
         selectedCardID = cards.first?.id
     }
@@ -100,16 +105,22 @@ final class CardDeck {
         board.status = loc("Set as \(template.name).") + " " + guidance
     }
 
+    var hasPairingMismatch: Bool { cards.contains { $0.isBatchCard && $0.recognition.sidesDisagree } }
+
     /// Adds batch cards to the list. Cards that were already scanned stay; empty placeholders are replaced.
     func append(_ entries: [CardEntry]) {
         guard !entries.isEmpty else { return }
         cards.removeAll { $0.images.isEmpty }
         cards += entries
+        for entry in entries {
+            for side in entry.images.keys where entry.recognition[side] == nil { recognize(side, of: entry.id) }
+        }
         selectedCardID = entries.first?.id
     }
 
     /// Removes cards added earlier by `append`; the deck never stays empty.
     func remove(_ cardIDs: [CardEntry.ID]) {
+        for cardID in cardIDs { recognition.cancel(cardID) }
         cards.removeAll { cardIDs.contains($0.id) }
         if cards.isEmpty { cards = [CardEntry()] }
         selectedCardID = cards.first?.id
@@ -123,6 +134,8 @@ final class CardDeck {
         let (sideImage, card) = try await processor.extractCard(from: image, expectedSize: expected)
         guard let index = cards.firstIndex(where: { $0.id == cardID }) else { return }
         cards[index].images[side] = sideImage
+        if side == .front { cards[index].scanDate = .now }
+        recognize(side, of: cardID)
         if cards[index].template == nil { cardAwaitingTemplate = cardID }
         let size = card.image.sizeInMillimeters
         let label = "\(cards[index].name) – \(side.inlineTitle)"
@@ -143,6 +156,17 @@ final class CardDeck {
                 """))
         }
         board.status = parts.joined(separator: " ")
+    }
+
+    private func recognize(_ side: CardSide, of cardID: CardEntry.ID) {
+        guard let index = cards.firstIndex(where: { $0.id == cardID }),
+              let image = cards[index].images[side]?.current else { return }
+        cards[index].recognition[side] = nil
+        recognition.start(cardID, side: side, image: image, processor: processor) { [weak self] info in
+            guard let self, let index = cards.firstIndex(where: { $0.id == cardID }),
+                  cards[index].images[side]?.current.cgImage === image.cgImage else { return }
+            cards[index].recognition[side] = info
+        }
     }
 
     func rotate(_ side: CardSide) async {
@@ -191,6 +215,7 @@ final class CardDeck {
               cards[index].images[side]?.current.cgImage === start.current.cgImage
         else { return false }
         cards[index].images[side] = edited
+        recognize(side, of: cardID)
         return true
     }
 }

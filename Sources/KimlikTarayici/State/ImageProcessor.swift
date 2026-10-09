@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import KimlikCore
+import Synchronization
 
 /// One page of the output: its layout and the images placed into `layout.frames`, in order.
 struct OutputPage: Sendable {
@@ -21,12 +22,27 @@ final class ImageProcessor: Sendable {
     static let thumbnailPixels = 480
 
     private let queue = DispatchQueue(label: "local.kimliktarayici.image-processor", qos: .userInitiated)
+    /// Document recognition gets its own queue so batch OCR never delays scans, edits or exports.
+    private let recognitionQueue = DispatchQueue(label: "local.kimliktarayici.recognition", qos: .utility)
 
-    /// Runs `work` on `queue` and hands its result back to the calling task.
-    private func run<T: Sendable>(_ work: @escaping @Sendable () throws -> T) async throws -> T {
+    /// Runs `work` on `queue` (or `target`) and hands its result back to the calling task.
+    private func run<T: Sendable>(
+        on target: DispatchQueue? = nil, _ work: @escaping @Sendable () throws -> T
+    ) async throws -> T {
         try Task.checkCancellation()
-        let result = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<T, any Error>) in
-            queue.async { continuation.resume(with: Result { try work() }) }
+        let cancelled = Mutex(false)
+        let result = try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<T, any Error>) in
+                (target ?? queue).async {
+                    guard !cancelled.withLock({ $0 }) else {
+                        continuation.resume(throwing: CancellationError())
+                        return
+                    }
+                    continuation.resume(with: Result { try work() })
+                }
+            }
+        } onCancel: {
+            cancelled.withLock { $0 = true }
         }
         try Task.checkCancellation()
         return result
@@ -69,6 +85,11 @@ final class ImageProcessor: Sendable {
                 Self.extract(from: crop, expectedSize: index < expected.count ? expected[index] : nil)
             }
         }
+    }
+
+    func recognize(_ image: ScanImage) async -> CardInfo? {
+        guard let lines = try? await run(on: recognitionQueue, { try DocumentRecognition.readText(image) }) else { return nil }
+        return await DocumentRecognition.recognize(lines)
     }
 
     func rotated(_ side: SideImage) async -> SideImage? {

@@ -8,12 +8,13 @@ import KimlikCore
 final class BatchController {
     var session = BatchSession()
 
-    private let scanner: ScanController
+    let scanner: ScanController
     private let connection: ScannerConnection
-    private let settings: OutputSettings
-    private let deck: CardDeck
-    private let board: StatusBoard
+    let settings: OutputSettings
+    let deck: CardDeck
+    let board: StatusBoard
     private let export: ExportService
+    let recognition = RecognitionTasks()
 
     init(
         scanner: ScanController, connection: ScannerConnection, settings: OutputSettings, deck: CardDeck,
@@ -57,6 +58,7 @@ final class BatchController {
 
     func restart() {
         guard !scanner.isScanning else { return }
+        recognition.cancelAll()
         session = BatchSession()
         board.warning = nil
         board.status = BatchPhase.fronts.instruction + " " + loc("Then click “Scan Fronts”.")
@@ -89,7 +91,11 @@ final class BatchController {
     /// "No back": the cards have no back worth scanning (passport data pages, for example).
     func skipBacks() {
         guard session.phase == .backs, !scanner.isScanning else { return }
-        for index in session.items.indices { session.items[index].back = nil }
+        for index in session.items.indices {
+            recognition.cancel(session.items[index].id, side: .back)
+            session.items[index].back = nil
+            session.items[index].recognition[.back] = nil
+        }
         session.backCountMismatch = nil
         board.warning = nil
         board.status = loc("Backs skipped; the cards will be saved with their fronts only.")
@@ -149,6 +155,11 @@ final class BatchController {
         takeBackEdits()
         deck.remove(session.committedCardIDs)
         session.committedCardIDs = []
+        for index in session.items.indices {
+            for side in CardSide.allCases where session.items[index].recognition[side] == nil {
+                recognize(side, at: index)
+            }
+        }
         session.layout = nil
         session.savedFolder = nil
         board.warning = nil
@@ -190,22 +201,6 @@ final class BatchController {
     private func askForLayout() {
         session.phase = .choosing
         session.showsChoice = true
-    }
-
-    /// Copies the committed cards' current images and types from the list back into the batch items.
-    private func takeBackEdits() {
-        for (index, cardID) in session.committedCardIDs.enumerated() where session.items.indices.contains(index) {
-            guard let card = deck.cards.first(where: { $0.id == cardID }) else { continue }
-            if let front = card.images[.front] { session.items[index].front = front }
-            session.items[index].back = card.images[.back] ?? session.items[index].back
-            session.items[index].template = card.template
-        }
-    }
-
-    private func commitCards() {
-        let entries = session.items.enumerated().map { $1.cardEntry(number: $0 + 1) }
-        session.committedCardIDs = entries.map(\.id)
-        deck.append(entries)
     }
 
     private func scanPass(_ side: CardSide, preview: ScanImage? = nil) async {
@@ -269,7 +264,9 @@ final class BatchController {
     }
 
     private func storeFronts(_ sides: [SideImage]) {
+        recognition.cancelAll()
         session.items = sides.map { BatchItem(front: $0) }
+        for index in session.items.indices { recognize(.front, at: index) }
         session.backCountMismatch = nil
         session.phase = .backs
         board.status = loc("\(sides.count) cards found.") + " "
@@ -280,7 +277,12 @@ final class BatchController {
     private func storeBacks(_ sides: [SideImage]) -> [String] {
         let fronts = session.items.count
         let pairing = BatchPairing.pair(fronts: fronts, backs: sides)
-        for (index, back) in pairing.backs.enumerated() { session.items[index].back = back }
+        for (index, back) in pairing.backs.enumerated() {
+            recognition.cancel(session.items[index].id, side: .back)
+            session.items[index].back = back
+            session.items[index].recognition[.back] = nil
+            if back != nil { recognize(.back, at: index) }
+        }
         guard pairing.mismatch != nil else {
             session.backCountMismatch = nil
             board.status = loc("Backs matched for \(fronts) cards.")
@@ -298,12 +300,4 @@ final class BatchController {
         ].joined(separator: " ")]
     }
 
-    private static func edgeNotes(_ rects: [CGRect], in preview: ScanImage) -> [String] {
-        rects.enumerated().compactMap { index, rect in
-            let edges = AutoCrop.touchedEdges(rect, of: preview).map(\.title)
-            guard !edges.isEmpty else { return nil }
-            return loc("Card \(index + 1) touches the edge of the glass (\(edges.formatted(.list(type: .and)))).") + " "
-                + ScanController.edgeAdvice
-        }
-    }
 }

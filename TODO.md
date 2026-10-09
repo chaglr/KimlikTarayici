@@ -19,19 +19,14 @@ State: test hang fixed (see 1). Earlier: commits 9b8eb53, dfc5693, fb58a87, 795f
 - The crash fix (ImageProcessor without a custom executor): watch for new reports in `~/Library/Logs/DiagnosticReports/KimlikTarayici-*`.
 
 ## 3. Open minor items
-- Done: the device picker shows "Saved Scanner (Offline)" while the remembered scanner is not announced.
-- Done: a manual crop sets cardSize to the crop's size, because the crop marks the card.
-- Check in the app: the offline item in Settings > Scanner while the printer sleeps.
-- Decision for the user: the stall timeout is 300 s now; 90 s is the alternative.
+- Done: the device picker shows "Saved Scanner (Offline)", and a manual crop sets cardSize.
+- Done: the stall timeout is now 90 s (`ESCLClient.stallTimeout`). The user chose it.
+  - Watch whether a 1200 dpi whole-glass scan times out before the first byte arrives.
 
-## 4. Proposal: Apple Intelligence (user asked, not approved yet)
-- Use the Foundation Models framework (on-device LLM, macOS 26) together with Vision OCR. Everything stays on device, which fits ID privacy.
-- a) Smart file names:
-  - OCR the card text, then `@Generable struct CardInfo { docType, country, holderName? }`.
-  - Suggested name example: "Personalausweis_DE_2026-10-09".
-  - The user confirms the name; nothing is saved silently.
-- b) Document-type label on each card in the rail and the batch list, e.g. passport, ID card, driving licence or residence permit.
-- c) Batch pairing check: warn when a back does not match its front by document type.
-- Keep it deterministic where possible: MRZ parsing and expiry dates use plain code, not the LLM.
-- Check availability with `SystemLanguageModel.default.availability` and fall back silently.
-- Do not store OCR text and do not send anything off the device.
+## 4. Apple Intelligence: done (merged)
+- `DocumentRecognition` runs Vision OCR on its own queue, then the MRZ (TD1, including extended document numbers, and TD3).
+- When there is no MRZ, Foundation Models classifies the card. Only 1500 characters go to the model. If the model is unavailable, it falls back silently.
+- The suggested file name pre-fills the save panel. Each card in the rail and the batch list shows its document type.
+- The pairing warning is computed from the cards, so it clears when a card is fixed or removed.
+- Check in the app, which needs Apple Intelligence on: a German ID, a passport, a driving licence (no MRZ, so the model path), and a mismatched batch back.
+- Optional: TD2 (36-character MRZ) is not supported.
