@@ -19,6 +19,12 @@ struct TopBar: View {
                 .controlSize(.large)
                 .layoutPriority(1)
             Spacer(minLength: 12)
+            Button("Share…", systemImage: "square.and.arrow.up") {
+                Task { await state.prepareShare() }
+            }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.glass)
+            .disabled(!state.canShare)
             Button {
                 withAnimation(.easeInOut(duration: 0.25)) { showsInspector.toggle() }
             } label: {

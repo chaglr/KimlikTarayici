@@ -1,7 +1,13 @@
 import KimlikCore
 import SwiftUI
 
+struct SelectionDeletion {
+    let enabled: Bool
+    let action: @MainActor () -> Void
+}
+
 extension FocusedValues {
+    @Entry var deleteSelection: SelectionDeletion?
     @Entry var appState: AppState?
     @Entry var inspectorVisible: Binding<Bool>?
     @Entry var zoomRouter: ZoomRouter?
@@ -34,11 +40,12 @@ final class ZoomRouter {
 
 /// Menu bar: File (new card, save, print), Scan (scan, cancel, mode) and View (panel, zoom).
 struct AppCommands: Commands {
+    @FocusedValue(\.deleteSelection) private var deleteSelection
     @FocusedValue(\.appState) private var state
     @FocusedValue(\.inspectorVisible) private var inspectorVisible
     @FocusedValue(\.zoomRouter) private var zoomRouter
 
-    private var isScanning: Bool { state?.scanner.isScanning ?? true }
+    private var isScanning: Bool { (state?.scanner.isScanning ?? true) || (state?.isImporting ?? false) }
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
@@ -50,6 +57,15 @@ struct AppCommands: Commands {
             Button("Save as PDF…") { Task { await state?.savePDF() } }
                 .keyboardShortcut("s")
                 .disabled(state?.canSave != true)
+        }
+        CommandGroup(after: .saveItem) {
+            Button("Share…") { Task { await state?.prepareShare() } }
+                .disabled(state?.canShare != true)
+        }
+        CommandGroup(after: .pasteboard) {
+            Button("Delete") { deleteSelection?.action() }
+                .keyboardShortcut(.delete, modifiers: [])
+                .disabled(deleteSelection?.enabled != true)
         }
         CommandGroup(replacing: .printItem) {
             Button("Print…") { Task { await state?.printPage() } }
@@ -108,7 +124,7 @@ struct AppCommands: Commands {
     }
 
     private var canRunScanStep: Bool {
-        guard let state else { return false }
+        guard let state, !state.isImporting else { return false }
         switch state.scanMode {
         case .single: return state.scanner.canStart
         case .multi: return state.batch.canRunStep

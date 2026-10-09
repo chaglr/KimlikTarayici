@@ -6,6 +6,8 @@ import SwiftUI
 /// underneath, and the A4 output panel on the right, on the system window background.
 struct ContentView: View {
     @Environment(AppState.self) private var state
+    @Environment(\.undoManager) private var undoManager
+    @State private var isDropTargeted = false
     @State private var showsInspector = true
     /// The A4 panel over the content, used when the window is too narrow for it as a column.
     @State private var showsInspectorOverlay = false
@@ -105,7 +107,25 @@ struct ContentView: View {
             onDismiss: { Task { await state.batch.sheetDismissed() } },
             content: { BatchSaveSheet() }
         )
+        .disabled(state.isImporting)
         .filePanels()
+        .dropDestination(for: URL.self) { urls, _ in
+            let accepted = urls.filter(InputFileTypes.accepts)
+            guard !accepted.isEmpty, !state.scanner.isScanning, !state.isImporting else { return false }
+            Task { await state.importDroppedFiles(accepted) }
+            return true
+        } isTargeted: { isDropTargeted = $0 }
+        .overlay {
+            if isDropTargeted {
+                RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.accent, lineWidth: 3)
+                    .allowsHitTesting(false)
+            }
+        }
+        .focusedSceneValue(\.deleteSelection, SelectionDeletion(
+            enabled: state.canDeleteSelection,
+            action: { state.deleteSelection(undoManager: undoManager) }
+        ))
+        .background(SharingPresenter(urls: Bindable(state).shareURLs))
     }
 
     /// Quitting during a scan: cancel it and give the scanner up to a second to delete the job.

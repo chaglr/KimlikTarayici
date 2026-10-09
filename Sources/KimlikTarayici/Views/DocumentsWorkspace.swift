@@ -4,6 +4,9 @@ import SwiftUI
 struct DocumentsWorkspace: View {
     @Environment(AppState.self) private var state
 
+    @FocusState private var hasFocus: Bool
+    @Environment(\.undoManager) private var undoManager
+
     var body: some View {
         VStack(spacing: 12) {
             Text("Load the paper face up in the feeder, or scan a single page on the glass.")
@@ -33,6 +36,14 @@ struct DocumentsWorkspace: View {
                 }
             }
             Text(verbatim: state.board.status).font(.callout)
+        }
+        .focusable()
+        .focused($hasFocus)
+        .onDeleteCommand { state.deleteSelection(undoManager: undoManager) }
+        .onKeyPress(.deleteForward) {
+            guard state.canDeleteSelection else { return .ignored }
+            state.deleteSelection(undoManager: undoManager)
+            return .handled
         }
         .padding(18)
         .overlay {
@@ -65,12 +76,24 @@ struct DocumentsWorkspace: View {
                     .disabled(index == state.documents.pages.count - 1)
                 Button { Task { await state.documents.rotate(page.id) } } label: { Image(systemName: "rotate.right") }
                     .accessibilityLabel("Rotate")
-                Button(role: .destructive) { state.documents.delete(page.id) } label: { Image(systemName: "trash") }
+                Button(role: .destructive) {
+                    state.documents.selectedID = page.id
+                    state.deleteSelection(undoManager: undoManager)
+                } label: { Image(systemName: "trash") }
                     .accessibilityLabel("Delete")
             }
             .buttonStyle(.borderless)
             .disabled(!state.documents.canEdit)
         }
+        .contentShape(.rect)
+        .onTapGesture {
+            state.documents.selectedID = page.id
+            hasFocus = true
+        }
+        .accessibilityAddTraits(state.documents.selectedID == page.id ? .isSelected : [])
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(
+            state.documents.selectedID == page.id ? Theme.accent : .clear, lineWidth: 2
+        ))
         .padding(10)
         .background(.quaternary, in: .rect(cornerRadius: 12))
     }

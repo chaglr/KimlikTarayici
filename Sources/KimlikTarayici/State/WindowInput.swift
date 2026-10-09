@@ -1,0 +1,124 @@
+import Foundation
+import KimlikCore
+
+extension AppState {
+    var canDeleteSelection: Bool {
+        guard !scanner.isScanning, !isImporting else { return false }
+        switch scanMode {
+        case .single, .multi:
+            return (scanMode == .single || batch.session.phase == .done) && deck.selectedCardID != nil
+        case .photos: return photos.photos.contains { $0.id == photos.selectedID }
+        case .documents: return documents.canEdit && documents.pages.contains { $0.id == documents.selectedID }
+        }
+    }
+
+    func deleteSelection(undoManager: UndoManager?) {
+        guard canDeleteSelection else { return }
+        switch scanMode {
+        case .single, .multi:
+            guard let selection = deck.selectedCardID,
+                  let index = deck.cards.firstIndex(where: { $0.id == selection }) else { return }
+            let card = deck.cards[index]
+            let needsPlaceholder = deck.cards.count == 1
+            deck.remove([selection])
+            let placeholderID = needsPlaceholder ? deck.cards.first?.id : nil
+            deck.cardAwaitingTemplate = nil
+            undoManager?.registerUndo(withTarget: deck) { target in
+                if let placeholderID { target.cards.removeAll { $0.id == placeholderID && $0.images.isEmpty } }
+                target.cards.insert(card, at: min(index, target.cards.count))
+                target.selectedCardID = selection
+            }
+        case .photos:
+            guard let selection = photos.selectedID,
+                  let index = photos.photos.firstIndex(where: { $0.id == selection }) else { return }
+            let entry = photos.photos[index]
+            photos.remove(selection)
+            photos.selectedID = nil
+            undoManager?.registerUndo(withTarget: photos) { $0.restoreDeleted(entry, at: index) }
+        case .documents:
+            guard let selection = documents.selectedID,
+                  let index = documents.pages.firstIndex(where: { $0.id == selection }) else { return }
+            let entry = documents.pages[index]
+            documents.delete(selection)
+            documents.selectedID = nil
+            undoManager?.registerUndo(withTarget: documents) { $0.restoreDeleted(entry, at: index) }
+        }
+        undoManager?.setActionName(loc("Delete"))
+    }
+
+    func importDroppedFiles(_ urls: [URL]) async {
+        guard !scanner.isScanning, !isImporting, documents.canEdit else { return }
+        isImporting = true
+        defer { isImporting = false }
+        let mode = scanMode
+        if mode == .multi, batch.session.phase != .done { scanMode = .single }
+        for url in urls where InputFileTypes.accepts(url) {
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            do {
+                let images = try await scanner.processor.run { try ImageLoader.loadPages(Data(contentsOf: url)) }
+                switch mode {
+                case .photos: try await photos.importImages(images)
+                case .documents: try await documents.importImages(images)
+                case .single, .multi:
+                    for image in images {
+                        if !deck.selectedCard.images.isEmpty { deck.addCard() }
+                        try await deck.accept(image, for: .front, cardID: deck.selectedCard.id)
+                    }
+                }
+            } catch { board.present(error) }
+        }
+    }
+
+    var canShare: Bool {
+        guard !scanner.isScanning, !isImporting, !isPreparingShare else { return false }
+        switch scanMode {
+        case .photos: return photos.canSave
+        case .documents: return documents.canSave
+        case .single, .multi: return outputCards.contains { !$0.pageImages.isEmpty }
+        }
+    }
+
+    func prepareShare() async {
+        guard canShare else { return }
+        isPreparingShare = true
+        defer { isPreparingShare = false }
+        let folder = PrivateTemp.directory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            var urls: [URL] = []
+            if scanMode == .photos {
+                let format = photos.format
+                for (index, photo) in photos.photos.enumerated() {
+                    let url = folder.appending(path: "Photo_\(index + 1).\(format.fileExtension)")
+                    try await scanner.processor.writePhoto(photo.image, format: format, to: url)
+                    urls.append(url)
+                }
+            } else if scanMode == .multi, batch.session.layout == .separatePages {
+                for (index, card) in outputCards.enumerated() where !card.pageImages.isEmpty {
+                    let plan = export.plan(for: [card])
+                    let pages = zip(plan.pages, plan.split([card.pageImages])).map(OutputPage.init)
+                    let url = folder.appending(path: "Card_\(index + 1).pdf")
+                    try await scanner.processor.writePDF(pages, to: url, limit: settings.fileSizeLimit)
+                    urls.append(url)
+                }
+            } else {
+                let pages: [OutputPage]
+                if scanMode == .documents {
+                    pages = documents.pages.map { OutputPage(layout: Documents.layout(for: $0.image), images: [$0.image]) }
+                } else {
+                    let cards = outputCards
+                    let plan = export.plan(for: cards)
+                    pages = zip(plan.pages, plan.split(cards.map(\.pageImages))).map(OutputPage.init)
+                }
+                let url = folder.appending(path: "Scan.pdf")
+                try await scanner.processor.writePDF(pages, to: url, limit: settings.fileSizeLimit)
+                urls = [url]
+            }
+            shareURLs = urls
+        } catch {
+            try? FileManager.default.removeItem(at: folder)
+            board.present(error)
+        }
+    }
+}

@@ -5,6 +5,9 @@ import KimlikCore
 @MainActor
 @Observable
 final class AppState {
+    var isImporting = false
+    var isPreparingShare = false
+    var shareURLs: [URL] = []
     let intelligence = IntelligenceSettings.shared
     let board = StatusBoard()
     let settings = OutputSettings()
@@ -51,6 +54,7 @@ final class AppState {
     /// Whether the A4 PDF of the list can be saved or printed. A batch is saved from its own panel: as one PDF,
     /// or per card to a folder, so the A4 actions wait for the "One PDF" choice.
     var canSave: Bool {
+        guard !isImporting else { return false }
         if scanMode == .documents { return documents.canSave }
         guard !deck.pageImages.isEmpty, !scanner.isScanning else { return false }
         return showsPageActions
