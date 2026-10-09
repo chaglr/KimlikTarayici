@@ -52,7 +52,7 @@ final class PrinterMonitor {
         case noScanner
         /// A scanner is selected but its address cannot be resolved: it is offline.
         case offline
-        case found(URL)
+        case found(URL, scannerID: String)
     }
 
     /// Seconds between checks while a scan is pending or just finished, otherwise, and the longest backoff.
@@ -135,6 +135,7 @@ final class PrinterMonitor {
 
     private func check(resolve: @MainActor () async -> Lookup) async {
         let url: URL
+        let scannerID: String
         switch await resolve() {
         case .noScanner:
             clearDetails()
@@ -144,13 +145,14 @@ final class PrinterMonitor {
         case .offline:
             markUnreachable()
             return
-        case .found(let found):
+        case .found(let found, let identity):
             url = found
+            scannerID = identity
         }
         selectDetailsDevice(url)
         baseURL = url
         let wasNotAnswering = health == .unreachable || health == .searching
-        let client = ESCLClient(baseURL: url, requestTimeout: Self.statusTimeout)
+        let client = ESCLClient(baseURL: url, requestTimeout: Self.statusTimeout, scannerID: scannerID)
         do {
             let state = try await client.status()
             health = switch state {

@@ -21,6 +21,7 @@ extension ESCLClient {
         let adjustments = ScanAdjustmentSupport.xml("Brightness", value: brightness, support: capabilities.brightnessSupport)
             + ScanAdjustmentSupport.xml("Contrast", value: contrast, support: capabilities.contrastSupport)
         let intent = requested.flatMap { intents.contains($0) ? "\n  <scan:Intent>\($0)</scan:Intent>" : nil } ?? ""
+        let format = inputSource == .platen ? capabilities.platenDocumentFormat : "image/jpeg"
         let (x, y, width, height) = (Int(area.minX), Int(area.minY), Int(area.width), Int(area.height))
         return """
         <?xml version="1.0" encoding="UTF-8"?>
@@ -40,7 +41,7 @@ extension ESCLClient {
           <scan:ColorMode>\(color.rawValue)</scan:ColorMode>
           <scan:XResolution>\(dpi)</scan:XResolution>
           <scan:YResolution>\(dpi)</scan:YResolution>
-          <pwg:DocumentFormat>image/jpeg</pwg:DocumentFormat>\(intent)\(adjustments)
+          <pwg:DocumentFormat>\(format)</pwg:DocumentFormat>\(intent)\(adjustments)
         </scan:ScanSettings>
         """
     }

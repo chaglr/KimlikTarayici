@@ -116,49 +116,49 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aynı ağdaki HP tarayıcıyı bulmak ve camdan tarama yapmak için yerel ağ erişimi gerekir."
+            "value": "Aynı ağdaki tarayıcıyı bulmak ve camdan tarama yapmak için yerel ağ erişimi gerekir."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Zugriff auf das lokale Netzwerk wird benötigt, um den HP-Scanner im selben Netzwerk zu finden und vom Glas zu scannen."
+            "value": "Der Zugriff auf das lokale Netzwerk wird benötigt, um den Scanner im selben Netzwerk zu finden und vom Glas zu scannen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Local network access is needed to find the HP scanner on the same network and scan from its glass."
+            "value": "Local network access is needed to find the scanner on the same network and scan from its glass."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'accès au réseau local est nécessaire pour trouver le scanner HP sur le même réseau et numériser depuis sa vitre."
+            "value": "L'accès au réseau local est nécessaire pour trouver le scanner sur le même réseau et numériser depuis sa vitre."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se necesita acceso a la red local para encontrar el escáner HP en la misma red y escanear desde su cristal."
+            "value": "Se necesita acceso a la red local para encontrar el escáner en la misma red y escanear desde su cristal."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'accesso alla rete locale serve per trovare lo scanner HP sulla stessa rete ed eseguire la scansione dal vetro."
+            "value": "L'accesso alla rete locale serve per trovare lo scanner sulla stessa rete ed eseguire la scansione dal vetro."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toegang tot het lokale netwerk is nodig om de HP-scanner in hetzelfde netwerk te vinden en vanaf de glasplaat te scannen."
+            "value": "Toegang tot het lokale netwerk is nodig om de scanner in hetzelfde netwerk te vinden en vanaf de glasplaat te scannen."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dostęp do sieci lokalnej jest potrzebny, aby znaleźć skaner HP w tej samej sieci i skanować z jego szyby."
+            "value": "Dostęp do sieci lokalnej jest potrzebny, aby znaleźć skaner w tej samej sieci i skanować z jego szyby."
           }
         }
       }

@@ -15636,6 +15636,60 @@
         }
       }
     },
+    "The scanner’s certificate has changed. The connection was blocked. Verify the scanner before resetting its saved certificate." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The scanner’s certificate has changed. The connection was blocked. Verify the scanner before resetting its saved certificate."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarayıcının sertifikası değişti. Bağlantı engellendi. Kayıtlı sertifikasını sıfırlamadan önce tarayıcıyı doğrulayın."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Zertifikat des Scanners hat sich geändert. Die Verbindung wurde blockiert. Überprüfen Sie den Scanner, bevor Sie sein gespeichertes Zertifikat zurücksetzen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le certificat du scanner a changé. La connexion a été bloquée. Vérifiez le scanner avant de réinitialiser son certificat enregistré."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El certificado del escáner ha cambiado. Se ha bloqueado la conexión. Verifique el escáner antes de restablecer su certificado guardado."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il certificato dello scanner è cambiato. La connessione è stata bloccata. Verifica lo scanner prima di reimpostare il certificato salvato."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het certificaat van de scanner is gewijzigd. De verbinding is geblokkeerd. Controleer de scanner voordat u het opgeslagen certificaat opnieuw instelt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certyfikat skanera uległ zmianie. Połączenie zostało zablokowane. Sprawdź skaner przed zresetowaniem zapisanego certyfikatu."
+          }
+        }
+      }
+    },
     "Then click “Scan Fronts”." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,

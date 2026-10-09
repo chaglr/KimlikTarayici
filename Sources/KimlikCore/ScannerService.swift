@@ -36,16 +36,17 @@ public enum ScannerService {
         return uuid.isEmpty ? name : uuid.lowercased()
     }
 
-    /// `http://host:port/rs`. `host` may be a DNS-SD host target with a trailing dot ("HP….local."), an
+    /// `http(s)://host:port/rs`, using HTTPS for `_uscans._tcp`. `host` may be a DNS-SD host target with a trailing dot ("HP….local."), an
     /// IPv4 address or an IPv6 address (bracketed here; a zone such as `%en0` is dropped).
-    public static func baseURL(host: String, port: UInt16, resourcePath: String) -> URL? {
+    public static func baseURL(host: String, port: UInt16, resourcePath: String, serviceType: String = "_uscan._tcp") -> URL? {
         var host = host.hasSuffix(".") ? String(host.dropLast()) : host
         guard !host.isEmpty, port > 0 else { return nil }
         if host.contains(":") {
             host = "[" + (host.split(separator: "%").first.map(String.init) ?? host) + "]"
         }
         let path = resourcePath.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        return URL(string: "http://\(host):\(port)/\(path)")
+        let scheme = serviceType.trimmingCharacters(in: CharacterSet(charactersIn: ".")) == "_uscans._tcp" ? "https" : "http"
+        return URL(string: "\(scheme)://\(host):\(port)/\(path)")
     }
 
     /// Base URL for an address typed by the user: `192.168.0.10`, `host:8080`, `[fe80::1]`, or a full
