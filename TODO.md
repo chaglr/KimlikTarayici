@@ -1,6 +1,6 @@
 # TODO (continue from here in a fresh session)
 
-State (2026-10-10): main is green. `Tools/verify.sh` = lint 0, build 0, 233 tests pass, strings OK.
+State (2026-10-10): main is green. `Tools/verify.sh` = lint 0, build 0, 234 tests pass (0 failed), strings OK.
 The app was NOT rebuilt after the last merges; rebuild with build.command only when the user will test.
 
 ## Done (do not redo)
@@ -12,9 +12,11 @@ The app was NOT rebuilt after the last merges; rebuild with build.command only w
 - Accessibility: template delete confirmation, spoken card status, warning dismiss label.
 - Review findings fixed: shared ID files removed after sharing; rotate after undo resolves page by id; undo restarts recognition; removed cards clear their activity trace (all removal paths).
 
-## Not covered by tests (app target has no test target)
-- All four review fixes above, the share-folder cleanup and the deck restore. The 233 passing tests only show nothing else broke.
-- Fix: add an app test target, or move deck/activity/share logic into KimlikCore.
+## Test coverage
+- App test target `KimlikTarayiciTests` exists (Tests/KimlikTarayiciTests). It links and runs under `swift test`.
+- Covered: `DocumentsController.restoreDeleted` insert position and selection.
+- NOT covered: the `canEdit` guard branch of `restoreDeleted` (`scanningSide` and `isEditing`/`isExporting` are private(set); forcing them needs a production change).
+- NOT covered: the other review fixes (rotate by id after undo, undo restarts recognition, card removal clears its trace, share-folder cleanup, deck restore). Next candidates: CardDeck and IntelligenceActivity, which build from injectable inits; the share cleanup touches the file system and NSSharingService.
 
 ## Open items
 1. Device tests (needs the user and the printer):
@@ -24,7 +26,7 @@ The app was NOT rebuilt after the last merges; rebuild with build.command only w
    - Undo during OCR restarts recognition.
    - Intelligence pill and scanner chip at narrow widths.
    - Local Network permission under the name Beam Scan (from the old TODO section 2).
-2. ~~`restoreDeleted` (DocumentsController) has no canEdit guard~~ DONE (2026-10-10): guard added; verify.sh green (233 tests). Uncommitted.
+2. ~~`restoreDeleted` (DocumentsController) has no canEdit guard~~ DONE (2026-10-10, committed 243b07e).
 3. Decision for the user: searchable-PDF default for ID PDFs (on = ID numbers become extractable text). Ask before changing.
 4. Older device checks from sections 2-7 of the earlier handoff: printer scans, print size 85.6 mm, Apple Intelligence on real cards (German ID, passport, driving licence).
 

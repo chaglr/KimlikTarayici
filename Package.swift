@@ -13,5 +13,6 @@ let package = Package(
             resources: [.process("Resources")]
         ),
         .testTarget(name: "KimlikCoreTests", dependencies: ["KimlikCore"], resources: [.copy("Fixtures")]),
+        .testTarget(name: "KimlikTarayiciTests", dependencies: ["KimlikTarayici"]),
     ]
 )

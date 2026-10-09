@@ -3,6 +3,7 @@
 cd "${1:-$(dirname "$0")/..}" || exit 1
 lint=$(swiftlint --quiet 2>&1 | grep -c "warning\|error")
 build=$(perl -e 'alarm 300; exec @ARGV' swift build 2>&1 | grep -E "error:|warning:" | grep -vc "^$")
-tests=$(perl -e 'alarm 500; exec @ARGV' swift test 2>&1 | grep -E "Test run with|✘" | tail -1)
+test_out=$(perl -e 'alarm 500; exec @ARGV' swift test 2>&1)
+tests="$(print -- "$test_out" | grep -oE 'Test run with [0-9]+ tests?' | awk '{n+=$4} END{print "✔ " n " tests"}') failed: $(print -- "$test_out" | grep -c '✘')"
 strings=$(swift Tools/check-strings.swift 2>&1 | tail -1)
 print "lint: $lint issues | build: $build issues | $tests | strings: $strings"
