@@ -43,12 +43,12 @@ struct GuideView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: loc("Page") + " \(navigation.page + 1)/\(GuideNavigation.pageCount)"))
             HStack {
-                Button("Back") { changePage(forward: false) }
+                Button("Previous") { changePage(forward: false) }
                     .buttonStyle(.glass)
                     .disabled(navigation.page == 0)
                 Spacer()
                 Button(action: advance) {
-                    Text(verbatim: navigation.isLastPage ? loc("Done") : loc("Next"))
+                    Text(verbatim: navigation.isLastPage ? loc("Finish") : loc("Next"))
                 }
                     .buttonStyle(.glassProminent)
                     .keyboardShortcut(.defaultAction)

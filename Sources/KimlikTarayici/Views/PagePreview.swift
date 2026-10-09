@@ -139,6 +139,8 @@ struct PageZoomSheet: View {
 
 /// A quiet paper placeholder shared by empty page and collection previews.
 struct EmptyPagePreview: View {
+    /// Below this paper width, retain the hint only for VoiceOver.
+    private static let minimumHintWidth: CGFloat = 120
     let hint: String
 
     var body: some View {
@@ -150,10 +152,13 @@ struct EmptyPagePreview: View {
                 Rectangle().strokeBorder(Theme.separator, style: StrokeStyle(lineWidth: 1, dash: [6, 4]))
                 VStack(spacing: 10) {
                     Image(systemName: "doc").font(.title2).accessibilityHidden(true)
-                    Text(verbatim: hint)
-                        .font(.callout)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if width >= Self.minimumHintWidth {
+                        Text(verbatim: hint)
+                            .font(.callout)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.75)
+                    }
                 }
                 .foregroundStyle(Theme.textSecondary)
                 .padding(18)
@@ -161,6 +166,7 @@ struct EmptyPagePreview: View {
             .frame(width: width, height: width / ratio)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: hint))
     }
 }
