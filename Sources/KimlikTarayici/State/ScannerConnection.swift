@@ -22,14 +22,18 @@ final class ScannerConnection {
 
     /// The supported resolution nearest `dpi`, from the scanner's list or the fallback list.
     func clampedDPI(_ dpi: Int) -> Int {
-        (capabilities ?? ScannerCapabilities.fallback).clampedDPI(dpi)
+        (capabilities?.caps ?? ScannerCapabilities.fallback).clampedDPI(dpi)
     }
 
     static let manualScannerID = "manual"
 
-    private var capabilities: ScannerCapabilities?
+    /// The selected scanner's capabilities and the address they were read from.
+    private var capabilities: (url: URL, caps: ScannerCapabilities)?
     /// Resolved once per scanner; Bonjour resolution is too costly for every status check.
     private var resolvedBaseURL: URL?
+    /// Bumped whenever another scanner or address is chosen: a lookup started before must not store its
+    /// result, or the old scanner's address or capabilities would be used for the new one.
+    private var generation = 0
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
@@ -66,17 +70,22 @@ final class ScannerConnection {
         startMonitoring()
     }
 
-    /// Keeps the remembered scanner (matched by UUID, or by name for selections saved before) or picks the
-    /// first discovered one when nothing usable is selected yet.
+    /// Keeps the remembered scanner (matched by UUID, or by name for selections saved before), also while it
+    /// is not announced (asleep or off); picks the first discovered one only when nothing is selected.
     func adoptDiscoveredScanner() {
-        guard !isManual, let first = discovery.scanners.first else { return }
-        let match = discovery.scanner(matching: selectedScannerID)
-        if selectedScannerID != (match ?? first).id { selectedScannerID = (match ?? first).id }
+        guard !isManual else { return }
+        if let match = discovery.scanner(matching: selectedScannerID) {
+            if selectedScannerID != match.id { selectedScannerID = match.id }
+        } else if selectedScannerID == nil, let first = discovery.scanners.first {
+            selectedScannerID = first.id
+        }
     }
 
     func refreshCapabilities() async {
-        guard let client = try? await client(), let caps = try? await client.capabilities() else { return }
-        capabilities = caps
+        let started = generation
+        guard let client = try? await client(), let caps = try? await client.capabilities(),
+              started == generation else { return }
+        capabilities = (client.baseURL, caps)
         let usable = caps.platenResolutions.filter { $0 >= 100 && $0 <= 1200 }
         resolutions = usable.isEmpty ? ScannerCapabilities.fallback.platenResolutions : usable
     }
@@ -93,36 +102,44 @@ final class ScannerConnection {
     }
 
     func resolvedCapabilities(_ client: ESCLClient) async throws -> ScannerCapabilities {
-        if let capabilities { return capabilities }
+        if let capabilities, capabilities.url == client.baseURL { return capabilities.caps }
+        let started = generation
         let caps = try await client.capabilities()
-        capabilities = caps
+        if started == generation { capabilities = (client.baseURL, caps) }
         return caps
     }
 
     func baseURL() async throws -> URL {
         if let resolvedBaseURL { return resolvedBaseURL }
-        let url: URL
         if isManual {
             guard let manual = ScannerDiscovery.manualURL(manualAddress) else {
                 throw ESCLError.unreachable(loc("No scanner address entered"))
             }
-            url = manual
-        } else {
-            let lastKnown = lastKnownURL()
-            guard let scanner = discovery.scanner(matching: selectedScannerID) ?? discovery.scanners.first else {
-                // Not announced on the network (yet): try where it answered last time.
-                if let lastKnown { return lastKnown }
-                let message = loc("No AirScan scanner found on the network; enter its IP address manually")
-                throw ESCLError.unreachable(discovery.problem ?? message)
-            }
-            do {
-                url = try await discovery.resolve(scanner)
-            } catch {
-                if let lastKnown { return lastKnown }
-                throw error
-            }
-            rememberURL(url)
+            resolvedBaseURL = manual
+            return manual
         }
+        let started = generation
+        let scannerID = selectedScannerID
+        let lastKnown = lastKnownURL(for: scannerID)
+        // Only the selected scanner: another one's address must never be used or remembered in its place.
+        let candidate = scannerID == nil ? discovery.scanners.first : discovery.scanner(matching: scannerID)
+        guard let scanner = candidate else {
+            // Not announced on the network (asleep or not yet seen): try where it answered last time.
+            if let lastKnown { return lastKnown }
+            let message = loc("No AirScan scanner found on the network; enter its IP address manually")
+            throw ESCLError.unreachable(discovery.problem ?? message)
+        }
+        let url: URL
+        do {
+            url = try await discovery.resolve(scanner)
+        } catch {
+            // Another scanner was chosen meanwhile: look that one up instead.
+            guard started == generation else { return try await baseURL() }
+            if let lastKnown { return lastKnown }
+            throw error
+        }
+        guard started == generation else { return try await baseURL() }
+        rememberURL(url, for: scannerID)
         resolvedBaseURL = url
         return url
     }
@@ -130,6 +147,7 @@ final class ScannerConnection {
     // MARK: - Private
 
     private func forgetScanner() {
+        generation += 1
         capabilities = nil
         resolvedBaseURL = nil
         printer.reset()
@@ -150,15 +168,15 @@ final class ScannerConnection {
     }
 
     /// Where the selected scanner answered last time, kept per scanner id so another scanner never inherits it.
-    private func lastKnownURL() -> URL? {
-        guard let id = selectedScannerID, let stored = defaults.string(for: .lastScannerURL) else { return nil }
+    private func lastKnownURL(for scannerID: String?) -> URL? {
+        guard let id = scannerID, let stored = defaults.string(for: .lastScannerURL) else { return nil }
         let parts = stored.split(separator: "\t", maxSplits: 1).map(String.init)
         guard parts.count == 2, parts[0] == id else { return nil }
         return URL(string: parts[1])
     }
 
-    private func rememberURL(_ url: URL) {
-        guard let id = selectedScannerID else { return }
+    private func rememberURL(_ url: URL, for scannerID: String?) {
+        guard let id = scannerID else { return }
         defaults.set("\(id)\t\(url.absoluteString)", for: .lastScannerURL)
     }
 
