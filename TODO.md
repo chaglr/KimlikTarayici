@@ -24,7 +24,7 @@ The app was NOT rebuilt after the last merges; rebuild with build.command only w
    - Undo during OCR restarts recognition.
    - Intelligence pill and scanner chip at narrow widths.
    - Local Network permission under the name Beam Scan (from the old TODO section 2).
-2. `restoreDeleted` (DocumentsController) has no canEdit guard: undo can run during an ADF scan or export.
+2. ~~`restoreDeleted` (DocumentsController) has no canEdit guard~~ DONE (2026-10-10): guard added; verify.sh green (233 tests). Uncommitted.
 3. Decision for the user: searchable-PDF default for ID PDFs (on = ID numbers become extractable text). Ask before changing.
 4. Older device checks from sections 2-7 of the earlier handoff: printer scans, print size 85.6 mm, Apple Intelligence on real cards (German ID, passport, driving licence).
 

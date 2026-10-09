@@ -33,6 +33,7 @@ final class DocumentsController {
     var selectedID: UUID?
 
     func restoreDeleted(_ entry: DocumentPage, at index: Int) {
+        guard canEdit else { return }
         pages.insert(entry, at: min(index, pages.count))
         selectedID = entry.id
     }
