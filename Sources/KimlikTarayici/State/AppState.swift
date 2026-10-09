@@ -5,6 +5,7 @@ import KimlikCore
 @MainActor
 @Observable
 final class AppState {
+    let intelligence = IntelligenceSettings.shared
     let board = StatusBoard()
     let settings = OutputSettings()
     let connection = ScannerConnection()

@@ -186,7 +186,10 @@ final class ExportService {
     /// `Personalausweis.pdf`, `Personalausweis_2.pdf`, …; never overwrites a file already in the folder.
     private func pageJobs(_ cards: [CardEntry], in folder: URL) -> [PageJob] {
         let cards = cards.filter { !$0.pageImages.isEmpty }
-        let names = FileNaming.uniqueNames(for: cards.map { $0.suggestedFileName ?? ASCIIName.fileName(for: [$0.name]) }) { name in
+        let suggestedNames = cards.map {
+            (IntelligenceSettings.shared.policy.suggestFileNames ? $0.suggestedFileName : nil) ?? ASCIIName.fileName(for: [$0.name])
+        }
+        let names = FileNaming.uniqueNames(for: suggestedNames) { name in
             FileManager.default.fileExists(atPath: folder.appending(path: name + ".pdf").path)
         }
         return zip(cards, names).map { entry, name in

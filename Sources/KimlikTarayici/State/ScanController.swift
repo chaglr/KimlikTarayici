@@ -118,6 +118,7 @@ final class ScanController {
     /// Fast low-resolution pass over the whole glass, used only to locate the card(s). A `recent` preview
     /// (taken moments ago, lid still closed) is reused instead of scanning again.
     func previewImage(_ client: ESCLClient, caps: ScannerCapabilities, recent: ScanImage? = nil) async throws -> ScanImage {
+        IntelligenceSettings.shared.prewarm()
         if let recent { return recent }
         let previewDPI = caps.platenResolutions.filter { $0 >= 75 }.min() ?? 75
         let data = try await client.scanPlaten(

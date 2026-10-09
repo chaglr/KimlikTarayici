@@ -13,7 +13,7 @@ struct ScanWorkspace: View {
                 SideTile(side: .back)
             }
             Spacer(minLength: 0)
-            if let warning = state.board.warning {
+            if let warning = state.board.recognitionWarning {
                 WarningBanner(text: warning) { state.board.warning = nil }
             }
             if state.deck.hasPairingMismatch {

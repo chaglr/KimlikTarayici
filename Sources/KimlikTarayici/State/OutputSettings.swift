@@ -6,6 +6,7 @@ enum DefaultsKey: String {
     case scanner, manualAddress, lastScannerURL
     case brightness, contrast
     case dpi, color, scanIntent, arrangement, sizeMode, fileSizeLimit, overflow
+    case useAppleIntelligence, recognizeDocuments, suggestFileNames, autoSelectTemplate, warnExpired
     case lastExportFolder
 }
 
