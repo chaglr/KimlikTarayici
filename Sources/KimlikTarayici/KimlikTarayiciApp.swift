@@ -15,7 +15,15 @@ struct KimlikTarayiciApp: App {
         .windowResizability(.contentMinSize)
         // No title bar chrome: the top bar's glass controls sit next to the traffic lights.
         .windowStyle(.hiddenTitleBar)
-        .commands { AppCommands() }
+        .commands {
+            AppCommands()
+            HelpCommands()
+        }
+
+        Window("ID Scanner Help", id: HelpView.windowID) {
+            HelpView()
+        }
+        .defaultSize(width: 760, height: 720)
 
         Settings {
             SettingsView()

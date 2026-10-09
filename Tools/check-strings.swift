@@ -8,7 +8,8 @@
 //    positional %1$@ allowed; a plural form may leave out the count, as in "The first card").
 // 4. Every UI string in Sources (loc("…") and SwiftUI literals such as Text("…"), Button("…"), Label("…"),
 //    .help("…")) has a key in Localizable.xcstrings, so new strings are caught automatically.
-// 5. No Turkish-specific letters appear in code, scripts or docs (.swift, .sh, .command, .yml, .md, .plist)
+// 5. No Turkish-specific letters appear in code, scripts or docs (.swift, .sh, .command, .yml, .md, .plist);
+//    localized resources in *.lproj folders (the help pages) are exempt
 //    outside the String Catalogs. Turkish exists only as a translation. German test fixtures are allow-listed:
 //    there only the letters that German does not use are rejected.
 // Exits with status 1 on any problem.
@@ -259,7 +260,8 @@ let skippedDirectories: Set = [".build", ".git", ".swiftpm"]
 let walker = FileManager.default.enumerator(at: root, includingPropertiesForKeys: [.isDirectoryKey])
 var checkedFiles = 0
 while let url = walker?.nextObject() as? URL {
-    if skippedDirectories.contains(url.lastPathComponent) || url.pathExtension == "app" {
+    // Localized resources (help pages in xx.lproj) are translations by design.
+    if skippedDirectories.contains(url.lastPathComponent) || url.pathExtension == "app" || url.pathExtension == "lproj" {
         walker?.skipDescendants()
         continue
     }
