@@ -2,97 +2,6 @@ import CoreGraphics
 import Foundation
 import ImageIO
 
-public enum ScanColor: String, CaseIterable, Identifiable, Sendable {
-    case color = "RGB24"
-    case gray = "Grayscale8"
-
-    public var id: Self { self }
-    public var title: String { self == .color ? loc("Full Color") : loc("Gray") }
-}
-
-public struct ScannerCapabilities: Sendable, Equatable {
-    public var version: String
-    public var platenResolutions: [Int]
-    /// Glass size in 1/300 inch.
-    public var maxWidth: Int
-    public var maxHeight: Int
-    public var colorModes: [ScanColor]
-    /// MIME types the platen can deliver, e.g. `image/jpeg`, `application/pdf`.
-    public var documentFormats: [String]
-
-    public static let fallback = ScannerCapabilities(
-        version: "2.0", platenResolutions: [150, 200, 300, 600], maxWidth: Glass.a4WidthUnits, maxHeight: Glass.a4HeightUnits
-    )
-
-    /// The supported resolution closest to `dpi`; the fallback list when none is known.
-    public func clampedDPI(_ dpi: Int) -> Int {
-        let list = platenResolutions.isEmpty ? Self.fallback.platenResolutions : platenResolutions
-        if list.contains(dpi) { return dpi }
-        return list.min { abs($0 - dpi) < abs($1 - dpi) } ?? 300
-    }
-
-    /// Resolutions offered when a scanner only reports a continuous `ResolutionRange`.
-    static let standardResolutions = [75, 100, 150, 200, 300, 400, 600, 1200]
-
-    public init(
-        version: String, platenResolutions: [Int], maxWidth: Int, maxHeight: Int,
-        colorModes: [ScanColor] = ScanColor.allCases, documentFormats: [String] = ["image/jpeg"]
-    ) {
-        self.version = version
-        self.platenResolutions = platenResolutions
-        self.maxWidth = maxWidth
-        self.maxHeight = maxHeight
-        self.colorModes = colorModes
-        self.documentFormats = documentFormats
-    }
-
-    public init(xml: String) {
-        let root = ESCLXMLNode.parse(xml)
-        let platen = root.firstDescendant("Platen").map { $0.firstDescendant("PlatenInputCaps") ?? $0 }
-        let resolutions = platen.map(Self.resolutions(in:)) ?? []
-        let modes = (platen?.descendants("ColorMode") ?? []).compactMap { ScanColor(rawValue: $0.value) }
-        var formats: [String] = []
-        for node in platen?.descendants("DocumentFormat") ?? [] + (platen?.descendants("DocumentFormatExt") ?? [])
-        where !node.value.isEmpty && !formats.contains(node.value) { formats.append(node.value) }
-        self.init(
-            version: root.firstDescendant("Version").map(\.value).flatMap { $0.isEmpty ? nil : $0 } ?? Self.fallback.version,
-            platenResolutions: resolutions.isEmpty ? Self.fallback.platenResolutions : resolutions,
-            maxWidth: platen?.firstDescendant("MaxWidth").flatMap { Int($0.value) } ?? Self.fallback.maxWidth,
-            maxHeight: platen?.firstDescendant("MaxHeight").flatMap { Int($0.value) } ?? Self.fallback.maxHeight,
-            colorModes: modes.isEmpty ? ScanColor.allCases : Array(Set(modes)).sorted { $0.rawValue < $1.rawValue },
-            documentFormats: formats.isEmpty ? ["image/jpeg"] : formats
-        )
-    }
-
-    private static func resolutions(in platen: ESCLXMLNode) -> [Int] {
-        var result = Set<Int>()
-        for node in platen.descendants("XResolution") {
-            if node.children.isEmpty {
-                if let value = Int(node.value), value > 0 { result.insert(value) }
-            } else if let low = node.firstDescendant("Min").flatMap({ Int($0.value) }),
-                      let high = node.firstDescendant("Max").flatMap({ Int($0.value) }) {
-                result.formUnion(derive(min: low, max: high, step: node.firstDescendant("Step").flatMap { Int($0.value) }))
-            }
-        }
-        for range in platen.descendants("ResolutionRange") where range.firstDescendant("XResolution") == nil {
-            if let low = range.firstDescendant("Min").flatMap({ Int($0.value) }),
-               let high = range.firstDescendant("Max").flatMap({ Int($0.value) }) {
-                result.formUnion(derive(min: low, max: high, step: range.firstDescendant("Step").flatMap { Int($0.value) }))
-            }
-        }
-        return result.sorted()
-    }
-
-    /// Standard resolutions inside a continuous range, respecting its step.
-    static func derive(min low: Int, max high: Int, step: Int?) -> [Int] {
-        guard low > 0, high >= low else { return [] }
-        let values = standardResolutions.filter { value in
-            value >= low && value <= high && (step.map { $0 <= 1 || (value - low) % $0 == 0 } ?? true)
-        }
-        return values.isEmpty ? Array(Set([low, high])).sorted() : values
-    }
-}
-
 public enum ESCLError: LocalizedError {
     case unreachable(String)
     case busy
@@ -101,6 +10,10 @@ public enum ESCLError: LocalizedError {
     case invalidResponse
     case noDocument
     case timedOut
+    /// The scanner answered with more data than any legitimate reply of that kind. Reuses the invalid-response message.
+    case responseTooLarge
+    /// The job request may or may not have reached the scanner (connection lost); not retried to avoid a duplicate scan.
+    case indeterminateJob(String)
     /// The scanner delivered a cut-off image (connection dropped mid-transfer). Reuses the invalid-response message.
     case incompleteDocument
 
@@ -109,10 +22,13 @@ public enum ESCLError: LocalizedError {
         case .unreachable(let detail): loc("""
             Could not connect to the scanner. Is the printer on and on the same network as the Mac? (\(detail))
             """)
+        case .indeterminateJob(let detail): loc("""
+            Could not connect to the scanner. Is the printer on and on the same network as the Mac? (\(detail))
+            """)
         case .busy: loc("The scanner is busy. If another job is running on the printer, wait for it to finish.")
         case .rejected(let code): loc("The scanner rejected the request (HTTP \(code)).")
         case .missingJob: loc("The scanner did not start the scan job.")
-        case .invalidResponse, .incompleteDocument: loc("The scanner sent an invalid response.")
+        case .invalidResponse, .incompleteDocument, .responseTooLarge: loc("The scanner sent an invalid response.")
         case .noDocument: loc("The scanner sent no image. Check that the lid is closed and the glass is not empty.")
         case .timedOut: loc("The scan timed out.")
         }
@@ -131,6 +47,10 @@ public struct ESCLClient: Sendable {
     static let busyBudget = 60.0
     /// How long a 404 on NextDocument right after job creation counts as "not ready yet".
     static let notReadyGrace = 5.0
+    /// Largest accepted XML/text reply (status, capabilities, job creation).
+    static let maxXMLBytes = 1_000_000
+    /// Largest accepted scan image (a 200 MP bitmap is the decoder's own ceiling).
+    static let maxImageBytes = 200_000_000
     /// Smallest scan region edge (5 mm in 1/300 inch); anything smaller scans the whole glass.
     static let minimumRegionUnits = 5.0 / Units.millimetresPerInch * Units.esclUnitsPerInch
 
@@ -176,7 +96,7 @@ public struct ESCLClient: Sendable {
 
     /// Full ScannerStatus, including the feeder state.
     public func statusReport() async throws -> ScannerStatus {
-        let (data, response) = try await send(URLRequest(url: baseURL.appending(path: "ScannerStatus")))
+        let (data, response) = try await send(URLRequest(url: baseURL.appending(path: "ScannerStatus")), limit: Self.maxXMLBytes)
         guard response.statusCode == 200 else { throw ESCLError.rejected(response.statusCode) }
         return ScannerStatus(xml: String(bytes: data, encoding: .utf8) ?? "")
     }
@@ -186,14 +106,14 @@ public struct ESCLClient: Sendable {
         var request = URLRequest(url: jobURL)
         request.httpMethod = "DELETE"
         do {
-            _ = try await send(request)
+            _ = try await send(request, limit: Self.maxXMLBytes)
         } catch {
             Log.scanner.debug("Cancelling the job failed: \(error.localizedDescription, privacy: .public)")
         }
     }
 
     public func capabilities() async throws -> ScannerCapabilities {
-        let (data, response) = try await send(URLRequest(url: baseURL.appending(path: "ScannerCapabilities")))
+        let (data, response) = try await send(URLRequest(url: baseURL.appending(path: "ScannerCapabilities")), limit: Self.maxXMLBytes)
         guard response.statusCode == 200 else { throw ESCLError.rejected(response.statusCode) }
         return ScannerCapabilities(xml: String(bytes: data, encoding: .utf8) ?? "")
     }
@@ -230,7 +150,17 @@ public struct ESCLClient: Sendable {
         var attempt = 0
         while true {
             try Task.checkCancellation()
-            let (_, response) = try await send(request)
+            let response: HTTPURLResponse
+            do {
+                (_, response) = try await send(request, limit: Self.maxXMLBytes)
+            } catch ESCLError.unreachable(let detail) {
+                // The POST may have reached the scanner before the connection dropped; a blind retry could
+                // start a second scan. Retry only when the status proves the scanner is idle with no job.
+                guard await scannerIsProvablyIdle() else { throw ESCLError.indeterminateJob(detail) }
+                Log.scanner.debug("Job request lost, scanner idle; retrying")
+                try await sleep(.milliseconds(300))
+                continue
+            }
             switch response.statusCode {
             case 201:
                 guard let location = response.value(forHTTPHeaderField: "Location"),
@@ -249,6 +179,11 @@ public struct ESCLClient: Sendable {
                 throw ESCLError.rejected(response.statusCode)
             }
         }
+    }
+
+    private func scannerIsProvablyIdle() async -> Bool {
+        guard let status = try? await statusReport() else { return false }
+        return status.state == .idle && status.jobURIs.isEmpty
     }
 
     /// Resolves a `Location` header: relative values against the service root (with a trailing slash),
@@ -275,7 +210,7 @@ public struct ESCLClient: Sendable {
         var waited = 0.0
         for attempt in 0..<120 {
             try Task.checkCancellation()
-            let (data, response) = try await send(URLRequest(url: documentURL))
+            let (data, response) = try await send(URLRequest(url: documentURL), limit: Self.maxImageBytes)
             let delay: Double
             switch response.statusCode {
             case 200 where !data.isEmpty: return (data, response)
@@ -361,22 +296,21 @@ public struct ESCLClient: Sendable {
         """
     }
 
-    /// One request with a single retry for a dropped connection (GET/DELETE also for timeouts; POST only when
-    /// the connection was lost, i.e. no response arrived).
-    private func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+    /// One request with a single retry for a dropped connection (GET/DELETE also for timeouts). A POST is
+    /// never retried here: after a lost connection it is unknown whether the scanner acted on it.
+    /// The body is read incrementally and the request fails with `responseTooLarge` once it exceeds `limit`.
+    private func send(_ request: URLRequest, limit: Int) async throws -> (Data, HTTPURLResponse) {
         var request = request
         request.timeoutInterval = requestTimeout
         let isPost = request.httpMethod == "POST"
         var retried = false
         while true {
             do {
-                let (data, response) = try await session.data(for: request)
-                guard let http = response as? HTTPURLResponse else { throw ESCLError.invalidResponse }
-                return (data, http)
+                return try await receive(request, limit: limit)
             } catch let error as URLError where error.code == .cancelled {
                 throw CancellationError()
             } catch let error as URLError {
-                let transient = error.code == .networkConnectionLost || (!isPost && error.code == .timedOut)
+                let transient = !isPost && (error.code == .networkConnectionLost || error.code == .timedOut)
                 guard transient, !retried else { throw ESCLError.unreachable(error.localizedDescription) }
                 retried = true
                 Log.scanner.debug("Retrying after \(error.localizedDescription, privacy: .public)")
@@ -384,4 +318,27 @@ public struct ESCLClient: Sendable {
             }
         }
     }
+
+    private func receive(_ request: URLRequest, limit: Int) async throws -> (Data, HTTPURLResponse) {
+        let (bytes, response) = try await session.bytes(for: request)
+        guard let http = response as? HTTPURLResponse else { throw ESCLError.invalidResponse }
+        if http.expectedContentLength > Int64(limit) { throw ESCLError.responseTooLarge }
+        var data = Data()
+        if http.expectedContentLength > 0 { data.reserveCapacity(Int(http.expectedContentLength)) }
+        var chunk: [UInt8] = []
+        chunk.reserveCapacity(Self.chunkSize)
+        for try await byte in bytes {
+            chunk.append(byte)
+            guard chunk.count == Self.chunkSize else { continue }
+            data.append(contentsOf: chunk)
+            chunk.removeAll(keepingCapacity: true)
+            // Leaving the loop cancels the transfer.
+            if data.count > limit { throw ESCLError.responseTooLarge }
+        }
+        data.append(contentsOf: chunk)
+        if data.count > limit { throw ESCLError.responseTooLarge }
+        return (data, http)
+    }
+
+    private static let chunkSize = 64 * 1024
 }

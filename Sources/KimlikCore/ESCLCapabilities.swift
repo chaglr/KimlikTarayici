@@ -1,0 +1,105 @@
+import CoreGraphics
+import Foundation
+import ImageIO
+
+public enum ScanColor: String, CaseIterable, Identifiable, Sendable {
+    case color = "RGB24"
+    case gray = "Grayscale8"
+
+    public var id: Self { self }
+    public var title: String { self == .color ? loc("Full Color") : loc("Gray") }
+}
+
+public struct ScannerCapabilities: Sendable, Equatable {
+    public var version: String
+    public var platenResolutions: [Int]
+    /// Glass size in 1/300 inch.
+    public var maxWidth: Int
+    public var maxHeight: Int
+    public var colorModes: [ScanColor]
+    /// MIME types the platen can deliver, e.g. `image/jpeg`, `application/pdf`.
+    public var documentFormats: [String]
+
+    public static let fallback = ScannerCapabilities(
+        version: "2.0", platenResolutions: [150, 200, 300, 600], maxWidth: Glass.a4WidthUnits, maxHeight: Glass.a4HeightUnits
+    )
+
+    /// The supported resolution closest to `dpi`; the fallback list when none is known.
+    public func clampedDPI(_ dpi: Int) -> Int {
+        let list = platenResolutions.isEmpty ? Self.fallback.platenResolutions : platenResolutions
+        if list.contains(dpi) { return dpi }
+        return list.min { abs(Double($0) - Double(dpi)) < abs(Double($1) - Double(dpi)) } ?? 300
+    }
+
+    /// Resolutions a scanner may plausibly report; anything outside is a corrupt or hostile answer and ignored.
+    static let plausibleResolutions = 50...4800
+    /// Largest glass edge accepted from the network (1/300 inch, ~85 cm); keeps later size maths in range.
+    static let maxPlausibleGlassUnits = 10_000
+
+    /// Resolutions offered when a scanner only reports a continuous `ResolutionRange`.
+    static let standardResolutions = [75, 100, 150, 200, 300, 400, 600, 1200]
+
+    public init(
+        version: String, platenResolutions: [Int], maxWidth: Int, maxHeight: Int,
+        colorModes: [ScanColor] = ScanColor.allCases, documentFormats: [String] = ["image/jpeg"]
+    ) {
+        self.version = version
+        self.platenResolutions = platenResolutions
+        self.maxWidth = maxWidth
+        self.maxHeight = maxHeight
+        self.colorModes = colorModes
+        self.documentFormats = documentFormats
+    }
+
+    public init(xml: String) {
+        let root = ESCLXMLNode.parse(xml)
+        let platen = root.firstDescendant("Platen").map { $0.firstDescendant("PlatenInputCaps") ?? $0 }
+        let resolutions = platen.map(Self.resolutions(in:)) ?? []
+        let modes = (platen?.descendants("ColorMode") ?? []).compactMap { ScanColor(rawValue: $0.value) }
+        var formats: [String] = []
+        for node in (platen?.descendants("DocumentFormat") ?? []) + (platen?.descendants("DocumentFormatExt") ?? [])
+        where !node.value.isEmpty && !formats.contains(node.value) { formats.append(node.value) }
+        self.init(
+            version: root.firstDescendant("Version").map(\.value).flatMap { $0.isEmpty ? nil : $0 } ?? Self.fallback.version,
+            platenResolutions: resolutions.isEmpty ? Self.fallback.platenResolutions : resolutions,
+            maxWidth: platen?.firstDescendant("MaxWidth").flatMap { Self.glassUnits($0.value) } ?? Self.fallback.maxWidth,
+            maxHeight: platen?.firstDescendant("MaxHeight").flatMap { Self.glassUnits($0.value) } ?? Self.fallback.maxHeight,
+            colorModes: modes.isEmpty ? ScanColor.allCases : Array(Set(modes)).sorted { $0.rawValue < $1.rawValue },
+            documentFormats: formats.isEmpty ? ["image/jpeg"] : formats
+        )
+    }
+
+    private static func glassUnits(_ text: String) -> Int? {
+        Int(text).flatMap { (1...maxPlausibleGlassUnits).contains($0) ? $0 : nil }
+    }
+
+    private static func resolutions(in platen: ESCLXMLNode) -> [Int] {
+        var result = Set<Int>()
+        for node in platen.descendants("XResolution") {
+            if node.children.isEmpty {
+                if let value = Int(node.value), plausibleResolutions.contains(value) { result.insert(value) }
+            } else if let low = node.firstDescendant("Min").flatMap({ Int($0.value) }),
+                      let high = node.firstDescendant("Max").flatMap({ Int($0.value) }) {
+                result.formUnion(derive(min: low, max: high, step: node.firstDescendant("Step").flatMap { Int($0.value) }))
+            }
+        }
+        for range in platen.descendants("ResolutionRange") where range.firstDescendant("XResolution") == nil {
+            if let low = range.firstDescendant("Min").flatMap({ Int($0.value) }),
+               let high = range.firstDescendant("Max").flatMap({ Int($0.value) }) {
+                result.formUnion(derive(min: low, max: high, step: range.firstDescendant("Step").flatMap { Int($0.value) }))
+            }
+        }
+        return result.sorted()
+    }
+
+    /// Standard resolutions inside a continuous range, respecting its step.
+    static func derive(min low: Int, max high: Int, step: Int?) -> [Int] {
+        // Intersect with the plausible range so a bogus bound (e.g. Int.max) can neither trap nor leak through.
+        let low = Swift.max(low, plausibleResolutions.lowerBound), high = Swift.min(high, plausibleResolutions.upperBound)
+        guard low > 0, high >= low else { return [] }
+        let values = standardResolutions.filter { value in
+            value >= low && value <= high && (step.map { $0 <= 1 || (value - low) % $0 == 0 } ?? true)
+        }
+        return values.isEmpty ? Array(Set([low, high])).sorted() : values
+    }
+}

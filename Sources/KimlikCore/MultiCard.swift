@@ -15,7 +15,7 @@ public enum MultiCard {
         let pixelsPerMillimetre = Units.pixelsPerMillimetre(dpi: preview.dpi) * shape.scale
         // A quarter of an ID-1 card: smaller than any document, far larger than dust or a hair.
         let minimum = Int(
-            CardGeometry.id1LongSide * CardGeometry.id1ShortSide * pixelsPerMillimetre * pixelsPerMillimetre
+            saturating: CardGeometry.id1LongSide * CardGeometry.id1ShortSide * pixelsPerMillimetre * pixelsPerMillimetre
                 * CardGeometry.minimumAreaShare
         )
         let kept = shape.blobSizes.indices.filter { shape.blobSizes[$0] >= minimum }.map { Int32($0 + 1) }

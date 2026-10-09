@@ -15,6 +15,21 @@ public enum Units {
     public static func pixelsPerMillimetre(dpi: Double) -> Double { dpi / millimetresPerInch }
 }
 
+extension Int {
+    /// Converts without trapping: NaN becomes 0, infinities and out-of-range values saturate.
+    init(saturating value: Double) {
+        if value.isNaN {
+            self = 0
+        } else if value >= Double(Int.max) {
+            self = .max
+        } else if value <= Double(Int.min) {
+            self = .min
+        } else {
+            self = Int(value)
+        }
+    }
+}
+
 /// Dimensions of the ID-1 card (ISO/IEC 7810) and tolerances for recognising one.
 public enum CardGeometry {
     /// Long side in millimetres.

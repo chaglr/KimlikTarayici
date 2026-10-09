@@ -48,12 +48,18 @@ public struct PagePlan: Sendable, Equatable {
     /// How many cards each page holds, in order.
     public let cardCounts: [Int]
 
-    public init(cards: [[CGSize]], arrangement: Arrangement, sizeMode: SizeMode, overflow: Overflow) {
-        func layout(_ group: ArraySlice<[CGSize]>) -> PageLayout {
-            PageLayout(cards: Array(group), arrangement: arrangement, sizeMode: sizeMode)
+    /// `cardSizes` (same shape as `cards`) are the measured card sizes in millimetres; see `PageLayout`.
+    public init(
+        cards: [[CGSize]], arrangement: Arrangement, sizeMode: SizeMode, overflow: Overflow, cardSizes: [[CGSize?]]? = nil
+    ) {
+        func layout(_ group: Range<Int>) -> PageLayout {
+            PageLayout(
+                cards: Array(cards[group]), arrangement: arrangement, sizeMode: sizeMode,
+                cardSizes: cardSizes.map { Array($0[group.clamped(to: $0.indices)]) }
+            )
         }
         guard overflow == .newPage, !cards.isEmpty else {
-            pages = cards.isEmpty ? [] : [layout(cards[...])]
+            pages = cards.isEmpty ? [] : [layout(cards.indices)]
             cardCounts = cards.isEmpty ? [] : [cards.count]
             return
         }
@@ -62,8 +68,8 @@ public struct PagePlan: Sendable, Equatable {
         while start < cards.count {
             // Take cards while they still fit at real size; a card too big on its own gets a page anyway.
             var end = start + 1
-            while end < cards.count, layout(cards[start...end]).scale >= 1 { end += 1 }
-            pages.append(layout(cards[start..<end]))
+            while end < cards.count, layout(start..<(end + 1)).scale >= 1 { end += 1 }
+            pages.append(layout(start..<end))
             counts.append(end - start)
             start = end
         }
@@ -84,6 +90,8 @@ public struct PagePlan: Sendable, Equatable {
 public struct PageLayout: Sendable, Equatable {
     public static let a4 = CGSize(width: 210, height: 297)
     public static let idCardLongSide = CardGeometry.id1LongSide
+    /// How far (mm) an image's long side may differ from ID-1 plus margin and still be treated as a margined card.
+    static let idCardMarginTolerance = 1.5
 
     /// The arrangement actually used; never `.automatic`.
     public let arrangement: Arrangement
@@ -104,7 +112,11 @@ public struct PageLayout: Sendable, Equatable {
         )
     }
 
-    /// Places several documents on a portrait page. `cards` holds each document's sides (front, back).
+    /// Places several documents on a portrait page. With `.idCard` size mode, `cardSizes` (same shape as `cards`)
+    /// gives each side's measured card size in millimetres (`ExtractedCard.cardSize`), so the card itself
+    /// prints at 85.6 mm even though its image includes a margin of glass. Without it, an image whose long
+    /// side matches an ID-1 card plus the default extraction margin is assumed to carry that margin.
+    /// `cards` holds each document's sides (front, back).
     /// The sides of one document sit `sideGap` apart and documents sit `gap` apart, so the wider gap shows
     /// which back belongs to which front.
     /// Side by side puts one document per row with its back on the right. Stacked puts the back under the
@@ -112,10 +124,17 @@ public struct PageLayout: Sendable, Equatable {
     /// Oversized content is scaled down uniformly, never up.
     public init(
         cards: [[CGSize]], arrangement requested: Arrangement, sizeMode: SizeMode,
-        page: CGSize = PageLayout.a4, margin: Double = 10, gap: Double = 12, sideGap: Double = 3
+        page: CGSize = PageLayout.a4, margin: Double = 10, gap: Double = 12, sideGap: Double = 3,
+        cardSizes: [[CGSize?]]? = nil
     ) {
         self.page = page
-        let normalised = cards.map { sides in sides.map { Self.normalise($0, sizeMode: sizeMode) } }
+        let normalised = cards.enumerated().map { cardIndex, sides in
+            sides.enumerated().map { sideIndex, size in
+                let measured = cardSizes.flatMap { $0.indices.contains(cardIndex) ? $0[cardIndex] : nil }
+                    .flatMap { $0.indices.contains(sideIndex) ? $0[sideIndex] : nil }
+                return Self.normalise(size, cardSize: measured, sizeMode: sizeMode)
+            }
+        }
         let available = CGSize(width: page.width - 2 * margin, height: page.height - 2 * margin)
 
         func place(_ arrangement: Arrangement, scale: Double) -> (size: CGSize, frames: [CGRect]) {
@@ -198,9 +217,19 @@ public struct PageLayout: Sendable, Equatable {
         return (CGSize(width: width, height: max(0, y - gap)), frames)
     }
 
-    private static func normalise(_ size: CGSize, sizeMode: SizeMode) -> CGSize {
+    /// ID-card mode: scales so the card itself (not the image with its glass margin) is 85.6 mm on its long side.
+    static func normalise(_ size: CGSize, cardSize: CGSize?, sizeMode: SizeMode) -> CGSize {
         guard sizeMode == .idCard, max(size.width, size.height) > 0 else { return size }
-        let factor = idCardLongSide / max(size.width, size.height)
+        let imageLong = max(size.width, size.height)
+        var cardLong = imageLong
+        if let cardSize, max(cardSize.width, cardSize.height) > 0, max(cardSize.width, cardSize.height) <= imageLong {
+            cardLong = max(cardSize.width, cardSize.height)
+        } else if cardSize == nil {
+            // Cards cut out with the default margin: ID-1 long side plus the margin on both ends.
+            let withMargin = idCardLongSide + 2 * ScanTuning.cardMarginMillimetres
+            if abs(imageLong - withMargin) <= idCardMarginTolerance { cardLong = imageLong - 2 * ScanTuning.cardMarginMillimetres }
+        }
+        let factor = idCardLongSide / cardLong
         return CGSize(width: size.width * factor, height: size.height * factor)
     }
 

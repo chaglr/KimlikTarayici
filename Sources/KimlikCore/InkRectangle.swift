@@ -85,7 +85,9 @@ extension Deskew {
                 mask[y * width + x] = 1
             }
         }
-        let radius = max(1, Int((image.dpi * scale * ScanTuning.dilationMillimetres / Units.millimetresPerInch).rounded()))
+        // An absurd dpi must not overflow the window arithmetic: a window wider than the image is already everything.
+        let wanted = image.dpi * scale * ScanTuning.dilationMillimetres / Units.millimetresPerInch
+        let radius = min(max(width, height), max(1, Int(saturating: wanted.rounded())))
         let grown = dilate(mask, width: width, height: height, radius: radius)
         let (labels, sizes) = label(grown, weights: mask, width: width)
         return Silhouette(width: width, height: height, scale: scale, gray: gray, mask: mask, labels: labels, blobSizes: sizes)

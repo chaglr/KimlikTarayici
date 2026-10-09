@@ -336,13 +336,14 @@ struct ESCLRobustnessTests {
         #expect(StubProtocol.requests(host: "dead.test").count == 2)
     }
 
-    @Test func postRetriesConnectionLossButNotTimeout() async {
+    @Test func postConnectionLossRetriesOnlyWhenStatusShowsIdleWithoutJobs() async {
+        // Status unreachable too: indeterminate, so no second POST.
         let lost = make("postlost.test") { _ in .fail(.networkConnectionLost) }
         await #expect(throws: ESCLError.self) { try await lost.scanPlaten(dpi: 300, color: .color, capabilities: .fallback) }
-        #expect(StubProtocol.requests(host: "postlost.test").count == 2)
+        #expect(StubProtocol.requests(host: "postlost.test").filter { $0.httpMethod == "POST" }.count == 1)
         let timeout = make("posttimeout.test") { _ in .fail(.timedOut) }
         await #expect(throws: ESCLError.self) { try await timeout.scanPlaten(dpi: 300, color: .color, capabilities: .fallback) }
-        #expect(StubProtocol.requests(host: "posttimeout.test").count == 1)
+        #expect(StubProtocol.requests(host: "posttimeout.test").filter { $0.httpMethod == "POST" }.count == 1)
     }
 
     // MARK: Region

@@ -16,10 +16,13 @@ public struct ScannerStatus: Sendable, Equatable {
     public var state: ScannerState
     /// `scan:AdfState`: true when `ScannerAdfLoaded`, false when `ScannerAdfEmpty`, nil if absent or something else (jam, ...).
     public var adfLoaded: Bool?
+    /// `JobUri` of every job the scanner still lists (`scan:Jobs`); empty when it has none.
+    public var jobURIs: [String]
 
-    public init(state: ScannerState, adfLoaded: Bool? = nil) {
+    public init(state: ScannerState, adfLoaded: Bool? = nil, jobURIs: [String] = []) {
         self.state = state
         self.adfLoaded = adfLoaded
+        self.jobURIs = jobURIs
     }
 
     public init(xml: String) {
@@ -29,6 +32,7 @@ public struct ScannerStatus: Sendable, Equatable {
         } else {
             state = .stopped
         }
+        jobURIs = root.descendants("JobUri").map(\.value).filter { !$0.isEmpty }
         switch root.firstDescendant("AdfState")?.value {
         case "ScannerAdfLoaded": adfLoaded = true
         case "ScannerAdfEmpty": adfLoaded = false

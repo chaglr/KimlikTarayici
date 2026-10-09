@@ -10,7 +10,7 @@ public struct ScanImage: @unchecked Sendable {
 
     public init(cgImage: CGImage, dpi: Double) {
         self.cgImage = cgImage
-        self.dpi = dpi > 0 ? dpi : 72
+        self.dpi = dpi.isFinite && dpi > 0 ? dpi : 72
     }
 
     public var pixelSize: CGSize { CGSize(width: cgImage.width, height: cgImage.height) }
@@ -38,9 +38,21 @@ public struct ScanImage: @unchecked Sendable {
         return ScanImage(cgImage: rotated, dpi: dpi)
     }
 
+    /// Mirrors left to right.
+    public func flippedHorizontally() -> ScanImage? {
+        let width = cgImage.width, height = cgImage.height
+        guard let context = Self.makeContext(width: width, height: height) else { return nil }
+        context.translateBy(x: CGFloat(width), y: 0)
+        context.scaleBy(x: -1, y: 1)
+        context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+        guard let flipped = context.makeImage() else { return nil }
+        return ScanImage(cgImage: flipped, dpi: dpi)
+    }
+
     /// Resamples to `factor` of the pixel size; the physical size stays the same because dpi scales too.
     public func scaled(by factor: Double) -> ScanImage? {
-        let width = max(1, Int(Double(cgImage.width) * factor)), height = max(1, Int(Double(cgImage.height) * factor))
+        let width = max(1, Int(saturating: Double(cgImage.width) * factor))
+        let height = max(1, Int(saturating: Double(cgImage.height) * factor))
         guard let context = Self.makeContext(width: width, height: height) else { return nil }
         context.interpolationQuality = .high
         context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
@@ -67,6 +79,26 @@ public struct ScanImage: @unchecked Sendable {
             space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
             bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
         )
+    }
+}
+
+extension ScanImage {
+    /// Makes an image upright from its EXIF orientation (1...8): mirrored variants flip first, then turn clockwise.
+    func applyingEXIFOrientation(_ orientation: Int) -> ScanImage {
+        let (mirrored, turns): (Bool, Int) = switch orientation {
+        case 2: (true, 0)
+        case 3: (false, 2)
+        case 4: (true, 2)
+        case 5: (true, 3)
+        case 6: (false, 1)
+        case 7: (true, 1)
+        case 8: (false, 3)
+        default: (false, 0)
+        }
+        var result = self
+        if mirrored { result = result.flippedHorizontally() ?? result }
+        for _ in 0..<turns { result = result.rotatedClockwise() ?? result }
+        return result
     }
 }
 
@@ -102,10 +134,7 @@ public enum ImageLoader {
         }
         let orientation = (properties?[kCGImagePropertyOrientation] as? NSNumber)?.intValue ?? 1
         var result = ScanImage(cgImage: image, dpi: dpi ?? fileDPI ?? defaultDPI)
-        // Honour EXIF rotation for phone photos; mirrored variants are rare for documents.
-        let turns = [6: 1, 3: 2, 8: 3][orientation] ?? 0
-        for _ in 0..<turns { result = result.rotatedClockwise() ?? result }
-        return result
+        return result.applyingEXIFOrientation(orientation)
     }
 
     static func rasterizeFirstPDFPage(_ data: Data, dpi: Double) throws -> ScanImage {
