@@ -9,12 +9,16 @@ import SwiftUI
 ///   pointer is or was last over.
 /// - Double-click: toggles between fit and 3x around the click (600 dpi pixel size would exceed 8x).
 /// - Dragging pans when zoomed. Cropping (if `onSelect` is set) is a plain drag at fit zoom and ⌥-drag when zoomed.
+/// - Keyboard (the canvas is focusable): arrows move the crop rectangle, ⇧ + arrows resize it (⌥ for fine steps),
+///   Return applies and Escape cancels. VoiceOver gets the same operations as named actions.
 /// - `content` receives the size the whole content currently occupies; it is placed at the zoomed origin.
 struct ZoomableCanvas<Content: View>: View {
     let contentSize: CGSize
     /// Changes whenever the content is replaced; resets the zoom.
     let resetToken: AnyHashable
     var onSelect: ((CGRect) -> Void)?
+    /// Describes a crop rectangle in content coordinates for VoiceOver; defaults to percentages of the content.
+    var describeSelection: ((CGRect) -> String)?
     @ViewBuilder let content: (CGSize) -> Content
 
     @State private var zoom = ZoomState()
@@ -25,11 +29,23 @@ struct ZoomableCanvas<Content: View>: View {
     @State private var cursor: CGPoint?
     @State private var viewSize: CGSize = .zero
     @State private var routeID = UUID()
+    /// Keyboard-driven crop rectangle in normalized (0...1) content coordinates; nil while inactive.
+    @State private var keyboardCrop: KeyboardCrop?
+    @FocusState private var isFocused: Bool
     @Environment(\.zoomRouter) private var router
 
     private enum DragMode { case pan, select }
 
     private var isHovering: Bool { cursor != nil }
+    private let hintOption: LocalizedStringKey = "Hold ⌥ and drag to crop"
+    private let hintKeyboard: LocalizedStringKey = "Return applies the crop, Escape cancels"
+
+    /// Spoken description of the keyboard crop rectangle.
+    private var cropDescription: String {
+        guard let crop = keyboardCrop else { return loc("No crop selection") }
+        if let describeSelection { return describeSelection(crop.contentRect(in: contentSize)) }
+        return crop.percentDescription
+    }
 
     var body: some View {
         GeometryReader { proxy in
@@ -40,6 +56,16 @@ struct ZoomableCanvas<Content: View>: View {
                 content(rect.size)
                     .frame(width: rect.width, height: rect.height)
                     .offset(x: rect.minX, y: rect.minY)
+                if let crop = keyboardCrop {
+                    let corner = state.viewPoint(
+                        fromContent: crop.contentRect(in: contentSize).origin, content: contentSize, in: size
+                    )
+                    Rectangle()
+                        .stroke(Theme.accent, style: StrokeStyle(lineWidth: 2, dash: [6, 3]))
+                        .background(Theme.accent.opacity(0.14))
+                        .frame(width: crop.rect.width * rect.width, height: crop.rect.height * rect.height)
+                        .offset(x: corner.x, y: corner.y)
+                }
                 if let selection {
                     Rectangle()
                         .stroke(Theme.accent, lineWidth: 2)
@@ -51,6 +77,11 @@ struct ZoomableCanvas<Content: View>: View {
             .frame(width: size.width, height: size.height, alignment: .topLeading)
             .clipped()
             .contentShape(Rectangle())
+            .modifier(KeyboardCropSupport(
+                isFocused: $isFocused, value: cropDescription,
+                onKey: { handleKey($0) }, onFocus: { registerZoomTarget() },
+                actions: { cropAccessibilityActions }
+            ))
             .onAppear { viewSize = size }
             .onChange(of: size) { _, new in viewSize = new }
             .onContinuousHover { phase in
@@ -80,7 +111,7 @@ struct ZoomableCanvas<Content: View>: View {
             }
             .overlay(alignment: .topLeading) {
                 if state.isZoomed, onSelect != nil {
-                    Text("Hold ⌥ and drag to crop")
+                    Text(keyboardCrop == nil ? hintOption : hintKeyboard)
                         .font(.caption.weight(.medium))
                         .foregroundStyle(Theme.textSecondary)
                         .padding(.horizontal, 10).padding(.vertical, 5)
@@ -96,6 +127,7 @@ struct ZoomableCanvas<Content: View>: View {
         .onChange(of: resetToken) { _, _ in
             zoom = ZoomState()
             selection = nil
+            keyboardCrop = nil
         }
     }
 
@@ -106,9 +138,11 @@ struct ZoomableCanvas<Content: View>: View {
             .onChanged { value in
                 let current = zoom.clamped(content: contentSize, in: size)
                 if dragMode == nil {
+                    isFocused = true
                     let optionHeld = NSEvent.modifierFlags.contains(.option)
                     if onSelect != nil, !current.isZoomed || optionHeld {
                         dragMode = .select
+                        keyboardCrop = nil
                     } else if current.isZoomed {
                         dragMode = .pan
                         panBase = current
@@ -150,7 +184,7 @@ struct ZoomableCanvas<Content: View>: View {
             .onEnded { _ in pinchBase = nil }
     }
 
-    // MARK: Scroll wheel and keyboard
+    // MARK: Scroll wheel and zoom commands
 
     /// Returns true when the event was consumed.
     private func handleScroll(_ event: NSEvent, size: CGSize) -> Bool {
@@ -178,7 +212,7 @@ struct ZoomableCanvas<Content: View>: View {
         }
     }
 
-    /// The View menu's zoom commands act on this canvas while it is the last one the pointer was over.
+    /// The View menu's zoom commands act on this canvas while it has keyboard focus or was last under the pointer.
     private func registerZoomTarget() {
         router?.activate(ZoomRouter.Target(
             id: routeID,
@@ -235,49 +269,57 @@ struct ZoomableCanvas<Content: View>: View {
     }
 }
 
-/// Observes scroll-wheel events while the pointer is over the owning view, without taking hits.
-private struct ScrollWheelZoom: NSViewRepresentable {
-    let isActive: Bool
-    let handler: @MainActor (NSEvent) -> Bool
+extension ZoomableCanvas {
+    // MARK: Keyboard and accessibility crop
 
-    func makeNSView(context: Context) -> Monitor { Monitor() }
-
-    func updateNSView(_ view: Monitor, context: Context) {
-        view.isActive = isActive
-        view.handler = handler
+    private func adjustCrop(_ adjustment: CropAdjustment, fine: Bool = false) {
+        keyboardCrop = (keyboardCrop ?? KeyboardCrop()).adjusted(adjustment, fine: fine)
     }
 
-    @MainActor final class Monitor: NSView {
-        var isActive = false
-        var handler: (@MainActor (NSEvent) -> Bool)?
-        /// Only touched on the main thread; `nonisolated(unsafe)` lets the plain deinit read it.
-        nonisolated(unsafe) private var token: Any?
+    private func applyKeyboardCrop() {
+        guard let crop = keyboardCrop else { return }
+        keyboardCrop = nil
+        onSelect?(crop.contentRect(in: contentSize))
+    }
 
-        override func viewDidMoveToWindow() {
-            super.viewDidMoveToWindow()
-            removeMonitor()
-            guard window != nil else { return }
-            token = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
-                nonisolated(unsafe) let captured = event
-                let consumed = MainActor.assumeIsolated {
-                    guard let self, self.isActive, captured.window === self.window else { return false }
-                    return self.handler?(captured) == true
-                }
-                return consumed ? nil : event
+    private func handleKey(_ press: KeyPress) -> KeyPress.Result {
+        guard onSelect != nil, press.modifiers.isDisjoint(with: [.command, .control]) else { return .ignored }
+        let shift = press.modifiers.contains(.shift)
+        let fine = press.modifiers.contains(.option)
+        let adjustment: CropAdjustment
+        switch press.key {
+        case .leftArrow: adjustment = shift ? .narrower : .moveLeft
+        case .rightArrow: adjustment = shift ? .wider : .moveRight
+        case .upArrow: adjustment = shift ? .shorter : .moveUp
+        case .downArrow: adjustment = shift ? .taller : .moveDown
+        case .return:
+            guard keyboardCrop != nil else { return .ignored }
+            applyKeyboardCrop()
+            return .handled
+        case .escape:
+            guard keyboardCrop != nil else { return .ignored }
+            keyboardCrop = nil
+            return .handled
+        default: return .ignored
+        }
+        adjustCrop(adjustment, fine: fine)
+        return .handled
+    }
+
+    @ViewBuilder private var cropAccessibilityActions: some View {
+        if onSelect != nil {
+            Button(loc("Move Left")) { adjustCrop(.moveLeft) }
+            Button(loc("Move Right")) { adjustCrop(.moveRight) }
+            Button(loc("Move Up")) { adjustCrop(.moveUp) }
+            Button(loc("Move Down")) { adjustCrop(.moveDown) }
+            Button(loc("Make Wider")) { adjustCrop(.wider) }
+            Button(loc("Make Narrower")) { adjustCrop(.narrower) }
+            Button(loc("Make Taller")) { adjustCrop(.taller) }
+            Button(loc("Make Shorter")) { adjustCrop(.shorter) }
+            if keyboardCrop != nil {
+                Button(loc("Apply Crop")) { applyKeyboardCrop() }
+                Button(loc("Cancel Crop")) { keyboardCrop = nil }
             }
-        }
-
-        override func hitTest(_ point: NSPoint) -> NSView? { nil }
-
-        private func removeMonitor() {
-            if let token { NSEvent.removeMonitor(token) }
-            token = nil
-        }
-
-        // A plain deinit: AppKit releases views on the main thread, and an `isolated deinit` on an NSView
-        // subclass corrupted the main thread's executor tracking (crashes in MainActor checks during hit-testing).
-        deinit {
-            if let token { NSEvent.removeMonitor(token) }
         }
     }
 }
