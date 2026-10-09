@@ -62,6 +62,24 @@ final class BatchController {
         board.status = BatchPhase.fronts.instruction + " " + loc("Then click “Scan Fronts”.")
     }
 
+    /// Starts a new batch with the fronts pass, e.g. after a single-card scan found several cards.
+    /// `preview` is a whole-glass preview taken moments ago; the cards are located on it without a new one.
+    func scanFronts(reusing preview: ScanImage?) async {
+        guard scanner.canStart else { return }
+        restart()
+        await scanPass(.front, preview: preview)
+    }
+
+    /// The "One PDF" choice for this batch: the cards already in the list plus these, over as many pages as
+    /// `settings.overflow` allows.
+    var onePDFPlan: PagePlan {
+        let entries = deck.cardsOnPage + session.items.enumerated().map { $1.cardEntry(number: $0 + 1) }
+        return PagePlan(
+            cards: entries.map { $0.pageImages.map(\.sizeInMillimeters) },
+            arrangement: settings.arrangement, sizeMode: settings.sizeMode, overflow: settings.overflow
+        )
+    }
+
     /// "No back": the cards have no back worth scanning (passport data pages, for example).
     func skipBacks() {
         guard session.phase == .backs, !scanner.isScanning else { return }
@@ -156,25 +174,25 @@ final class BatchController {
         deck.append(session.items.enumerated().map { $1.cardEntry(number: $0 + 1) })
     }
 
-    private func scanPass(_ side: CardSide) async {
+    private func scanPass(_ side: CardSide, preview: ScanImage? = nil) async {
         let dpi = scanner.effectiveDPI
         let pass = side == .front ? loc("Fronts") : loc("Backs")
         let message = side == .front
             ? loc("Scanning fronts (\(dpi) dpi)… Do not open the lid.")
             : loc("Scanning backs (\(dpi) dpi)… Do not open the lid.")
         await scanner.run(side, status: message) {
-            try await self.performScan(side, pass: pass)
+            try await self.performScan(side, pass: pass, preview: preview)
         }
     }
 
-    private func performScan(_ side: CardSide, pass: String) async throws {
+    private func performScan(_ side: CardSide, pass: String, preview recent: ScanImage?) async throws {
         let dpi = scanner.effectiveDPI
         let processor = scanner.processor
         let client = try await connection.client()
         let caps = try await connection.resolvedCapabilities(client)
         scanner.enter(.preview)
         board.status = loc("\(pass): scanning a quick preview…")
-        let preview = try await scanner.previewImage(client, caps: caps)
+        let preview = try await scanner.previewImage(client, caps: caps, recent: recent)
         scanner.enter(.locating)
         let analysis = try await processor.analyse(preview)
         let rects = analysis.cardRects

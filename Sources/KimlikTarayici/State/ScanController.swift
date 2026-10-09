@@ -11,6 +11,8 @@ final class ScanController {
     private(set) var phase: ScanPhase?
     /// Estimated progress of the running scan (0…1); the scanner reports none, see `ScanProgressEstimator`.
     private(set) var progress = 0.0
+    /// Several cards were seen on the glass in a single-card front scan; the window asks what to do.
+    var severalCards: SeveralCardsFound?
 
     private let connection: ScannerConnection
     private let settings: OutputSettings
@@ -67,6 +69,16 @@ final class ScanController {
         }
     }
 
+    /// "Only the Largest": the single-card scan that `severalCards` interrupted, using the largest card.
+    func scanLargestOnly(_ found: SeveralCardsFound) async {
+        guard canStart else { return }
+        severalCards = nil
+        let dpi = effectiveDPI
+        await run(.front, status: loc("Scanning the front (\(dpi) dpi)… Do not open the lid.")) {
+            try await self.performScan(.front, cardID: found.cardID, preview: found.recentPreview(), allowsSeveral: true)
+        }
+    }
+
     /// Shared by single and batch scans: progress, cancellation, the stall watchdog and error reporting.
     func run(_ side: CardSide, status message: String, _ operation: @escaping @MainActor () async throws -> Void) async {
         guard canStart else { return }
@@ -99,8 +111,10 @@ final class ScanController {
         task?.cancel()
     }
 
-    /// Fast low-resolution pass over the whole glass, used only to locate the card(s).
-    func previewImage(_ client: ESCLClient, caps: ScannerCapabilities) async throws -> ScanImage {
+    /// Fast low-resolution pass over the whole glass, used only to locate the card(s). A `recent` preview
+    /// (taken moments ago, lid still closed) is reused instead of scanning again.
+    func previewImage(_ client: ESCLClient, caps: ScannerCapabilities, recent: ScanImage? = nil) async throws -> ScanImage {
+        if let recent { return recent }
         let previewDPI = caps.platenResolutions.filter { $0 >= 75 }.min() ?? 75
         let data = try await client.scanPlaten(
             dpi: previewDPI, color: .color, capabilities: caps, onBusy: busyReporter
@@ -130,14 +144,24 @@ final class ScanController {
 
     // MARK: - Private
 
-    private func performScan(_ side: CardSide, cardID: CardEntry.ID) async throws {
+    /// `allowsSeveral` false: a front scan stops after the preview when it shows several cards, and
+    /// `severalCards` asks whether to scan them as a batch instead.
+    private func performScan(
+        _ side: CardSide, cardID: CardEntry.ID, preview recent: ScanImage? = nil, allowsSeveral: Bool = false
+    ) async throws {
         let client = try await connection.client()
         let caps = try await connection.resolvedCapabilities(client)
         enter(.preview)
         board.status = loc("\(side.title): scanning a quick preview…")
-        let preview = try await previewImage(client, caps: caps)
+        let preview = try await previewImage(client, caps: caps, recent: recent)
         enter(.locating)
         let analysis = try await processor.analyse(preview)
+        let count = analysis.cardRects.count
+        if side == .front, !allowsSeveral, count >= 2 {
+            severalCards = SeveralCardsFound(count: count, cardID: cardID, preview: preview)
+            board.status = loc("\(count) IDs found")
+            return
+        }
         let cardRect = analysis.cardRect
         let region = cardRect.map { ESCLClient.region(forPixelRect: $0, dpi: preview.dpi) }
         // A whole-glass scan is large; 600 dpi is plenty to find and cut out the card by hand.
@@ -188,5 +212,23 @@ final class ScanController {
         guard let phase else { return }
         let elapsed = (clock.now - phaseStart) / .seconds(1)
         progress = max(progress, estimator.progress(in: phase, elapsed: elapsed))
+    }
+}
+
+/// A single-card front scan whose preview showed `count` cards: scan them as a batch, or only the largest.
+struct SeveralCardsFound: Identifiable {
+    /// How long the preview may be reused; after that the cards may have been moved.
+    static let previewLifetime = Duration.seconds(90)
+
+    let id = UUID()
+    let count: Int
+    /// The card the interrupted scan was for.
+    let cardID: CardEntry.ID
+    let preview: ScanImage
+    let foundAt = ContinuousClock.now
+
+    /// The preview while it is fresh enough to scan from without looking at the glass again.
+    func recentPreview(now: ContinuousClock.Instant = .now) -> ScanImage? {
+        now - foundAt <= Self.previewLifetime ? preview : nil
     }
 }

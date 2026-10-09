@@ -19,6 +19,24 @@ struct ScanWorkspace: View {
             StatusLine(text: state.board.status)
         }
         .padding(14)
+        .alert(
+            Text(verbatim: loc("\(state.scanner.severalCards?.count ?? 0) IDs found")),
+            isPresented: Binding(
+                get: { state.scanner.severalCards != nil },
+                set: { if !$0 { state.scanner.severalCards = nil } }
+            ),
+            presenting: state.scanner.severalCards
+        ) { found in
+            Button("Scan as Batch") { Task { await state.scanSeveralAsBatch(found) } }
+                .keyboardShortcut(.defaultAction)
+            Button("Only the Largest") { Task { await state.scanLargestOnly(found) } }
+            Button("Cancel", role: .cancel) { state.dismissSeveralCards() }
+        } message: { found in
+            Text(verbatim: loc("""
+                Scan all \(found.count) together: the fronts now, then the backs; then choose one page or \
+                separate files. Or scan only the largest card.
+                """))
+        }
     }
 }
 

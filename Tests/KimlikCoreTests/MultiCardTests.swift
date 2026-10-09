@@ -162,6 +162,22 @@ struct MultiCardTests {
         expectCardSized(extracted)
     }
 
+    @Test func fullGlassOfEightCardsIsFoundCutAndKeptInReadingOrder() throws {
+        // The most the A4 glass holds: two columns of four, 10 mm apart, 4 mm or more from every edge.
+        let columns = [50.0, 150.0], rows = [33.0, 98.0, 163.0, 228.0]
+        let cards = rows.enumerated().flatMap { row, y in
+            columns.enumerated().map { column, x in Placement(x: x, y: y, degrees: Double((row * 2 + column) % 5) - 2) }
+        }
+        // Shuffled: the order must come from the geometry only.
+        let (rects, extracted) = try endToEnd(Array(cards.reversed()))
+        #expect(rects.count == 8)
+        for (rect, card) in zip(rects, cards) {
+            #expect(abs(rect.midX - card.x * 75 / 25.4) < 15)
+            #expect(abs(rect.midY - card.y * 75 / 25.4) < 15)
+        }
+        expectCardSized(extracted)
+    }
+
     @Test func eachCropHoldsOnlyItsOwnCard() throws {
         let cards = [Placement(x: 105, y: 40, degrees: 2), Placement(x: 105, y: 104, degrees: -2)]
         let (_, extracted) = try endToEnd(cards)

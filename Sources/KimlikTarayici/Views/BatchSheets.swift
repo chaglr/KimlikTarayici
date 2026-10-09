@@ -27,11 +27,16 @@ private struct BatchLayoutChoiceView: View {
 
     private var count: Int { state.batch.session.items.count }
     private var onPage: Int { state.deck.scannedCardCount + count }
+    private var plan: PagePlan { state.batch.onePDFPlan }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(verbatim: loc("Batch scan") + " · " + loc("\(count) cards")).sectionHeader()
-            Text("How should they be saved?").font(.title.weight(.semibold))
+            Text("Batch scan").sectionHeader()
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: loc("\(count) IDs found")).font(.title.weight(.semibold))
+                Text("Save them together in one PDF, or each card separately?")
+                    .font(.title3).foregroundStyle(Theme.textSecondary)
+            }
             HStack(alignment: .top, spacing: 12) {
                 ChoiceTile(
                     title: loc("One PDF"), systemImage: "doc.text",
@@ -66,10 +71,13 @@ private struct BatchLayoutChoiceView: View {
         if state.deck.scannedCardCount > 0 {
             parts.append(loc("Added next to the \(state.deck.scannedCardCount) cards already in the list."))
         }
-        if onPage > OutputSettings.realSizeCardLimit {
+        // The real plan, not a card count: cards without a back take half the room.
+        let plan = plan
+        if plan.pages.count > 1 || (plan.pages.first?.scale ?? 1) < 1 {
             parts.append(loc("At real size, an A4 page holds at most \(OutputSettings.realSizeCardLimit) cards."))
             parts.append(OutputSettings.overflowNote(state.settings.overflow))
         }
+        if plan.pages.count > 1 { parts.append(loc("Pages: \(plan.pages.count)")) }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
 }

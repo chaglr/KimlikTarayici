@@ -60,6 +60,25 @@ final class AppState {
         }
     }
 
+    /// Several cards were found in a single-card scan: scan them all in Batch mode, fronts first.
+    func scanSeveralAsBatch(_ found: SeveralCardsFound) async {
+        scanner.severalCards = nil
+        guard !scanner.isScanning else { return }
+        scanMode = .multi
+        await batch.scanFronts(reusing: found.recentPreview())
+    }
+
+    /// Several cards were found in a single-card scan: scan only the largest one, as before.
+    func scanLargestOnly(_ found: SeveralCardsFound) async {
+        await scanner.scanLargestOnly(found)
+    }
+
+    /// Several cards were found and the user chose neither: nothing is scanned.
+    func dismissSeveralCards() {
+        scanner.severalCards = nil
+        board.status = loc("Scan canceled.")
+    }
+
     func savePDF() async {
         guard canSave else { return }
         await export.savePDF()
