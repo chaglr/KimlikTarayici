@@ -36,3 +36,13 @@ State: test hang fixed (see 1). Earlier: commits 9b8eb53, dfc5693, fb58a87, 795f
 - Accessibility/HIG pass on the views; dead code removed and magic numbers named (no behaviour change).
 - Old Turkish-named .app moved to the Trash; stale worktrees removed. 159 tests green.
 - Left for the user: confirmation for deleting a template, VoiceOver reading of the check/dash marks in the card list, and the small dismiss button on the warning banner.
+
+## 6. Done later on 2026-10-09
+- Photos mode (1200 dpi per-photo region scans), Documents mode (ADF multi-page PDF), brightness and contrast,
+  scan-mode setting (Photo, etc.), preview intent.
+- Printer popover: HP LEDM details plus IPP for every brand (ink, sleep, attention, auto-off hint).
+- eSCL over HTTPS (local-only TOFU pinning), brand-neutral texts, PDF fallback, ignored-region crop.
+- In-app help (Help menu, cmd-?) in 8 languages: Resources/<lang>.lproj/Help.md. The Turkish file is the source.
+- Unverified on devices: HTTPS scanners, IPP on non-HP printers, the 1200 dpi timing and memory, the ADF flow.
+- Next options: App Store prep (Xcode project, sandbox entitlements, privacy manifest, real bundle id, demo
+  mode), iOS target sharing KimlikCore (plus a VisionKit camera scan), and IPP `rp` from `_ipp._tcp` browsing.
