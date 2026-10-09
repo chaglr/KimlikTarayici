@@ -61,21 +61,31 @@ struct OutputInspector: View {
     }
 
     private var pageSection: some View {
-        PanelSection(title: loc("Page")) {
-            SettingRow(title: loc("Layout")) {
-                Picker("Layout", selection: Bindable(state.settings).arrangement) {
-                    ForEach(Arrangement.allCases) { Text($0.title).tag($0) }
+        let options = OutputSettings.PageOptions(
+            mode: state.scanMode, sideCount: state.deck.pageImages.count, cardCount: state.deck.cardsOnPage.count,
+            cardLimit: OutputSettings.realSizeCardLimit
+        )
+        return PanelSection(title: loc("Page")) {
+            if options.showsLayout {
+                SettingRow(title: loc("Layout")) {
+                    Picker("Layout", selection: Bindable(state.settings).arrangement) {
+                        ForEach(Arrangement.allCases) { Text($0.title).tag($0) }
+                    }
                 }
+                .transition(.opacity)
             }
             SettingRow(title: loc("Size")) {
                 Picker("Size", selection: Bindable(state.settings).sizeMode) {
                     ForEach(SizeMode.allCases) { Text($0.title).tag($0) }
                 }
             }
-            SettingRow(title: loc("Extra cards")) {
-                Picker("Extra cards", selection: Bindable(state.settings).overflow) {
-                    ForEach(Overflow.allCases) { Text($0.title).tag($0) }
+            if options.showsOverflow {
+                SettingRow(title: loc("Extra cards")) {
+                    Picker("Extra cards", selection: Bindable(state.settings).overflow) {
+                        ForEach(Overflow.allCases) { Text($0.title).tag($0) }
+                    }
                 }
+                .transition(.opacity)
             }
             SettingRow(title: loc("File")) {
                 Picker("File", selection: Bindable(state.settings).fileSizeLimit) {
@@ -83,6 +93,7 @@ struct OutputInspector: View {
                 }
             }
         }
+        .animation(.easeInOut(duration: 0.2), value: options)
     }
 
     private var actions: some View {

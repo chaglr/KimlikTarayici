@@ -3,8 +3,11 @@ import SwiftUI
 
 /// The Settings window (⌘,): scanner, output and templates.
 struct SettingsView: View {
+    @State private var language = LanguagePreference()
+
     var body: some View {
         TabView {
+            Tab(loc("General"), systemImage: "gearshape") { GeneralSettingsTab(language: language) }
             Tab(loc("Scanner"), systemImage: "scanner") { ScannerSettingsTab() }
             Tab(loc("Output"), systemImage: "doc.text") { OutputSettingsTab() }
             Tab(loc("Templates"), systemImage: "line.3.horizontal") {
@@ -13,6 +16,38 @@ struct SettingsView: View {
         }
         .frame(width: 520, height: 440)
         .tint(Theme.accent)
+    }
+}
+
+private struct GeneralSettingsTab: View {
+    @Bindable var language: LanguagePreference
+
+    var body: some View {
+        Form {
+            Section {
+                Picker("Language", selection: $language.selection) {
+                    ForEach(AppLanguage.allCases) { option in
+                        if let name = option.nativeName {
+                            Text(verbatim: name).tag(option)
+                        } else {
+                            Text("System").tag(option)
+                        }
+                    }
+                }
+                if language.needsRestart {
+                    LabeledContent {
+                        Button("Restart Now") { Task { await language.relaunch() } }
+                    } label: {
+                        Text("Restart ID Scanner to apply the language.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .transition(.opacity)
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .animation(.easeInOut(duration: 0.2), value: language.needsRestart)
     }
 }
 

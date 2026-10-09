@@ -39,6 +39,23 @@ final class OutputSettings {
         overflow == .newPage ? loc("The rest go on the next page.") : loc("Any more are scaled down to fit.")
     }
 
+    /// Which page settings can change the output now. Irrelevant ones are hidden, not reset.
+    struct PageOptions: Equatable, Sendable {
+        /// Arrangement only matters when a page can hold more than one side.
+        let showsLayout: Bool
+        /// Overflow only matters when more cards than fit one page can end up in the output.
+        let showsOverflow: Bool
+
+        /// - Parameters:
+        ///   - mode: Single mode saves what is in the deck; batch mode can add any number of cards.
+        ///   - sideCount: Loaded sides (front and back) on the page.
+        ///   - cardCount: Cards with at least one side on the page.
+        init(mode: ScanMode, sideCount: Int, cardCount: Int, cardLimit: Int) {
+            showsLayout = mode == .multi || sideCount > 1
+            showsOverflow = mode == .multi || cardCount > cardLimit
+        }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         dpi = defaults.object(for: .dpi) as? Int ?? 300
