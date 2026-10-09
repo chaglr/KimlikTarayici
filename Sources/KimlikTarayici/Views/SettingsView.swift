@@ -79,6 +79,7 @@ private struct ScannerSettingsTab: View {
             Picker("Scan Mode", selection: $settings.scanIntent) {
                 ForEach(ScanIntent.allCases) { Text($0.title).tag($0) }
             }
+            ScannerAdjustmentControls()
             Text("Photo keeps the card's portrait and colors closest to the original. Not every scanner offers every mode.")
                 .font(.caption).foregroundStyle(.secondary)
         }

@@ -107,6 +107,17 @@ public struct PageLayout: Sendable, Equatable {
     /// Uniform reduction applied to fit the page; 1 means real size.
     public let scale: Double
 
+    /// One full document at real size on A4, using landscape for a rotated page.
+    public init(documentSize: CGSize) {
+        page = documentSize.width > documentSize.height ? CGSize(width: Self.a4.height, height: Self.a4.width) : Self.a4
+        arrangement = .stacked
+        scale = 1
+        frames = [CGRect(
+            x: (page.width - documentSize.width) / 2, y: (page.height - documentSize.height) / 2,
+            width: documentSize.width, height: documentSize.height
+        )]
+    }
+
     /// Single document convenience: its sides on one page.
     public init(
         sizes: [CGSize], arrangement: Arrangement, sizeMode: SizeMode,

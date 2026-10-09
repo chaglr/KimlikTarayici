@@ -4,6 +4,7 @@ import KimlikCore
 /// Every UserDefaults key the app uses.
 enum DefaultsKey: String {
     case scanner, manualAddress, lastScannerURL
+    case brightness, contrast
     case dpi, color, scanIntent, arrangement, sizeMode, fileSizeLimit, overflow
     case lastExportFolder
 }
@@ -19,6 +20,14 @@ extension UserDefaults {
 @MainActor
 @Observable
 final class OutputSettings {
+    var brightness: Int? { didSet { defaults.set(brightness, for: .brightness) } }
+    var contrast: Int? { didSet { defaults.set(contrast, for: .contrast) } }
+
+    func resetAdjustments() {
+        brightness = nil
+        contrast = nil
+    }
+
     var dpi: Int { didSet { defaults.set(dpi, for: .dpi) } }
     var color: ScanColor { didSet { defaults.set(color.rawValue, for: .color) } }
     var scanIntent: ScanIntent { didSet { defaults.set(scanIntent.rawValue, for: .scanIntent) } }
@@ -61,6 +70,8 @@ final class OutputSettings {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        brightness = defaults.object(for: .brightness) as? Int
+        contrast = defaults.object(for: .contrast) as? Int
         dpi = defaults.object(for: .dpi) as? Int ?? Self.defaultDPI
         color = ScanColor(rawValue: defaults.string(for: .color) ?? "") ?? .color
         scanIntent = ScanIntent(rawValue: defaults.string(for: .scanIntent) ?? "") ?? .automatic

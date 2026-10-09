@@ -60,6 +60,14 @@ final class ImageProcessor: Sendable {
         try await run { try ImageLoader.load(data, dpi: dpi) }
     }
 
+    func documentThumbnail(_ image: ScanImage) async throws -> ScanImage? {
+        try await run { ScanImage(cgImage: image.thumbnail(maxPixelSize: Self.thumbnailPixels), dpi: image.dpi) }
+    }
+
+    func rotateDocument(_ image: ScanImage) async throws -> ScanImage? {
+        try await run { image.rotatedClockwise() }
+    }
+
     func load(contentsOf url: URL) async throws -> ScanImage {
         try await run { try ImageLoader.load(Data(contentsOf: url)) }
     }

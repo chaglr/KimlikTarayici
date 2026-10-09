@@ -11,10 +11,12 @@ struct ContentView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            CardRail()
+            if state.scanMode != .documents { CardRail() }
             VStack(spacing: 0) {
                 TopBar(showsInspector: $showsInspector)
-                if state.scanMode == .multi {
+                if state.scanMode == .documents {
+                    DocumentsWorkspace()
+                } else if state.scanMode == .multi {
                     BatchWorkspace()
                         .transition(.opacity)
                 } else {
@@ -23,7 +25,7 @@ struct ContentView: View {
             }
             .frame(maxWidth: .infinity)
             .animation(.easeInOut(duration: 0.25), value: state.scanMode)
-            if showsInspector {
+            if showsInspector, state.scanMode != .documents {
                 OutputInspector()
                     .transition(.move(edge: .trailing).combined(with: .opacity))
             }

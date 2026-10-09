@@ -1,11 +1,17 @@
 import Foundation
 import KimlikCore
 
-enum ScanMode: String, CaseIterable, Identifiable {
-    case single, multi
+enum ScanMode: String, CaseIterable, Identifiable, Sendable {
+    case single, multi, documents
 
     var id: Self { self }
-    var title: String { self == .single ? loc("Single") : loc("Batch") }
+    var title: String {
+        switch self {
+        case .single: loc("Single")
+        case .multi: loc("Batch")
+        case .documents: loc("Documents")
+        }
+    }
 }
 
 /// One card of a batch: its front and, after the backs pass, its back (paired by position on the glass).

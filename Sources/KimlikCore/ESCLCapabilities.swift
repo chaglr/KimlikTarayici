@@ -12,6 +12,7 @@ public enum ScanColor: String, CaseIterable, Identifiable, Sendable {
 public enum ScanIntent: String, CaseIterable, Identifiable, Sendable {
     case automatic
     case photo = "Photo"
+    case documentPage = "Document"
     case document = "TextAndGraphic"
 
     public var id: Self { self }
@@ -20,6 +21,7 @@ public enum ScanIntent: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .automatic: loc("Automatic")
         case .photo: loc("Photo")
+        case .documentPage: loc("Document")
         case .document: loc("Text and graphics")
         }
     }
@@ -41,6 +43,16 @@ public struct ScannerCapabilities: Sendable, Equatable {
     public var documentFormats: [String]
     /// Scan intents the platen supports (`scan:Intent`), e.g. `Preview`, `Document`, `Photo`.
     public var intents: [String] = []
+
+    public var feederResolutions: [Int] = []
+    public var feederColorModes: [ScanColor] = []
+    public var feederDocumentFormats: [String] = []
+    public var feederIntents: [String] = []
+    public var feederMaxWidth = 0
+    public var feederMaxHeight = 0
+    public var brightnessSupport: ScanAdjustmentSupport?
+    public var contrastSupport: ScanAdjustmentSupport?
+    public var hasFeeder: Bool { !feederResolutions.isEmpty }
 
     public static let fallback = ScannerCapabilities(
         version: "2.0", platenResolutions: [150, 200, 300, 600], maxWidth: Glass.a4WidthUnits, maxHeight: Glass.a4HeightUnits
@@ -93,6 +105,17 @@ public struct ScannerCapabilities: Sendable, Equatable {
             documentFormats: formats.isEmpty ? ["image/jpeg"] : formats,
             uuid: root.firstDescendant("UUID")?.value, makeAndModel: root.firstDescendant("MakeAndModel")?.value
         )
+        if let feeder = root.firstDescendant("AdfSimplexInputCaps") {
+            feederResolutions = Self.resolutions(in: feeder)
+            feederColorModes = feeder.descendants("ColorMode").compactMap { ScanColor(rawValue: $0.value) }
+            feederDocumentFormats = (feeder.descendants("DocumentFormat") + feeder.descendants("DocumentFormatExt"))
+                .map(\.value).filter { !$0.isEmpty }
+            feederIntents = feeder.descendants("Intent").map(\.value)
+            feederMaxWidth = feeder.firstDescendant("MaxWidth").flatMap { Self.glassUnits($0.value) } ?? Glass.a4WidthUnits
+            feederMaxHeight = feeder.firstDescendant("MaxHeight").flatMap { Self.glassUnits($0.value) } ?? Glass.a4HeightUnits
+        }
+        brightnessSupport = root.firstDescendant("BrightnessSupport").flatMap(ScanAdjustmentSupport.init)
+        contrastSupport = root.firstDescendant("ContrastSupport").flatMap(ScanAdjustmentSupport.init)
         intents = (platen?.descendants("Intent") ?? []).map(\.value).filter { !$0.isEmpty }
     }
 

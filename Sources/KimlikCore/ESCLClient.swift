@@ -125,13 +125,15 @@ public struct ESCLClient: Sendable {
     /// waited so far each time the scanner reports busy (409/503) and the request is about to be retried.
     public func scanPlaten(
         dpi: Int, color: ScanColor, capabilities: ScannerCapabilities, region: CGRect? = nil,
-        isPreview: Bool = false, intent: ScanIntent = .automatic, onBusy: (@Sendable (Int) -> Void)? = nil
+        isPreview: Bool = false, intent: ScanIntent = .automatic, brightness: Int? = nil, contrast: Int? = nil,
+        onBusy: (@Sendable (Int) -> Void)? = nil
     ) async throws -> Data {
         var request = URLRequest(url: baseURL.appending(path: "ScanJobs"))
         request.httpMethod = "POST"
         request.setValue("text/xml", forHTTPHeaderField: "Content-Type")
         let settings = Self.jobXML(
-            dpi: dpi, color: color, capabilities: capabilities, region: region, isPreview: isPreview, intent: intent
+            dpi: dpi, color: color, capabilities: capabilities, region: region, isPreview: isPreview, intent: intent,
+            brightness: brightness, contrast: contrast
         )
         request.httpBody = Data(settings.utf8)
 
@@ -324,60 +326,66 @@ public struct ESCLClient: Sendable {
 }
 
 extension ESCLClient {
-    static let previewIntent = "Preview"
-
-    /// `isPreview` asks for the scanner's quick preview mode (`scan:Intent` Preview), otherwise `intent` is
-    /// sent; either only when the scanner offers it.
-    static func jobXML(
-        dpi: Int, color: ScanColor, capabilities: ScannerCapabilities, region: CGRect? = nil, isPreview: Bool = false,
-        intent: ScanIntent = .automatic
-    ) -> String {
-        // A4 portrait by default, always clipped to the glass.
-        let area = scanArea(region: region, capabilities: capabilities).integral
-        let requested = isPreview ? previewIntent : intent.esclValue
-        let intent = requested.flatMap { capabilities.intents.contains($0) ? "\n  <scan:Intent>\($0)</scan:Intent>" : nil } ?? ""
-        let (x, y, width, height) = (Int(area.minX), Int(area.minY), Int(area.width), Int(area.height))
-        return """
-        <?xml version="1.0" encoding="UTF-8"?>
-        <scan:ScanSettings xmlns:scan="http://schemas.hp.com/imaging/escl/2011/05/03" \
-        xmlns:pwg="http://www.pwg.org/schemas/2010/12/sm">
-          <pwg:Version>\(capabilities.version)</pwg:Version>
-          <pwg:ScanRegions>
-            <pwg:ScanRegion>
-              <pwg:ContentRegionUnits>escl:ThreeHundredthsOfInches</pwg:ContentRegionUnits>
-              <pwg:XOffset>\(x)</pwg:XOffset>
-              <pwg:YOffset>\(y)</pwg:YOffset>
-              <pwg:Width>\(width)</pwg:Width>
-              <pwg:Height>\(height)</pwg:Height>
-            </pwg:ScanRegion>
-          </pwg:ScanRegions>
-          <pwg:InputSource>Platen</pwg:InputSource>
-          <scan:ColorMode>\(color.rawValue)</scan:ColorMode>
-          <scan:XResolution>\(dpi)</scan:XResolution>
-          <scan:YResolution>\(dpi)</scan:YResolution>
-          <pwg:DocumentFormat>image/jpeg</pwg:DocumentFormat>\(intent)
-        </scan:ScanSettings>
-        """
+    /// Delivers each feeder page immediately, retaining already delivered pages if a later page fails.
+    public func scanFeeder(
+        dpi: Int = 300, color: ScanColor, capabilities: ScannerCapabilities,
+        brightness: Int? = nil, contrast: Int? = nil,
+        onBusy: (@Sendable (Int) -> Void)? = nil,
+        onPage: @Sendable (Data) async throws -> Void
+    ) async throws {
+        try Documents.validateFeeder(capabilities)
+        let status = try await statusReport()
+        try Documents.checkADF(status)
+        guard status.adfLoaded != false else { throw DocumentsError.loadPaper }
+        var request = URLRequest(url: baseURL.appending(path: "ScanJobs"))
+        request.httpMethod = "POST"
+        request.setValue("text/xml", forHTTPHeaderField: "Content-Type")
+        request.httpBody = Data(Self.jobXML(
+            dpi: Documents.feederDPI(dpi, capabilities: capabilities), color: color, capabilities: capabilities,
+            inputSource: .feeder, brightness: brightness, contrast: contrast
+        ).utf8)
+        let jobURL: URL
+        do {
+            jobURL = try await createJob(request, onBusy: onBusy)
+        } catch {
+            if !(error is CancellationError), let status = try? await statusReport() { try Documents.checkADF(status) }
+            throw error
+        }
+        do {
+            var pages = 0
+            while let (data, response) = try await nextFeederDocument(of: jobURL) {
+                try Self.validate(data, response: response)
+                try await onPage(data)
+                pages += 1
+                // A scanner that never says "no more pages" must not keep the job running forever.
+                guard pages < Self.maxFeederPages else { break }
+            }
+            try Documents.checkADF(try await statusReport())
+        } catch {
+            let client = ESCLClient(baseURL: baseURL, requestTimeout: Self.cleanupTimeout, session: session, sleep: sleep)
+            await Task { await client.cancelJob(jobURL) }.value
+            // Report a feeder fault instead of a generic HTTP error when the device supplies one.
+            if !(error is CancellationError), let status = try? await client.statusReport() {
+                try Documents.checkADF(status)
+            }
+            throw error
+        }
     }
-    /// How long a scan request may sit without any data before it counts as stalled.
-    public static let stallTimeout: TimeInterval = 90
 
-    /// Request timeout for deleting a failed job; cleanup must not hold up the error for long.
-    static let cleanupTimeout: TimeInterval = 5
-    /// Pause before resending a request after a dropped connection.
-    static let retryPause = Duration.milliseconds(300)
-    /// Bounds in seconds for a busy scanner's `Retry-After` hint.
-    static let minRetryHint = 1.0
-    static let maxRetryHint = 30.0
-    /// Longest wait in seconds between busy retries when the scanner gives no hint (it grows by 1 s per attempt).
-    static let maxBusyWait = 5.0
-    /// Most NextDocument requests per job before the scan counts as timed out.
-    static let maxDocumentPolls = 120
-    /// First wait in seconds after an empty NextDocument reply; it doubles up to `maxEmptyPollDoublings` times.
-    static let emptyPollDelay = 0.25
-    static let maxEmptyPollDoublings = 4
-    /// Longest wait in seconds between NextDocument requests after empty replies.
-    static let maxEmptyPollWait = 2.0
-    /// Wait in seconds after a NextDocument reply saying the scanner is busy or the page is not ready yet.
-    static let documentRetryDelay = 1.0
+    private func nextFeederDocument(of jobURL: URL) async throws -> (Data, HTTPURLResponse)? {
+        for _ in 0..<Self.maxDocumentPolls {
+            try Task.checkCancellation()
+            let reply = try await send(URLRequest(url: jobURL.appending(path: "NextDocument")), limit: Self.maxImageBytes)
+            switch reply.1.statusCode {
+            case 200 where !reply.0.isEmpty: return reply
+            case 404: return nil
+            case 200, 503:
+                try Documents.checkADF(try await statusReport())
+                try await sleep(.seconds(Self.documentRetryDelay))
+            default: throw ESCLError.rejected(reply.1.statusCode)
+            }
+        }
+        throw ESCLError.timedOut
+    }
+
 }
