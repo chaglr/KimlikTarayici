@@ -125,12 +125,12 @@ public struct ESCLClient: Sendable {
     /// waited so far each time the scanner reports busy (409/503) and the request is about to be retried.
     public func scanPlaten(
         dpi: Int, color: ScanColor, capabilities: ScannerCapabilities, region: CGRect? = nil,
-        onBusy: (@Sendable (Int) -> Void)? = nil
+        isPreview: Bool = false, onBusy: (@Sendable (Int) -> Void)? = nil
     ) async throws -> Data {
         var request = URLRequest(url: baseURL.appending(path: "ScanJobs"))
         request.httpMethod = "POST"
         request.setValue("text/xml", forHTTPHeaderField: "Content-Type")
-        request.httpBody = Data(Self.jobXML(dpi: dpi, color: color, capabilities: capabilities, region: region).utf8)
+        request.httpBody = Data(Self.jobXML(dpi: dpi, color: color, capabilities: capabilities, region: region, isPreview: isPreview).utf8)
 
         let jobURL = try await createJob(request, onBusy: onBusy)
         do {
@@ -273,33 +273,6 @@ public struct ESCLClient: Sendable {
         return area
     }
 
-    static func jobXML(dpi: Int, color: ScanColor, capabilities: ScannerCapabilities, region: CGRect? = nil) -> String {
-        // A4 portrait by default, always clipped to the glass.
-        let area = scanArea(region: region, capabilities: capabilities).integral
-        let (x, y, width, height) = (Int(area.minX), Int(area.minY), Int(area.width), Int(area.height))
-        return """
-        <?xml version="1.0" encoding="UTF-8"?>
-        <scan:ScanSettings xmlns:scan="http://schemas.hp.com/imaging/escl/2011/05/03" \
-        xmlns:pwg="http://www.pwg.org/schemas/2010/12/sm">
-          <pwg:Version>\(capabilities.version)</pwg:Version>
-          <pwg:ScanRegions>
-            <pwg:ScanRegion>
-              <pwg:ContentRegionUnits>escl:ThreeHundredthsOfInches</pwg:ContentRegionUnits>
-              <pwg:XOffset>\(x)</pwg:XOffset>
-              <pwg:YOffset>\(y)</pwg:YOffset>
-              <pwg:Width>\(width)</pwg:Width>
-              <pwg:Height>\(height)</pwg:Height>
-            </pwg:ScanRegion>
-          </pwg:ScanRegions>
-          <pwg:InputSource>Platen</pwg:InputSource>
-          <scan:ColorMode>\(color.rawValue)</scan:ColorMode>
-          <scan:XResolution>\(dpi)</scan:XResolution>
-          <scan:YResolution>\(dpi)</scan:YResolution>
-          <pwg:DocumentFormat>image/jpeg</pwg:DocumentFormat>
-        </scan:ScanSettings>
-        """
-    }
-
     /// One request with a single retry for a dropped connection (GET/DELETE also for timeouts). A POST is
     /// never retried here: after a lost connection it is unknown whether the scanner acted on it.
     /// The body is read incrementally and the request fails with `responseTooLarge` once it exceeds `limit`.
@@ -348,6 +321,39 @@ public struct ESCLClient: Sendable {
 }
 
 extension ESCLClient {
+    static let previewIntent = "Preview"
+
+    /// `isPreview` asks for the scanner's quick preview mode (`scan:Intent` Preview) when it offers one.
+    static func jobXML(
+        dpi: Int, color: ScanColor, capabilities: ScannerCapabilities, region: CGRect? = nil, isPreview: Bool = false
+    ) -> String {
+        // A4 portrait by default, always clipped to the glass.
+        let area = scanArea(region: region, capabilities: capabilities).integral
+        let intent = isPreview && capabilities.intents.contains(previewIntent)
+            ? "\n  <scan:Intent>\(previewIntent)</scan:Intent>" : ""
+        let (x, y, width, height) = (Int(area.minX), Int(area.minY), Int(area.width), Int(area.height))
+        return """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <scan:ScanSettings xmlns:scan="http://schemas.hp.com/imaging/escl/2011/05/03" \
+        xmlns:pwg="http://www.pwg.org/schemas/2010/12/sm">
+          <pwg:Version>\(capabilities.version)</pwg:Version>
+          <pwg:ScanRegions>
+            <pwg:ScanRegion>
+              <pwg:ContentRegionUnits>escl:ThreeHundredthsOfInches</pwg:ContentRegionUnits>
+              <pwg:XOffset>\(x)</pwg:XOffset>
+              <pwg:YOffset>\(y)</pwg:YOffset>
+              <pwg:Width>\(width)</pwg:Width>
+              <pwg:Height>\(height)</pwg:Height>
+            </pwg:ScanRegion>
+          </pwg:ScanRegions>
+          <pwg:InputSource>Platen</pwg:InputSource>
+          <scan:ColorMode>\(color.rawValue)</scan:ColorMode>
+          <scan:XResolution>\(dpi)</scan:XResolution>
+          <scan:YResolution>\(dpi)</scan:YResolution>
+          <pwg:DocumentFormat>image/jpeg</pwg:DocumentFormat>\(intent)
+        </scan:ScanSettings>
+        """
+    }
     /// How long a scan request may sit without any data before it counts as stalled.
     public static let stallTimeout: TimeInterval = 90
 

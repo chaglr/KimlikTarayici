@@ -120,6 +120,19 @@ struct ReviewFixTests {
         #expect(StubProtocol.requests(host: "retryjob.test").filter { $0.httpMethod == "POST" }.count == 1)
     }
 
+    @Test func previewIntentIsSentOnlyWhenOffered() throws {
+        let url = try #require(
+            Bundle.module.url(forResource: "ScannerCapabilities", withExtension: "xml", subdirectory: "Fixtures/HP")
+        )
+        let caps = ScannerCapabilities(xml: try String(contentsOf: url, encoding: .utf8))
+        #expect(caps.intents.contains("Preview"))
+        #expect(caps.uuid != nil && caps.platenResolutions.contains(1200))
+        let preview = ESCLClient.jobXML(dpi: 75, color: .color, capabilities: caps, isPreview: true)
+        #expect(preview.contains("<scan:Intent>Preview</scan:Intent>"))
+        #expect(!ESCLClient.jobXML(dpi: 300, color: .color, capabilities: caps).contains("Intent"))
+        #expect(!ESCLClient.jobXML(dpi: 75, color: .color, capabilities: .fallback, isPreview: true).contains("Intent"))
+    }
+
     /// Real HP status: an idle scanner still lists its finished jobs, which must not block the retry.
     @Test func finishedJobsDoNotCountAsActive() {
         let xml = """

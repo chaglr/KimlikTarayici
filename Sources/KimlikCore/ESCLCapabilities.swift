@@ -19,6 +19,8 @@ public struct ScannerCapabilities: Sendable, Equatable {
     public var colorModes: [ScanColor]
     /// MIME types the platen can deliver, e.g. `image/jpeg`, `application/pdf`.
     public var documentFormats: [String]
+    /// Scan intents the platen supports (`scan:Intent`), e.g. `Preview`, `Document`, `Photo`.
+    public var intents: [String] = []
 
     public static let fallback = ScannerCapabilities(
         version: "2.0", platenResolutions: [150, 200, 300, 600], maxWidth: Glass.a4WidthUnits, maxHeight: Glass.a4HeightUnits
@@ -71,6 +73,7 @@ public struct ScannerCapabilities: Sendable, Equatable {
             documentFormats: formats.isEmpty ? ["image/jpeg"] : formats,
             uuid: root.firstDescendant("UUID")?.value, makeAndModel: root.firstDescendant("MakeAndModel")?.value
         )
+        intents = (platen?.descendants("Intent") ?? []).map(\.value).filter { !$0.isEmpty }
     }
 
     private static func glassUnits(_ text: String) -> Int? {

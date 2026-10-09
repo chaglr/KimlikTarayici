@@ -12,6 +12,6 @@ let package = Package(
             // String Catalogs; build.command copies the compiled .lproj folders into the app bundle.
             resources: [.process("Resources")]
         ),
-        .testTarget(name: "KimlikCoreTests", dependencies: ["KimlikCore"]),
+        .testTarget(name: "KimlikCoreTests", dependencies: ["KimlikCore"], resources: [.copy("Fixtures")]),
     ]
 )
