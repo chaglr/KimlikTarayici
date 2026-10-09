@@ -21,6 +21,7 @@ extension AppState {
             let card = deck.cards[index]
             let needsPlaceholder = deck.cards.count == 1
             deck.remove([selection])
+            IntelligenceActivity.shared.forget(selection)
             let placeholderID = needsPlaceholder ? deck.cards.first?.id : nil
             deck.cardAwaitingTemplate = nil
             undoManager?.registerUndo(withTarget: deck) { target in
