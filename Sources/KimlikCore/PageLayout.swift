@@ -144,12 +144,17 @@ public struct PageLayout: Sendable, Equatable {
             }
         }
         let available = CGSize(width: page.width - 2 * margin, height: page.height - 2 * margin)
+        // Two columns of margined ID cards are a little wider than A4 with the full gap between them: narrow
+        // only that gap (never below `sideGap`) so they keep their real size. Rows keep `gap`, which shows
+        // which back belongs to which front.
+        let tightWidth = Self.columns(normalised, gap: gap, columnGap: 0, sideGap: sideGap).size.width
+        let columnGap = min(gap, max(sideGap, available.width - tightWidth))
 
         func place(_ arrangement: Arrangement, scale: Double) -> (size: CGSize, frames: [CGRect]) {
             let scaled = normalised.map { $0.map { CGSize(width: $0.width * scale, height: $0.height * scale) } }
             return arrangement == .sideBySide
                 ? Self.rows(scaled, gap: gap * scale, sideGap: sideGap * scale)
-                : Self.columns(scaled, gap: gap * scale, sideGap: sideGap * scale)
+                : Self.columns(scaled, gap: gap * scale, columnGap: columnGap * scale, sideGap: sideGap * scale)
         }
         func shrink(_ arrangement: Arrangement) -> Double {
             let natural = place(arrangement, scale: 1).size
@@ -194,8 +199,10 @@ public struct PageLayout: Sendable, Equatable {
     }
 
     /// Each document as a column block, back under its front; blocks fill two columns left to right,
-    /// then downwards (one centred column for a single document).
-    private static func columns(_ cards: [[CGSize]], gap: Double, sideGap: Double) -> (size: CGSize, frames: [CGRect]) {
+    /// then downwards (one centred column for a single document). `gap` separates rows, `columnGap` columns.
+    private static func columns(
+        _ cards: [[CGSize]], gap: Double, columnGap: Double, sideGap: Double
+    ) -> (size: CGSize, frames: [CGRect]) {
         let count = cards.count > 1 ? 2 : 1
         let blocks = cards.map { sides in
             CGSize(
@@ -206,7 +213,7 @@ public struct PageLayout: Sendable, Equatable {
         let widths = (0..<count).map { column in
             stride(from: column, to: blocks.count, by: count).map { blocks[$0].width }.max() ?? 0
         }
-        let width = widths.reduce(0, +) + gap * Double(count - 1)
+        let width = widths.reduce(0, +) + columnGap * Double(count - 1)
         var frames: [CGRect] = []
         var y = 0.0
         for rowStart in stride(from: 0, to: cards.count, by: count) {
@@ -218,7 +225,7 @@ public struct PageLayout: Sendable, Equatable {
                     frames.append(CGRect(x: x + (widths[column] - side.width) / 2, y: top, width: side.width, height: side.height))
                     top += side.height + sideGap
                 }
-                x += widths[column] + gap
+                x += widths[column] + columnGap
             }
             y += (row.map { blocks[$0].height }.max() ?? 0) + gap
         }

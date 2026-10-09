@@ -23,6 +23,22 @@ private func syntheticScan(dpi: Double = 100, dust: Bool = false) -> ScanImage {
 
 @Suite("Page layout")
 struct PageLayoutTests {
+    /// Regression: two columns of margined cards were 1.2 mm wider than A4 with the full gap, so every
+    /// document went on its own page.
+    @Test func stackedMarginedCardsShareAPageInTwoColumns() {
+        let margin = 2 * ScanTuning.cardMarginMillimetres
+        let card = CGSize(width: CardGeometry.id1LongSide + margin, height: CardGeometry.id1ShortSide + margin)
+        for mode in SizeMode.allCases {
+            let plan = PagePlan(cards: Array(repeating: [card, card], count: 6), arrangement: .stacked, sizeMode: mode, overflow: .newPage)
+            #expect(plan.cardCounts == [4, 2])
+            #expect(plan.pages.allSatisfy { $0.scale == 1 })
+            let frames = plan.pages[0].frames
+            let printable = PageLayout.defaultMargin - 0.001...PageLayout.a4.width - PageLayout.defaultMargin + 0.001
+            #expect(frames.allSatisfy { printable.contains($0.minX) && printable.contains($0.maxX) })
+            #expect(frames[2].minX > frames[0].maxX)  // second document in the right column
+        }
+    }
+
     @Test func automaticPutsIDCardsSideBySide() {
         let layout = PageLayout(sizes: [idCard, idCard], arrangement: .automatic, sizeMode: .actual)
         #expect(layout.arrangement == .sideBySide)
