@@ -53,3 +53,17 @@ State: test hang fixed (see 1). Earlier: commits 9b8eb53, dfc5693, fb58a87, 795f
   App Store prep.
 - The new icon has a document, a photo and an ID card under a scan beam. Tools/make-icon-layers.swift renders the
   layers into Resources/AppIcon.icon/Assets.
+
+## 8. State at end of session (2026-10-09 evening)
+- Merged: Apple Intelligence preferences and speed (Settings › Intelligence), help section in 8 languages.
+- Token rules: see the memory note "token-economy". Tools: Tools/delegate.sh, Tools/verify.sh, Tools/merge-strings.py.
+- Next UI items:
+  - mode picker text segments at normal widths,
+  - the overlap when switching modes,
+  - the Documents screen styling and its duplicate button and status,
+  - an empty A4 preview placeholder,
+  - drag and drop, the Delete key, the Share menu,
+  - a first-run guide.
+- Ideas: searchable PDF (OCR text layer), redaction mode (Germany).
+- Device tests: everything in sections 2-7, plus the Intelligence toggles and the Local Network permission
+  under the new name.
