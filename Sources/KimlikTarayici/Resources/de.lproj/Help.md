@@ -71,6 +71,18 @@ Die App erkennt jede Karte auf Ihrem Mac; es wird nichts nach außen gesendet.
 - Bei mehreren Karten erscheint eine Warnung, wenn eine Rückseite als anderer Dokumenttyp als ihre Vorderseite erkannt wird.
 - Erkannter Text wird nicht gespeichert. Nur Dokumenttyp und Land bleiben im Arbeitsspeicher, solange die App geöffnet ist.
 
+## Apple Intelligence
+
+Unter Einstellungen › **Intelligenz** zeigt die Verfügbarkeitszeile, ob Apple Intelligence bereit, in den Systemeinstellungen ausgeschaltet, auf diesem Mac nicht verfügbar oder das Modell noch im Download ist. Ist es ausgeschaltet, öffnet **Systemeinstellungen öffnen** die Systemeinstellungen.
+
+- **Dokumente erkennen:** Erkennt Dokumenttypen und prüft zusammengehörige Seiten mit OCR und Regeln auf dem Gerät. Beim Ausschalten werden auch Modellnutzung, Dateinamenvorschläge, automatische Vorlagen und Ablaufwarnungen gestoppt.
+- **Apple Intelligence verwenden:** Prüft zuerst MRZ- und Dokumenttitelregeln. Nur wenn diese den Typ nicht bestimmen können, wird das Modell auf dem Gerät mit einem Zeitlimit von 4 Sekunden verwendet. Bei ausgeschalteter Dokumenterkennung ist dieser Schalter deaktiviert.
+- **Dateinamen vorschlagen:** Schlägt anhand des erkannten Typs mit Regeln auf dem Gerät Dateinamen vor.
+- **Vorlagen automatisch auswählen:** Legt mit Regeln auf dem Gerät eine passende Vorlage fest, bis Sie selbst eine wählen.
+- **Vor abgelaufenen Dokumenten warnen:** Prüft das Ablaufdatum aus der MRZ mit Regeln auf dem Gerät und warnt bei abgelaufenen Dokumenten.
+
+Alle fünf Schalter sind standardmäßig eingeschaltet. Alles bleibt auf diesem Mac; erkannter Text wird nie gespeichert.
+
 ## Seiten- und Speichereinstellungen
 
 Das rechte Panel (⌥⌘I) zeigt die A4-Vorschau und die Ausgabeeinstellungen.

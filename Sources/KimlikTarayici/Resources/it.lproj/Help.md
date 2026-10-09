@@ -71,6 +71,18 @@ L’app identifica ogni tessera sul Mac; nulla viene inviato all’esterno.
 - Nella scansione multipla appare un avviso se il retro viene identificato come un tipo di documento diverso dal fronte.
 - Il testo riconosciuto non viene conservato. Solo il tipo di documento e il paese restano in memoria finché l’app è aperta.
 
+## Apple Intelligence
+
+In Impostazioni › **Intelligenza**, la riga di disponibilità indica se Apple Intelligence è pronto, disattivato nelle Impostazioni di Sistema, non disponibile su questo Mac o se il modello è ancora in download. Se è disattivato, **Apri Impostazioni di Sistema** apre le impostazioni di sistema.
+
+- **Riconosci documenti:** Identifica i tipi di documento e verifica i lati abbinati con OCR e regole sul dispositivo. Disattivandolo si interrompono anche l’uso del modello, i suggerimenti dei nomi, i modelli automatici e gli avvisi di scadenza.
+- **Usa Apple Intelligence:** Verifica prima le regole per MRZ e titoli dei documenti; usa il modello sul dispositivo solo se le regole non identificano il tipo, con un limite di 4 secondi. Questo interruttore è disabilitato quando il riconoscimento è disattivato.
+- **Suggerisci nomi di file:** Suggerisce nomi dal tipo riconosciuto usando regole sul dispositivo.
+- **Seleziona modelli automaticamente:** Imposta un modello adatto usando regole sul dispositivo finché non ne scegli uno personalmente.
+- **Avvisa per documenti scaduti:** Controlla la data di scadenza nella MRZ usando regole sul dispositivo e avvisa se il documento è scaduto.
+
+Tutti e cinque gli interruttori sono attivi per impostazione predefinita. Tutto resta su questo Mac; il testo riconosciuto non viene mai salvato.
+
 ## Impostazioni di pagina e salvataggio
 
 Il pannello a destra (⌥⌘I) mostra l’anteprima A4 e le impostazioni di output.

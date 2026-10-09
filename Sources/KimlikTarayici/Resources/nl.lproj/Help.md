@@ -71,6 +71,18 @@ De app herkent elke kaart op je Mac; er wordt niets naar buiten verstuurd.
 - Bij het scannen van meerdere kaarten verschijnt een waarschuwing als een achterkant als een ander documenttype wordt herkend dan de voorkant.
 - Herkende tekst wordt niet opgeslagen. Alleen het documenttype en het land blijven in het geheugen zolang de app open is.
 
+## Apple Intelligence
+
+Onder Instellingen › **Intelligentie** toont de beschikbaarheidsregel of Apple Intelligence gereed is, uitstaat in Systeeminstellingen, niet beschikbaar is op deze Mac of het model nog wordt gedownload. Als het uitstaat, opent **Open Systeeminstellingen** de systeeminstellingen.
+
+- **Documenten herkennen:** Herkent documenttypen en controleert gekoppelde zijden met OCR en regels op het apparaat. Uitschakelen stopt ook het modelgebruik, naamvoorstellen, automatische sjablonen en waarschuwingen voor verlopen documenten.
+- **Apple Intelligence gebruiken:** Controleert eerst MRZ- en documenttitelregels en gebruikt het model op het apparaat alleen als die regels het type niet herkennen, met een limiet van 4 seconden. Deze schakelaar is uitgeschakeld als documentherkenning uitstaat.
+- **Bestandsnamen voorstellen:** Stelt bestandsnamen voor op basis van het herkende type met regels op het apparaat.
+- **Sjablonen automatisch selecteren:** Stelt met regels op het apparaat een passend sjabloon in totdat je er zelf een kiest.
+- **Waarschuwen bij verlopen documenten:** Controleert de vervaldatum in de MRZ met regels op het apparaat en waarschuwt als het document is verlopen.
+
+Alle vijf schakelaars staan standaard aan. Alles blijft op deze Mac; herkende tekst wordt nooit opgeslagen.
+
 ## Pagina- en bewaarinstellingen
 
 Het paneel rechts (⌥⌘I) toont de A4-voorvertoning en de uitvoerinstellingen.

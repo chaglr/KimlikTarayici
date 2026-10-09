@@ -71,6 +71,18 @@ La app identifica cada tarjeta en tu Mac; no envía nada al exterior.
 - En el escaneo múltiple, aparece un aviso si un reverso se identifica como un tipo de documento distinto del anverso.
 - El texto reconocido no se guarda. Solo se mantienen en memoria el tipo de documento y el país mientras la app está abierta.
 
+## Apple Intelligence
+
+En Ajustes › **Inteligencia**, la línea de disponibilidad indica si Apple Intelligence está listo, desactivado en Ajustes del Sistema, no disponible en este Mac o si su modelo sigue descargándose. Si está desactivado, **Abrir Ajustes del Sistema** abre los ajustes del sistema.
+
+- **Reconocer documentos:** Identifica tipos de documento y comprueba las caras emparejadas mediante OCR y reglas en el dispositivo. Al desactivarlo también se detienen el modelo, las sugerencias de nombres, las plantillas automáticas y los avisos de caducidad.
+- **Usar Apple Intelligence:** Primero comprueba las reglas de MRZ y títulos de documentos; solo si no identifican el tipo utiliza el modelo en el dispositivo, con un límite de 4 segundos. Este interruptor queda deshabilitado cuando el reconocimiento está desactivado.
+- **Sugerir nombres de archivo:** Sugiere nombres a partir del tipo reconocido mediante reglas en el dispositivo.
+- **Seleccionar plantillas automáticamente:** Aplica una plantilla adecuada mediante reglas en el dispositivo hasta que elijas una por tu cuenta.
+- **Avisar sobre documentos caducados:** Comprueba la fecha de caducidad de la MRZ mediante reglas en el dispositivo y avisa si el documento ha caducado.
+
+Los cinco interruptores están activados por defecto. Todo permanece en este Mac; el texto reconocido nunca se guarda.
+
 ## Ajustes de página y guardado
 
 El panel derecho (⌥⌘I) muestra la vista previa A4 y los ajustes de salida.
