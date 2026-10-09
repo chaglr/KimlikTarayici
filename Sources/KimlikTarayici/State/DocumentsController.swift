@@ -33,7 +33,10 @@ final class DocumentsController {
     func scan(from source: ScanInputSource = .feeder) async {
         guard canEdit else { return }
         await scanner.run(.front, status: loc("Scan Documents")) {
-            let client = ESCLClient(baseURL: try await self.connection.baseURL(), requestTimeout: ESCLClient.multiPageTimeout)
+            let client = ESCLClient(
+                baseURL: try await self.connection.baseURL(), requestTimeout: ESCLClient.multiPageTimeout,
+                scannerID: self.connection.trustID
+            )
             let caps = try await self.connection.resolvedCapabilities(client)
             let dpi = source == .feeder ? Documents.feederDPI(self.settings.dpi, capabilities: caps)
                 : caps.clampedDPI(min(self.settings.dpi, 600))

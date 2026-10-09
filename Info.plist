@@ -16,7 +16,7 @@
 <key>LSMinimumSystemVersion</key><string>26.0</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSPrincipalClass</key><string>NSApplication</string>
-<key>NSLocalNetworkUsageDescription</key><string>Local network access is needed to find the HP scanner on the same network and scan from its glass.</string>
-<key>NSBonjourServices</key><array><string>_uscan._tcp</string></array>
+<key>NSLocalNetworkUsageDescription</key><string>Local network access is needed to find the scanner on the same network and scan from its glass.</string>
+<key>NSBonjourServices</key><array><string>_uscan._tcp</string><string>_uscans._tcp</string></array>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict></plist>

@@ -61,7 +61,7 @@ final class ScannerConnection {
     /// Changes when another scanner or address is chosen or the network list changes; capabilities are
     /// fetched again then.
     var refreshKey: String {
-        "\(selectedScannerID ?? "")|\(manualAddress)|\(discovery.scanners.map(\.id).joined(separator: ","))"
+        "\(selectedScannerID ?? "")|\(manualAddress)|\(discovery.scanners.map { $0.id + $0.type }.joined(separator: ","))"
     }
 
     /// Short device name ("HP OfficeJet"), the typed address, or what is missing.
@@ -112,8 +112,13 @@ final class ScannerConnection {
         await refreshCapabilities()
     }
 
+    var trustID: String {
+        isManual ? "manual:" + (ScannerDiscovery.manualURL(manualAddress)?.absoluteString ?? manualAddress)
+            : selectedScannerID ?? discovery.scanners.first?.id ?? "unselected"
+    }
+
     func client() async throws -> ESCLClient {
-        ESCLClient(baseURL: try await baseURL())
+        ESCLClient(baseURL: try await baseURL(), scannerID: trustID)
     }
 
     func resolvedCapabilities(_ client: ESCLClient) async throws -> ScannerCapabilities {
@@ -128,7 +133,7 @@ final class ScannerConnection {
     }
 
     func baseURL() async throws -> URL {
-        if let resolvedBaseURL { return resolvedBaseURL }
+        if let cached = cachedBaseURL() { return cached }
         if isManual {
             guard let manual = ScannerDiscovery.manualURL(manualAddress) else {
                 throw ESCLError.unreachable(loc("No scanner address entered"))
@@ -157,11 +162,27 @@ final class ScannerConnection {
             throw error
         }
         guard started == generation else { return try await baseURL() }
+        if let current = discovery.scanner(matching: scanner.id), current.type != scanner.type {
+            return try await baseURL()
+        }
         resolvedBaseURL = url
         return url
     }
 
     // MARK: - Private
+
+    private func cachedBaseURL() -> URL? {
+        if let resolvedBaseURL {
+            let scanner = discovery.scanner(matching: selectedScannerID)
+            let expectedScheme = scanner?.type.hasPrefix("_uscans.") == true ? "https" : "http"
+            if !isManual, scanner != nil, resolvedBaseURL.scheme != expectedScheme {
+                forgetScanner()
+            } else {
+                return resolvedBaseURL
+            }
+        }
+        return nil
+    }
 
     private func forgetScanner() {
         generation += 1
@@ -179,7 +200,7 @@ final class ScannerConnection {
 
     /// A selected scanner whose address cannot be found counts as offline, not as "still searching".
     private func lookupForMonitor() async -> PrinterMonitor.Lookup {
-        if let url = try? await baseURL() { return .found(url) }
+        if let url = try? await baseURL() { return .found(url, scannerID: trustID) }
         let selected = isManual || discovery.scanner(matching: selectedScannerID) != nil
         return selected ? .offline : .noScanner
     }
@@ -199,7 +220,9 @@ final class ScannerConnection {
     private func verifiedURL(_ scanner: RememberedScanner, generation started: Int) async throws -> URL {
         let caps: ScannerCapabilities
         do {
-            caps = try await ESCLClient(baseURL: scanner.url, requestTimeout: Self.identityCheckTimeout).capabilities()
+            caps = try await ESCLClient(
+                baseURL: scanner.url, requestTimeout: Self.identityCheckTimeout, scannerID: scanner.id
+            ).capabilities()
         } catch {
             guard started == generation else { return try await baseURL() }
             throw error

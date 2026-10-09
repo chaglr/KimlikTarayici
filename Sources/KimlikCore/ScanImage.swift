@@ -34,6 +34,19 @@ public struct ScanImage: @unchecked Sendable {
         return ScanImage(cgImage: part, dpi: dpi)
     }
 
+    /// Some devices ignore region offsets and return the glass. Allow 10% or eight pixels of rounding
+    /// before treating an oversized image as a full-glass response; never recrop a correctly sized image.
+    public func croppingIgnoredRegion(_ area: CGRect) -> ScanImage? {
+        let factor = dpi / Units.esclUnitsPerInch
+        let expected = CGRect(x: area.minX * factor, y: area.minY * factor,
+                              width: area.width * factor, height: area.height * factor)
+        let excessWidth = pixelSize.width > expected.width + max(8, expected.width * 0.1)
+        let excessHeight = pixelSize.height > expected.height + max(8, expected.height * 0.1)
+        guard excessWidth || excessHeight,
+              expected.maxX <= pixelSize.width + 8, expected.maxY <= pixelSize.height + 8 else { return nil }
+        return cropped(to: expected)
+    }
+
     public func rotatedClockwise() -> ScanImage? {
         let width = cgImage.width, height = cgImage.height
         guard let context = Self.makeContext(width: height, height: width) else { return nil }

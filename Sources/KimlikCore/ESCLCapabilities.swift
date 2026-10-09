@@ -44,6 +44,10 @@ public struct ScannerCapabilities: Sendable, Equatable {
     /// Scan intents the platen supports (`scan:Intent`), e.g. `Preview`, `Document`, `Photo`.
     public var intents: [String] = []
 
+    public var platenDocumentFormat: String {
+        !documentFormats.contains("image/jpeg") && documentFormats.contains("application/pdf") ? "application/pdf" : "image/jpeg"
+    }
+
     public var feederResolutions: [Int] = []
     public var feederColorModes: [ScanColor] = []
     public var feederDocumentFormats: [String] = []

@@ -23,7 +23,8 @@ final class ScannerDiscovery {
     private(set) var scanners: [Scanner] = []
     /// Set when browsing fails, e.g. because Local Network access was denied; shown in the status details.
     private(set) var problem: String?
-    private var browser: NWBrowser?
+    private var browsers: [String: NWBrowser] = [:]
+    private var resultsByType: [String: [Scanner]] = [:]
 
     /// How long resolving may take before the scan reports the scanner as unreachable.
     static let resolveTimeout = Duration.seconds(6)
@@ -31,17 +32,20 @@ final class ScannerDiscovery {
     static let ipv4LookupTimeout = Duration.seconds(2)
 
     func start() {
-        guard browser == nil else { return }
-        let browser = NWBrowser(for: .bonjourWithTXTRecord(type: "_uscan._tcp", domain: nil), using: .tcp)
-        browser.browseResultsChangedHandler = { results, _ in
-            let found = results.compactMap(Self.scanner(from:)).sorted { $0.name < $1.name }
-            MainActor.assumeIsolated { self.scanners = found }
+        for type in ["_uscan._tcp", "_uscans._tcp"] where browsers[type] == nil {
+            let browser = NWBrowser(for: .bonjourWithTXTRecord(type: type, domain: nil), using: .tcp)
+            browser.browseResultsChangedHandler = { results, _ in
+                MainActor.assumeIsolated {
+                    self.resultsByType[type] = results.compactMap(Self.scanner(from:))
+                    self.updateScanners()
+                }
+            }
+            browser.stateUpdateHandler = { state in
+                MainActor.assumeIsolated { self.browserChanged(state, type: type) }
+            }
+            browsers[type] = browser
+            browser.start(queue: .main)
         }
-        browser.stateUpdateHandler = { state in
-            MainActor.assumeIsolated { self.browserChanged(state) }
-        }
-        browser.start(queue: .main)
-        self.browser = browser
     }
 
     /// The scanner a remembered selection refers to, also after its instance name changed.
@@ -59,7 +63,9 @@ final class ScannerDiscovery {
         )
         let path = service.txt.isEmpty ? scanner.resourcePath : ScannerService.resourcePath(txt: service.txt)
         let ipv4 = try? await DNSSD.ipv4Address(of: service.host, interface: service.interface, timeout: Self.ipv4LookupTimeout)
-        guard let url = ScannerService.baseURL(host: ipv4 ?? service.host, port: service.port, resourcePath: path)
+        guard let url = ScannerService.baseURL(
+            host: ipv4 ?? service.host, port: service.port, resourcePath: path, serviceType: scanner.type
+        )
         else { throw URLError(.badURL) }
         return url
     }
@@ -73,7 +79,17 @@ final class ScannerDiscovery {
         loc("No Local Network access: allow ID Scanner in System Settings › Privacy & Security › Local Network.")
     }
 
-    private func browserChanged(_ state: NWBrowser.State) {
+    private func updateScanners() {
+        var unique: [String: Scanner] = [:]
+        for serviceType in ["_uscan._tcp", "_uscans._tcp"] {
+            for scanner in self.resultsByType[serviceType] ?? [] where unique[scanner.id] == nil {
+                unique[scanner.id] = scanner
+            }
+        }
+        self.scanners = unique.values.sorted { $0.name < $1.name }
+    }
+
+    private func browserChanged(_ state: NWBrowser.State, type: String) {
         switch state {
         case .ready:
             problem = nil
@@ -82,8 +98,10 @@ final class ScannerDiscovery {
         case .failed(let error):
             problem = Self.isPolicyDenied(error) ? Self.permissionMessage : error.localizedDescription
             // Allow `start()` to try again later.
-            browser?.cancel()
-            browser = nil
+            browsers[type]?.cancel()
+            browsers[type] = nil
+            resultsByType[type] = nil
+            updateScanners()
         default:
             break
         }

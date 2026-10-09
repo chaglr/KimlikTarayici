@@ -142,7 +142,9 @@ final class PhotosController {
             }
             scanner.expectScan(of: job.previewRect, in: preview, dpi: job.dpi)
             // A high-resolution region can take minutes before the first byte arrives.
-            let photoClient = ESCLClient(baseURL: client.baseURL, requestTimeout: PhotoScan.requestTimeout(forDPI: job.dpi))
+            let photoClient = ESCLClient(
+                baseURL: client.baseURL, requestTimeout: PhotoScan.requestTimeout(forDPI: job.dpi), scannerID: client.scannerID
+            )
             let data = try await photoClient.scanPlaten(
                 dpi: job.dpi, color: color, capabilities: caps, region: job.region, intent: .photo, onBusy: scanner.busyReporter
             )

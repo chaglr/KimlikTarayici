@@ -2,43 +2,11 @@ import CoreGraphics
 import Foundation
 import ImageIO
 
-public enum ESCLError: LocalizedError {
-    case unreachable(String)
-    case busy
-    case rejected(Int)
-    case missingJob
-    case invalidResponse
-    case noDocument
-    case timedOut
-    /// The scanner answered with more data than any legitimate reply of that kind. Reuses the invalid-response message.
-    case responseTooLarge
-    /// The job request may or may not have reached the scanner (connection lost); not retried to avoid a duplicate scan.
-    case indeterminateJob(String)
-    /// The scanner delivered a cut-off image (connection dropped mid-transfer). Reuses the invalid-response message.
-    case incompleteDocument
-
-    public var errorDescription: String? {
-        switch self {
-        case .unreachable(let detail): loc("""
-            Could not connect to the scanner. Is the printer on and on the same network as the Mac? (\(detail))
-            """)
-        case .indeterminateJob(let detail): loc("""
-            Could not connect to the scanner. Is the printer on and on the same network as the Mac? (\(detail))
-            """)
-        case .busy: loc("The scanner is busy. If another job is running on the printer, wait for it to finish.")
-        case .rejected(let code): loc("The scanner rejected the request (HTTP \(code)).")
-        case .missingJob: loc("The scanner did not start the scan job.")
-        case .invalidResponse, .incompleteDocument, .responseTooLarge: loc("The scanner sent an invalid response.")
-        case .noDocument: loc("The scanner sent no image. Check that the lid is closed and the glass is not empty.")
-        case .timedOut: loc("The scan timed out.")
-        }
-    }
-}
-
 /// Minimal eSCL (AirScan) client: talks HTTP straight to the printer, no driver needed.
 public struct ESCLClient: Sendable {
     /// Root of the eSCL service, e.g. `http://192.168.1.20:8080/eSCL`.
     public let baseURL: URL
+    public let scannerID: String
     private let requestTimeout: TimeInterval
     private let session: URLSession
     private let sleep: @Sendable (Duration) async throws -> Void
@@ -56,26 +24,22 @@ public struct ESCLClient: Sendable {
     /// Smallest scan region edge (5 mm in 1/300 inch); anything smaller scans the whole glass.
     static let minimumRegionUnits = 5.0 / Units.millimetresPerInch * Units.esclUnitsPerInch
 
-    /// One session for every client: clients are created freely (the printer monitor makes one every few
-    /// seconds) and each `URLSession` would otherwise hold on to its resources. Timeouts are per request.
-    private static let sharedSession: URLSession = {
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.waitsForConnectivity = false
-        return URLSession(configuration: configuration)
-    }()
-
     /// `requestTimeout` is how long a request may sit without data (`stallTimeout` for scans), while a
     /// status check should give up within seconds.
-    public init(baseURL: URL, requestTimeout: TimeInterval = stallTimeout) {
-        self.init(baseURL: baseURL, requestTimeout: requestTimeout, session: Self.sharedSession) { try await Task.sleep(for: $0) }
+    public init(baseURL: URL, requestTimeout: TimeInterval = stallTimeout, scannerID: String? = nil) {
+        let identity = scannerID ?? baseURL.absoluteString
+        self.init(baseURL: baseURL, requestTimeout: requestTimeout, session: ScannerTLS.session(for: identity), scannerID: identity) {
+            try await Task.sleep(for: $0)
+        }
     }
 
     /// Test seam: custom session (URLProtocol stub) and sleeper (no real waiting).
     init(
-        baseURL: URL, requestTimeout: TimeInterval = stallTimeout, session: URLSession,
+        baseURL: URL, requestTimeout: TimeInterval = stallTimeout, session: URLSession, scannerID: String? = nil,
         sleep: @escaping @Sendable (Duration) async throws -> Void
     ) {
         self.baseURL = baseURL
+        self.scannerID = scannerID ?? baseURL.absoluteString
         self.requestTimeout = requestTimeout
         self.session = session
         self.sleep = sleep
@@ -120,7 +84,7 @@ public struct ESCLClient: Sendable {
         return ScannerCapabilities(xml: String(bytes: data, encoding: .utf8) ?? "")
     }
 
-    /// Scans the glass and returns JPEG data. `region` is in 1/300 inch from the top-left corner;
+    /// Scans the glass and returns JPEG or PDF data. `region` is in 1/300 inch from the top-left corner;
     /// nil (or a region under 5 mm) scans the whole A4 area. `onBusy` is called with the seconds
     /// waited so far each time the scanner reports busy (409/503) and the request is about to be retried.
     public func scanPlaten(
@@ -141,11 +105,21 @@ public struct ESCLClient: Sendable {
         do {
             let (data, response) = try await nextDocument(of: jobURL)
             try Self.validate(data, response: response)
+            let area = Self.scanArea(region: region, capabilities: capabilities).integral
+            if region != nil {
+                let image = try ImageLoader.load(data, dpi: Double(dpi))
+                if let crop = image.croppingIgnoredRegion(area) {
+                    guard let encoded = crop.jpegData() else { throw ESCLError.invalidResponse }
+                    return encoded
+                }
+            }
             return data
         } catch {
             // Free the scanner on an unstructured task (it does not inherit this task's cancellation) and
             // wait for it, so a finished scan call means the job is gone, e.g. when the app quits.
-            let client = ESCLClient(baseURL: baseURL, requestTimeout: Self.cleanupTimeout, session: session, sleep: sleep)
+            let client = ESCLClient(
+                baseURL: baseURL, requestTimeout: Self.cleanupTimeout, session: session, scannerID: scannerID, sleep: sleep
+            )
             Log.scanner.debug("Scan failed, deleting job: \(error.localizedDescription, privacy: .public)")
             await Task { await client.cancelJob(jobURL) }.value
             throw error
@@ -302,7 +276,15 @@ public struct ESCLClient: Sendable {
     }
 
     private func receive(_ request: URLRequest, limit: Int) async throws -> (Data, HTTPURLResponse) {
-        let (bytes, response) = try await session.bytes(for: request)
+        let delegate = ScannerTrustDelegate(scannerID: scannerID)
+        let bytes: URLSession.AsyncBytes
+        let response: URLResponse
+        do {
+            (bytes, response) = try await session.bytes(for: request, delegate: delegate)
+        } catch {
+            if delegate.certificateChanged { throw ESCLError.certificateChanged }
+            throw error
+        }
         guard let http = response as? HTTPURLResponse else { throw ESCLError.invalidResponse }
         if http.expectedContentLength > Int64(limit) { throw ESCLError.responseTooLarge }
         var data = Data()
@@ -362,7 +344,9 @@ extension ESCLClient {
             }
             try Documents.checkADF(try await statusReport())
         } catch {
-            let client = ESCLClient(baseURL: baseURL, requestTimeout: Self.cleanupTimeout, session: session, sleep: sleep)
+            let client = ESCLClient(
+                baseURL: baseURL, requestTimeout: Self.cleanupTimeout, session: session, scannerID: scannerID, sleep: sleep
+            )
             await Task { await client.cancelJob(jobURL) }.value
             // Report a feeder fault instead of a generic HTTP error when the device supplies one.
             if !(error is CancellationError), let status = try? await client.statusReport() {
