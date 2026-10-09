@@ -72,6 +72,9 @@ struct CardRail: View {
                 Text(card.name)
                     .lineLimit(1)
                     .truncationMode(.middle)
+                if let info = card.cardInfo {
+                    Text(info.docType.title).font(.caption).foregroundStyle(Theme.textSecondary)
+                }
                 Text(verbatim: progress(of: card))
                     .font(.caption)
                     .foregroundStyle(Theme.textSecondary)

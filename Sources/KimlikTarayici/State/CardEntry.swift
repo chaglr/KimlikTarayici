@@ -32,6 +32,12 @@ struct CardEntry: Identifiable, Sendable {
     var label: String?
     /// A batch card whose backs were skipped ("No back").
     var backless = false
+    var isBatchCard = false
+    var scanDate = Date.now
+    var recognition: [CardSide: CardInfo] = [:]
+
+    var cardInfo: CardInfo? { recognition[.front] ?? recognition[.back] }
+    var suggestedFileName: String? { cardInfo?.fileName(scanDate: scanDate) }
 
     init(template: DocumentTemplate? = nil) {
         self.template = template
@@ -45,4 +51,12 @@ struct CardEntry: Identifiable, Sendable {
     var pageSides: [SideImage] { sides.compactMap { images[$0] } }
     var pageImages: [ScanImage] { pageSides.map(\.current) }
     var isComplete: Bool { sides.allSatisfy { images[$0] != nil } }
+}
+
+extension Dictionary where Key == CardSide, Value == CardInfo {
+    /// True when both sides were recognised and disagree on the document type (a likely batch mix-up).
+    var sidesDisagree: Bool {
+        guard let front = self[.front], let back = self[.back] else { return false }
+        return front.docType != back.docType
+    }
 }
