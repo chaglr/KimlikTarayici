@@ -9,6 +9,7 @@
 <key>CFBundleVersion</key><string>4</string>
 <key>CFBundleShortVersionString</key><string>3.1</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
+<key>CFBundleIconName</key><string>AppIcon</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleLocalizations</key><array><string>tr</string><string>de</string><string>en</string><string>fr</string><string>es</string><string>it</string><string>nl</string><string>pl</string></array>
 <key>CFBundleAllowMixedLocalizations</key><true/>
