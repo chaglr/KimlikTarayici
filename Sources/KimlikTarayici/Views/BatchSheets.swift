@@ -77,36 +77,37 @@ private struct ChoiceTile: View {
     let detail: String
     let note: String?
     let action: () -> Void
-    @State private var isHovered = false
 
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 10) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 30, weight: .ultraLight))
-                    .foregroundStyle(isHovered ? Theme.accent : Theme.textSecondary)
-                Text(title).font(Theme.display(26))
-                Text(detail).font(.callout).foregroundStyle(Theme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let note {
-                    Text(note).font(.caption).foregroundStyle(Theme.warning)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-            }
-            .foregroundStyle(isHovered ? Theme.accent : Theme.textPrimary)
-            .padding(16)
-            .frame(maxWidth: .infinity, minHeight: 200, alignment: .topLeading)
-            .background(isHovered ? Theme.accentSoft : Theme.surface, in: .rect(cornerRadius: 16))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .strokeBorder(isHovered ? Theme.accent.opacity(0.6) : Theme.surfaceStroke, lineWidth: 1)
-            )
-            .contentShape(.rect(cornerRadius: 16))
+            ChoiceTileLabel(title: title, systemImage: systemImage, detail: detail, note: note)
         }
-        .buttonStyle(.plain)
-        .onHover { isHovered = $0 }
-        .animation(.easeOut(duration: 0.12), value: isHovered)
+        .buttonStyle(HoverTileButtonStyle(cornerRadius: 16, padding: 16))
+    }
+}
+
+private struct ChoiceTileLabel: View {
+    let title: String
+    let systemImage: String
+    let detail: String
+    let note: String?
+    @Environment(\.isTileHighlighted) private var highlighted
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Image(systemName: systemImage)
+                .font(.system(size: 30, weight: .ultraLight))
+                .foregroundStyle(highlighted ? Theme.accent : Theme.textSecondary)
+            Text(title).font(Theme.display(26))
+            Text(detail).font(.callout).foregroundStyle(Theme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if let note {
+                Text(note).font(.caption).foregroundStyle(Theme.warning)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, minHeight: 200, alignment: .topLeading)
     }
 }
 

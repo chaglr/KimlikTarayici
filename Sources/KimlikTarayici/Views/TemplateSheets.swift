@@ -42,47 +42,42 @@ struct TemplatePickerSheet: View {
 struct TemplateTile: View {
     let template: DocumentTemplate
     let action: () -> Void
-    @State private var isHovered = false
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 12) {
-                Image(systemName: template.hasBack ? "rectangle.on.rectangle" : "rectangle")
-                    .font(.system(size: 18, weight: .light))
-                    .foregroundStyle(isHovered ? Theme.accent : Theme.textSecondary)
-                    .frame(width: 26)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(template.name).font(.system(size: 14, weight: .medium)).lineLimit(1)
-                    Text(template.hasBack ? loc("Ön + arka yüz") : loc("Yalnız ön yüz"))
-                        .font(.caption).foregroundStyle(Theme.textSecondary)
-                }
-                Spacer(minLength: 0)
-            }
-            .foregroundStyle(isHovered ? Theme.accent : Theme.textPrimary)
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(isHovered ? Theme.accentSoft : Theme.surface, in: .rect(cornerRadius: 14))
-            .overlay(
-                RoundedRectangle(cornerRadius: 14)
-                    .strokeBorder(isHovered ? Theme.accent.opacity(0.6) : Theme.surfaceStroke, lineWidth: 1)
-            )
-            .contentShape(.rect(cornerRadius: 14))
+            TemplateTileLabel(template: template)
         }
-        .buttonStyle(.plain)
-        .onHover { isHovered = $0 }
-        .animation(.easeOut(duration: 0.12), value: isHovered)
+        .buttonStyle(.hoverTile)
     }
 }
 
-/// Lists the user's own templates with delete, plus a form to add more.
-struct TemplateManagerSheet: View {
+private struct TemplateTileLabel: View {
+    let template: DocumentTemplate
+    @Environment(\.isTileHighlighted) private var highlighted
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: template.hasBack ? "rectangle.on.rectangle" : "rectangle")
+                .font(.system(size: 18, weight: .light))
+                .foregroundStyle(highlighted ? Theme.accent : Theme.textSecondary)
+                .frame(width: 26)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(template.name).font(.system(size: 14, weight: .medium)).lineLimit(1)
+                Text(template.hasBack ? loc("Ön + arka yüz") : loc("Yalnız ön yüz"))
+                    .font(.caption).foregroundStyle(Theme.textSecondary)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+}
+
+/// The user's own templates with delete, plus a form to add more (Settings › Kalıplar).
+struct TemplateManagerContent: View {
     @Environment(AppState.self) private var state
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Belge türleri").themeLabel()
-            Text("Kalıplar").font(Theme.display(34))
             Text(loc("Hazır kalıplar: \(DocumentTemplate.builtIn.map(\.name).joined(separator: ", "))"))
                 .font(.callout).foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -109,16 +104,8 @@ struct TemplateManagerSheet: View {
             }
             SheetDivider()
             NewTemplateForm { _ in }
-            HStack {
-                Spacer()
-                Button("Bitti") { dismiss() }
-                    .buttonStyle(.pillProminent)
-                    .keyboardShortcut(.defaultAction)
-            }
         }
-        .padding(26)
-        .frame(width: 480)
-        .mintSheet()
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

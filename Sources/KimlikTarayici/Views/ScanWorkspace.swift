@@ -14,21 +14,9 @@ struct ScanWorkspace: View {
             }
             Spacer(minLength: 0)
             if let warning = state.board.warning {
-                Label(warning, systemImage: "exclamationmark.triangle.fill")
-                    .font(.callout.weight(.medium))
-                    .foregroundStyle(Theme.warning)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                    .background(Theme.warning.opacity(0.10), in: .rect(cornerRadius: 14))
-                    .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.warning.opacity(0.35), lineWidth: 1))
+                WarningBanner(text: warning) { state.board.warning = nil }
             }
-            Text(state.board.status)
-                .font(.callout)
-                .foregroundStyle(Theme.textSecondary)
-                .lineLimit(2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 4)
+            StatusLine(text: state.board.status)
         }
         .padding(14)
     }
@@ -112,24 +100,27 @@ struct SideTile: View {
         }
     }
 
+    /// A scanned side gets "Yeniden tara", rotate and reset; an empty side only "Dosyadan" (the top bar scans).
     private var controls: some View {
         HStack(spacing: 14) {
-            Button(image == nil ? loc("Tara") : loc("Yeniden tara"), systemImage: "scanner") {
-                Task { await state.scanner.scan(side) }
+            if image != nil {
+                Button("Yeniden tara", systemImage: "scanner") {
+                    Task { await state.scanner.scan(side) }
+                }
+                .disabled(!state.scanner.canStart)
+                .help(state.connection.printer.health == .unreachable ? loc("Tarayıcıya ulaşılamıyor") : loc("Bu yüzü tara"))
             }
-            .disabled(!state.scanner.canStart)
-            .help(state.connection.printer.health == .unreachable ? loc("Tarayıcıya ulaşılamıyor") : loc("Bu yüzü tara"))
             Button("Dosyadan", systemImage: "folder") { state.export.requestImport(side) }
                 .labelStyle(.iconOnly)
                 .help("Görüntü veya PDF dosyasından al")
-            Button("Döndür", systemImage: "rotate.right") { Task { await state.deck.rotate(side) } }
-                .labelStyle(.iconOnly)
-                .help("90° döndür")
-                .disabled(image == nil)
-            Button("Sıfırla", systemImage: "arrow.uturn.backward") { Task { await state.deck.reset(side) } }
-                .labelStyle(.iconOnly)
-                .help("Kırpmayı sıfırla; sonra kartın çevresini sürükleyerek elle seçebilirsiniz")
-                .disabled(image == nil)
+            if image != nil {
+                Button("Döndür", systemImage: "rotate.right") { Task { await state.deck.rotate(side) } }
+                    .labelStyle(.iconOnly)
+                    .help("90° döndür")
+                Button("Sıfırla", systemImage: "arrow.uturn.backward") { Task { await state.deck.reset(side) } }
+                    .labelStyle(.iconOnly)
+                    .help("Kırpmayı sıfırla; sonra kartın çevresini sürükleyerek elle seçebilirsiniz")
+            }
         }
         .buttonStyle(.plain)
         .font(.system(size: 13, weight: .medium))

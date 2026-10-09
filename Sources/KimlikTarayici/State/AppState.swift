@@ -13,7 +13,6 @@ final class AppState {
     let scanner: ScanController
     let export: ExportService
     let batch: BatchController
-    var showsTemplateManager = false
 
     /// Tekli: one card at a time (guided). Çoklu: several cards per pass, see `BatchController`.
     var scanMode = ScanMode.single {

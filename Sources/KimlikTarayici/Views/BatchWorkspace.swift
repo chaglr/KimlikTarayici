@@ -24,22 +24,10 @@ struct BatchWorkspace: View {
             ))
             .frame(maxHeight: .infinity)
             if let warning = state.board.warning {
-                Label(warning, systemImage: "exclamationmark.triangle.fill")
-                    .font(.callout.weight(.medium))
-                    .foregroundStyle(Theme.warning)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                    .background(Theme.warning.opacity(0.10), in: .rect(cornerRadius: 14))
-                    .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.warning.opacity(0.35), lineWidth: 1))
+                WarningBanner(text: warning) { state.board.warning = nil }
             }
             actions
-            Text(state.board.status)
-                .font(.callout)
-                .foregroundStyle(Theme.textSecondary)
-                .lineLimit(2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 4)
+            StatusLine(text: state.board.status)
         }
         .padding(14)
         .animation(.easeInOut(duration: 0.3), value: state.scanner.isScanning)
@@ -67,13 +55,6 @@ struct BatchWorkspace: View {
 
     private var actions: some View {
         HStack(spacing: 8) {
-            Button {
-                Task { await state.batch.runStep() }
-            } label: {
-                Label(state.batch.stepTitle, systemImage: batch.phase == .done ? "plus" : "scanner")
-            }
-            .buttonStyle(.pillProminent)
-            .disabled(!state.batch.canRunStep)
             if batch.phase == .backs {
                 if batch.backCountMismatch != nil {
                     Button("Yine de devam et") { state.batch.acceptMismatchedBacks() }
@@ -96,6 +77,7 @@ struct BatchWorkspace: View {
         }
     }
 
+    /// Separate PDFs are written to a folder; a one-PDF batch is saved and printed from the panel (⌘S, ⌘P).
     @ViewBuilder
     private var doneActions: some View {
         if batch.layout == .separatePages {
@@ -103,13 +85,6 @@ struct BatchWorkspace: View {
                 state.export.requestFolderExport()
             }
             .buttonStyle(.pill)
-        } else {
-            Button("PDF Kaydet…", systemImage: "square.and.arrow.down") { Task { await state.savePDF() } }
-                .buttonStyle(.pill)
-                .disabled(!state.canSave)
-            Button("Yazdır…", systemImage: "printer") { Task { await state.printPage() } }
-                .buttonStyle(.pill)
-                .disabled(!state.canSave)
         }
     }
 }

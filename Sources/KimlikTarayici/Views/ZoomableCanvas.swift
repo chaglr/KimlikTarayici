@@ -5,7 +5,8 @@ import SwiftUI
 /// Generic zoom/pan container.
 ///
 /// - Pinch (trackpad), ⌘ or ⌥ + scroll wheel: zoom around the cursor. Plain scroll pans when zoomed.
-/// - ⌘+ / ⌘= / ⌘− / ⌘0 while the pointer is over the view: zoom in / in / out / fit.
+/// - View menu ⌘+ / ⌘− / ⌘0 (see `ZoomRouter`): zoom in / out / actual size or fit, for the canvas the
+///   pointer is or was last over.
 /// - Double-click: toggles between fit and 3x around the click (600 dpi pixel size would exceed 8x).
 /// - Dragging pans when zoomed. Cropping (if `onSelect` is set) is a plain drag at fit zoom and ⌥-drag when zoomed.
 /// - `content` receives the size the whole content currently occupies; it is placed at the zoomed origin.
@@ -23,6 +24,8 @@ struct ZoomableCanvas<Content: View>: View {
     @State private var dragMode: DragMode?
     @State private var cursor: CGPoint?
     @State private var viewSize: CGSize = .zero
+    @State private var routeID = UUID()
+    @Environment(\.zoomRouter) private var router
 
     private enum DragMode { case pan, select }
 
@@ -52,7 +55,9 @@ struct ZoomableCanvas<Content: View>: View {
             .onChange(of: size) { _, new in viewSize = new }
             .onContinuousHover { phase in
                 switch phase {
-                case .active(let point): cursor = point
+                case .active(let point):
+                    if cursor == nil { registerZoomTarget() }
+                    cursor = point
                 case .ended: cursor = nil
                 }
             }
@@ -85,9 +90,9 @@ struct ZoomableCanvas<Content: View>: View {
                 }
             }
             .background(ScrollWheelZoom(isActive: isHovering) { event in handleScroll(event, size: size) })
-            .background(shortcuts(size: size))
             .animation(.easeOut(duration: 0.15), value: isHovering)
         }
+        .onDisappear { router?.resign(routeID) }
         .onChange(of: resetToken) { _, _ in
             zoom = ZoomState()
             selection = nil
@@ -173,20 +178,27 @@ struct ZoomableCanvas<Content: View>: View {
         }
     }
 
-    private func shortcuts(size: CGSize) -> some View {
-        ZStack {
-            Button("Yakınlaştır") { if isHovering { step(1.5, size: size) } }
-                .keyboardShortcut("+", modifiers: .command)
-            Button("Yakınlaştır") { if isHovering { step(1.5, size: size) } }
-                .keyboardShortcut("=", modifiers: .command)
-            Button("Uzaklaştır") { if isHovering { step(1 / 1.5, size: size) } }
-                .keyboardShortcut("-", modifiers: .command)
-            Button("Sığdır") { if isHovering { withAnimation { zoom = ZoomState() } } }
-                .keyboardShortcut("0", modifiers: .command)
+    /// The View menu's zoom commands act on this canvas while it is the last one the pointer was over.
+    private func registerZoomTarget() {
+        router?.activate(ZoomRouter.Target(
+            id: routeID,
+            zoomIn: { step(1.5, size: viewSize) },
+            zoomOut: { step(1 / 1.5, size: viewSize) },
+            toggleActualSize: { toggleActualSize(size: viewSize) }
+        ))
+    }
+
+    /// Fit when zoomed; otherwise one content pixel per point (at least 2x so the change is visible).
+    private func toggleActualSize(size: CGSize) {
+        let current = zoom.clamped(content: contentSize, in: size)
+        let fit = ZoomState.fitRect(content: contentSize, in: size)
+        let actual = max(contentSize.width / max(fit.width, 1), 2)
+        let center = CGPoint(x: size.width / 2, y: size.height / 2)
+        withAnimation(.easeOut(duration: 0.18)) {
+            zoom = current.isZoomed
+                ? ZoomState()
+                : current.zoomed(to: min(actual, ZoomState.maxScale), around: center, content: contentSize, in: size)
         }
-        .opacity(0)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 
     // MARK: Controls

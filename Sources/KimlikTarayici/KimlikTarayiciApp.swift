@@ -15,6 +15,12 @@ struct KimlikTarayiciApp: App {
         .windowResizability(.contentMinSize)
         // Mint look: no title bar chrome, only the traffic lights over the black canvas.
         .windowStyle(.hiddenTitleBar)
+        .commands { AppCommands() }
+
+        Settings {
+            SettingsView()
+                .environment(state)
+        }
     }
 }
 

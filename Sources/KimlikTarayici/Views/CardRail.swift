@@ -1,7 +1,7 @@
 import KimlikCore
 import SwiftUI
 
-/// Mint-style navigation rail: one item per document on the page, "Kart Ekle" and "Kalıplar" at the bottom.
+/// Mint-style navigation rail: one item per document on the page, "Kart Ekle" at the bottom in Tekli mode.
 struct CardRail: View {
     @Environment(AppState.self) private var state
     @State private var showsAddMenu = false
@@ -19,30 +19,21 @@ struct CardRail: View {
             .scrollIndicators(.never)
             .disabled(state.scanner.isScanning)
 
-            Button {
-                showsAddMenu = true
-            } label: {
-                RailItem(title: loc("Kart Ekle")) {
-                    Image(systemName: "plus").font(.system(size: 18, weight: .light))
+            if state.scanMode == .single {
+                Button {
+                    showsAddMenu = true
+                } label: {
+                    RailItem(title: loc("Kart Ekle")) {
+                        Image(systemName: "plus").font(.system(size: 18, weight: .light))
+                    }
+                }
+                .buttonStyle(.railItem(selected: false))
+                .disabled(state.scanner.isScanning)
+                .help("Sayfaya kart ekle")
+                .popover(isPresented: $showsAddMenu, arrowEdge: .trailing) {
+                    AddCardMenu { showsAddMenu = false }
                 }
             }
-            .buttonStyle(.plain)
-            .keyboardShortcut("n")
-            .disabled(state.scanner.isScanning)
-            .help("Sayfaya kart ekle (⌘N)")
-            .popover(isPresented: $showsAddMenu, arrowEdge: .trailing) {
-                AddCardMenu { showsAddMenu = false }
-            }
-
-            Button {
-                state.showsTemplateManager = true
-            } label: {
-                RailItem(title: loc("Kalıplar")) {
-                    Image(systemName: "line.3.horizontal").font(.system(size: 18, weight: .light))
-                }
-            }
-            .buttonStyle(.plain)
-            .help("Kalıpları yönet")
         }
         .padding(.horizontal, 6)
         .padding(.bottom, 12)
@@ -60,11 +51,11 @@ struct CardRail: View {
         return Button {
             state.deck.selectedCardID = card.id
         } label: {
-            RailItem(title: card.name, isSelected: isSelected) {
+            RailItem(title: card.name) {
                 CardRailIcon(card: card, isSelected: isSelected, isScanning: isScanning)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.railItem(selected: isSelected))
         .help(Text(verbatim: "\(card.name) – \(progress(of: card))"))
         .contextMenu {
             Menu("Tür") {
@@ -87,12 +78,10 @@ struct CardRail: View {
     }
 }
 
-/// Icon above a tiny label; the selected item is lime on a lime-tinted rounded square.
+/// Icon above a tiny label; the look (lime when selected, hover) comes from `.railItem(selected:)`.
 struct RailItem<Icon: View>: View {
     let title: String
-    var isSelected = false
     @ViewBuilder var icon: Icon
-    @State private var isHovered = false
 
     var body: some View {
         VStack(spacing: 5) {
@@ -103,16 +92,7 @@ struct RailItem<Icon: View>: View {
                 .minimumScaleFactor(0.75)
                 .truncationMode(.middle)
         }
-        .foregroundStyle(isSelected ? Theme.accent : (isHovered ? Theme.textPrimary : Theme.textSecondary))
-        .padding(.vertical, 8)
         .frame(width: 64)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(isSelected ? Theme.accentSoft : (isHovered ? Theme.surface : .clear))
-        )
-        .contentShape(.rect(cornerRadius: 12))
-        .onHover { isHovered = $0 }
-        .animation(.easeOut(duration: 0.15), value: isSelected)
     }
 }
 

@@ -6,13 +6,13 @@ import SwiftUI
 struct ContentView: View {
     @Environment(AppState.self) private var state
     @State private var showsInspector = true
-    @State private var showsManualAddress = false
+    @State private var zoomRouter = ZoomRouter()
 
     var body: some View {
         HStack(spacing: 0) {
             CardRail()
             VStack(spacing: 0) {
-                TopBar(showsInspector: $showsInspector, showsManualAddress: $showsManualAddress)
+                TopBar(showsInspector: $showsInspector)
                 if state.scanMode == .multi {
                     BatchWorkspace()
                         .transition(.opacity)
@@ -34,13 +34,14 @@ struct ContentView: View {
         .navigationTitle("Kimlik Tarayıcı")
         .navigationSubtitle(ScannerSummary.text(for: state))
         .frame(minWidth: 900, minHeight: 560)
+        .environment(\.zoomRouter, zoomRouter)
+        .focusedSceneValue(\.appState, state)
+        .focusedSceneValue(\.inspectorVisible, $showsInspector)
+        .focusedSceneValue(\.zoomRouter, zoomRouter)
         .task { state.connection.start() }
         .task(id: state.connection.refreshKey) { await state.refreshCapabilities() }
         .onChange(of: state.connection.discovery.scanners) {
             state.connection.adoptDiscoveredScanner()
-        }
-        .onChange(of: state.connection.selectedScannerID) {
-            if state.connection.isManual, state.connection.manualAddress.isEmpty { showsManualAddress = true }
         }
         .sheet(isPresented: Binding(
             get: { state.deck.cardAwaitingTemplate != nil },
@@ -55,12 +56,6 @@ struct ContentView: View {
             onDismiss: { Task { await state.batch.sheetDismissed() } },
             content: { BatchSaveSheet() }
         )
-        .sheet(isPresented: Bindable(state).showsTemplateManager) {
-            TemplateManagerSheet()
-        }
-        .sheet(isPresented: $showsManualAddress) {
-            ManualAddressSheet()
-        }
         .filePanels()
     }
 
@@ -85,17 +80,12 @@ struct ContentView: View {
     }
 }
 
-/// Mint's bottom stats: big thin numbers with spaced captions, and what comes next on the right.
+/// Mint's bottom stats: big thin numbers with spaced captions.
 private struct StatsRow: View {
     let deck: CardDeck
     let settings: OutputSettings
 
     private var neededSides: Int { deck.cards.map(\.sides.count).reduce(0, +) }
-
-    private var nextText: String {
-        guard let step = deck.nextStep else { return loc("Sayfa tamam") }
-        return "\(step.card.name) – \(step.side.inlineTitle)"
-    }
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 36) {
@@ -103,13 +93,6 @@ private struct StatsRow: View {
             StatColumn(value: "\(deck.pageImages.count)/\(neededSides)", caption: loc("yüz tarandı"))
             StatColumn(value: "\(settings.dpi)", caption: "dpi")
             Spacer(minLength: 12)
-            VStack(alignment: .trailing, spacing: 4) {
-                Text("SIRADAKİ").themeLabel()
-                Text(nextText)
-                    .font(.system(size: 15, weight: .light))
-                    .foregroundStyle(deck.nextStep == nil ? Theme.accent : Theme.textPrimary)
-                    .lineLimit(1)
-            }
         }
         .padding(.horizontal, 22)
         .padding(.top, 4)
@@ -118,29 +101,10 @@ private struct StatsRow: View {
     }
 }
 
-private struct ManualAddressSheet: View {
-    @Environment(AppState.self) private var state
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Tarayıcı").themeLabel()
-            Text("Tarayıcının IP adresi").font(.system(size: 22, weight: .light))
-            ManualAddressField(connection: state.connection, onCommit: dismiss.callAsFunction)
-            Text("Port yazılmazsa 8080 kullanılır.").font(.caption).foregroundStyle(Theme.textSecondary)
-            HStack {
-                Spacer()
-                Button("Tamam") { dismiss() }
-                    .buttonStyle(.pillProminent)
-                    .keyboardShortcut(.defaultAction)
-            }
-        }
-        .padding(22)
-        .frame(width: 340)
-        .foregroundStyle(Theme.textPrimary)
-        .tint(Theme.accent)
-        .presentationBackground(Theme.background)
-        .preferredColorScheme(.dark)
+/// "HP OfficeJet · 300 dpi · Renkli" – the scanner choice in one line.
+enum ScannerSummary {
+    @MainActor
+    static func text(for state: AppState) -> String {
+        "\(state.connection.scannerName) · \(state.settings.dpi) dpi · \(state.settings.color.title)"
     }
-
 }
