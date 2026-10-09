@@ -30,6 +30,21 @@ final class DocumentsController {
     var canEdit: Bool { !scanner.isScanning && !isEditing && !isExporting }
     var canSave: Bool { canEdit && !pages.isEmpty }
 
+    var selectedID: UUID?
+
+    func restoreDeleted(_ entry: DocumentPage, at index: Int) {
+        pages.insert(entry, at: min(index, pages.count))
+        selectedID = entry.id
+    }
+
+    func importImages(_ images: [ScanImage]) async throws {
+        for image in images {
+            let thumbnail = try await scanner.processor.documentThumbnail(image)
+            pages.append(DocumentPage(image: image, thumbnail: thumbnail))
+        }
+        selectedID = pages.last?.id
+    }
+
     func scan(from source: ScanInputSource = .feeder) async {
         guard canEdit else { return }
         await scanner.run(.front, status: loc("Scan Documents")) {

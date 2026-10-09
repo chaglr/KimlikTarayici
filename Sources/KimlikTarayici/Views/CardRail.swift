@@ -4,10 +4,17 @@ import SwiftUI
 /// Sidebar list of the documents on the page, with "Add Card" at the bottom in Single mode.
 struct CardRail: View {
     @Environment(AppState.self) private var state
+    @Environment(\.undoManager) private var undoManager
     @State private var showsAddMenu = false
 
     var body: some View {
         list
+        .onDeleteCommand { state.deleteSelection(undoManager: undoManager) }
+        .onKeyPress(.deleteForward) {
+            guard state.canDeleteSelection else { return .ignored }
+            state.deleteSelection(undoManager: undoManager)
+            return .handled
+        }
         .listStyle(.sidebar)
         .scrollContentBackground(.hidden)
         .disabled(state.scanner.isScanning)
@@ -93,9 +100,10 @@ struct CardRail: View {
                     }
                 }
                 Button("Remove", role: .destructive) {
-                    state.deck.removeCard(card.id)
+                    state.deck.selectedCardID = card.id
+                    state.deleteSelection(undoManager: undoManager)
                 }
-                .disabled(state.deck.cards.count < 2)
+
             }
         }
     }

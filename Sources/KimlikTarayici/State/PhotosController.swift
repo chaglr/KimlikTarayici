@@ -43,6 +43,23 @@ final class PhotosController {
     var canScan: Bool { scanner.canStart }
     var canSave: Bool { !photos.isEmpty && !scanner.isScanning }
 
+    var selectedID: UUID?
+
+    func restoreDeleted(_ entry: ScannedPhoto, at index: Int) {
+        photos.insert(entry, at: min(index, photos.count))
+        savedFolder = nil
+        selectedID = entry.id
+    }
+
+    func importImages(_ images: [ScanImage]) async throws {
+        for image in images {
+            let thumbnail = try await scanner.processor.run { image.thumbnail(maxPixelSize: ImageProcessor.thumbnailPixels) }
+            photos.append(ScannedPhoto(image: image, thumbnail: thumbnail, foundEdges: false))
+            savedFolder = nil
+        }
+        selectedID = photos.last?.id
+    }
+
     /// "Scan Photos": replaces the current photos with the ones on the glass.
     func scanPhotos() async {
         guard canScan else { return }

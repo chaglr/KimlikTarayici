@@ -4,6 +4,9 @@ import SwiftUI
 struct DocumentsWorkspace: View {
     @Environment(AppState.self) private var state
 
+    @FocusState private var hasFocus: Bool
+    @Environment(\.undoManager) private var undoManager
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
@@ -56,6 +59,14 @@ struct DocumentsWorkspace: View {
             StatusLine(text: state.board.status)
         }
         .padding(14)
+        .focusable()
+        .focused($hasFocus)
+        .onDeleteCommand { state.deleteSelection(undoManager: undoManager) }
+        .onKeyPress(.deleteForward) {
+            guard state.canDeleteSelection else { return .ignored }
+            state.deleteSelection(undoManager: undoManager)
+            return .handled
+        }
         .fileExporter(
             isPresented: Binding(get: { state.documents.exportRequest != nil },
                                  set: { if !$0 { state.documents.exportRequest = nil } }),
@@ -81,12 +92,24 @@ struct DocumentsWorkspace: View {
                     .disabled(index == state.documents.pages.count - 1)
                 Button { Task { await state.documents.rotate(page.id) } } label: { Image(systemName: "rotate.right") }
                     .accessibilityLabel("Rotate")
-                Button(role: .destructive) { state.documents.delete(page.id) } label: { Image(systemName: "trash") }
+                Button(role: .destructive) {
+                    state.documents.selectedID = page.id
+                    state.deleteSelection(undoManager: undoManager)
+                } label: { Image(systemName: "trash") }
                     .accessibilityLabel("Delete")
             }
             .buttonStyle(.borderless)
             .disabled(!state.documents.canEdit)
         }
+        .contentShape(.rect)
+        .onTapGesture {
+            state.documents.selectedID = page.id
+            hasFocus = true
+        }
+        .accessibilityAddTraits(state.documents.selectedID == page.id ? .isSelected : [])
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(
+            state.documents.selectedID == page.id ? Theme.accent : .clear, lineWidth: 2
+        ))
         .padding(10)
         .background(.quaternary, in: .rect(cornerRadius: 12))
     }

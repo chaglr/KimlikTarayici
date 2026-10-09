@@ -156,11 +156,21 @@ public enum ImageLoader {
         return result.applyingEXIFOrientation(orientation)
     }
 
-    static func rasterizeFirstPDFPage(_ data: Data, dpi: Double) throws -> ScanImage {
+    /// Decodes every PDF page, or the first frame of an image file.
+    public static func loadPages(_ data: Data) throws -> [ScanImage] {
+        guard data.starts(with: Array("%PDF".utf8)) else { return [try load(data)] }
+        guard let provider = CGDataProvider(data: data as CFData), let document = CGPDFDocument(provider),
+              document.numberOfPages > 0 else { throw ImageLoadError.unreadable }
+        return try (1...document.numberOfPages).map {
+            try rasterizeFirstPDFPage(data, dpi: defaultDPI, pageNumber: $0)
+        }
+    }
+
+    static func rasterizeFirstPDFPage(_ data: Data, dpi: Double, pageNumber: Int = 1) throws -> ScanImage {
         guard
             let provider = CGDataProvider(data: data as CFData),
             let document = CGPDFDocument(provider),
-            let page = document.page(at: 1)
+            let page = document.page(at: pageNumber)
         else { throw ImageLoadError.unreadable }
         let box = page.getBoxRect(.cropBox)
         let turned = page.rotationAngle % 180 != 0
