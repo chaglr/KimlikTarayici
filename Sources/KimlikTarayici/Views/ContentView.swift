@@ -30,22 +30,12 @@ struct ContentView: View {
             if state.scanMode.usesCards { CardRail() }
             VStack(spacing: 0) {
                 TopBar(showsInspector: inspectorToggle)
-                switch state.scanMode {
-                case .documents:
-                    DocumentsWorkspace()
-                        .transition(.opacity)
-                case .multi:
-                    BatchWorkspace()
-                        .transition(.opacity)
-                case .photos:
-                    PhotosWorkspace()
-                        .transition(.opacity)
-                case .single:
-                    singleWorkspace
-                }
+                modeWorkspace
+                    .id(state.scanMode)
+                    .transition(.identity)
             }
             .frame(minWidth: 0, maxWidth: .infinity)
-            .animation(.easeInOut(duration: 0.25), value: state.scanMode)
+            .animation(nil, value: state.scanMode)
             if showsInspector, hasRoomForInspector, state.scanMode.usesCards {
                 OutputInspector()
                     .transition(.move(edge: .trailing).combined(with: .opacity))
@@ -106,6 +96,19 @@ struct ContentView: View {
             content: { BatchSaveSheet() }
         )
         .filePanels()
+    }
+
+    /// One keyed container replaces the entire workspace without overlapping outgoing content.
+    @ViewBuilder
+    private var modeWorkspace: some View {
+        VStack(spacing: 0) {
+            switch state.scanMode {
+            case .documents: DocumentsWorkspace()
+            case .multi: BatchWorkspace()
+            case .photos: PhotosWorkspace()
+            case .single: singleWorkspace
+            }
+        }
     }
 
     /// Quitting during a scan: cancel it and give the scanner up to a second to delete the job.

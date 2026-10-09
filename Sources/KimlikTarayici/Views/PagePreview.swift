@@ -18,7 +18,9 @@ struct PageSetPreview: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            if let page = pages[safe: current] {
+            if pages.isEmpty || pages.allSatisfy({ $0.sides.isEmpty }) {
+                EmptyPagePreview(hint: loc("Not scanned yet"))
+            } else if let page = pages[safe: current] {
                 Button { showsSheet = true } label: {
                     PageSheetContent(layout: page.layout, images: page.sides.map(\.thumbnail))
                         .aspectRatio(PageLayout.a4.width / PageLayout.a4.height, contentMode: .fit)
@@ -132,5 +134,33 @@ struct PageZoomSheet: View {
         }
         .frame(minWidth: 760, idealWidth: 900, minHeight: 760, idealHeight: 920)
         .background(Theme.background)
+    }
+}
+
+/// A quiet paper placeholder shared by empty page and collection previews.
+struct EmptyPagePreview: View {
+    let hint: String
+
+    var body: some View {
+        GeometryReader { proxy in
+            let ratio = PageLayout.a4.width / PageLayout.a4.height
+            let width = min(proxy.size.width, proxy.size.height * ratio, 280)
+            ZStack {
+                Rectangle().fill(Theme.background)
+                Rectangle().strokeBorder(Theme.separator, style: StrokeStyle(lineWidth: 1, dash: [6, 4]))
+                VStack(spacing: 10) {
+                    Image(systemName: "doc").font(.title2).accessibilityHidden(true)
+                    Text(verbatim: hint)
+                        .font(.callout)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundStyle(Theme.textSecondary)
+                .padding(18)
+            }
+            .frame(width: width, height: width / ratio)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .accessibilityElement(children: .combine)
     }
 }

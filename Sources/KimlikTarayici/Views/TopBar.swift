@@ -11,6 +11,7 @@ struct TopBar: View {
         HStack(spacing: 10) {
             ScannerStatusControl(connection: state.connection)
             ModePicker(mode: Bindable(state).scanMode)
+                .layoutPriority(2)
                 .disabled(state.scanner.isScanning)
             Spacer(minLength: 12)
             mainAction
@@ -103,7 +104,11 @@ private struct ModePicker: View {
     var body: some View {
         ViewThatFits(in: .horizontal) {
             Picker("Mode", selection: $mode) {
-                ForEach(ScanMode.allCases) { Text($0.title).tag($0) }
+                ForEach(ScanMode.allCases) { mode in
+                    Label { Text(verbatim: mode.title) } icon: { Image(systemName: mode.symbol) }
+                        .fixedSize()
+                        .tag(mode)
+                }
             }
             .pickerStyle(.segmented)
             .fixedSize()

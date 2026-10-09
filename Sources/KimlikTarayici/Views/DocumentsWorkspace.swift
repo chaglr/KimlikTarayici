@@ -5,41 +5,57 @@ struct DocumentsWorkspace: View {
     @Environment(AppState.self) private var state
 
     var body: some View {
-        VStack(spacing: 12) {
-            Text("Load the paper face up in the feeder, or scan a single page on the glass.")
-                .foregroundStyle(.secondary)
-            HStack {
-                Button("Add pages") { Task { await state.documents.scan() } }
-                Button("Scan Glass Page") { Task { await state.documents.scan(from: .platen) } }
-                Spacer()
-                Button("Save PDF") { Task { await state.documents.savePDF() } }
-                    .disabled(!state.documents.canSave)
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Documents").font(.title2.weight(.semibold))
+                    .accessibilityAddTraits(.isHeader)
+                Text("Load the paper face up in the feeder, or scan a single page on the glass.")
+                    .font(.callout)
+                    .foregroundStyle(Theme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .disabled(!state.documents.canEdit)
-            if state.documents.pages.isEmpty {
-                ContentUnavailableView {
-                    Label("No pages yet", systemImage: "doc.on.doc")
-                } description: {
-                    Text("Load the paper face up in the feeder, or scan a single page on the glass.")
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                ScrollView {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 180))], spacing: 16) {
-                        ForEach(Array(state.documents.pages.enumerated()), id: \.element.id) { index, page in
-                            pageTile(page, index: index)
+            .padding(.horizontal, 4)
+            ZStack {
+                if state.documents.pages.isEmpty {
+                    EmptyPagePreview(hint: loc("No pages yet"))
+                        .padding(14)
+                } else {
+                    ScrollView {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 180))], spacing: 14) {
+                            ForEach(Array(state.documents.pages.enumerated()), id: \.element.id) { index, page in
+                                pageTile(page, index: index)
+                            }
                         }
+                        .padding(14)
                     }
                 }
+                if state.scanner.isScanning {
+                    ScanProgressOverlay(
+                        phase: state.scanner.phase, progress: state.scanner.progress, onCancel: state.scanner.cancel
+                    )
+                }
             }
-            Text(verbatim: state.board.status).font(.callout)
-        }
-        .padding(18)
-        .overlay {
-            if state.scanner.isScanning {
-                ScanProgressOverlay(phase: state.scanner.phase, progress: state.scanner.progress, onCancel: state.scanner.cancel)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Theme.surface, in: .rect(cornerRadius: 16))
+            .clipShape(.rect(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(
+                state.scanner.isScanning ? Theme.accent : Theme.separator, lineWidth: 1
+            ))
+            if let warning = state.board.warning {
+                WarningBanner(text: warning) { state.board.warning = nil }
             }
+            HStack(spacing: 8) {
+                Button("Scan Glass Page") { Task { await state.documents.scan(from: .platen) } }
+                    .buttonStyle(.glass)
+                Button("Save PDF") { Task { await state.documents.savePDF() } }
+                    .buttonStyle(.glassProminent)
+                    .disabled(!state.documents.canSave)
+                Spacer(minLength: 8)
+            }
+            .disabled(!state.documents.canEdit)
+            StatusLine(text: state.board.status)
         }
+        .padding(14)
         .fileExporter(
             isPresented: Binding(get: { state.documents.exportRequest != nil },
                                  set: { if !$0 { state.documents.exportRequest = nil } }),

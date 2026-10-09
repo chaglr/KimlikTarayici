@@ -94,12 +94,8 @@ private struct PhotoGrid: View {
 
     var body: some View {
         if photos.isEmpty {
-            ContentUnavailableView {
-                Label("No photos yet", systemImage: "photo.on.rectangle.angled")
-            } description: {
-                Text("Place the photos face down on the glass, at least 1 cm apart and 3–5 mm in from the edges.")
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            EmptyPagePreview(hint: loc("No photos yet"))
+                .padding(14)
         } else {
             ScrollView {
                 LazyVGrid(columns: columns, spacing: 14) {
