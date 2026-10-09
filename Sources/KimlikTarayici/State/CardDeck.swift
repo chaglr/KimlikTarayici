@@ -11,10 +11,12 @@ final class CardDeck {
     var cardAwaitingTemplate: CardEntry.ID?
 
     private let board: StatusBoard
+    private let settings: OutputSettings
     private let processor: ImageProcessor
 
-    init(board: StatusBoard, processor: ImageProcessor = .shared) {
+    init(board: StatusBoard, settings: OutputSettings, processor: ImageProcessor = .shared) {
         self.board = board
+        self.settings = settings
         self.processor = processor
         cards = [CardEntry()]
         selectedCardID = cards.first?.id
@@ -78,7 +80,7 @@ final class CardDeck {
         board.status = cards.count > OutputSettings.realSizeCardLimit
             ? [loc("Kart \(cards.count) eklendi."),
                loc("A4'e gerçek boyutta en fazla \(OutputSettings.realSizeCardLimit) kart sığar."),
-               loc("Fazlası küçültülerek yerleşir.")].joined(separator: " ")
+               OutputSettings.overflowNote(settings.overflow)].joined(separator: " ")
             : loc("\(cards.last?.name ?? CardEntry.defaultName) eklendi. “Sıradakini Tara” ile ön yüzünü tarayın.")
     }
 

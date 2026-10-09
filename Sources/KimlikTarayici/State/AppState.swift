@@ -24,7 +24,7 @@ final class AppState {
     }
 
     init() {
-        deck = CardDeck(board: board)
+        deck = CardDeck(board: board, settings: settings)
         scanner = ScanController(connection: connection, settings: settings, deck: deck, board: board)
         export = ExportService(deck: deck, settings: settings, board: board)
         batch = BatchController(

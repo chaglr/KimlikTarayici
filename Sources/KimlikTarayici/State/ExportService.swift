@@ -36,23 +36,32 @@ final class ExportService {
         self.defaults = defaults
     }
 
-    /// Layout of whatever is loaded so far, for the preview and the PDF.
-    var layout: PageLayout? {
-        let sizes = deck.cards.map { $0.pageImages.map(\.sizeInMillimeters) }.filter { !$0.isEmpty }
-        guard !sizes.isEmpty else { return nil }
-        return PageLayout(cards: sizes, arrangement: settings.arrangement, sizeMode: settings.sizeMode)
+    /// The loaded cards spread over A4 pages (real size, extra pages or shrinking per `settings.overflow`).
+    var plan: PagePlan {
+        PagePlan(
+            cards: deck.cardsOnPage.map { $0.pageImages.map(\.sizeInMillimeters) },
+            arrangement: settings.arrangement, sizeMode: settings.sizeMode, overflow: settings.overflow
+        )
     }
 
     /// The preview's pages with the sides placed on each (thumbnails for the small page).
     var previewPages: [(layout: PageLayout, sides: [SideImage])] {
-        guard let layout else { return [] }
-        return [(layout, deck.cards.flatMap(\.pageSides))]
+        let plan = plan
+        return Array(zip(plan.pages, plan.split(deck.cardsOnPage.map(\.pageSides))))
     }
 
     /// The pages as they are saved and printed.
     var outputPages: [OutputPage] {
-        guard let layout else { return [] }
-        return [OutputPage(layout: layout, images: deck.pageImages)]
+        let plan = plan
+        return zip(plan.pages, plan.split(deck.cardsOnPage.map(\.pageImages))).map(OutputPage.init)
+    }
+
+    /// How the plan dealt with cards beyond one page: the page count, or that they were shrunk; nil otherwise.
+    var overflowNote: String? {
+        let plan = plan
+        if plan.pages.count > 1 { return loc("Sayfa sayısı: \(plan.pages.count)") }
+        if let scale = plan.pages.first?.scale, scale < 1 { return loc("Kartlar A4'e sığmak için küçültüldü.") }
+        return nil
     }
 
     /// Folder the save panel opens in: where the user saved last time, else Documents.
@@ -62,10 +71,12 @@ final class ExportService {
 
     /// Builds the PDF off the main actor, then asks the window for a place to save it.
     func savePDF() async {
-        guard let layout else { return }
+        let pages = outputPages
+        guard let first = pages.first else { return }
         do {
-            let data = try await processor.pdfData(outputPages, limit: settings.fileSizeLimit)
-            exportRequest = PDFExport(data: data, fileName: deck.fileBaseName, summary: "A4 · \(layout.arrangement.title)")
+            let data = try await processor.pdfData(pages, limit: settings.fileSizeLimit)
+            let summary = ["A4", pages.count > 1 ? loc("Sayfa sayısı: \(pages.count)") : nil, first.layout.arrangement.title]
+            exportRequest = PDFExport(data: data, fileName: deck.fileBaseName, summary: summary.compactMap(\.self).joined(separator: " · "))
         } catch {
             board.present(error)
         }

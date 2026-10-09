@@ -961,6 +961,54 @@
         }
       }
     },
+    "%lld kart tek PDF'e yerleştirildi." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Karten in ein PDF gesetzt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld cards placed in one PDF."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld cartes placées dans un seul PDF."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld tarjetas colocadas en un solo PDF."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld tessere inserite in un unico PDF."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kaarten in één pdf geplaatst."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umieszczono karty w jednym pliku PDF: %lld."
+          }
+        }
+      }
+    },
     "%lld kartın arka yüzü eşleşti." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -3841,6 +3889,54 @@
         }
       }
     },
+    "Fazlası için" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überzählige"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra cards"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cartes en trop"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarjetas sobrantes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tessere in eccesso"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra kaarten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadmiarowe karty"
+          }
+        }
+      }
+    },
     "Fazlası küçültülerek yerleşir." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -3885,6 +3981,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kolejne zostaną pomniejszone, aby się zmieściły."
+          }
+        }
+      }
+    },
+    "Fazlası sonraki sayfaya geçer." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitere kommen auf die nächste Seite."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The rest go on the next page."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les autres passent à la page suivante."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las demás pasan a la página siguiente."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le altre passano alla pagina successiva."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De rest gaat naar de volgende pagina."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozostałe trafiają na następną stronę."
           }
         }
       }
@@ -7393,6 +7537,54 @@
         }
       }
     },
+    "Sayfa sayısı: %lld" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seiten: %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pages: %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pages : %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Páginas: %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagine: %lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagina's: %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strony: %lld"
+          }
+        }
+      }
+    },
     "Sayfa tamam" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -9601,50 +9793,50 @@
         }
       }
     },
-    "Tek sayfa" : {
+    "Tek PDF" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Seite"
+            "value" : "Ein PDF"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One page"
+            "value" : "One PDF"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une seule page"
+            "value" : "Un seul PDF"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una sola página"
+            "value" : "Un solo PDF"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pagina unica"
+            "value" : "Un unico PDF"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eén pagina"
+            "value" : "Eén pdf"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jedna strona"
+            "value" : "Jeden PDF"
           }
         }
       }
@@ -9789,6 +9981,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wszystkie karty na jednej stronie A4: przód po lewej, tył po prawej, jedna pod drugą."
+          }
+        }
+      }
+    },
+    "Tüm kartlar tek PDF'te: ön yüz solda, arka yüz sağda, alt alta; A4'e sığmayanlar sonraki sayfaya geçer." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Karten in einem PDF: Vorderseite links, Rückseite rechts, untereinander; was nicht auf A4 passt, kommt auf die nächste Seite."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All cards in one PDF: front on the left, back on the right, one below the other; cards that do not fit on A4 go on the next page."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les cartes dans un seul PDF : recto à gauche, verso à droite, les unes sous les autres ; celles qui ne tiennent pas sur l'A4 passent à la page suivante."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las tarjetas en un solo PDF: anverso a la izquierda, reverso a la derecha, una debajo de otra; las que no caben en el A4 pasan a la página siguiente."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutte le tessere in un unico PDF: fronte a sinistra, retro a destra, una sotto l'altra; quelle che non entrano nell'A4 passano alla pagina successiva."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle kaarten in één pdf: voorkant links, achterkant rechts, onder elkaar; wat niet op A4 past, gaat naar de volgende pagina."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie karty w jednym pliku PDF: przód po lewej, tył po prawej, jedna pod drugą; karty, które nie mieszczą się na A4, trafiają na następną stronę."
           }
         }
       }

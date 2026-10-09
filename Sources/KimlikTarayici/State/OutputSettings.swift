@@ -34,6 +34,11 @@ final class OutputSettings {
 
     private let defaults: UserDefaults
 
+    /// What happens to the cards beyond `realSizeCardLimit`.
+    static func overflowNote(_ overflow: Overflow) -> String {
+        overflow == .newPage ? loc("Fazlası sonraki sayfaya geçer.") : loc("Fazlası küçültülerek yerleşir.")
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         dpi = defaults.object(for: .dpi) as? Int ?? 300

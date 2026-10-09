@@ -82,18 +82,16 @@ final class BatchController {
 
     // MARK: - Saving
 
-    /// Cards on the page after the batch is added: those already scanned plus the batch.
-    var cardsOnPageWithBatch: Int { deck.scannedCardCount + session.items.count }
-
     func chooseOnePage() {
         guard !session.items.isEmpty else { return }
         session.layout = .onePage
         session.showsChoice = false
         commitCards()
         session.phase = .done
-        let count = deck.cardsOnPage.count
-        board.status = loc("\(session.items.count) kart tek A4 sayfaya yerleştirildi.")
-            + (count > OutputSettings.realSizeCardLimit ? " " + loc("Kartlar A4'e sığmak için küçültüldü.") : "")
+        let placed = settings.overflow == .newPage
+            ? loc("\(session.items.count) kart tek PDF'e yerleştirildi.")
+            : loc("\(session.items.count) kart tek A4 sayfaya yerleştirildi.")
+        board.status = ([placed] + [export.overflowNote].compactMap(\.self)).joined(separator: " ")
         // The save panel opens once the sheet has closed, see `sheetDismissed`.
         session.afterSheet = .savePDF
     }

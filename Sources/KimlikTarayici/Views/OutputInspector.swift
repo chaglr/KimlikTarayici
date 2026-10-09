@@ -85,6 +85,11 @@ struct OutputInspector: View {
                     ForEach(SizeMode.allCases) { Text($0.title).tag($0) }
                 }
             }
+            SettingRow(title: loc("Fazlası için")) {
+                Picker("Fazlası için", selection: Bindable(state.settings).overflow) {
+                    ForEach(Overflow.allCases) { Text($0.title).tag($0) }
+                }
+            }
             SettingRow(title: loc("Dosya")) {
                 Picker("Dosya", selection: Bindable(state.settings).fileSizeLimit) {
                     ForEach(FileSizeLimit.allCases) { Text($0.title).tag($0) }

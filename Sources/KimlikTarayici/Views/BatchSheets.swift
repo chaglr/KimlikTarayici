@@ -34,9 +34,8 @@ private struct BatchLayoutChoiceView: View {
             Text("Nasıl kaydedilsin?").font(Theme.display(34))
             HStack(alignment: .top, spacing: 12) {
                 ChoiceTile(
-                    title: loc("Tek sayfa"), systemImage: "doc.text",
-                    detail: loc("Tüm kartlar tek A4'te: ön yüz solda, arka yüz sağda, alt alta.") + " "
-                        + loc("Dosya adı: \(CardDeck.generalFileName(count: onPage)).pdf"),
+                    title: loc("Tek PDF"), systemImage: "doc.text",
+                    detail: onePageDetail + " " + loc("Dosya adı: \(CardDeck.generalFileName(count: onPage)).pdf"),
                     note: onePageNote
                 ) { state.batch.chooseOnePage() }
                 ChoiceTile(
@@ -54,12 +53,18 @@ private struct BatchLayoutChoiceView: View {
         }
     }
 
+    private var onePageDetail: String {
+        state.settings.overflow == .newPage
+            ? loc("Tüm kartlar tek PDF'te: ön yüz solda, arka yüz sağda, alt alta; A4'e sığmayanlar sonraki sayfaya geçer.")
+            : loc("Tüm kartlar tek A4'te: ön yüz solda, arka yüz sağda, alt alta.")
+    }
+
     private var onePageNote: String? {
         var parts: [String] = []
         if state.deck.scannedCardCount > 0 { parts.append(loc("Listedeki \(state.deck.scannedCardCount) kartın yanına eklenir.")) }
         if onPage > OutputSettings.realSizeCardLimit {
             parts.append(loc("A4'e gerçek boyutta en fazla \(OutputSettings.realSizeCardLimit) kart sığar."))
-            parts.append(loc("Fazlası küçültülerek yerleşir."))
+            parts.append(OutputSettings.overflowNote(state.settings.overflow))
         }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
