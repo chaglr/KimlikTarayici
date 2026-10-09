@@ -71,6 +71,18 @@ L’app identifie chaque carte sur votre Mac ; rien n’est envoyé à l’exté
 - En mode multiple, un avertissement apparaît si le verso est identifié comme un type de document différent du recto.
 - Le texte reconnu n’est pas conservé. Seuls le type de document et le pays restent en mémoire tant que l’app est ouverte.
 
+## Apple Intelligence
+
+Dans Réglages › **Intelligence**, la ligne de disponibilité indique si Apple Intelligence est prêt, désactivé dans les Réglages Système, indisponible sur ce Mac ou si son modèle est encore en cours de téléchargement. S’il est désactivé, **Ouvrir les Réglages Système** ouvre les réglages système.
+
+- **Reconnaître les documents :** Identifie les types de documents et vérifie les faces associées avec l’OCR et des règles sur l’appareil. Désactiver cette option arrête aussi le modèle, les suggestions de noms, les modèles automatiques et les avertissements d’expiration.
+- **Utiliser Apple Intelligence :** Vérifie d’abord les règles de MRZ et de titres de documents, puis utilise le modèle sur l’appareil uniquement si ces règles ne peuvent pas identifier le type, avec une limite de 4 secondes. Ce commutateur est désactivé lorsque la reconnaissance est désactivée.
+- **Suggérer des noms de fichiers :** Suggère des noms à partir du type reconnu avec des règles sur l’appareil.
+- **Sélectionner les modèles automatiquement :** Applique un modèle correspondant avec des règles sur l’appareil jusqu’à ce que vous en choisissiez un vous-même.
+- **Avertir pour les documents expirés :** Vérifie la date d’expiration de la MRZ avec des règles sur l’appareil et avertit si le document est expiré.
+
+Les cinq options sont activées par défaut. Tout reste sur ce Mac ; le texte reconnu n’est jamais enregistré.
+
 ## Réglages de page et d’enregistrement
 
 Le panneau de droite (⌥⌘I) affiche l’aperçu A4 et les réglages de sortie.

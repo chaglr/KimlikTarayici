@@ -71,6 +71,18 @@ Uygulama her kartı Mac'inizde tanır, hiçbir şey dışarı gönderilmez.
 - Toplu taramada bir arka yüz, ön yüzünden farklı bir belge türü olarak tanınırsa uyarı gösterilir.
 - Tanınan metin saklanmaz. Sadece belge türü ve ülke, uygulama açıkken bellekte tutulur.
 
+## Apple Intelligence
+
+Ayarlar › **Zeka** bölümündeki kullanılabilirlik satırı, Apple Intelligence’ın hazır, Sistem Ayarları’nda kapalı, bu Mac’te kullanılamaz veya modelinin hâlâ indiriliyor olduğunu gösterir. Kapalıysa **Sistem Ayarları’nı Aç** sistem ayarlarını açar.
+
+- **Belgeleri tanı:** Cihaz üzerindeki OCR ve kurallarla belge türlerini tanır ve eşleştirilmiş yüzleri kontrol eder. Kapatıldığında model kullanımı, dosya adı önerileri, otomatik şablonlar ve süre uyarıları da durur.
+- **Apple Intelligence kullan:** Önce MRZ ve belge başlığı kuralları denenir; tür belirlenemezse cihaz üzerindeki model en fazla 4 saniye kullanılır. Belge tanıma kapalıysa bu anahtar devre dışıdır.
+- **Dosya adı öner:** Tanınan türe göre cihaz üzerindeki kurallarla dosya adları önerir.
+- **Şablonları otomatik seç:** Siz bir şablon seçene kadar cihaz üzerindeki kurallarla uygun şablonu ayarlar.
+- **Süresi dolmuş belgeler için uyar:** MRZ’deki son geçerlilik tarihini cihaz üzerindeki kurallarla kontrol eder ve belge süresi dolmuşsa uyarır.
+
+Beş anahtar da varsayılan olarak açıktır. Her şey bu Mac’te kalır; tanınan metin hiçbir zaman kaydedilmez.
+
 ## Sayfa ve kaydetme ayarları
 
 Sağdaki panel (⌥⌘I) A4 önizlemesini ve çıktı ayarlarını gösterir.

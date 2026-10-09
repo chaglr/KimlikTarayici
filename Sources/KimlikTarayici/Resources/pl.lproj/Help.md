@@ -71,6 +71,18 @@ Aplikacja rozpoznaje każdą kartę na Macu; nic nie jest wysyłane na zewnątrz
 - Przy skanowaniu wielu kart pojawia się ostrzeżenie, jeśli tył zostanie rozpoznany jako inny typ dokumentu niż przód.
 - Rozpoznany tekst nie jest przechowywany. W pamięci pozostają tylko typ dokumentu i kraj, dopóki aplikacja jest otwarta.
 
+## Apple Intelligence
+
+W Ustawieniach › **Inteligencja** wiersz dostępności pokazuje, czy Apple Intelligence jest gotowe, wyłączone w Ustawieniach systemowych, niedostępne na tym Macu lub czy model nadal się pobiera. Gdy jest wyłączone, **Otwórz Ustawienia systemowe** otwiera ustawienia systemowe.
+
+- **Rozpoznawaj dokumenty:** Rozpoznaje typy dokumentów i sprawdza sparowane strony za pomocą OCR i reguł na urządzeniu. Wyłączenie zatrzymuje też używanie modelu, sugestie nazw, automatyczne szablony i ostrzeżenia o wygaśnięciu.
+- **Używaj Apple Intelligence:** Najpierw sprawdza reguły MRZ i tytułów dokumentów, a modelu na urządzeniu używa tylko wtedy, gdy reguły nie rozpoznają typu, z limitem 4 sekund. Ten przełącznik jest nieaktywny, gdy rozpoznawanie jest wyłączone.
+- **Sugeruj nazwy plików:** Proponuje nazwy plików na podstawie rozpoznanego typu za pomocą reguł na urządzeniu.
+- **Automatycznie wybieraj szablony:** Ustawia pasujący szablon za pomocą reguł na urządzeniu, dopóki samodzielnie nie wybierzesz innego.
+- **Ostrzegaj o wygasłych dokumentach:** Sprawdza datę ważności w MRZ za pomocą reguł na urządzeniu i ostrzega, jeśli dokument utracił ważność.
+
+Wszystkie pięć przełączników jest domyślnie włączonych. Wszystko pozostaje na tym Macu; rozpoznany tekst nigdy nie jest zapisywany.
+
 ## Ustawienia strony i zapisu
 
 Panel po prawej (⌥⌘I) pokazuje podgląd A4 i ustawienia wyjściowe.

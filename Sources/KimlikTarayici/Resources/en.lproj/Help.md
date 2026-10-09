@@ -71,6 +71,18 @@ The app identifies each card on your Mac; nothing is sent elsewhere.
 - In batch scans, a warning appears if a back is identified as a different document type from its front.
 - Recognized text is not stored. Only the document type and country are kept in memory while the app is open.
 
+## Apple Intelligence
+
+In Settings › **Intelligence**, the availability line shows whether Apple Intelligence is ready, turned off in System Settings, unavailable on this Mac or still downloading its model. When it is turned off, **Open System Settings** opens the system settings.
+
+- **Recognize documents:** Identifies document types and checks paired sides using on-device OCR and rules. Turning it off also stops model use, file-name suggestions, automatic templates and expiry warnings.
+- **Use Apple Intelligence:** First checks MRZ and document-title rules, then uses the on-device model only if those rules cannot identify the type, with a 4-second limit. This switch is disabled when document recognition is off.
+- **Suggest file names:** Suggests file names from the recognized type using on-device rules.
+- **Select templates automatically:** Sets a matching template using on-device rules until you choose one yourself.
+- **Warn about expired documents:** Checks the MRZ expiry date using on-device rules and warns if the document has expired.
+
+All five switches are on by default. Everything stays on this Mac; recognized text is never saved.
+
 ## Page and save settings
 
 The panel on the right (⌥⌘I) shows the A4 preview and output settings.
