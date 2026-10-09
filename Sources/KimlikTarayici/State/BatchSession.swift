@@ -2,13 +2,16 @@ import Foundation
 import KimlikCore
 
 enum ScanMode: String, CaseIterable, Identifiable, Sendable {
-    case single, multi, documents
+    case single, multi, photos, documents
 
     var id: Self { self }
+    /// Single and Batch work on ID cards (card rail, A4 page preview); Photos and Documents have their own output.
+    var usesCards: Bool { self == .single || self == .multi }
     var title: String {
         switch self {
         case .single: loc("Single")
         case .multi: loc("Batch")
+        case .photos: loc("Photos")
         case .documents: loc("Documents")
         }
     }

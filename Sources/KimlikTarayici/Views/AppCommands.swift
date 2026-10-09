@@ -67,11 +67,14 @@ struct AppCommands: Commands {
             Button("Single") { state?.scanMode = .single }
                 .keyboardShortcut("1")
                 .disabled(isScanning)
-            Button("Documents") { state?.scanMode = .documents }
-                .keyboardShortcut("3")
-                .disabled(isScanning)
             Button("Batch") { state?.scanMode = .multi }
                 .keyboardShortcut("2")
+                .disabled(isScanning)
+            Button("Photos") { state?.scanMode = .photos }
+                .keyboardShortcut("3")
+                .disabled(isScanning)
+            Button("Documents") { state?.scanMode = .documents }
+                .keyboardShortcut("4")
                 .disabled(isScanning)
         }
         CommandGroup(before: .toolbar) {
@@ -96,23 +99,32 @@ struct AppCommands: Commands {
 
     private var scanTitle: String {
         guard let state else { return loc("Scan Next") }
-        if state.scanMode == .documents { return loc("Scan Documents") }
-        return state.scanMode == .multi ? state.batch.stepTitle : loc("Scan Next")
+        switch state.scanMode {
+        case .single: return loc("Scan Next")
+        case .multi: return state.batch.stepTitle
+        case .photos: return loc("Scan Photos")
+        case .documents: return loc("Scan Documents")
+        }
     }
 
     private var canRunScanStep: Bool {
         guard let state else { return false }
-        if state.scanMode == .documents { return state.documents.canEdit }
-        return state.scanMode == .multi ? state.batch.canRunStep : state.scanner.canStart
+        switch state.scanMode {
+        case .single: return state.scanner.canStart
+        case .multi: return state.batch.canRunStep
+        case .photos: return state.photos.canScan
+        case .documents: return state.documents.canEdit
+        }
     }
 
     @MainActor
     private func runScanStep() async {
         guard let state else { return }
         switch state.scanMode {
-        case .documents: await state.documents.scan()
-        case .multi: await state.batch.runStep()
         case .single: await state.scanNext()
+        case .multi: await state.batch.runStep()
+        case .photos: await state.photos.scanPhotos()
+        case .documents: await state.documents.scan()
         }
     }
 }

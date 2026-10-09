@@ -11,6 +11,8 @@ final class ScanController {
     private(set) var phase: ScanPhase?
     /// Estimated progress of the running scan (0…1); the scanner reports none, see `ScanProgressEstimator`.
     private(set) var progress = 0.0
+    /// Which item of a multi-item scan is running, e.g. "Photo 2 of 3"; nil otherwise.
+    private(set) var itemLabel: String?
     /// Several cards were seen on the glass in a single-card front scan; the window asks what to do.
     var severalCards: SeveralCardsFound?
 
@@ -142,9 +144,20 @@ final class ScanController {
         phaseStart = clock.now
     }
 
-    func expectScan(of cardRect: CGRect?, in preview: ScanImage) {
+    /// `dpi` overrides the resolution the progress estimate assumes (the chosen one by default).
+    func expectScan(of cardRect: CGRect?, in preview: ScanImage, dpi: Int? = nil) {
         let size = preview.pixelSize
         estimator.areaFraction = cardRect.map { Double($0.width * $0.height) / Double(size.width * size.height) }
+        if let dpi { estimator.dpi = dpi }
+    }
+
+    /// Starts the scanning phase again for the next item of a multi-item scan; the bar restarts at the
+    /// scanning slice and `label` names the item.
+    func beginItem(_ label: String) {
+        itemLabel = label
+        progress = ScanPhase.scanning.slice.lowerBound
+        phase = .scanning
+        phaseStart = clock.now
     }
 
     /// Why a card at the edge of the glass is a problem, after the sentence naming the edges.
@@ -219,6 +232,7 @@ final class ScanController {
         ticker?.cancel()
         ticker = nil
         phase = nil
+        itemLabel = nil
         progress = 0
     }
 

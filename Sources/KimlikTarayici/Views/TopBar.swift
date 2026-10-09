@@ -47,7 +47,12 @@ struct TopBar: View {
 
     /// The label colour of the prominent action: readable on the accent, plain secondary when it is disabled.
     private var mainActionStyle: Color {
-        let enabled = state.scanMode == .multi ? state.batch.canRunStep : state.scanner.canStart
+        let enabled = switch state.scanMode {
+        case .single: state.scanner.canStart
+        case .multi: state.batch.canRunStep
+        case .photos: state.photos.canScan
+        case .documents: state.documents.canEdit
+        }
         return enabled ? Theme.onAccent : Theme.textSecondary
     }
 
@@ -72,6 +77,16 @@ struct TopBar: View {
             }
             .disabled(!state.batch.canRunStep)
             .help("⌘T – next step of the batch scan")
+        } else if state.scanMode == .photos {
+            Button {
+                Task { await state.photos.scanPhotos() }
+            } label: {
+                Label("Scan Photos", systemImage: state.scanner.isScanning ? "hourglass" : "photo.on.rectangle.angled")
+                    .lineLimit(1)
+                    .foregroundStyle(mainActionStyle)
+            }
+            .disabled(!state.photos.canScan)
+            .help("⌘T – scans every photo on the glass at the highest resolution")
         } else {
             Button {
                 Task { await state.scanNext() }

@@ -7,8 +7,14 @@ import SwiftUI
 struct ScanProgressOverlay: View {
     let phase: ScanPhase?
     let progress: Double
+    /// The item being scanned, e.g. "Photo 2 of 3", shown above the phase.
+    var detail: String?
     let onCancel: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var spokenStatus: String {
+        ([detail, phase?.title ?? ScanPhase.scanning.title, percent] as [String?]).compactMap(\.self).joined(separator: ", ")
+    }
 
     private var showsBeam: Bool { !reduceMotion && (phase == .preview || phase == .scanning) }
     /// "%45" in Turkish, "45 %" in German.
@@ -26,6 +32,11 @@ struct ScanProgressOverlay: View {
                         .monospacedDigit()
                         .foregroundStyle(Theme.textPrimary)
                         .contentTransition(.numericText())
+                    if let detail {
+                        Text(verbatim: detail)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(Theme.textPrimary)
+                    }
                     Text(phase?.title ?? "")
                         .font(.subheadline)
                         .foregroundStyle(Theme.textSecondary)
@@ -35,7 +46,7 @@ struct ScanProgressOverlay: View {
                         .frame(width: 140)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: "\(phase?.title ?? ScanPhase.scanning.title), \(percent)"))
+                .accessibilityLabel(Text(verbatim: spokenStatus))
                 .accessibilityAddTraits(.updatesFrequently)
                 Button("Cancel", action: onCancel)
                     .buttonStyle(.glass)

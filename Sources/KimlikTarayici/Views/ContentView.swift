@@ -11,21 +11,26 @@ struct ContentView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            if state.scanMode != .documents { CardRail() }
+            if state.scanMode.usesCards { CardRail() }
             VStack(spacing: 0) {
                 TopBar(showsInspector: $showsInspector)
-                if state.scanMode == .documents {
+                switch state.scanMode {
+                case .documents:
                     DocumentsWorkspace()
-                } else if state.scanMode == .multi {
+                        .transition(.opacity)
+                case .multi:
                     BatchWorkspace()
                         .transition(.opacity)
-                } else {
+                case .photos:
+                    PhotosWorkspace()
+                        .transition(.opacity)
+                case .single:
                     singleWorkspace
                 }
             }
             .frame(maxWidth: .infinity)
             .animation(.easeInOut(duration: 0.25), value: state.scanMode)
-            if showsInspector, state.scanMode != .documents {
+            if showsInspector, state.scanMode.usesCards {
                 OutputInspector()
                     .transition(.move(edge: .trailing).combined(with: .opacity))
             }

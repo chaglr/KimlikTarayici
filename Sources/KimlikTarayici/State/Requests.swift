@@ -31,8 +31,10 @@ struct PrintJob: Identifiable {
     let title: String
 }
 
-/// What the open panel is for: an image or PDF for one side, or the folder for one PDF per card.
+/// What the open panel is for: an image or PDF for one side, the folder for one PDF per card, or the folder
+/// for the scanned photos.
 enum ImportRequest: Equatable {
     case image(CardSide)
     case folder
+    case photosFolder
 }

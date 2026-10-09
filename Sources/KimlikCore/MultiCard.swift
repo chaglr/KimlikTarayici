@@ -18,7 +18,13 @@ public enum MultiCard {
             saturating: CardGeometry.id1LongSide * CardGeometry.id1ShortSide * pixelsPerMillimetre * pixelsPerMillimetre
                 * CardGeometry.minimumAreaShare
         )
-        let kept = shape.blobSizes.indices.filter { shape.blobSizes[$0] >= minimum }.map { Int32($0 + 1) }
+        return readingOrder(blobBounds(in: shape, preview: preview, minimumWeight: minimum))
+    }
+
+    /// Bounding boxes (preview pixels, top-left origin, padded by `ScanTuning.detectionPaddingMillimetres`) of
+    /// every blob with at least `minimumWeight` silhouette pixels, in no particular order.
+    static func blobBounds(in shape: Deskew.Silhouette, preview: ScanImage, minimumWeight: Int) -> [CGRect] {
+        let kept = shape.blobSizes.indices.filter { shape.blobSizes[$0] >= minimumWeight }.map { Int32($0 + 1) }
         guard !kept.isEmpty else { return [] }
 
         struct Box { var minX = Int.max, minY = Int.max, maxX = Int.min, maxY = Int.min }
@@ -35,14 +41,13 @@ public enum MultiCard {
         }
         let pad = preview.dpi * ScanTuning.detectionPaddingMillimetres / Units.millimetresPerInch
         let bounds = CGRect(origin: .zero, size: preview.pixelSize)
-        let rects = boxes.values.map { box in
+        return boxes.values.map { box in
             CGRect(
                 x: Double(box.minX) / shape.scale, y: Double(box.minY) / shape.scale,
                 width: Double(box.maxX - box.minX + 1) / shape.scale, height: Double(box.maxY - box.minY + 1) / shape.scale
             )
             .insetBy(dx: -pad, dy: -pad).intersection(bounds)
         }
-        return readingOrder(rects)
     }
 
     /// Top to bottom; cards whose vertical extents mostly overlap form a row and are read left to right.
