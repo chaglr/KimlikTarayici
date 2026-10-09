@@ -63,7 +63,11 @@ public enum PDFComposer {
     private static func draw(
         _ images: [ScanImage], layout: PageLayout, into context: CGContext, totalPixels: Double, limit: FileSizeLimit
     ) throws {
-        context.beginPDFPage(nil)
+        var mediaBox = CGRect(
+            x: 0, y: 0, width: layout.page.width * pointsPerMillimetre, height: layout.page.height * pointsPerMillimetre
+        )
+        let box = Data(bytes: &mediaBox, count: MemoryLayout<CGRect>.size)
+        context.beginPDFPage([kCGPDFContextMediaBox: box] as CFDictionary)
         for (image, frame) in zip(images, layout.frames) {
             // Each side gets a share of the budget proportional to its pixel count.
             let share = image.pixelSize.width * image.pixelSize.height / max(totalPixels, 1)

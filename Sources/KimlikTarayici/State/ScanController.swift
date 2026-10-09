@@ -120,7 +120,7 @@ final class ScanController {
         let previewDPI = caps.platenResolutions.filter { $0 >= 75 }.min() ?? 75
         let data = try await client.scanPlaten(
             dpi: previewDPI, color: try Self.color(.color, supportedBy: caps), capabilities: caps, isPreview: true,
-            onBusy: busyReporter
+            brightness: settings.brightness, contrast: settings.contrast, onBusy: busyReporter
         )
         return try await processor.load(data, dpi: Double(previewDPI))
     }
@@ -186,7 +186,7 @@ final class ScanController {
         enter(.scanning)
         let data = try await client.scanPlaten(
             dpi: dpi, color: try Self.color(settings.color, supportedBy: caps), capabilities: caps, region: region,
-            intent: settings.scanIntent, onBusy: busyReporter
+            intent: settings.scanIntent, brightness: settings.brightness, contrast: settings.contrast, onBusy: busyReporter
         )
         enter(.processing)
         let image = try await processor.load(data, dpi: Double(dpi))

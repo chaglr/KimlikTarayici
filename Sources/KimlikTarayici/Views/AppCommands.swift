@@ -54,7 +54,7 @@ struct AppCommands: Commands {
         CommandGroup(replacing: .printItem) {
             Button("Print…") { Task { await state?.printPage() } }
                 .keyboardShortcut("p")
-                .disabled(state?.canSave != true)
+                .disabled(state?.canSave != true || state?.scanMode == .documents)
         }
         CommandMenu(loc("Scan")) {
             Button(scanTitle) { Task { await runScanStep() } }
@@ -66,6 +66,9 @@ struct AppCommands: Commands {
             Divider()
             Button("Single") { state?.scanMode = .single }
                 .keyboardShortcut("1")
+                .disabled(isScanning)
+            Button("Documents") { state?.scanMode = .documents }
+                .keyboardShortcut("3")
                 .disabled(isScanning)
             Button("Batch") { state?.scanMode = .multi }
                 .keyboardShortcut("2")
@@ -93,17 +96,23 @@ struct AppCommands: Commands {
 
     private var scanTitle: String {
         guard let state else { return loc("Scan Next") }
+        if state.scanMode == .documents { return loc("Scan Documents") }
         return state.scanMode == .multi ? state.batch.stepTitle : loc("Scan Next")
     }
 
     private var canRunScanStep: Bool {
         guard let state else { return false }
+        if state.scanMode == .documents { return state.documents.canEdit }
         return state.scanMode == .multi ? state.batch.canRunStep : state.scanner.canStart
     }
 
     @MainActor
     private func runScanStep() async {
         guard let state else { return }
-        if state.scanMode == .multi { await state.batch.runStep() } else { await state.scanNext() }
+        switch state.scanMode {
+        case .documents: await state.documents.scan()
+        case .multi: await state.batch.runStep()
+        case .single: await state.scanNext()
+        }
     }
 }

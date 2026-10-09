@@ -1,0 +1,115 @@
+import Foundation
+import KimlikCore
+
+struct DocumentPage: Identifiable, Sendable {
+    let id = UUID()
+    var image: ScanImage
+    var thumbnail: ScanImage?
+}
+
+/// Pages belong to documents mode and never pass through card extraction or recognition.
+@MainActor
+@Observable
+final class DocumentsController {
+    private(set) var pages: [DocumentPage] = []
+    private(set) var isEditing = false
+    private(set) var isExporting = false
+    var exportRequest: PDFExport?
+    private let scanner: ScanController
+    private let connection: ScannerConnection
+    private let settings: OutputSettings
+    private let board: StatusBoard
+
+    init(scanner: ScanController, connection: ScannerConnection, settings: OutputSettings, board: StatusBoard) {
+        self.scanner = scanner
+        self.connection = connection
+        self.settings = settings
+        self.board = board
+    }
+
+    var canEdit: Bool { !scanner.isScanning && !isEditing && !isExporting }
+    var canSave: Bool { canEdit && !pages.isEmpty }
+
+    func scan(from source: ScanInputSource = .feeder) async {
+        guard canEdit else { return }
+        await scanner.run(.front, status: loc("Scan Documents")) {
+            let client = ESCLClient(baseURL: try await self.connection.baseURL(), requestTimeout: ESCLClient.multiPageTimeout)
+            let caps = try await self.connection.resolvedCapabilities(client)
+            let dpi = source == .feeder ? Documents.feederDPI(self.settings.dpi, capabilities: caps)
+                : caps.clampedDPI(min(self.settings.dpi, 600))
+            self.scanner.enter(.scanning)
+            if source == .feeder {
+                try Documents.validateFeeder(caps)
+                var feederCaps = caps
+                feederCaps.colorModes = caps.feederColorModes
+                feederCaps.documentFormats = caps.feederDocumentFormats
+                try await client.scanFeeder(
+                    dpi: dpi, color: try ScanController.color(self.settings.color, supportedBy: feederCaps), capabilities: caps,
+                    brightness: self.settings.brightness, contrast: self.settings.contrast, onBusy: self.scanner.busyReporter
+                ) { [self] data in
+                    try await append(data, dpi: dpi)
+                }
+            } else {
+                let intent: ScanIntent = caps.intents.contains("Document") ? .documentPage
+                    : (caps.intents.contains("TextAndGraphic") ? .document : .automatic)
+                let data = try await client.scanPlaten(
+                    dpi: dpi, color: try ScanController.color(self.settings.color, supportedBy: caps), capabilities: caps,
+                    intent: intent, brightness: self.settings.brightness, contrast: self.settings.contrast,
+                    onBusy: self.scanner.busyReporter
+                )
+                try await self.append(data, dpi: dpi)
+            }
+            self.scanner.enter(.processing)
+            self.board.status = loc("Ready")
+        }
+    }
+
+    private func append(_ data: Data, dpi: Int) async throws {
+        let image = try await scanner.processor.load(data, dpi: Double(dpi))
+        let thumbnail = try await scanner.processor.documentThumbnail(image)
+        try Task.checkCancellation()
+        pages.append(DocumentPage(image: image, thumbnail: thumbnail))
+    }
+
+    func delete(_ id: DocumentPage.ID) {
+        guard canEdit else { return }
+        pages.removeAll { $0.id == id }
+    }
+
+    func move(_ id: DocumentPage.ID, by offset: Int) {
+        guard canEdit, let index = pages.firstIndex(where: { $0.id == id }), pages.indices.contains(index + offset) else { return }
+        pages.swapAt(index, index + offset)
+    }
+
+    func rotate(_ id: DocumentPage.ID) async {
+        guard canEdit, let index = pages.firstIndex(where: { $0.id == id }) else { return }
+        isEditing = true
+        defer { isEditing = false }
+        do {
+            if let image = try await scanner.processor.rotateDocument(pages[index].image) {
+                pages[index].image = image
+                pages[index].thumbnail = try await scanner.processor.documentThumbnail(image)
+            }
+        } catch { board.present(error) }
+    }
+
+    func savePDF() async {
+        guard canSave else { return }
+        isExporting = true
+        defer { isExporting = false }
+        do {
+            let output = pages.map { OutputPage(layout: Documents.layout(for: $0.image), images: [$0.image]) }
+            let data = try await scanner.processor.pdfData(output)
+            exportRequest = PDFExport(data: data, fileName: "Documents_" + Date.now.formatted(.iso8601.year().month().day()),
+                                      summary: loc("Documents"))
+        } catch { board.present(error) }
+    }
+
+    func finishExport(_ result: Result<URL, any Error>) {
+        exportRequest = nil
+        switch result {
+        case .success(let url): Finder.reveal([url])
+        case .failure(let error): board.present(error)
+        }
+    }
+}

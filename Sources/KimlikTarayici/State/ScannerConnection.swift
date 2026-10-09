@@ -48,6 +48,8 @@ final class ScannerConnection {
         manualAddress = defaults.string(for: .manualAddress) ?? ""
     }
 
+    var scannerCapabilities: ScannerCapabilities? { capabilities?.caps }
+
     var isManual: Bool { selectedScannerID == Self.manualScannerID }
 
     /// The remembered scanner while it is not announced (asleep or off), so the device picker still shows the selection.

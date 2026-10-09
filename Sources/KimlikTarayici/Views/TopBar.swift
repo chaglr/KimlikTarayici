@@ -54,7 +54,15 @@ struct TopBar: View {
     /// ⌘T (Scan menu): the next missing side in Single mode, the current batch step in Batch mode.
     @ViewBuilder
     private var mainAction: some View {
-        if state.scanMode == .multi {
+        if state.scanMode == .documents {
+            Button {
+                Task { await state.documents.scan() }
+            } label: {
+                Label(loc("Scan Documents"), systemImage: "doc.on.doc")
+                    .foregroundStyle(mainActionStyle)
+            }
+            .disabled(!state.documents.canEdit)
+        } else if state.scanMode == .multi {
             Button {
                 Task { await state.batch.runStep() }
             } label: {
