@@ -226,4 +226,10 @@ struct DocumentTemplateTests {
             == "Personalausweis_Fuehrerschein_Blauer-Ausweis")
         #expect(ASCIIName.fileName(for: []) == "Dokumente")
     }
+
+    @Test func turkishNamesFoldSimply() {
+        #expect(ASCIIName.from("S\u{FC}r\u{FC}c\u{FC} Belgesi") == "Surucu Belgesi")
+        #expect(ASCIIName.from("\u{C7}al\u{131}\u{15F}ma \u{130}zni \u{131}\u{11F}") == "Calisma Izni ig")
+        #expect(ASCIIName.from("\u{D6}\u{11F}renci Kart\u{131}") == "Ogrenci Karti")
+    }
 }

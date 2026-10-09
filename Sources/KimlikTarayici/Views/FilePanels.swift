@@ -56,7 +56,8 @@ private struct FilePanels: ViewModifier {
                 guard let job = state.export.printRequest else { return }
                 state.export.printRequest = nil
                 do {
-                    try PagePrinter.print(job.data, jobTitle: job.title)
+                    let outcome = try PagePrinter.print(job.data, jobTitle: job.title)
+                    state.export.printFinished(sent: outcome.sent, warnings: outcome.warnings)
                 } catch {
                     state.board.present(error)
                 }

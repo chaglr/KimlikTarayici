@@ -157,7 +157,7 @@ final class BatchController {
     }
 
     private func scanPass(_ side: CardSide) async {
-        let dpi = settings.dpi
+        let dpi = scanner.effectiveDPI
         let pass = side == .front ? loc("Fronts") : loc("Backs")
         let message = side == .front
             ? loc("Scanning fronts (\(dpi) dpi)… Do not open the lid.")
@@ -168,7 +168,7 @@ final class BatchController {
     }
 
     private func performScan(_ side: CardSide, pass: String) async throws {
-        let dpi = settings.dpi
+        let dpi = scanner.effectiveDPI
         let processor = scanner.processor
         let client = try await connection.client()
         let caps = try await connection.resolvedCapabilities(client)
@@ -192,7 +192,9 @@ final class BatchController {
         board.status = loc("\(rects.count) cards found.") + " " + loc("Scanning only the cards' area at \(dpi) dpi…")
         scanner.expectScan(of: rects.dropFirst().reduce(first) { $0.union($1) }, in: preview)
         scanner.enter(.scanning)
-        let data = try await client.scanPlaten(dpi: dpi, color: settings.color, capabilities: caps, region: region)
+        let data = try await client.scanPlaten(
+            dpi: dpi, color: settings.color, capabilities: caps, region: region, onBusy: scanner.busyReporter
+        )
         scanner.enter(.processing)
         // A back has the size of the front at the same position.
         let expected = side == .back ? session.items.map(\.front.cardSize) : []

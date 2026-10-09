@@ -79,10 +79,15 @@ public enum PDFComposer {
     }
 
     /// Highest JPEG quality that fits `budget`; scales the image down only when even low quality is too big.
-    static func encode(_ image: ScanImage, budget: Int?) -> Data? {
+    static func encode(_ image: ScanImage, budget: Int?, prescaled: Bool = false) -> Data? {
         let best = 0.95, floor = 0.6
         guard let budget, let top = image.jpegData(quality: best), top.count > budget else {
             return image.jpegData(quality: best)
+        }
+        // Far over budget: search on a downscaled copy instead of re-encoding the full-size image many times.
+        if !prescaled, top.count > budget * 4,
+           let small = image.scaled(by: (Double(budget * 4) / Double(top.count)).squareRoot()) {
+            return encode(small, budget: budget, prescaled: true)
         }
         if let low = image.jpegData(quality: floor), low.count <= budget {
             var (fits, fitsData, fails) = (floor, low, best)

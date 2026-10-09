@@ -48,6 +48,27 @@ public enum ScannerService {
         return URL(string: "http://\(host):\(port)/\(path)")
     }
 
+    /// Base URL for an address typed by the user: `192.168.0.10`, `host:8080`, `[fe80::1]`, or a full
+    /// http(s) URL. Defaults to port 8080 for bare addresses, strips trailing slashes and adds `/eSCL` once.
+    public static func manualBaseURL(_ text: String) -> URL? {
+        var input = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !input.isEmpty else { return nil }
+        let hasScheme = input.contains("://")
+        if !hasScheme { input = "http://" + input }
+        guard var parts = URLComponents(string: input), let scheme = parts.scheme?.lowercased(),
+              scheme == "http" || scheme == "https",
+              let host = parts.host, !host.isEmpty, parts.user == nil
+        else { return nil }
+        parts.scheme = scheme
+        if parts.port == nil, !hasScheme { parts.port = 8080 }
+        var segments = parts.path.split(separator: "/").map(String.init)
+        if !segments.contains(where: { $0.lowercased() == "escl" }) { segments.append("eSCL") }
+        parts.path = "/" + segments.joined(separator: "/")
+        parts.query = nil
+        parts.fragment = nil
+        return parts.url
+    }
+
     /// The name without a bracketed suffix: "HP OfficeJet Pro 8020 [7F5AB4]" → "HP OfficeJet Pro 8020".
     public static func baseName(_ name: String) -> String {
         (name.components(separatedBy: " [").first ?? name).trimmingCharacters(in: .whitespaces)

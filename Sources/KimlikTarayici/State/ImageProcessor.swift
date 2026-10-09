@@ -81,7 +81,7 @@ actor ImageProcessor {
 
     /// The finished PDF (one page per entry) in memory, e.g. for the save panel or the print system.
     func pdfData(_ pages: [OutputPage], limit: FileSizeLimit = .none) throws -> Data {
-        let url = FileManager.default.temporaryDirectory.appending(path: "idscan-\(UUID().uuidString).pdf")
+        let url = PrivateTemp.directory.appending(path: "\(UUID().uuidString).pdf")
         defer { try? FileManager.default.removeItem(at: url) }
         try writePDF(pages, to: url, limit: limit)
         try Task.checkCancellation()

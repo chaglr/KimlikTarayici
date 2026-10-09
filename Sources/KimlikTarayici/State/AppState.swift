@@ -29,13 +29,12 @@ final class AppState {
         batch = BatchController(
             scanner: scanner, connection: connection, settings: settings, deck: deck, board: board, export: export
         )
-        connection.isScanning = { [weak scanner] in scanner?.isScanning ?? false }
-        connection.onStall = { [weak scanner] in scanner?.stall() }
     }
 
     var canSave: Bool { !deck.pageImages.isEmpty && !scanner.isScanning }
 
     func start() async {
+        _ = PrivateTemp.directory
         connection.start()
         await refreshCapabilities()
     }
@@ -73,6 +72,7 @@ final class AppState {
 
     /// Loads a picked image or PDF into `side` of the selected card.
     func importFile(_ url: URL, for side: CardSide) async {
+        guard !scanner.isScanning else { return }
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         do {

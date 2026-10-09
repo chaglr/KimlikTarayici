@@ -84,8 +84,9 @@ final class ExportService {
 
     /// Result of the save panel; returns the saved file so the window can reveal it in Finder.
     func finishExport(_ result: Result<URL, any Error>) -> URL? {
-        defer { exportRequest = nil }
         let export = pendingExport
+        // The PDF has been handed to the panel; do not keep the scans' bytes around any longer.
+        defer { exportRequest = nil; pendingExport = nil }
         switch result {
         case .success(let url):
             defaults.set(url.deletingLastPathComponent(), for: .lastExportFolder)
@@ -105,10 +106,20 @@ final class ExportService {
         do {
             // Full quality for paper.
             let data = try await processor.pdfData(pages)
+            board.status = loc("Opening the print panel…")
             printRequest = PrintJob(data: data, title: deck.fileBaseName)
-            board.status = loc("Print job sent (A4, \(OutputSettings.fullScale) scale – cards at real size).")
         } catch {
             board.present(error)
+        }
+    }
+
+    /// The print panel closed: say whether the job went out, and warn about paper that does not suit the layout.
+    func printFinished(sent: Bool, warnings: [String]) {
+        if sent {
+            board.status = loc("Print job sent (A4, \(OutputSettings.fullScale) scale – cards at real size).")
+            board.warning = warnings.isEmpty ? nil : warnings.joined(separator: "\n")
+        } else {
+            board.status = loc("Printing canceled.")
         }
     }
 
@@ -133,16 +144,30 @@ final class ExportService {
         let scoped = folder.startAccessingSecurityScopedResource()
         defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
         let jobs = pageJobs(cards, in: folder)
-        do {
-            for job in jobs {
-                try await processor.writePDF([job.page], to: job.url, limit: settings.fileSizeLimit)
+        var written: [URL] = []
+        var failures: [(name: String, error: any Error)] = []
+        for job in jobs {
+            // Write next to the target under a hidden name, then move into place: no half-written PDFs.
+            let partial = folder.appending(path: ".\(UUID().uuidString).pdf.part")
+            do {
+                try await processor.writePDF([job.page], to: partial, limit: settings.fileSizeLimit)
+                try FileManager.default.moveItem(at: partial, to: job.url)
+                written.append(job.url)
+            } catch {
+                try? FileManager.default.removeItem(at: partial)
+                failures.append((job.url.lastPathComponent, error))
+                if error is CancellationError { break }
             }
-            board.status = loc("Saved: \(jobs.map(\.url.lastPathComponent).formatted(.list(type: .and)))")
-            return jobs.map(\.url)
-        } catch {
-            board.present(error)
-            return []
         }
+        if !written.isEmpty {
+            board.status = loc("Saved: \(written.map(\.lastPathComponent).formatted(.list(type: .and)))")
+        }
+        if let first = failures.first {
+            let names = failures.map(\.name).formatted(.list(type: .and))
+            board.warning = loc("Not saved: \(names)") + " " + first.error.localizedDescription
+            if written.isEmpty { board.status = loc("Saving failed.") }
+        }
+        return written
     }
 
     private struct PageJob {

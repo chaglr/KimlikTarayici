@@ -24,6 +24,13 @@ public struct ScannerCapabilities: Sendable, Equatable {
         version: "2.0", platenResolutions: [150, 200, 300, 600], maxWidth: Glass.a4WidthUnits, maxHeight: Glass.a4HeightUnits
     )
 
+    /// The supported resolution closest to `dpi`; the fallback list when none is known.
+    public func clampedDPI(_ dpi: Int) -> Int {
+        let list = platenResolutions.isEmpty ? Self.fallback.platenResolutions : platenResolutions
+        if list.contains(dpi) { return dpi }
+        return list.min { abs($0 - dpi) < abs($1 - dpi) } ?? 300
+    }
+
     /// Resolutions offered when a scanner only reports a continuous `ResolutionRange`.
     static let standardResolutions = [75, 100, 150, 200, 300, 400, 600, 1200]
 
@@ -209,10 +216,11 @@ public struct ESCLClient: Sendable {
             try Self.validate(data, response: response)
             return data
         } catch {
-            // Free the scanner on an unstructured task: it does not inherit this task's cancellation.
-            let client = self
+            // Free the scanner on an unstructured task (it does not inherit this task's cancellation) and
+            // wait for it, so a finished scan call means the job is gone, e.g. when the app quits.
+            let client = ESCLClient(baseURL: baseURL, requestTimeout: 5, session: session, sleep: sleep)
             Log.scanner.debug("Scan failed, deleting job: \(error.localizedDescription, privacy: .public)")
-            Task { await client.cancelJob(jobURL) }
+            await Task { await client.cancelJob(jobURL) }.value
             throw error
         }
     }

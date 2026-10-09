@@ -62,13 +62,9 @@ final class ScannerDiscovery {
         return url
     }
 
-    /// Accepts `192.168.0.10`, `192.168.0.10:8080` or a full URL typed by the user.
+    /// Accepts `192.168.0.10`, `192.168.0.10:8080`, `[fe80::1]` or a full http(s) URL typed by the user.
     static func manualURL(_ text: String) -> URL? {
-        let trimmed = text.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty else { return nil }
-        if trimmed.hasPrefix("http") { return URL(string: trimmed.hasSuffix("eSCL") ? trimmed : trimmed + "/eSCL") }
-        let hostPort = trimmed.contains(":") ? trimmed : trimmed + ":8080"
-        return URL(string: "http://\(hostPort)/eSCL")
+        ScannerService.manualBaseURL(text)
     }
 
     nonisolated static var permissionMessage: String {

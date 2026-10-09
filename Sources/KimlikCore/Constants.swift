@@ -37,6 +37,8 @@ public enum CardGeometry {
 
 /// Thresholds and sizes for finding and cutting out cards in scans.
 public enum ScanTuning {
+    /// Highest resolution of the whole-glass fallback scan (no card found); keeps memory and time in check.
+    public static let wholeGlassMaxDPI = 600
     /// Gray level below which a pixel is darker than the white lid (blank lid scans at about 252).
     public static let silhouetteThreshold: UInt8 = 244
     /// Gray level below which a pixel counts as ink when looking for the card's content.

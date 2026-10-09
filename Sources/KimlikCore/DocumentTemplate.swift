@@ -25,11 +25,28 @@ public struct DocumentTemplate: Codable, Hashable, Identifiable, Sendable {
 }
 
 public enum ASCIIName {
-    /// German-aware transliteration (ü → ue, ß → ss), then any remaining accents removed.
+    /// Words that mark a name as German even when it only has ü or ö (compared after simple folding).
+    private static let germanHints = [
+        "fuhrerschein", "fuhrungszeugnis", "ausweis", "aufenthalt", "gesundheit", "schwerbehind", "reisepass",
+        "geburtsurkunde", "personal"
+    ]
+
+    /// ASCII for file names. German names (ß, ä, or a known German document word) become ae/oe/ue/ss;
+    /// all others fold simply (dotless i, s-cedilla, g-breve, c-cedilla, o and u with umlaut become plain letters).
     public static func from(_ text: String) -> String {
+        let simple = simpleFold(text)
+        let isGerman = text.contains { "ßäÄ".contains($0) }
+            || germanHints.contains { simple.lowercased().contains($0) }
+        guard isGerman else { return simple }
         let german: [Character: String] = ["ä": "ae", "ö": "oe", "ü": "ue", "Ä": "Ae", "Ö": "Oe", "Ü": "Ue", "ß": "ss"]
         let replaced = text.map { german[$0] ?? String($0) }.joined()
-        let folded = replaced.folding(options: .diacriticInsensitive, locale: Locale(identifier: "en_US"))
+        return simpleFold(replaced)
+    }
+
+    private static func simpleFold(_ text: String) -> String {
+        let turkish: [Character: Character] = ["\u{131}": "i", "\u{130}": "I"]
+        let mapped = String(text.map { turkish[$0] ?? $0 })
+        let folded = mapped.folding(options: .diacriticInsensitive, locale: Locale(identifier: "en_US"))
         return String(folded.unicodeScalars.filter(\.isASCII).map(Character.init))
     }
 

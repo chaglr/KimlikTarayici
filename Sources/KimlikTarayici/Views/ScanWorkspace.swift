@@ -83,6 +83,7 @@ struct SideTile: View {
             emptyState(title: loc("No back"), detail: loc("This document type is single-sided."), ring: false)
         } else if let image {
             CropImageView(image: image) { rect in Task { await state.deck.crop(side, to: rect) } }
+                .allowsHitTesting(!state.scanner.isScanning)
                 .padding(EdgeInsets(top: 12, leading: 12, bottom: 56, trailing: 12))
         } else {
             emptyState(title: loc("Not scanned yet"), detail: loc("Place the card on the glass and click “Scan Next”."), ring: true)
@@ -108,7 +109,7 @@ struct SideTile: View {
                     Task { await state.scanner.scan(side) }
                 }
                 .disabled(!state.scanner.canStart)
-                .help(state.connection.printer.health == .unreachable ? loc("Scanner unreachable") : loc("Scan this side"))
+                .help("Scan this side")
             }
             Button("From File", systemImage: "folder") { state.export.requestImport(side) }
                 .labelStyle(.iconOnly)
@@ -123,6 +124,8 @@ struct SideTile: View {
             }
         }
         .buttonStyle(.plain)
+        // Results must not land on the wrong card while a scan runs.
+        .disabled(state.scanner.isScanning)
         .font(.system(size: 13, weight: .medium))
         .foregroundStyle(Theme.textPrimary)
         .padding(.horizontal, 16)

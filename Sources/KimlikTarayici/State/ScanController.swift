@@ -1,8 +1,8 @@
 import Foundation
 import KimlikCore
 
-/// Runs scans: the guided single-card scan, and the shared machinery (progress, cancellation, the stall
-/// watchdog, error reporting) that batch scans use too.
+/// Runs scans: the guided single-card scan, and the shared machinery (progress, cancellation,
+/// busy reporting, error reporting) that batch scans use too.
 @MainActor
 @Observable
 final class ScanController {
@@ -23,8 +23,6 @@ final class ScanController {
     private var phaseStart = ContinuousClock.now
     private var ticker: Task<Void, Never>?
     private var task: Task<Void, any Error>?
-    /// Set when the watchdog stopped a scan because the scanner went silent.
-    private var stalled = false
 
     init(
         connection: ScannerConnection, settings: OutputSettings, deck: CardDeck, board: StatusBoard,
@@ -38,15 +36,29 @@ final class ScanController {
     }
 
     var isScanning: Bool { scanningSide != nil }
-    /// Scanning makes no sense while the scanner is known to be unreachable.
-    var canStart: Bool { !isScanning && connection.printer.health != .unreachable }
+    /// The status poll does not gate scanning: a sleeping printer wakes up for the scan request itself.
+    var canStart: Bool { !isScanning }
+
+    /// The resolution to scan at: the chosen one, or the nearest the scanner supports.
+    var effectiveDPI: Int { connection.clampedDPI(settings.dpi) }
+
+    /// Passed to `scanPlaten`: shows how long the scanner has kept us waiting.
+    var busyReporter: @Sendable (Int) -> Void {
+        { [weak self] seconds in
+            Task { @MainActor in
+                guard let self, self.isScanning else { return }
+                let waited = Duration.seconds(seconds).formatted(.units(allowed: [.seconds], width: .abbreviated))
+                self.board.status = loc("Scanner is busy, waiting… \(waited)")
+            }
+        }
+    }
 
     /// Scans `side` of the selected card.
     func scan(_ side: CardSide) async {
         guard canStart else { return }
         // Store the result on the card that was selected when the scan started.
         let cardID = deck.selectedCard.id
-        let dpi = settings.dpi
+        let dpi = effectiveDPI
         let message = side == .front
             ? loc("Scanning the front (\(dpi) dpi)… Do not open the lid.")
             : loc("Scanning the back (\(dpi) dpi)… Do not open the lid.")
@@ -59,9 +71,16 @@ final class ScanController {
     func run(_ side: CardSide, status message: String, _ operation: @escaping @MainActor () async throws -> Void) async {
         guard canStart else { return }
         scanningSide = side
-        stalled = false
         startProgress()
-        defer { stopProgress(); scanningSide = nil; task = nil }
+        // The scan request is the liveness check; polling would only compete with it for the printer.
+        connection.printer.isPaused = true
+        defer {
+            stopProgress()
+            scanningSide = nil
+            task = nil
+            connection.printer.isPaused = false
+            connection.printer.boost()
+        }
         board.status = message
         board.warning = nil
         let work = Task { try await operation() }
@@ -69,14 +88,7 @@ final class ScanController {
         do {
             try await work.value
         } catch is CancellationError {
-            if stalled {
-                board.status = loc("Scan stopped.")
-                let silence = ScannerConnection.stallLimit.formatted(.units(allowed: [.seconds], width: .wide))
-                board.warning = loc("Lost connection to the scanner: no response for \(silence).") + " "
-                    + loc("The printer may be asleep, or its Wi-Fi connection may have dropped. Wake the printer and scan again.")
-            } else {
-                board.status = loc("Scan canceled.")
-            }
+            board.status = loc("Scan canceled.")
         } catch {
             board.status = loc("Scan failed.")
             board.present(error)
@@ -87,17 +99,12 @@ final class ScanController {
         task?.cancel()
     }
 
-    /// The watchdog found the scanner silent for too long.
-    func stall() {
-        guard isScanning else { return }
-        stalled = true
-        task?.cancel()
-    }
-
     /// Fast low-resolution pass over the whole glass, used only to locate the card(s).
     func previewImage(_ client: ESCLClient, caps: ScannerCapabilities) async throws -> ScanImage {
         let previewDPI = caps.platenResolutions.filter { $0 >= 75 }.min() ?? 75
-        let data = try await client.scanPlaten(dpi: previewDPI, color: .color, capabilities: caps)
+        let data = try await client.scanPlaten(
+            dpi: previewDPI, color: .color, capabilities: caps, onBusy: busyReporter
+        )
         return try await processor.load(data, dpi: Double(previewDPI))
     }
 
@@ -124,7 +131,6 @@ final class ScanController {
     // MARK: - Private
 
     private func performScan(_ side: CardSide, cardID: CardEntry.ID) async throws {
-        let dpi = settings.dpi
         let client = try await connection.client()
         let caps = try await connection.resolvedCapabilities(client)
         enter(.preview)
@@ -134,12 +140,16 @@ final class ScanController {
         let analysis = try await processor.analyse(preview)
         let cardRect = analysis.cardRect
         let region = cardRect.map { ESCLClient.region(forPixelRect: $0, dpi: preview.dpi) }
+        // A whole-glass scan is large; 600 dpi is plenty to find and cut out the card by hand.
+        let dpi = region == nil ? connection.clampedDPI(min(settings.dpi, ScanTuning.wholeGlassMaxDPI)) : effectiveDPI
         board.status = region == nil
             ? loc("\(side.title): no card found, scanning the whole glass at \(dpi) dpi…")
             : loc("\(side.title): card found, scanning only its area at \(dpi) dpi…")
         expectScan(of: cardRect, in: preview)
         enter(.scanning)
-        let data = try await client.scanPlaten(dpi: dpi, color: settings.color, capabilities: caps, region: region)
+        let data = try await client.scanPlaten(
+            dpi: dpi, color: settings.color, capabilities: caps, region: region, onBusy: busyReporter
+        )
         enter(.processing)
         let image = try await processor.load(data, dpi: Double(dpi))
         try await deck.accept(image, for: side, cardID: cardID)
@@ -155,7 +165,7 @@ final class ScanController {
     }
 
     private func startProgress() {
-        estimator = ScanProgressEstimator(dpi: settings.dpi)
+        estimator = ScanProgressEstimator(dpi: effectiveDPI)
         progress = 0
         enter(.connecting)
         ticker?.cancel()

@@ -364,4 +364,23 @@ final class WaitedBox: @unchecked Sendable {
     private var stored: [Int] = []
     var values: [Int] { lock.withLock { stored } }
     func add(_ value: Int) { lock.withLock { stored.append(value) } }
+
+    @Test func manualAddressesAreNormalised() {
+        #expect(ScannerService.manualBaseURL("192.168.0.10")?.absoluteString == "http://192.168.0.10:8080/eSCL")
+        #expect(ScannerService.manualBaseURL(" 192.168.0.10:9000/ ")?.absoluteString == "http://192.168.0.10:9000/eSCL")
+        #expect(ScannerService.manualBaseURL("http://printer.local/eSCL/")?.absoluteString == "http://printer.local/eSCL")
+        #expect(ScannerService.manualBaseURL("https://printer.local")?.absoluteString == "https://printer.local/eSCL")
+        #expect(ScannerService.manualBaseURL("[fe80::1]")?.absoluteString == "http://[fe80::1]:8080/eSCL")
+        #expect(ScannerService.manualBaseURL("ftp://printer.local") == nil)
+        #expect(ScannerService.manualBaseURL("   ") == nil)
+    }
+
+    @Test func resolutionIsClampedToTheSupportedList() {
+        let caps = ScannerCapabilities(version: "2.0", platenResolutions: [200, 300], maxWidth: 2550, maxHeight: 3507)
+        #expect(caps.clampedDPI(1200) == 300)
+        #expect(caps.clampedDPI(150) == 200)
+        #expect(caps.clampedDPI(300) == 300)
+        let empty = ScannerCapabilities(version: "2.0", platenResolutions: [], maxWidth: 2550, maxHeight: 3507)
+        #expect(empty.clampedDPI(600) == 600)
+    }
 }

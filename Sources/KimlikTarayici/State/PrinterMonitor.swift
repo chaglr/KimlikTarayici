@@ -47,17 +47,60 @@ final class PrinterMonitor {
         case found(URL)
     }
 
-    static let interval = Duration.seconds(4)
+    /// Seconds between checks while a scan is pending or just finished, otherwise, and the longest backoff.
+    static let activeInterval = 4.0
+    static let idleInterval = 20.0
+    static let maxInterval = 60.0
+    /// How long after a scan the quick interval stays.
+    static let boostDuration = 30.0
+
+    /// Polling stops while a scan runs (the scan itself is the liveness check) or the app is in the background.
+    var isPaused = false {
+        didSet { if oldValue, !isPaused { wake() } }
+    }
+    /// The app is in the background: no polling until it is active again.
+    var isInactive = false {
+        didSet { if oldValue, !isInactive { wake() } }
+    }
+    private var boostUntil = Date.distantPast
+    private var failures = 0
+    private var wakeRequested = false
     private var task: Task<Void, Never>?
+
+    /// Seconds to wait before the next check.
+    static func interval(boosted: Bool, failures: Int) -> Double {
+        let base = boosted ? activeInterval : idleInterval
+        guard failures > 0 else { return base }
+        return min(base * pow(2, Double(failures)), maxInterval)
+    }
+
+    /// A scan is about to run or has just finished: check often for a while.
+    func boost() {
+        boostUntil = Date.now.addingTimeInterval(Self.boostDuration)
+        wake()
+    }
+
+    /// Checks again right away instead of waiting out the interval.
+    func wake() { wakeRequested = true }
 
     /// `resolve` looks up the scanner before each check; `onTick` runs after every check.
     func start(resolve: @escaping @MainActor () async -> Lookup, onTick: @escaping @MainActor () -> Void) {
         task?.cancel()
+        wakeRequested = false
         task = Task { [weak self] in
             while !Task.isCancelled {
-                await self?.check(resolve: resolve)
-                onTick()
-                try? await Task.sleep(for: Self.interval)
+                guard let self else { return }
+                if !isPaused, !isInactive {
+                    await check(resolve: resolve)
+                    onTick()
+                }
+                let wait = Self.interval(boosted: Date.now < boostUntil, failures: failures)
+                let deadline = Date.now.addingTimeInterval(wait)
+                wakeRequested = false
+                // Short slices so a wake-up or a pause change takes effect quickly.
+                while Date.now < deadline, !wakeRequested, !Task.isCancelled {
+                    try? await Task.sleep(for: .milliseconds(500))
+                }
             }
         }
     }
@@ -67,6 +110,8 @@ final class PrinterMonitor {
         health = .searching
         unreachableSince = nil
         baseURL = nil
+        failures = 0
+        wake()
     }
 
     private func check(resolve: @MainActor () async -> Lookup) async {
@@ -91,8 +136,14 @@ final class PrinterMonitor {
             case .stopped, .down: .problem
             }
             unreachableSince = nil
+            failures = 0
         } catch is CancellationError {
             return
+        } catch ESCLError.busy, ESCLError.rejected(409), ESCLError.rejected(503) {
+            // The printer answers but is occupied with a job (or warming up): busy, not unreachable.
+            health = .busy
+            unreachableSince = nil
+            failures = 0
         } catch {
             markUnreachable()
             return
@@ -102,6 +153,7 @@ final class PrinterMonitor {
 
     private func markUnreachable() {
         health = .unreachable
+        failures += 1
         unreachableSince = unreachableSince ?? .now
         lastChecked = .now
     }

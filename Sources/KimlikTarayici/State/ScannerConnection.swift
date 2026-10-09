@@ -2,7 +2,7 @@ import Foundation
 import KimlikCore
 
 /// Which scanner to use and how to reach it: discovery, the selected device or typed address, its
-/// capabilities, the status monitor and the watchdog that stops a scan when the scanner goes silent.
+/// capabilities and the status monitor.
 @MainActor
 @Observable
 final class ScannerConnection {
@@ -20,14 +20,12 @@ final class ScannerConnection {
     private(set) var manualAddress: String
     private(set) var resolutions = ScannerCapabilities.fallback.platenResolutions
 
-    /// Called by the watchdog when the scanner stays silent during a scan; returns nothing.
-    var onStall: (@MainActor () -> Void)?
-    /// Whether a scan is running, asked by the watchdog.
-    var isScanning: @MainActor () -> Bool = { false }
+    /// The supported resolution nearest `dpi`, from the scanner's list or the fallback list.
+    func clampedDPI(_ dpi: Int) -> Int {
+        (capabilities ?? ScannerCapabilities.fallback).clampedDPI(dpi)
+    }
 
     static let manualScannerID = "manual"
-    /// How long the scanner may stay silent during a scan before the scan is abandoned.
-    static let stallLimit = Duration.seconds(20)
 
     private var capabilities: ScannerCapabilities?
     /// Resolved once per scanner; Bonjour resolution is too costly for every status check.
@@ -79,7 +77,8 @@ final class ScannerConnection {
     func refreshCapabilities() async {
         guard let client = try? await client(), let caps = try? await client.capabilities() else { return }
         capabilities = caps
-        resolutions = caps.platenResolutions.filter { $0 >= 100 && $0 <= 1200 }
+        let usable = caps.platenResolutions.filter { $0 >= 100 && $0 <= 1200 }
+        resolutions = usable.isEmpty ? ScannerCapabilities.fallback.platenResolutions : usable
     }
 
     /// Re-resolves the scanner (its IP address may have changed) and checks it again right away.
@@ -109,7 +108,7 @@ final class ScannerConnection {
             }
             url = manual
         } else {
-            let lastKnown = defaults.url(for: .lastScannerURL)
+            let lastKnown = lastKnownURL()
             guard let scanner = discovery.scanner(matching: selectedScannerID) ?? discovery.scanners.first else {
                 // Not announced on the network (yet): try where it answered last time.
                 if let lastKnown { return lastKnown }
@@ -122,7 +121,7 @@ final class ScannerConnection {
                 if let lastKnown { return lastKnown }
                 throw error
             }
-            defaults.set(url, for: .lastScannerURL)
+            rememberURL(url)
         }
         resolvedBaseURL = url
         return url
@@ -150,11 +149,22 @@ final class ScannerConnection {
         return selected ? .offline : .noScanner
     }
 
+    /// Where the selected scanner answered last time, kept per scanner id so another scanner never inherits it.
+    private func lastKnownURL() -> URL? {
+        guard let id = selectedScannerID, let stored = defaults.string(for: .lastScannerURL) else { return nil }
+        let parts = stored.split(separator: "\t", maxSplits: 1).map(String.init)
+        guard parts.count == 2, parts[0] == id else { return nil }
+        return URL(string: parts[1])
+    }
+
+    private func rememberURL(_ url: URL) {
+        guard let id = selectedScannerID else { return }
+        defaults.set("\(id)\t\(url.absoluteString)", for: .lastScannerURL)
+    }
+
     private func watchConnection() {
-        guard let since = printer.unreachableSince else { return }
-        let silence = Date.now.timeIntervalSince(since)
         // A discovered scanner may have come back under a new address; look it up again.
-        if silence > 8, !isManual { resolvedBaseURL = nil }
-        if isScanning(), silence > Double(Self.stallLimit.components.seconds) { onStall?() }
+        guard let since = printer.unreachableSince, !isManual else { return }
+        if Date.now.timeIntervalSince(since) > 8 { resolvedBaseURL = nil }
     }
 }

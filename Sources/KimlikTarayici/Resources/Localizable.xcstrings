@@ -5365,54 +5365,6 @@
         }
       }
     },
-    "Lost connection to the scanner: no response for %@." : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tarayıcıyla bağlantı koptu: %@ boyunca yanıt gelmedi."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verbindung zum Scanner verloren: %@ lang keine Antwort."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connexion au scanner perdue : aucune réponse pendant %@."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se perdió la conexión con el escáner: sin respuesta durante %@."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connessione allo scanner persa: nessuna risposta per %@."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verbinding met de scanner verbroken: %@ geen antwoord."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utracono połączenie ze skanerem: brak odpowiedzi przez %@."
-          }
-        }
-      }
-    },
     "Manually entered address" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -6037,6 +5989,53 @@
         }
       }
     },
+    "Not saved: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydedilemedi: %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht gespeichert: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non enregistré : %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No guardado: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non salvato: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet opgeslagen: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zapisano: %@"
+          }
+        }
+      }
+    },
     "Not scanned yet" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -6369,6 +6368,53 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otwórz stronę WWW"
+          }
+        }
+      }
+    },
+    "Opening the print panel…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazdırma paneli açılıyor…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druckdialog wird geöffnet …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouverture du panneau d'impression…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abriendo el panel de impresión…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apertura del pannello di stampa…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afdrukvenster wordt geopend…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwieranie panelu drukowania…"
           }
         }
       }
@@ -7185,6 +7231,53 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wysłano zadanie drukowania (A4, skala %@ – karty w rzeczywistym rozmiarze)."
+          }
+        }
+      }
+    },
+    "Printing canceled." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazdırma iptal edildi."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drucken abgebrochen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impression annulée."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impresión cancelada."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stampa annullata."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afdrukken geannuleerd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drukowanie anulowano."
           }
         }
       }
@@ -8293,6 +8386,53 @@
         }
       }
     },
+    "Saving failed." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydetme başarısız oldu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speichern fehlgeschlagen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échec de l'enregistrement."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error al guardar."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvataggio non riuscito."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opslaan mislukt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisywanie nie powiodło się."
+          }
+        }
+      }
+    },
     "Scan" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -8629,54 +8769,6 @@
         }
       }
     },
-    "Scan stopped." : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tarama durduruldu."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scan angehalten."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Numérisation interrompue."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escaneo detenido."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scansione interrotta."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scannen gestopt."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skanowanie zatrzymane."
-          }
-        }
-      }
-    },
     "Scan this side" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -8773,6 +8865,53 @@
         }
       }
     },
+    "Scanner is busy, waiting… %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarayıcı meşgul, bekleniyor… %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanner ist beschäftigt, warte … %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le scanner est occupé, attente… %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El escáner está ocupado, esperando… %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo scanner è occupato, attesa… %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanner is bezet, wachten… %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skaner jest zajęty, czekam… %@"
+          }
+        }
+      }
+    },
     "Scanner network status: %@" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -8817,54 +8956,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stan sieciowy skanera: %@"
-          }
-        }
-      }
-    },
-    "Scanner unreachable" : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tarayıcıya ulaşılamıyor"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scanner nicht erreichbar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scanner injoignable"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se puede acceder al escáner"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scanner non raggiungibile"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scanner onbereikbaar"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skaner jest nieosiągalny"
           }
         }
       }
@@ -10561,50 +10652,96 @@
         }
       }
     },
-    "The printer may be asleep, or its Wi-Fi connection may have dropped. Wake the printer and scan again." : {
+    "The paper is %@ mm, not A4: the cards may be cut off or misplaced." : {
       "extractionState" : "manual",
-      "generatesSymbol" : false,
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yazıcı uykuda olabilir ya da Wi-Fi bağlantısı kopmuş olabilir. Yazıcıyı uyandırıp yeniden tarayın."
+            "value" : "Kâğıt A4 değil, %@ mm: kartlar kesilebilir veya yanlış yerleşebilir."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vielleicht ist der Drucker im Ruhezustand oder die WLAN-Verbindung ist unterbrochen. Wecken Sie den Drucker auf und scannen Sie erneut."
+            "value" : "Das Papier ist %@ mm groß, nicht A4: Die Karten können abgeschnitten oder verschoben sein."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'imprimante est peut-être en veille ou sa connexion Wi-Fi est coupée. Réveillez l'imprimante et numérisez à nouveau."
+            "value" : "Le papier fait %@ mm, pas A4 : les cartes peuvent être coupées ou mal placées."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puede que la impresora esté en reposo o que se haya perdido la conexión Wi-Fi. Activa la impresora y vuelve a escanear."
+            "value" : "El papel mide %@ mm, no es A4: las tarjetas pueden quedar cortadas o mal colocadas."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La stampante potrebbe essere in stop o la connessione Wi-Fi potrebbe essersi interrotta. Riattiva la stampante e ripeti la scansione."
+            "value" : "La carta è %@ mm, non A4: le tessere possono risultare tagliate o fuori posto."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mogelijk staat de printer in de sluimerstand of is de wifiverbinding verbroken. Wek de printer en scan opnieuw."
+            "value" : "Het papier is %@ mm, niet A4: de kaarten kunnen worden afgesneden of verschuiven."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drukarka może być uśpiona albo połączenie Wi-Fi zostało przerwane. Wybudź drukarkę i zeskanuj ponownie."
+            "value" : "Papier ma %@ mm, nie jest to A4: karty mogą zostać obcięte lub przesunięte."
+          }
+        }
+      }
+    },
+    "The printer cannot print within %lld mm of the paper edge: parts near the edge may be clipped." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazıcı kâğıt kenarından %lld mm içine basamıyor: kenara yakın kısımlar kesilebilir."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Drucker druckt nicht innerhalb von %lld mm vom Papierrand: Teile am Rand können abgeschnitten werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'imprimante ne peut pas imprimer à moins de %lld mm du bord du papier : les parties proches du bord peuvent être coupées."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La impresora no puede imprimir a menos de %lld mm del borde del papel: las partes cercanas al borde pueden quedar cortadas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La stampante non stampa entro %lld mm dal bordo della carta: le parti vicine al bordo possono essere tagliate."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De printer kan niet binnen %lld mm van de papierrand afdrukken: delen bij de rand kunnen worden afgesneden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drukarka nie drukuje bliżej niż %lld mm od krawędzi papieru: elementy przy krawędzi mogą zostać obcięte."
           }
         }
       }

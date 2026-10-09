@@ -1,3 +1,4 @@
+import AppKit
 import KimlikCore
 import SwiftUI
 
@@ -38,6 +39,16 @@ struct ContentView: View {
         .focusedSceneValue(\.appState, state)
         .focusedSceneValue(\.inspectorVisible, $showsInspector)
         .focusedSceneValue(\.zoomRouter, zoomRouter)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+            cancelScanBeforeQuit()
+            PrivateTemp.removeAll()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
+            state.connection.printer.isInactive = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            state.connection.printer.isInactive = false
+        }
         .task { state.connection.start() }
         .task(id: state.connection.refreshKey) { await state.refreshCapabilities() }
         .onChange(of: state.connection.discovery.scanners) {
@@ -57,6 +68,16 @@ struct ContentView: View {
             content: { BatchSaveSheet() }
         )
         .filePanels()
+    }
+
+    /// Quitting during a scan: cancel it and give the scanner up to a second to delete the job.
+    private func cancelScanBeforeQuit() {
+        guard state.scanner.isScanning else { return }
+        state.scanner.cancel()
+        let deadline = Date.now.addingTimeInterval(1)
+        while state.scanner.isScanning, Date.now < deadline {
+            RunLoop.current.run(mode: .default, before: Date.now.addingTimeInterval(0.02))
+        }
     }
 
     /// Single mode: the two sides of the selected card and the stats row.
