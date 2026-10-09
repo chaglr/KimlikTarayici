@@ -1,0 +1,6 @@
+included:
+  - Sources
+  - Tests
+line_length: 140
+identifier_name:
+  excluded: [id, x, y, a4, rs]

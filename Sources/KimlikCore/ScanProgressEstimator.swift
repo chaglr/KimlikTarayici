@@ -1,0 +1,67 @@
+import Foundation
+
+/// The stages of one side's scan, in order.
+public enum ScanPhase: Int, CaseIterable, Sendable {
+    case connecting, preview, locating, scanning, processing
+
+    public var title: String {
+        switch self {
+        case .connecting: loc("Bağlanılıyor")
+        case .preview: loc("Ön izleme")
+        case .locating: loc("Kart aranıyor")
+        case .scanning: loc("Taranıyor")
+        case .processing: loc("İşleniyor")
+        }
+    }
+
+    /// The part of 0…1 this phase owns.
+    public var slice: ClosedRange<Double> {
+        switch self {
+        case .connecting: 0...0.05
+        case .preview: 0.05...0.30
+        case .locating: 0.30...0.35
+        case .scanning: 0.35...0.90
+        case .processing: 0.90...1.0
+        }
+    }
+}
+
+/// Estimates progress for a scanner that reports none: each phase eases asymptotically towards the end
+/// of its slice over an expected duration and only reaches it when the phase really finishes.
+public struct ScanProgressEstimator: Sendable {
+    /// Share of the glass a card covers (about 54 × 86 mm of an A4 sheet).
+    public static let cardAreaFraction = 0.08
+
+    public var dpi: Int
+    /// Fraction of the glass the high-resolution scan covers; nil scans everything.
+    public var areaFraction: Double?
+
+    public init(dpi: Int, areaFraction: Double? = nil) {
+        self.dpi = dpi
+        self.areaFraction = areaFraction
+    }
+
+    /// Expected duration in seconds of a phase.
+    public func expectedDuration(of phase: ScanPhase) -> Double {
+        switch phase {
+        case .connecting: return 1.0
+        case .preview: return 5.0
+        case .locating: return 0.5
+        case .processing: return 2.0
+        case .scanning:
+            // About 12 s for a card at 600 dpi and 4 s at 300 dpi: time grows with dpi^1.585.
+            let area = min(max(areaFraction ?? 1, 0.01), 1)
+            let dpiFactor = pow(Double(max(dpi, 75)) / 600, 1.585)
+            return 12 * dpiFactor * (0.35 + 0.65 * area / Self.cardAreaFraction)
+        }
+    }
+
+    /// Progress while `phase` has been running for `elapsed` seconds. Monotonic in `elapsed`, within
+    /// the phase's slice, and strictly below its upper bound.
+    public func progress(in phase: ScanPhase, elapsed: Double) -> Double {
+        let slice = phase.slice
+        let tau = expectedDuration(of: phase) / 2.5
+        let eased = 1 - exp(-max(elapsed, 0) / tau)
+        return slice.lowerBound + (slice.upperBound - slice.lowerBound) * min(eased, 0.98)
+    }
+}

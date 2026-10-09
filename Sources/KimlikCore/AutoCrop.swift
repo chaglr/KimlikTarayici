@@ -1,0 +1,182 @@
+import CoreGraphics
+import Foundation
+import Vision
+
+public enum AutoCrop {
+    /// Finds the card on a flatbed scan. Returns a pixel rectangle with a top-left origin, or nil.
+    /// The card's whole silhouette is used, pale borders included; printed ink alone sits millimetres
+    /// inside the edge and would let a tilted card's corner fall outside the region that gets scanned.
+    public static func detectCard(in image: ScanImage) -> CGRect? {
+        silhouetteBounds(in: image) ?? contentBounds(in: image) ?? rectangleViaVision(in: image)
+    }
+
+    static func silhouetteBounds(in image: ScanImage) -> CGRect? {
+        guard let quad = Deskew.inkQuad(in: image) else { return nil }
+        let box = quad.bounds, size = image.pixelSize
+        let rect = CGRect(x: box.minX, y: size.height - box.maxY, width: box.width, height: box.height)
+            .intersection(CGRect(origin: .zero, size: size))
+        let fraction = rect.width * rect.height / (size.width * size.height)
+        guard fraction > 0.005, fraction < 0.995 else { return nil }
+        return padded(rect, image: image)
+    }
+
+    static func rectangleViaVision(in image: ScanImage) -> CGRect? {
+        let request = VNDetectRectanglesRequest()
+        request.minimumAspectRatio = 0.5
+        request.maximumAspectRatio = 0.75
+        request.minimumSize = 0.08
+        request.minimumConfidence = 0.6
+        request.maximumObservations = 12
+        request.quadratureTolerance = 15
+        try? VNImageRequestHandler(cgImage: image.cgImage, options: [:]).perform([request])
+        // Reject the glass border; prefer the whole card over small inner frames such as the photo box.
+        let best = (request.results ?? [])
+            .filter { (0.005..<0.85).contains(area($0)) }
+            .max { area($0) * Double($0.confidence) < area($1) * Double($1.confidence) }
+        guard let box = best?.boundingBox else { return nil }
+        let size = image.pixelSize
+        let rect = CGRect(
+            x: box.minX * size.width, y: (1 - box.maxY) * size.height,
+            width: box.width * size.width, height: box.height * size.height
+        )
+        return padded(rect, image: image)
+    }
+
+    /// Flatbed scans have a uniform white lid, so the densest block of non-white pixels is the card.
+    static func contentBounds(in image: ScanImage, addPadding: Bool = true) -> CGRect? {
+        let source = image.cgImage
+        let scale = min(1, 800 / Double(max(source.width, source.height)))
+        let width = max(1, Int(Double(source.width) * scale)), height = max(1, Int(Double(source.height) * scale))
+        guard let context = CGContext(
+            data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
+            space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue
+        ), let buffer = context.data else { return nil }
+        context.interpolationQuality = .medium
+        context.draw(source, in: CGRect(x: 0, y: 0, width: width, height: height))
+        let pixels = buffer.bindMemory(to: UInt8.self, capacity: width * height)
+
+        // Thin margin only: cards are usually pushed into the glass corner.
+        let marginX = width / 250, marginY = height / 250
+        let isInk = { (x: Int, y: Int) in pixels[y * width + x] < 215 }
+        var rowCounts = [Int](repeating: 0, count: height)
+        for y in marginY..<(height - marginY) {
+            for x in marginX..<(width - marginX) where isInk(x, y) { rowCounts[y] += 1 }
+        }
+        // Bitmap memory is top-down, so row 0 is the top of the image.
+        guard let rows = densestRun(rowCounts, minimum: width / 100, maxGap: height / 60) else { return nil }
+        var columnCounts = [Int](repeating: 0, count: width)
+        for y in rows {
+            for x in marginX..<(width - marginX) where isInk(x, y) { columnCounts[x] += 1 }
+        }
+        guard let columns = densestRun(columnCounts, minimum: rows.count / 50, maxGap: width / 60) else { return nil }
+        let (top, bottom, left, right) = (rows.lowerBound, rows.upperBound, columns.lowerBound, columns.upperBound)
+        let rect = CGRect(
+            x: Double(left) / scale, y: Double(top) / scale,
+            width: Double(right - left + 1) / scale, height: Double(bottom - top + 1) / scale
+        )
+        let fraction = rect.width * rect.height / (image.pixelSize.width * image.pixelSize.height)
+        // Region scans are cut close around the card, so it may fill almost the whole image.
+        guard fraction > 0.01, fraction < 0.995 else { return nil }
+        return addPadding ? padded(rect, image: image) : rect
+    }
+
+    /// True when the card reaches the edge of the scanned area: the scanner cannot see the outermost
+    /// millimetre or so of the glass, so part of the card may be missing.
+    public static func touchesEdge(_ rect: CGRect, of image: ScanImage) -> Bool {
+        !touchedEdges(rect, of: image).isEmpty
+    }
+
+    public enum GlassWarning: String, CaseIterable, Sendable {
+        case lidOpen = "Kapak açık görünüyor: zemin beyaz değil, kart sınırı yanlış bulunabilir. Kapağı kapatıp yeniden tarayın."
+        case severalObjects = "Camda birden fazla nesne var: yalnızca en büyüğü kullanıldı. Her seferinde tek kart koyun."
+
+        /// The warning in the user's language; the raw value stays the Turkish source text.
+        public var message: String {
+            switch self {
+            case .lidOpen: loc("Kapak açık görünüyor: zemin beyaz değil, kart sınırı yanlış bulunabilir. Kapağı kapatıp yeniden tarayın.")
+            case .severalObjects: loc("Camda birden fazla nesne var: yalnızca en büyüğü kullanıldı. Her seferinde tek kart koyun.")
+            }
+        }
+    }
+
+    /// Problems visible in the low-resolution preview of the whole glass.
+    public static func glassWarnings(in preview: ScanImage) -> [GlassWarning] {
+        guard let shape = Deskew.silhouette(of: preview) else { return [] }
+        var warnings: [GlassWarning] = []
+        // A closed lid is white all round; an open one shows the dark room along the glass edges.
+        let band = max(3, shape.width / 30)
+        var sum = 0, count = 0
+        for y in 0..<shape.height {
+            for x in 0..<shape.width where x < band || x >= shape.width - band || y < band || y >= shape.height - band {
+                sum += Int(shape.gray[y * shape.width + x])
+                count += 1
+            }
+        }
+        if count > 0, sum / count < 200 { warnings.append(.lidOpen) }
+        // A second blob at least a quarter the size of the biggest is another card, not dust.
+        let sizes = shape.blobSizes.sorted(by: >)
+        if !warnings.contains(.lidOpen), sizes.count > 1, sizes[1] * 4 >= sizes[0] { warnings.append(.severalObjects) }
+        return warnings
+    }
+
+    public enum Edge: String, CaseIterable, Sendable {
+        case left = "sol", top = "üst", right = "sağ", bottom = "alt"
+
+        /// Side name in the user's language, as listed in "(sol, üst)".
+        public var title: String {
+            switch self {
+            case .left: loc("sol")
+            case .top: loc("üst")
+            case .right: loc("sağ")
+            case .bottom: loc("alt")
+            }
+        }
+    }
+
+    /// Which sides of the scan (as it appears on screen) the card reaches.
+    public static func touchedEdges(_ rect: CGRect, of image: ScanImage) -> [Edge] {
+        // 1.2 mm: the silhouette skips the outermost 2 px (0.7 mm at 75 dpi) and the scanner itself
+        // cannot see the last ~2 mm of glass, so a card this close is already cut.
+        let tolerance = image.dpi * 1.2 / 25.4, size = image.pixelSize
+        return Edge.allCases.filter { edge in
+            switch edge {
+            case .left: rect.minX <= tolerance
+            case .top: rect.minY <= tolerance
+            case .right: rect.maxX >= size.width - tolerance
+            case .bottom: rect.maxY >= size.height - tolerance
+            }
+        }
+    }
+
+    /// The contiguous run of indices above `minimum` (bridging gaps up to `maxGap`) with the most ink.
+    /// Ignores dust and stray marks elsewhere on the glass.
+    static func densestRun(_ counts: [Int], minimum: Int, maxGap: Int) -> ClosedRange<Int>? {
+        var best: (range: ClosedRange<Int>, ink: Int)?
+        var start: Int?, last = 0, ink = 0
+        func close() {
+            if let start, ink > best?.ink ?? 0 { best = (start...last, ink) }
+        }
+        for (index, count) in counts.enumerated() where count > minimum {
+            if start != nil, index - last > maxGap + 1 {
+                close()
+                start = nil
+                ink = 0
+            }
+            if start == nil { start = index }
+            last = index
+            ink += count
+        }
+        close()
+        return best?.range
+    }
+
+    private static func area(_ observation: VNRectangleObservation) -> Double {
+        observation.boundingBox.width * observation.boundingBox.height
+    }
+
+    /// Adds about half a millimetre so the card edge is not shaved off.
+    private static func padded(_ rect: CGRect, image: ScanImage) -> CGRect {
+        let pad = image.dpi * 0.5 / 25.4
+        return rect.insetBy(dx: -pad, dy: -pad).intersection(CGRect(origin: .zero, size: image.pixelSize))
+    }
+}

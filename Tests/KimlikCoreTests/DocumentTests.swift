@@ -1,0 +1,228 @@
+import CoreGraphics
+import CoreText
+import Foundation
+@testable import KimlikCore
+import Testing
+
+/// White glass at 300 dpi with a rounded ID-1 card rotated by `degrees`, optionally with printed text.
+private func tiltedCardScan(
+    degrees: Double, text: String? = nil, specks: Bool = false,
+    size: CGSize = CGSize(width: 85.6, height: 53.98), body: CGColor? = nil
+) -> ScanImage {
+    let dpi = 300.0, width = 1600, height = 1600
+    let context = ScanImage.makeContext(width: width, height: height)!
+    context.setFillColor(gray: 1, alpha: 1)
+    context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+    let card = CGSize(width: size.width / 25.4 * dpi, height: size.height / 25.4 * dpi)
+    context.translateBy(x: Double(width) / 2, y: Double(height) / 2)
+    context.rotate(by: degrees * .pi / 180)
+    context.setFillColor(body ?? CGColor(red: 0.55, green: 0.7, blue: 0.85, alpha: 1))
+    // ISO ID-1 cards have corners rounded with a 3.18 mm radius.
+    let radius = 3.18 / 25.4 * dpi
+    context.addPath(CGPath(
+        roundedRect: CGRect(x: -card.width / 2, y: -card.height / 2, width: card.width, height: card.height),
+        cornerWidth: radius, cornerHeight: radius, transform: nil
+    ))
+    context.fillPath()
+    if specks {
+        // Dust 4–7 mm outside the card on several sides, like the real scan that cut a corner.
+        context.setFillColor(gray: 0.1, alpha: 1)
+        let millimetre = dpi / 25.4
+        for (along, across) in [(0.0, 34.0), (-30.0, 33.0), (49.0, 10.0), (-48.0, -20.0), (20.0, -31.0)] {
+            context.fillEllipse(in: CGRect(
+                x: along * millimetre, y: across * millimetre, width: 0.8 * millimetre, height: 0.8 * millimetre
+            ))
+        }
+        context.setFillColor(red: 0.55, green: 0.7, blue: 0.85, alpha: 1)
+    }
+    if let text {
+        let font = CTFontCreateWithName("Helvetica-Bold" as CFString, 46, nil)
+        let attributes: [NSAttributedString.Key: Any] = [
+            NSAttributedString.Key(kCTFontAttributeName as String): font,
+            NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(gray: 0, alpha: 1)
+        ]
+        for (row, line) in text.split(separator: "\n").enumerated() {
+            let ctLine = CTLineCreateWithAttributedString(NSAttributedString(string: String(line), attributes: attributes))
+            context.textPosition = CGPoint(x: -card.width / 2 + 40, y: card.height / 2 - 90 - Double(row) * 70)
+            CTLineDraw(ctLine, context)
+        }
+    }
+    return ScanImage(cgImage: context.makeImage()!, dpi: dpi)
+}
+
+private func averageBrightness(_ image: ScanImage) -> Double {
+    let context = CGContext(
+        data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 1,
+        space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue
+    )!
+    context.draw(image.cgImage, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+    return Double(context.data!.load(as: UInt8.self)) / 255
+}
+
+// Vision blocks its caller while it uses Swift's shared thread pool itself; serialise to avoid exhausting it.
+@Suite("Deskew", .serialized)
+struct DeskewTests {
+    @Test(arguments: [-90.0, -50.0, -6.0, -2.5, 3.0, 7.0, 39.0, 52.0, 90.0])
+    func tiltedCardComesOutStraightLandscapeAtRealSize(degrees: Double) {
+        let result = Deskew.extractCard(from: tiltedCardScan(degrees: degrees), margin: 0)
+        #expect(result.foundEdges)
+        // The long edge goes back to horizontal, even past 45°, so the card always ends up landscape.
+        #expect(abs(abs(result.correctedAngle) - abs(degrees)) < 1, "angle \(result.correctedAngle)")
+        let size = result.image.sizeInMillimeters
+        #expect(abs(size.width - 85.6) < 1.2, "width \(size.width)")
+        #expect(abs(size.height - 53.98) < 1.2, "height \(size.height)")
+    }
+
+    @Test(arguments: [-12.0, 0.0, 4.4, 33.0])
+    func inkRectangleFindsTiltAndSizeWithoutVision(degrees: Double) throws {
+        let scan = tiltedCardScan(degrees: degrees)
+        let quad = try #require(Deskew.inkQuad(in: scan))
+        #expect(abs(abs(quad.angle) - abs(degrees)) < 0.5, "angle \(quad.angle)")
+        #expect(abs(quad.topLength / 300 * 25.4 - 85.6) < 0.8)
+        #expect(abs(quad.sideLength / 300 * 25.4 - 53.98) < 0.8)
+        #expect(quad.isRectangular)
+    }
+
+    @Test func skewedOutlineIsNotTrusted() {
+        let trapezoid = Deskew.Quad(
+            topLeft: CGPoint(x: 0, y: 600), topRight: CGPoint(x: 1000, y: 680),
+            bottomLeft: CGPoint(x: 0, y: 0), bottomRight: CGPoint(x: 1000, y: 0)
+        )
+        #expect(!trapezoid.isRectangular)
+    }
+
+    @Test(arguments: [0.0, 180.0, 175.0, -170.0])
+    func upsideDownCardIsTurnedByItsText(degrees: Double) {
+        let scan = tiltedCardScan(degrees: degrees, text: "BUNDESREPUBLIK\nDEUTSCHLAND\nMUSTERMANN Erika")
+        let result = Deskew.extractCard(from: scan)
+        #expect(result.quarterTurns == (abs(degrees) > 90 ? 2 : 0))
+        #expect(result.image.pixelSize.width > result.image.pixelSize.height, "stays landscape")
+    }
+
+    @Test func blankCardIsNeverTurned() {
+        #expect(Deskew.extractCard(from: tiltedCardScan(degrees: 180)).quarterTurns == 0)
+    }
+
+    @Test func wordScoreSeparatesWordsFromUpsideDownJunk() {
+        #expect(TextOrientation.wordScore(["BUNDESREPUBLIK", "Stadt Karlsruhe", "28.10.40"]) == 14 + 5 + 9 + 8)
+        #expect(TextOrientation.wordScore(["AM", "C1E", "29.02.26", "10."]) == 2 + 8 + 3)
+        #expect(TextOrientation.wordScore(["V)Ilk13 NNVVUE131sn", "aNVIHasin3a", "Iisnd31JS3aNns", "9Z'Z0'6Z"]) == 0)
+    }
+
+    @Test(arguments: [0.0, 6.0, -19.4])
+    func straightenedCardHasNoDarkBorder(degrees: Double) throws {
+        let image = Deskew.extractCard(from: tiltedCardScan(degrees: degrees)).image
+        let width = image.cgImage.width, height = image.cgImage.height
+        // 4 px strips along each edge; a one-pixel dark line pulls their average well below white.
+        let strips = [
+            CGRect(x: 0, y: 40, width: 4, height: height - 80), CGRect(x: width - 4, y: 40, width: 4, height: height - 80),
+            CGRect(x: 40, y: 0, width: width - 80, height: 4), CGRect(x: 40, y: height - 4, width: width - 80, height: 4)
+        ]
+        for edge in strips {
+            let strip = try #require(image.cropped(to: edge))
+            #expect(averageBrightness(strip) > 0.97, "edge \(edge) must stay white")
+        }
+    }
+
+    @Test(arguments: [0.0, 22.8, -35.0])
+    func dustAroundTheCardChangesNeitherAngleNorSize(degrees: Double) {
+        let scan = tiltedCardScan(degrees: degrees, specks: true)
+        let tight = Deskew.extractCard(from: scan, margin: 0, fixUpsideDown: false)
+        #expect(abs(abs(tight.correctedAngle) - abs(degrees)) < 0.5, "angle \(tight.correctedAngle)")
+        #expect(abs(tight.image.sizeInMillimeters.width - 85.6) < 1.2, "width \(tight.image.sizeInMillimeters.width)")
+        #expect(abs(tight.image.sizeInMillimeters.height - 53.98) < 1.2, "height \(tight.image.sizeInMillimeters.height)")
+        // With the normal 2 mm border no corner may touch the image edge.
+        #expect(!Deskew.touchesBorder(Deskew.extractCard(from: scan, fixUpsideDown: false).image))
+    }
+
+    @Test func otherSideSizeIsUsedAndChecked() throws {
+        let scan = tiltedCardScan(degrees: 18, specks: true)
+        let matching = Deskew.extractCard(from: scan, fixUpsideDown: false, expectedSize: CGSize(width: 85.6, height: 53.98))
+        let size = try #require(matching.cardSize)
+        #expect(abs(size.width - 85.6) < 1.2 && abs(size.height - 53.98) < 1.2)
+        #expect(!matching.sizeMismatch)
+        // A passport-sized "other side" cannot be this card: flag it instead of forcing a wrong crop.
+        let passport = Deskew.extractCard(from: scan, fixUpsideDown: false, expectedSize: CGSize(width: 125, height: 88))
+        #expect(passport.sizeMismatch)
+    }
+
+    @Test func nearlyWhiteCardIsFoundByItsEdgeShadow() {
+        // Body as bright as the lid; only the thin shadow along the card edge and the print stand out.
+        let scan = tiltedCardScan(degrees: 8, text: "BUNDESREPUBLIK", body: CGColor(gray: 0.985, alpha: 1))
+        let context = ScanImage.makeContext(width: scan.cgImage.width, height: scan.cgImage.height)!
+        context.draw(scan.cgImage, in: CGRect(x: 0, y: 0, width: scan.cgImage.width, height: scan.cgImage.height))
+        context.translateBy(x: Double(scan.cgImage.width) / 2, y: Double(scan.cgImage.height) / 2)
+        context.rotate(by: 8 * .pi / 180)
+        let card = CGSize(width: 85.6 / 25.4 * 300, height: 53.98 / 25.4 * 300), radius = 3.18 / 25.4 * 300
+        context.setStrokeColor(gray: 0.6, alpha: 1)
+        context.setLineWidth(4)
+        context.addPath(CGPath(
+            roundedRect: CGRect(x: -card.width / 2, y: -card.height / 2, width: card.width, height: card.height),
+            cornerWidth: radius, cornerHeight: radius, transform: nil
+        ))
+        context.strokePath()
+        let result = Deskew.extractCard(from: ScanImage(cgImage: context.makeImage()!, dpi: 300), margin: 0, fixUpsideDown: false)
+        #expect(abs(abs(result.correctedAngle) - 8) < 1)
+        #expect(abs(result.image.sizeInMillimeters.width - 85.6) < 1.5)
+        #expect(abs(result.image.sizeInMillimeters.height - 53.98) < 1.5)
+    }
+
+    @Test func passportPageIsNotForcedIntoCardShape() {
+        let result = Deskew.extractCard(
+            from: tiltedCardScan(degrees: 12, size: CGSize(width: 125, height: 88)), margin: 0, fixUpsideDown: false
+        )
+        #expect(abs(result.image.sizeInMillimeters.width - 125) < 1.5)
+        #expect(abs(result.image.sizeInMillimeters.height - 88) < 1.5)
+    }
+
+    @Test func emptyGlassFindsNoCard() {
+        let context = ScanImage.makeContext(width: 1200, height: 900)!
+        context.setFillColor(gray: 1, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: 1200, height: 900))
+        let result = Deskew.extractCard(from: ScanImage(cgImage: context.makeImage()!, dpi: 300))
+        #expect(!result.foundEdges)
+    }
+
+    @Test(arguments: [0.0, 5.0])
+    func cardKeepsTwoMillimetreBorder(degrees: Double) throws {
+        let result = Deskew.extractCard(from: tiltedCardScan(degrees: degrees))
+        let size = result.image.sizeInMillimeters
+        #expect(abs(size.width - (85.6 + 4)) < 1.2, "width \(size.width)")
+        #expect(abs(size.height - (53.98 + 4)) < 1.2, "height \(size.height)")
+        // The border is background, so the corner pixel is white.
+        let corner = try #require(result.image.cropped(to: CGRect(x: 2, y: 2, width: 4, height: 4)))
+        #expect(averageBrightness(corner) > 0.95)
+    }
+
+    @Test func straightCardIsCroppedTightly() {
+        let result = Deskew.extractCard(from: tiltedCardScan(degrees: 0), margin: 0)
+        let size = result.image.sizeInMillimeters
+        #expect(abs(size.width - 85.6) < 0.8)
+        #expect(abs(size.height - 53.98) < 0.8)
+    }
+}
+
+@Suite("Document templates")
+struct DocumentTemplateTests {
+    @Test func builtInTemplatesAreGermanASCII() {
+        let names = DocumentTemplate.builtIn.map(\.name)
+        #expect(names.contains("Fuehrerschein") && names.contains("Personalausweis"))
+        #expect(names.allSatisfy { $0.unicodeScalars.allSatisfy(\.isASCII) })
+        #expect(DocumentTemplate.builtIn.first { $0.name == "Reisepass" }?.hasBack == false)
+    }
+
+    @Test func userTemplatesAreStoredInASCII() throws {
+        let template = DocumentTemplate(name: "  Führungszeugnis ", hasBack: false)
+        #expect(template.name == "Fuehrungszeugnis")
+        let decoded = try JSONDecoder().decode(DocumentTemplate.self, from: JSONEncoder().encode(template))
+        #expect(decoded == template)
+    }
+
+    @Test func asciiNamesForFiles() {
+        #expect(ASCIIName.from("Führerschein") == "Fuehrerschein")
+        #expect(ASCIIName.from("Straße Größe") == "Strasse Groesse")
+        #expect(ASCIIName.fileName(for: ["Personalausweis", "Führerschein", "Blauer Ausweis"])
+            == "Personalausweis_Fuehrerschein_Blauer-Ausweis")
+        #expect(ASCIIName.fileName(for: []) == "Dokumente")
+    }
+}

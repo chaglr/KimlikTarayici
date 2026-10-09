@@ -1,0 +1,229 @@
+import CoreGraphics
+import Foundation
+
+extension Deskew {
+    /// The smallest rotated rectangle around the card's dark pixels, in Core Image space.
+    /// It needs no edge detection, so busy card backs (tables, holograms) cannot mislead it.
+    static func inkQuad(in image: ScanImage) -> Quad? {
+        let points = inkOutline(in: image)
+        guard points.count >= 8 else { return nil }
+
+        /// Extent of the points along the rotated axes `u` (along the card) and `v` (across it).
+        struct Extent {
+            var minU = Double.infinity, maxU = -Double.infinity, minV = Double.infinity, maxV = -Double.infinity
+            var area: Double { (maxU - minU) * (maxV - minV) }
+        }
+        func box(at degrees: Double) -> Extent {
+            let angle = degrees * .pi / 180, cosine = cos(angle), sine = sin(angle)
+            var extent = Extent()
+            for point in points {
+                let along = point.x * cosine + point.y * sine, across = -point.x * sine + point.y * cosine
+                (extent.minU, extent.maxU) = (min(extent.minU, along), max(extent.maxU, along))
+                (extent.minV, extent.maxV) = (min(extent.minV, across), max(extent.maxV, across))
+            }
+            return extent
+        }
+        // Coarse sweep, then refine around the best angle.
+        var best = stride(from: -45.0, through: 45.0, by: 0.5).min { box(at: $0).area < box(at: $1).area } ?? 0
+        best = stride(from: best - 0.5, through: best + 0.5, by: 0.02).min { box(at: $0).area < box(at: $1).area } ?? best
+
+        let fit = box(at: best), angle = best * .pi / 180
+        let axisU = CGVector(dx: cos(angle), dy: sin(angle)), axisV = CGVector(dx: -sin(angle), dy: cos(angle))
+        // Points are top-left based (y down); Core Image wants y up.
+        func corner(_ along: Double, _ across: Double) -> CGPoint {
+            let x = axisU.dx * along + axisV.dx * across, y = axisU.dy * along + axisV.dy * across
+            return CGPoint(x: x, y: image.pixelSize.height - y)
+        }
+        return Quad(
+            topLeft: corner(fit.minU, fit.minV), topRight: corner(fit.maxU, fit.minV),
+            bottomLeft: corner(fit.minU, fit.maxV), bottomRight: corner(fit.maxU, fit.maxV)
+        ).uprighted()
+    }
+
+    /// Pixels clearly darker than the white lid (card body, print, dust), grouped into blobs.
+    struct Silhouette {
+        let width: Int, height: Int, scale: Double
+        let gray: [UInt8]
+        /// 1 where the pixel is darker than the lid.
+        let mask: [UInt8]
+        /// Blob label per pixel (0 = background) and the number of silhouette pixels in each blob.
+        let labels: [Int32]
+        let blobSizes: [Int]
+
+        var largestLabel: Int32? {
+            blobSizes.indices.max { blobSizes[$0] < blobSizes[$1] }.map { Int32($0 + 1) }
+        }
+    }
+
+    /// Blank lid scans at ~252; anything below 244 counts, so a pale card is one solid blob and dust
+    /// a few millimetres away stays a blob of its own. A 2 px frame at the image border is skipped.
+    static func silhouette(of image: ScanImage) -> Silhouette? {
+        let source = image.cgImage
+        // About 8 px per millimetre on a card-sized region scan: precise enough, and quick.
+        let scale = min(1, 800 / Double(max(source.width, source.height)))
+        let width = max(1, Int(Double(source.width) * scale)), height = max(1, Int(Double(source.height) * scale))
+        var gray = [UInt8](repeating: 255, count: width * height)
+        let drawn = gray.withUnsafeMutableBytes { bytes -> Bool in
+            guard let context = CGContext(
+                data: bytes.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
+                space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue
+            ) else { return false }
+            context.interpolationQuality = .medium
+            context.draw(source, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        guard drawn else { return nil }
+        var mask = [UInt8](repeating: 0, count: width * height)
+        for y in 2..<max(2, height - 2) {
+            for x in 2..<max(2, width - 2) where gray[y * width + x] < 244 { mask[y * width + x] = 1 }
+        }
+        let radius = max(1, Int((image.dpi * scale * 0.6 / 25.4).rounded()))
+        let grown = dilate(mask, width: width, height: height, radius: radius)
+        let (labels, sizes) = label(grown, weights: mask, width: width)
+        return Silhouette(width: width, height: height, scale: scale, gray: gray, mask: mask, labels: labels, blobSizes: sizes)
+    }
+
+    /// Outermost pixel of the largest blob in every row and column, in full-resolution pixels (y down).
+    private static func inkOutline(in image: ScanImage) -> [CGPoint] {
+        guard let shape = silhouette(of: image), let card = shape.largestLabel else { return [] }
+        let kept = zip(shape.mask, shape.labels).map { $0 == 1 && $1 == card ? UInt8(1) : 0 }
+        return outline(of: kept, width: shape.width, height: shape.height).map {
+            CGPoint(x: ($0.x + 0.5) / shape.scale, y: ($0.y + 0.5) / shape.scale)
+        }
+    }
+
+    /// First and last set pixel of every row and every column of a 0/1 mask.
+    private static func outline(of mask: [UInt8], width: Int, height: Int) -> [CGPoint] {
+        var points: [CGPoint] = []
+        var firstInColumn = [Int](repeating: -1, count: width), lastInColumn = [Int](repeating: -1, count: width)
+        for y in 0..<height {
+            var first = -1, last = -1
+            for x in 0..<width where mask[y * width + x] == 1 {
+                if first < 0 { first = x }
+                last = x
+                if firstInColumn[x] < 0 { firstInColumn[x] = y }
+                lastInColumn[x] = y
+            }
+            if first >= 0 { points += [CGPoint(x: first, y: y), CGPoint(x: last, y: y)] }
+        }
+        for x in 0..<width where firstInColumn[x] >= 0 {
+            points += [CGPoint(x: x, y: firstInColumn[x]), CGPoint(x: x, y: lastInColumn[x])]
+        }
+        return points
+    }
+
+    /// Square dilation with a sliding window, run separably over rows then columns.
+    private static func dilate(_ mask: [UInt8], width: Int, height: Int, radius: Int) -> [UInt8] {
+        var rows = [UInt8](repeating: 0, count: mask.count)
+        for y in 0..<height {
+            let base = y * width
+            var window = 0
+            for x in 0..<min(radius, width) { window += Int(mask[base + x]) }
+            for x in 0..<width {
+                if x + radius < width { window += Int(mask[base + x + radius]) }
+                if x - radius - 1 >= 0 { window -= Int(mask[base + x - radius - 1]) }
+                rows[base + x] = window > 0 ? 1 : 0
+            }
+        }
+        var output = [UInt8](repeating: 0, count: mask.count)
+        for x in 0..<width {
+            var window = 0
+            for y in 0..<min(radius, height) { window += Int(rows[y * width + x]) }
+            for y in 0..<height {
+                if y + radius < height { window += Int(rows[(y + radius) * width + x]) }
+                if y - radius - 1 >= 0 { window -= Int(rows[(y - radius - 1) * width + x]) }
+                output[y * width + x] = window > 0 ? 1 : 0
+            }
+        }
+        return output
+    }
+
+    /// 4-connected labelling of `grown`; returns the label per pixel and the `weights` total per blob.
+    private static func label(_ grown: [UInt8], weights: [UInt8], width: Int) -> (labels: [Int32], sizes: [Int]) {
+        var labels = [Int32](repeating: 0, count: grown.count)
+        var sizes: [Int] = []
+        var stack: [Int] = []
+        stack.reserveCapacity(4096)
+        for start in 0..<grown.count where grown[start] == 1 && labels[start] == 0 {
+            let current = Int32(sizes.count + 1)
+            labels[start] = current
+            stack.append(start)
+            var weight = 0
+            while let index = stack.popLast() {
+                weight += Int(weights[index])
+                let x = index % width
+                for neighbour in [index - 1, index + 1, index - width, index + width] {
+                    guard neighbour >= 0, neighbour < grown.count,
+                          neighbour != index - 1 || x > 0, neighbour != index + 1 || x < width - 1,
+                          grown[neighbour] == 1, labels[neighbour] == 0
+                    else { continue }
+                    labels[neighbour] = current
+                    stack.append(neighbour)
+                }
+            }
+            sizes.append(weight)
+        }
+        return (labels, sizes)
+    }
+}
+
+extension Deskew.Quad {
+    /// Right angles and equal opposite sides; a skewed or trapezoid outline is not a card lying flat.
+    var isRectangular: Bool {
+        let bottom = hypot(bottomRight.x - bottomLeft.x, bottomRight.y - bottomLeft.y)
+        let right = hypot(topRight.x - bottomRight.x, topRight.y - bottomRight.y)
+        let sidesMatch = abs(topLength - bottom) / max(topLength, 1) < 0.03 && abs(sideLength - right) / max(sideLength, 1) < 0.03
+        let top = CGVector(dx: topRight.x - topLeft.x, dy: topRight.y - topLeft.y)
+        let side = CGVector(dx: bottomLeft.x - topLeft.x, dy: bottomLeft.y - topLeft.y)
+        let cosine = (top.dx * side.dx + top.dy * side.dy) / max(topLength * sideLength, 1)
+        return sidesMatch && abs(cosine) < sin(2 * Double.pi / 180)
+    }
+
+    /// Long × short side in millimetres.
+    func sizeInMillimetres(_ millimetre: Double) -> CGSize {
+        CGSize(width: max(topLength, sideLength) / millimetre, height: min(topLength, sideLength) / millimetre)
+    }
+
+    /// Largest difference, in millimetres, between this outline and `size` (long side first).
+    func sizeError(to size: CGSize, millimetre: Double) -> Double {
+        let own = sizeInMillimetres(millimetre)
+        return max(abs(own.width - max(size.width, size.height)), abs(own.height - min(size.width, size.height)))
+    }
+
+    /// Long-to-short side ratio of an ID-1 card (85.6 × 53.98 mm), within 5 %.
+    var isCardShaped: Bool {
+        let ratio = max(topLength, sideLength) / max(min(topLength, sideLength), 1)
+        return abs(ratio - 1.586) / 1.586 < 0.05
+    }
+
+    /// Every corner of `other` lies inside this quad, allowing `slack` pixels.
+    func contains(_ other: Self, slack: Double) -> Bool {
+        let ring = [topLeft, topRight, bottomRight, bottomLeft]
+        let orientation = cross(ring[0], ring[1], ring[2]) >= 0 ? 1.0 : -1.0
+        return [other.topLeft, other.topRight, other.bottomLeft, other.bottomRight].allSatisfy { point in
+            (0..<4).allSatisfy { side in
+                let start = ring[side], end = ring[(side + 1) % 4]
+                let length = max(hypot(end.x - start.x, end.y - start.y), 1)
+                return orientation * cross(start, end, point) / length >= -slack
+            }
+        }
+    }
+
+    private func cross(_ start: CGPoint, _ end: CGPoint, _ point: CGPoint) -> Double {
+        (end.x - start.x) * (point.y - start.y) - (end.y - start.y) * (point.x - start.x)
+    }
+
+    var center: CGPoint {
+        CGPoint(
+            x: (topLeft.x + topRight.x + bottomLeft.x + bottomRight.x) / 4,
+            y: (topLeft.y + topRight.y + bottomLeft.y + bottomRight.y) / 4
+        )
+    }
+
+    /// Same position, size and tilt as `other`, within `tolerance` pixels and 1.5°.
+    func agrees(with other: Self, tolerance: Double) -> Bool {
+        hypot(center.x - other.center.x, center.y - other.center.y) < tolerance
+            && abs(topLength - other.topLength) < tolerance && abs(sideLength - other.sideLength) < tolerance
+            && abs(angle - other.angle) < 1.5
+    }
+}

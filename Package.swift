@@ -1,0 +1,17 @@
+// swift-tools-version: 6.2
+import PackageDescription
+
+let package = Package(
+    name: "KimlikTarayici",
+    defaultLocalization: "tr",
+    platforms: [.macOS(.v26)],
+    targets: [
+        .target(name: "KimlikCore"),
+        .executableTarget(
+            name: "KimlikTarayici", dependencies: ["KimlikCore"],
+            // String Catalogs; build.command copies the compiled .lproj folders into the app bundle.
+            resources: [.process("Resources")]
+        ),
+        .testTarget(name: "KimlikCoreTests", dependencies: ["KimlikCore"]),
+    ]
+)

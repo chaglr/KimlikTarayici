@@ -1,0 +1,36 @@
+#!/bin/zsh
+set -euo pipefail
+cd "$(dirname "$0")"
+if ! xcrun --find swift >/dev/null 2>&1; then
+  print 'Önce Terminal’de xcode-select --install çalıştırın, kurulum bitince tekrar deneyin.'
+  exit 1
+fi
+SCRATCH="$PWD/.build"
+FLAGS=(-c release --arch arm64 --scratch-path "$SCRATCH")
+if command -v xcbeautify >/dev/null; then
+  swift build "${FLAGS[@]}" 2>&1 | xcbeautify
+else
+  swift build "${FLAGS[@]}"
+fi
+BINDIR="$(swift build "${FLAGS[@]}" --show-bin-path)"
+BIN="$BINDIR/KimlikTarayici"
+DEST="$PWD/Kimlik Tarayıcı.app"
+STAGING=$(mktemp -d /tmp/kimlik-build.XXXXXX)
+trap 'rm -rf "$STAGING"' EXIT
+APP="$STAGING/Kimlik Tarayıcı.app"
+mkdir -p "$APP/Contents/MacOS"
+cp "$BIN" "$APP/Contents/MacOS/KimlikTarayici"
+cp Info.plist "$APP/Contents/Info.plist"
+mkdir -p "$APP/Contents/Resources"
+cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+# Translations compiled from the String Catalogs (Localizable, InfoPlist).
+for LPROJ in "$BINDIR"/KimlikTarayici_KimlikTarayici.bundle/Contents/Resources/*.lproj(N) \
+             "$BINDIR"/KimlikTarayici_KimlikTarayici.bundle/*.lproj(N); do
+  cp -R "$LPROJ" "$APP/Contents/Resources/"
+done
+xattr -cr "$APP"
+codesign --force --sign - "$APP"
+rm -rf "$DEST"
+ditto --norsrc "$APP" "$DEST"
+touch "$DEST"
+print "Hazır: $DEST"

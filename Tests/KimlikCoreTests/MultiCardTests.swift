@@ -1,0 +1,197 @@
+import CoreGraphics
+import Foundation
+@testable import KimlikCore
+import Testing
+
+/// Where a card lies on the glass: centre in millimetres from the top-left corner, and its tilt.
+private struct Placement {
+    let x: Double, y: Double, degrees: Double
+}
+
+/// Pale ID cards drawn at `dpi` onto a canvas that shows the glass from `origin` (pixels at that dpi) on.
+private func render(
+    cards: [Placement], dpi: Double, origin: CGPoint = .zero, size: CGSize, dust: Bool = false
+) -> ScanImage {
+    let millimetre = dpi / 25.4
+    let width = Int(size.width), height = Int(size.height)
+    let context = ScanImage.makeContext(width: width, height: height)!
+    context.setFillColor(gray: 0.99, alpha: 1)
+    context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+    for card in cards {
+        context.saveGState()
+        context.translateBy(x: card.x * millimetre - origin.x, y: Double(height) - (card.y * millimetre - origin.y))
+        context.rotate(by: card.degrees * .pi / 180)
+        let cardSize = CGSize(width: 85.6 * millimetre, height: 53.98 * millimetre)
+        context.setFillColor(red: 0.88, green: 0.93, blue: 0.9, alpha: 1)
+        context.fill(CGRect(x: -cardSize.width / 2, y: -cardSize.height / 2, width: cardSize.width, height: cardSize.height))
+        let inset = 5 * millimetre
+        context.setFillColor(red: 0.35, green: 0.35, blue: 0.6, alpha: 1)
+        context.fill(CGRect(
+            x: -cardSize.width / 2 + inset, y: -cardSize.height / 2 + inset,
+            width: cardSize.width - 2 * inset, height: cardSize.height - 2 * inset
+        ))
+        context.restoreGState()
+    }
+    if dust {
+        context.setFillColor(gray: 0.2, alpha: 1)
+        for (x, y) in [(20.0, 30.0), (180.0, 250.0), (150.0, 40.0)] {
+            context.fillEllipse(in: CGRect(x: x * dpi / 25.4, y: y * dpi / 25.4, width: 2, height: 2))
+        }
+    }
+    return ScanImage(cgImage: context.makeImage()!, dpi: dpi)
+}
+
+/// 75 dpi preview of the whole A4 glass.
+private func glassPreview(cards: [Placement], dust: Bool = false) -> ScanImage {
+    render(cards: cards, dpi: 75, size: CGSize(width: 620, height: 877), dust: dust)
+}
+
+private let previewDPI = 75.0
+private let cardMillimetres = (long: 85.6, short: 53.98)
+
+@Suite("Several cards on the glass", .serialized)
+struct MultiCardTests {
+    // MARK: Detection and ordering
+
+    @Test func fourStackedCardsComeBackTopToBottom() {
+        let cards = [
+            Placement(x: 105, y: 36, degrees: 3), Placement(x: 105, y: 106, degrees: -6),
+            Placement(x: 105, y: 176, degrees: 8), Placement(x: 105, y: 246, degrees: 0)
+        ]
+        let rects = MultiCard.detectCards(in: glassPreview(cards: cards))
+        #expect(rects.count == 4)
+        #expect(rects.map(\.midY) == rects.map(\.midY).sorted())
+        for (rect, card) in zip(rects, cards) {
+            #expect(abs(rect.midY - card.y * 75 / 25.4) < 15)
+            #expect(abs(rect.midX - card.x * 75 / 25.4) < 15)
+        }
+    }
+
+    @Test func twoByTwoGridReadsRowsLeftToRight() {
+        let topLeft = Placement(x: 60, y: 50, degrees: 2), topRight = Placement(x: 160, y: 50, degrees: -4)
+        let bottomLeft = Placement(x: 60, y: 130, degrees: 5), bottomRight = Placement(x: 160, y: 130, degrees: 0)
+        // Hand the placements over shuffled: the order must come from the geometry only.
+        let rects = MultiCard.detectCards(in: glassPreview(cards: [bottomRight, topLeft, bottomLeft, topRight]))
+        #expect(rects.count == 4)
+        let expected = [topLeft, topRight, bottomLeft, bottomRight]
+        for (rect, card) in zip(rects, expected) {
+            #expect(abs(rect.midX - card.x * 75 / 25.4) < 15)
+            #expect(abs(rect.midY - card.y * 75 / 25.4) < 15)
+        }
+    }
+
+    @Test func rightCardSittingHigherStaysAfterTheLeftOne() {
+        // Right card 6 mm higher; rows still overlap vertically.
+        let left = Placement(x: 60, y: 100, degrees: 0), right = Placement(x: 160, y: 94, degrees: 0)
+        let rects = MultiCard.detectCards(in: glassPreview(cards: [right, left]))
+        #expect(rects.count == 2)
+        #expect(rects[0].midX < rects[1].midX)
+        #expect(rects[0].midY > rects[1].midY, "left card is the lower one here")
+    }
+
+    @Test func dustAloneDoesNotMakeACard() {
+        let rects = MultiCard.detectCards(in: glassPreview(cards: [Placement(x: 100, y: 120, degrees: 10)], dust: true))
+        #expect(rects.count == 1)
+    }
+
+    @Test func emptyGlassHasNoCards() {
+        #expect(MultiCard.detectCards(in: glassPreview(cards: [])).isEmpty)
+        #expect(MultiCard.detectCards(in: glassPreview(cards: [], dust: true)).isEmpty)
+    }
+
+    // MARK: Scan region
+
+    @Test func scanRegionIsTheUnionPlusPaddingInWholeNumbers() throws {
+        let rects = [CGRect(x: 100.3, y: 120.7, width: 253.1, height: 160.4), CGRect(x: 120, y: 400.2, width: 253, height: 160)]
+        let region = try #require(MultiCard.scanRegion(for: rects, previewDPI: 75, paddingMillimetres: 4))
+        let union = rects[0].union(rects[1])
+        let pad = 4 / 25.4 * 300
+        #expect(region.minX <= union.minX * 4 - pad + 0.001)
+        #expect(region.minY <= union.minY * 4 - pad + 0.001)
+        #expect(region.maxX >= union.maxX * 4 + pad - 1.001)
+        #expect(region.maxY >= union.maxY * 4 + pad - 1.001)
+        #expect(region.width < union.width * 4 + 2 * pad + 3)
+        for value in [region.minX, region.minY, region.width, region.height] {
+            #expect(value == value.rounded())
+        }
+    }
+
+    @Test func scanRegionNeverStartsBeforeTheGlassOrigin() throws {
+        let region = try #require(MultiCard.scanRegion(for: [CGRect(x: 3, y: 2, width: 250, height: 160)], previewDPI: 75))
+        #expect(region.minX == 0 && region.minY == 0)
+        #expect(region.width > 0 && region.height > 0)
+        #expect(MultiCard.scanRegion(for: [], previewDPI: 75) == nil)
+    }
+
+    // MARK: End to end
+
+    /// Detects on the preview, scans the region at 300 dpi, cuts and straightens each card.
+    private func endToEnd(_ cards: [Placement]) throws -> (rects: [CGRect], extracted: [ExtractedCard]) {
+        let rects = MultiCard.detectCards(in: glassPreview(cards: cards))
+        let region = try #require(MultiCard.scanRegion(for: rects, previewDPI: previewDPI))
+        let scan = render(cards: cards, dpi: 300, origin: region.origin, size: region.size)
+        let crops = MultiCard.crops(of: rects, previewDPI: previewDPI, from: scan, region: region)
+        #expect(crops.count == rects.count)
+        return (rects, crops.map { Deskew.extractCard(from: $0) })
+    }
+
+    private func expectCardSized(_ extracted: [ExtractedCard], sourceLocation: SourceLocation = #_sourceLocation) {
+        for card in extracted {
+            let size = card.cardSize ?? .zero
+            let (long, short) = (max(size.width, size.height), min(size.width, size.height))
+            #expect(abs(long - cardMillimetres.long) < 1.5, sourceLocation: sourceLocation)
+            #expect(abs(short - cardMillimetres.short) < 1.5, sourceLocation: sourceLocation)
+        }
+    }
+
+    @Test func stackedCardsTenMillimetresApartAreCutAndStraightened() throws {
+        // Centres 64 mm apart vertically: 10 mm of bare glass between the (untilted) edges.
+        let cards = (0..<4).map { Placement(x: 105, y: 40 + 64 * Double($0), degrees: [4, -7, 0, 8][$0]) }
+        let (rects, extracted) = try endToEnd(cards)
+        #expect(rects.count == 4)
+        expectCardSized(extracted)
+    }
+
+    @Test func gridCardsTenMillimetresApartAreCutAndStraightened() throws {
+        let cards = [
+            Placement(x: 50, y: 50, degrees: 3), Placement(x: 146, y: 50, degrees: -3),
+            Placement(x: 50, y: 114, degrees: 0), Placement(x: 146, y: 114, degrees: 6)
+        ]
+        let (rects, extracted) = try endToEnd(cards)
+        #expect(rects.count == 4)
+        expectCardSized(extracted)
+    }
+
+    @Test func eachCropHoldsOnlyItsOwnCard() throws {
+        let cards = [Placement(x: 105, y: 40, degrees: 2), Placement(x: 105, y: 104, degrees: -2)]
+        let (_, extracted) = try endToEnd(cards)
+        for card in extracted {
+            // Straightened result is the card plus a small margin: nowhere near two cards tall.
+            let size = card.image.sizeInMillimeters
+            #expect(size.height < 70 || size.width < 70 || max(size.width, size.height) < 100)
+            #expect(max(size.width, size.height) < 85.6 + 12)
+            #expect(min(size.width, size.height) < 53.98 + 12)
+        }
+    }
+
+    // MARK: Minimum gap
+
+    @Test func cardsSeparatedByAtLeastTenMillimetresAreNotMerged() {
+        for gap in [10.0, 12.0, 15.0] {
+            let step = 53.98 + gap
+            let cards = [Placement(x: 105, y: 40, degrees: 0), Placement(x: 105, y: 40 + step, degrees: 0)]
+            #expect(MultiCard.detectCards(in: glassPreview(cards: cards)).count == 2, "gap \(gap) mm")
+        }
+    }
+
+    @Test func reportMinimumGap() {
+        var smallest: Double?
+        for gap in stride(from: 1.0, through: 10.0, by: 1.0) {
+            let cards = [Placement(x: 105, y: 40, degrees: 0), Placement(x: 105, y: 40 + 53.98 + gap, degrees: 0)]
+            if MultiCard.detectCards(in: glassPreview(cards: cards)).count == 2 { smallest = gap; break }
+        }
+        print("MINIMUM GAP (mm, untilted, detection only):", smallest as Any)
+        #expect(smallest != nil)
+        #expect((smallest ?? 99) <= 10)
+    }
+}
