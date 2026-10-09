@@ -148,7 +148,7 @@ public enum AutoCrop {
         Deskew.silhouette(of: preview).map(warnings(in:)) ?? []
     }
 
-    private static func warnings(in shape: Deskew.Silhouette) -> [GlassWarning] {
+    static func warnings(in shape: Deskew.Silhouette) -> [GlassWarning] {
         var warnings: [GlassWarning] = []
         // A closed lid is white all round; an open one shows the dark room along the glass edges.
         let band = max(minimumLidBand, shape.width / lidBandDivisor)

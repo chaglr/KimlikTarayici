@@ -70,6 +70,9 @@ struct AppCommands: Commands {
             Button("Batch") { state?.scanMode = .multi }
                 .keyboardShortcut("2")
                 .disabled(isScanning)
+            Button("Photos") { state?.scanMode = .photos }
+                .keyboardShortcut("3")
+                .disabled(isScanning)
         }
         CommandGroup(before: .toolbar) {
             Button("Show/Hide Panel") {
@@ -93,17 +96,29 @@ struct AppCommands: Commands {
 
     private var scanTitle: String {
         guard let state else { return loc("Scan Next") }
-        return state.scanMode == .multi ? state.batch.stepTitle : loc("Scan Next")
+        switch state.scanMode {
+        case .single: return loc("Scan Next")
+        case .multi: return state.batch.stepTitle
+        case .photos: return loc("Scan Photos")
+        }
     }
 
     private var canRunScanStep: Bool {
         guard let state else { return false }
-        return state.scanMode == .multi ? state.batch.canRunStep : state.scanner.canStart
+        switch state.scanMode {
+        case .single: return state.scanner.canStart
+        case .multi: return state.batch.canRunStep
+        case .photos: return state.photos.canScan
+        }
     }
 
     @MainActor
     private func runScanStep() async {
         guard let state else { return }
-        if state.scanMode == .multi { await state.batch.runStep() } else { await state.scanNext() }
+        switch state.scanMode {
+        case .single: await state.scanNext()
+        case .multi: await state.batch.runStep()
+        case .photos: await state.photos.scanPhotos()
+        }
     }
 }

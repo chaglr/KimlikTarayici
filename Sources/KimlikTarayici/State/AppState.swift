@@ -13,13 +13,19 @@ final class AppState {
     let scanner: ScanController
     let export: ExportService
     let batch: BatchController
+    let photos: PhotosController
     private let readyNotifier: ScannerReadyNotifier
 
     /// Single: one card at a time (guided). Batch: several cards per pass, see `BatchController`.
+    /// Photos: photographs at the highest resolution, see `PhotosController`.
     var scanMode = ScanMode.single {
         didSet {
-            guard scanMode == .multi, batch.session.phase == .fronts, !scanner.isScanning else { return }
-            board.status = loc("Place the cards and click “Scan Fronts”.")
+            guard !scanner.isScanning else { return }
+            if scanMode == .multi, batch.session.phase == .fronts {
+                board.status = loc("Place the cards and click “Scan Fronts”.")
+            } else if scanMode == .photos, photos.photos.isEmpty {
+                board.status = PhotosController.instruction + " " + loc("Then click “Scan Photos”.")
+            }
         }
     }
 
@@ -30,6 +36,7 @@ final class AppState {
         batch = BatchController(
             scanner: scanner, connection: connection, settings: settings, deck: deck, board: board, export: export
         )
+        photos = PhotosController(scanner: scanner, connection: connection, board: board, export: export)
         readyNotifier = ScannerReadyNotifier(board: board)
         connection.printer.onUnreachable = { [readyNotifier] in readyNotifier.prepare() }
         connection.printer.onBackOnline = { [weak self] in
@@ -42,11 +49,18 @@ final class AppState {
     /// or per card to a folder, so the A4 actions wait for the "One PDF" choice.
     var canSave: Bool {
         guard !deck.pageImages.isEmpty, !scanner.isScanning else { return false }
-        return scanMode == .single || batch.session.layout == .onePage
+        return showsPageActions
     }
 
-    /// Whether the output panel offers "Save A4 PDF…" and "Print": not for a batch saved as separate files.
-    var showsPageActions: Bool { scanMode == .single || batch.session.layout == .onePage }
+    /// Whether the output panel offers "Save A4 PDF…" and "Print": not for a batch saved as separate files, nor
+    /// in Photos mode, which saves image files.
+    var showsPageActions: Bool {
+        switch scanMode {
+        case .single: true
+        case .multi: batch.session.layout == .onePage
+        case .photos: false
+        }
+    }
 
     /// The cards the output panel previews: the list, or in Batch mode before the choice what "One PDF" would hold.
     var outputCards: [CardEntry] {

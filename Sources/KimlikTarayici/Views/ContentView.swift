@@ -14,10 +14,14 @@ struct ContentView: View {
             CardRail()
             VStack(spacing: 0) {
                 TopBar(showsInspector: $showsInspector)
-                if state.scanMode == .multi {
+                switch state.scanMode {
+                case .multi:
                     BatchWorkspace()
                         .transition(.opacity)
-                } else {
+                case .photos:
+                    PhotosWorkspace()
+                        .transition(.opacity)
+                case .single:
                     singleWorkspace
                 }
             }

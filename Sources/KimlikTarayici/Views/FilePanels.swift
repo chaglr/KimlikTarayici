@@ -46,12 +46,12 @@ private struct FilePanels: ViewModifier {
             .fileDialogDefaultDirectory(state.export.exportFolder)
             .fileImporter(
                 isPresented: present(state.export, \.importRequest),
-                allowedContentTypes: state.export.importRequest == .folder ? [.folder] : Self.imageTypes
+                allowedContentTypes: choosesFolder ? [.folder] : Self.imageTypes
             ) { result in
                 handleImport(result)
             }
             .fileDialogConfirmationLabel(choosesFolder ? Text("Save Here") : nil)
-            .fileDialogMessage(choosesFolder ? Text("Each card will be saved to this folder as its own A4 PDF.") : nil)
+            .fileDialogMessage(folderMessage)
             .onChange(of: state.export.printRequest?.id) {
                 guard let job = state.export.printRequest else { return }
                 state.export.printRequest = nil
@@ -64,7 +64,15 @@ private struct FilePanels: ViewModifier {
             }
     }
 
-    private var choosesFolder: Bool { state.export.importRequest == .folder }
+    private var choosesFolder: Bool { state.export.importRequest == .folder || state.export.importRequest == .photosFolder }
+
+    private var folderMessage: Text? {
+        switch state.export.importRequest {
+        case .folder: Text("Each card will be saved to this folder as its own A4 PDF.")
+        case .photosFolder: Text("Each photo will be saved to this folder as its own file.")
+        case .image, nil: nil
+        }
+    }
 
     private func handleImport(_ result: Result<URL, any Error>) {
         let request = state.export.pendingImport
@@ -77,8 +85,15 @@ private struct FilePanels: ViewModifier {
                 let files = await state.batch.exportSeparatePages(to: folder)
                 if !files.isEmpty { Finder.reveal(files) }
             }
+        case (.photosFolder, .success(let folder)):
+            Task {
+                let files = await state.photos.save(to: folder)
+                if !files.isEmpty { Finder.reveal(files) }
+            }
         case (.folder, .failure):
             state.export.folderNotChosen()
+        case (.photosFolder, .failure):
+            state.photos.folderNotChosen()
         case (_, .failure(let error)):
             state.board.present(error)
         case (nil, _):

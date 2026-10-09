@@ -1105,6 +1105,54 @@
         }
       }
     },
+    "%lld × %lld mm" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld × %lld mm"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld × %lld mm"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld × %lld mm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld × %lld mm"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld × %lld mm"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld × %lld mm"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld × %lld mm"
+          }
+        }
+      }
+    },
     "A template with this name already exists, or the name is empty." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -3409,6 +3457,54 @@
         }
       }
     },
+    "Check them, then click “Save Photos…”." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrol edin, sonra “Fotoğrafları Kaydet…”e basın."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfen Sie sie und klicken Sie dann auf „Fotos sichern …“."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifiez-les, puis cliquez sur « Enregistrer les photos… »."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revísalas y después haz clic en “Guardar fotos…”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controllale, poi fai clic su “Salva foto…”."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controleer ze en klik daarna op ‘Bewaar foto’s…’."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź je, a następnie kliknij „Zachowaj zdjęcia…”."
+          }
+        }
+      }
+    },
     "Choose Later" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -4615,6 +4711,54 @@
         }
       }
     },
+    "Each photo will be saved to this folder as its own file." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her fotoğraf bu klasöre ayrı bir dosya olarak kaydedilecek."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedes Foto wird als eigene Datei in diesem Ordner gesichert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque photo sera enregistrée dans ce dossier comme un fichier distinct."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada foto se guardará en esta carpeta como un archivo propio."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni foto verrà salvata in questa cartella come file a sé."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke foto wordt als eigen bestand in deze map bewaard."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każde zdjęcie zostanie zachowane w tym folderze jako osobny plik."
+          }
+        }
+      }
+    },
     "Enlarge A4 preview" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -4755,6 +4899,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plik"
+          }
+        }
+      }
+    },
+    "File format" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya biçimi"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateiformat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format de fichier"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formato de archivo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formato file"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestandsformaat"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format pliku"
           }
         }
       }
@@ -5965,6 +6157,54 @@
         }
       }
     },
+    "JPEG files are smaller; TIFF keeps every detail without compression loss" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JPEG dosyaları daha küçüktür; TIFF sıkıştırma kaybı olmadan her ayrıntıyı korur"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JPEG-Dateien sind kleiner; TIFF bewahrt jedes Detail ohne Kompressionsverlust"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les fichiers JPEG sont plus petits ; le TIFF conserve chaque détail sans perte de compression"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los archivos JPEG son más pequeños; TIFF conserva cada detalle sin pérdida por compresión"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I file JPEG sono più piccoli; il TIFF conserva ogni dettaglio senza perdita di compressione"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JPEG-bestanden zijn kleiner; TIFF behoudt elk detail zonder compressieverlies"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pliki JPEG są mniejsze; TIFF zachowuje każdy szczegół bez strat kompresji"
+          }
+        }
+      }
+    },
     "Language" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -6733,6 +6973,54 @@
         }
       }
     },
+    "No folder chosen. You can try again with “Save Photos…”." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klasör seçilmedi. “Fotoğrafları Kaydet…” ile yeniden deneyebilirsiniz."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Ordner ausgewählt. Mit „Fotos sichern …“ können Sie es erneut versuchen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun dossier choisi. Vous pouvez réessayer avec « Enregistrer les photos… »."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha elegido ninguna carpeta. Puedes volver a intentarlo con “Guardar fotos…”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna cartella scelta. Puoi riprovare con “Salva foto…”."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen map gekozen. Probeer het opnieuw met ‘Bewaar foto’s…’."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie wybrano folderu. Możesz spróbować ponownie za pomocą „Zachowaj zdjęcia…”."
+          }
+        }
+      }
+    },
     "No folder chosen. You can try again with “Save to Folder…”." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -6777,6 +7065,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nie wybrano folderu. Możesz spróbować ponownie za pomocą „Zachowaj w folderze…”."
+          }
+        }
+      }
+    },
+    "No photo found on the glass, so the whole glass was scanned. Leave at least 1 cm between photos." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camda fotoğraf bulunamadı, bu yüzden camın tamamı tarandı. Fotoğraflar arasında en az 1 cm boşluk bırakın."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Foto auf dem Glas gefunden, daher wurde das ganze Glas gescannt. Lassen Sie mindestens 1 cm zwischen den Fotos frei."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune photo trouvée sur la vitre : toute la vitre a été numérisée. Laissez au moins 1 cm entre les photos."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha encontrado ninguna foto en el cristal, así que se ha escaneado todo el cristal. Deja al menos 1 cm entre las fotos."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna foto trovata sul vetro, quindi è stato scansionato l’intero vetro. Lascia almeno 1 cm tra le foto."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen foto op het glas gevonden, dus het hele glas is gescand. Laat minstens 1 cm tussen de foto’s."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie znaleziono zdjęcia na szybie, więc zeskanowano całą szybę. Zostaw co najmniej 1 cm między zdjęciami."
+          }
+        }
+      }
+    },
+    "No photo found, scanning the whole glass at %lld dpi…" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğraf bulunamadı, camın tamamı %lld dpi ile taranıyor…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Foto gefunden, das ganze Glas wird mit %lld dpi gescannt …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune photo trouvée, numérisation de toute la vitre à %lld dpi…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha encontrado ninguna foto; escaneando todo el cristal a %lld dpi…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna foto trovata, scansione dell’intero vetro a %lld dpi…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen foto gevonden, het hele glas wordt gescand op %lld dpi…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie znaleziono zdjęcia, skanowanie całej szyby w %lld dpi…"
           }
         }
       }
@@ -7751,6 +8135,198 @@
         }
       }
     },
+    "Photo %lld" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğraf %lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto %lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdjęcie %lld"
+          }
+        }
+      }
+    },
+    "Photo %lld of %lld" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğraf %lld / %lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto %lld von %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo %lld sur %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto %lld de %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto %lld di %lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto %lld van %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdjęcie %lld z %lld"
+          }
+        }
+      }
+    },
+    "Photo %lld touches the edge of the glass, so that side may be cut off." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğraf %lld camın kenarına değiyor, bu yüzden o kenarı kesilmiş olabilir."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto %lld berührt den Rand des Glases, daher kann diese Seite abgeschnitten sein."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La photo %lld touche le bord de la vitre : ce côté peut être coupé."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La foto %lld toca el borde del cristal, así que ese lado puede quedar cortado."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La foto %lld tocca il bordo del vetro, quindi quel lato potrebbe essere tagliato."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto %lld raakt de rand van het glas, dus die kant kan afgesneden zijn."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdjęcie %lld dotyka krawędzi szyby, więc ta strona może być ucięta."
+          }
+        }
+      }
+    },
+    "Photo %lld: edge not found; it is kept as scanned, with some glass around it." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğraf %lld: kenar bulunamadı; çevresinde biraz camla birlikte tarandığı gibi tutuldu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto %lld: Rand nicht gefunden; es bleibt wie gescannt, mit etwas Glas drumherum."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo %lld : bord introuvable ; elle est conservée telle que numérisée, avec un peu de vitre autour."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto %lld: no se ha encontrado el borde; se conserva tal como se escaneó, con algo de cristal alrededor."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto %lld: bordo non trovato; resta come è stata scansionata, con un po’ di vetro attorno."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto %lld: rand niet gevonden; de foto blijft zoals gescand, met wat glas eromheen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdjęcie %lld: nie znaleziono krawędzi; pozostaje w postaci zeskanowanej, z odrobiną szyby wokół."
+          }
+        }
+      }
+    },
     "Photo keeps the card's portrait and colors closest to the original. Not every scanner offers every mode." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -7795,6 +8371,246 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tryb zdjęcia najwierniej oddaje fotografię i kolory karty. Nie każdy skaner oferuje każdy tryb."
+          }
+        }
+      }
+    },
+    "Photos" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğraflar"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto’s"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdjęcia"
+          }
+        }
+      }
+    },
+    "Photos found: %lld. Scanning each one at %lld dpi…" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bulunan fotoğraf: %lld. Her biri %lld dpi ile taranıyor…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gefundene Fotos: %lld. Jedes wird mit %lld dpi gescannt …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos trouvées : %lld. Numérisation de chacune à %lld dpi…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos encontradas: %lld. Escaneando cada una a %lld dpi…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto trovate: %lld. Scansione di ciascuna a %lld dpi…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gevonden foto’s: %lld. Elke foto wordt gescand op %lld dpi…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znalezione zdjęcia: %lld. Skanowanie każdego w %lld dpi…"
+          }
+        }
+      }
+    },
+    "Photos scanned: %lld." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taranan fotoğraf: %lld."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gescannte Fotos: %lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos numérisées : %lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos escaneadas: %lld."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto scansionate: %lld."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gescande foto’s: %lld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeskanowane zdjęcia: %lld."
+          }
+        }
+      }
+    },
+    "Photos: %lld" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğraf: %lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos: %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos : %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos: %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto: %lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto’s: %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdjęcia: %lld"
+          }
+        }
+      }
+    },
+    "Photos: scanning a quick preview…" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğraflar: hızlı önizleme taranıyor…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos: schnelle Vorschau wird gescannt …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos : numérisation d’un aperçu rapide…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos: escaneando una vista previa rápida…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto: scansione di un’anteprima rapida…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto’s: snelle voorvertoning wordt gescand…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdjęcia: skanowanie szybkiego podglądu…"
           }
         }
       }
@@ -8035,6 +8851,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Połóż karty przodem do szyby, jedna pod drugą (lub po dwie obok siebie), co najmniej 1 cm od siebie i 3–5 mm od krawędzi."
+          }
+        }
+      }
+    },
+    "Place the photos face down on the glass, at least 1 cm apart and 3–5 mm in from the edges." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğrafları yüzü aşağı bakacak şekilde, aralarında en az 1 cm ve kenarlardan 3–5 mm içeride olacak biçimde cama yerleştirin."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legen Sie die Fotos mit der Bildseite nach unten auf das Glas, mindestens 1 cm voneinander und 3–5 mm von den Rändern entfernt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placez les photos face vers le bas sur la vitre, à au moins 1 cm les unes des autres et à 3–5 mm des bords."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coloca las fotos boca abajo sobre el cristal, separadas al menos 1 cm y a 3–5 mm de los bordes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appoggia le foto a faccia in giù sul vetro, ad almeno 1 cm l’una dall’altra e a 3–5 mm dai bordi."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leg de foto’s met de beeldzijde naar beneden op het glas, minstens 1 cm uit elkaar en 3–5 mm van de randen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połóż zdjęcia na szybie stroną z obrazem do dołu, co najmniej 1 cm od siebie i 3–5 mm od krawędzi."
           }
         }
       }
@@ -8658,6 +9522,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usuń"
+          }
+        }
+      }
+    },
+    "Remove this photo; it will not be saved" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu fotoğrafı kaldır; kaydedilmeyecek"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Foto entfernen; es wird nicht gesichert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer cette photo ; elle ne sera pas enregistrée"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar esta foto; no se guardará"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi questa foto; non verrà salvata"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijder deze foto; hij wordt niet bewaard"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń to zdjęcie; nie zostanie zachowane"
           }
         }
       }
@@ -9388,6 +10300,54 @@
         }
       }
     },
+    "Save Photos…" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğrafları Kaydet…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos sichern …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer les photos…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar fotos…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva foto…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaar foto’s…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowaj zdjęcia…"
+          }
+        }
+      }
+    },
     "Save as PDF…" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -9771,6 +10731,54 @@
         }
       }
     },
+    "Saving photos…" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğraflar kaydediliyor…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos werden gesichert …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement des photos…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardando fotos…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvataggio delle foto…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto’s worden bewaard…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowywanie zdjęć…"
+          }
+        }
+      }
+    },
     "Scan" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -10055,6 +11063,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skanuj następną: %@ – %@"
+          }
+        }
+      }
+    },
+    "Scan Photos" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğrafları Tara"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos scannen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numériser les photos"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escanear fotos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scansiona foto"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan foto’s"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanuj zdjęcia"
           }
         }
       }
@@ -10726,6 +11782,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skanowanie tylko obszaru kart w %lld dpi…"
+          }
+        }
+      }
+    },
+    "Scanning photos… Do not open the lid." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğraflar taranıyor… Kapağı açmayın."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos werden gescannt … Deckel nicht öffnen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numérisation des photos… N'ouvrez pas le capot."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escaneando fotos… No abras la tapa."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scansione delle foto… Non aprire il coperchio."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto’s worden gescand… Open de klep niet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanowanie zdjęć… Nie otwieraj pokrywy."
           }
         }
       }
@@ -13146,6 +14250,54 @@
         }
       }
     },
+    "Then click “Scan Photos”." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonra “Fotoğrafları Tara”ya basın."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicken Sie dann auf „Fotos scannen“."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez ensuite sur « Numériser les photos »."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después haz clic en “Escanear fotos”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poi fai clic su “Scansiona foto”."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik daarna op ‘Scan foto’s’."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następnie kliknij „Skanuj zdjęcia”."
+          }
+        }
+      }
+    },
     "There is more than one object on the glass: only the largest was used. Place one card at a time." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -13436,6 +14588,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Odwróć karty w tym samym miejscu i kolejności."
+          }
+        }
+      }
+    },
+    "Turn this photo a quarter turn clockwise" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu fotoğrafı saat yönünde çeyrek tur döndür"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Foto um eine Vierteldrehung im Uhrzeigersinn drehen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faire pivoter cette photo d’un quart de tour dans le sens horaire"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Girar esta foto un cuarto de vuelta en el sentido de las agujas del reloj"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruota questa foto di un quarto di giro in senso orario"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draai deze foto een kwartslag met de klok mee"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obróć to zdjęcie o ćwierć obrotu w prawo"
           }
         }
       }
@@ -14636,6 +15836,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "⌘T – następny krok skanowania wielu kart"
+          }
+        }
+      }
+    },
+    "⌘T – scans every photo on the glass at the highest resolution" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘T – camdaki her fotoğrafı en yüksek çözünürlükte tarar"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘T – scannt jedes Foto auf dem Glas mit der höchsten Auflösung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘T – numérise chaque photo sur la vitre à la résolution maximale"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘T – escanea cada foto del cristal a la máxima resolución"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘T – scansiona ogni foto sul vetro alla massima risoluzione"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘T – scant elke foto op het glas met de hoogste resolutie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘T – skanuje każde zdjęcie na szybie w najwyższej rozdzielczości"
           }
         }
       }

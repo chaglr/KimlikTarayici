@@ -26,7 +26,7 @@ final class ImageProcessor: Sendable {
     private let recognitionQueue = DispatchQueue(label: "local.kimliktarayici.recognition", qos: .utility)
 
     /// Runs `work` on `queue` (or `target`) and hands its result back to the calling task.
-    private func run<T: Sendable>(
+    func run<T: Sendable>(
         on target: DispatchQueue? = nil, _ work: @escaping @Sendable () throws -> T
     ) async throws -> T {
         try Task.checkCancellation()
