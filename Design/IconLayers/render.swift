@@ -1,18 +1,116 @@
+// Renders the app icon layers (1024 x 1024, transparent) for Resources/AppIcon.icon.
+// Usage: cd Design/IconLayers && swift render.swift
 import AppKit
 import CoreGraphics
 import ImageIO
 import UniformTypeIdentifiers
-let size = 1024
-func rgb(_ hex: UInt32, _ alpha: CGFloat = 1) -> CGColor { CGColor(red: CGFloat((hex >> 16) & 255)/255, green: CGFloat((hex >> 8) & 255)/255, blue: CGFloat(hex & 255)/255, alpha: alpha) }
-func context(_ n: Int) -> CGContext { let c = CGContext(data: nil, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n*4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!; c.translateBy(x: 0, y: CGFloat(n)); c.scaleBy(x: CGFloat(n)/1024, y: -CGFloat(n)/1024); return c }
-func save(_ c: CGContext, _ name: String) { let url = URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent(name); let d = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil)!; CGImageDestinationAddImage(d, c.makeImage()!, nil); precondition(CGImageDestinationFinalize(d)) }
-func background(_ c: CGContext, dark: Bool = false) { if dark { c.setFillColor(rgb(0x0E1A17)); c.fill(CGRect(x:0,y:0,width:1024,height:1024)) } else { let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [rgb(0x0E1A17),rgb(0x16302A)] as CFArray, locations:[0,1])!; c.drawLinearGradient(g,start:CGPoint(x:512,y:0),end:CGPoint(x:512,y:1024),options:[]) } }
-func card(_ c: CGContext) { c.saveGState(); c.translateBy(x:512,y:512); c.rotate(by: -8 * .pi / 180); c.translateBy(x:-512,y:-512); c.setFillColor(rgb(0xF2F5F4)); c.addPath(CGPath(roundedRect:CGRect(x:172,y:512-680*54/85.6/2,width:680,height:680*54/85.6),cornerWidth:44,cornerHeight:44,transform:nil)); c.fillPath(); c.setFillColor(rgb(0x9AA8A4)); c.fillEllipse(in:CGRect(x:264,y:418,width:144,height:144)); for (y,w) in [(438.0,244.0),(494.0,204.0),(550.0,160.0)] { c.addPath(CGPath(roundedRect:CGRect(x:480,y:y,width:w,height:24),cornerWidth:12,cornerHeight:12,transform:nil)); c.fillPath() }; c.restoreGState() }
-func beam(_ c: CGContext) { c.saveGState(); c.clip(to:CGRect(x:122,y:543,width:780,height:24)); let g = CGGradient(colorsSpace:CGColorSpaceCreateDeviceRGB(),colors:[rgb(0x2EE6B8,0),rgb(0x2EE6B8),rgb(0x2EE6B8),rgb(0x2EE6B8,0)] as CFArray,locations:[0,0.12,0.88,1])!; c.drawLinearGradient(g,start:CGPoint(x:122,y:555),end:CGPoint(x:902,y:555),options:[]); c.restoreGState() }
-let b=context(size); background(b); save(b,"background.png")
-let d=context(size); background(d,dark:true); save(d,"background-dark.png")
-let c=context(size); card(c); save(c,"card.png")
-let e=context(size); beam(e); save(e,"beam.png")
-for n in [1024,32] { let p=context(n); background(p); card(p); beam(p); save(p,n == 1024 ? "preview.png" : "preview-32.png") }
-// Confirm zero alpha outside the two foreground shapes and RGBA storage.
-for (name,ctx) in [("card",c),("beam",e)] { let data=ctx.data!.assumingMemoryBound(to:UInt8.self); var zero=0; var partial=0; for i in 0..<(1024*1024) { let a=data[i*4+3]; if a == 0 { zero += 1 }; if a > 0 && a < 255 { partial += 1 } }; print("\(name): \(zero) fully transparent pixels; \(partial) partial-alpha edge/fade pixels") }
+
+let canvas = 1024.0
+let space = CGColorSpace(name: CGColorSpace.sRGB)!
+
+func color(_ hex: UInt32, _ alpha: CGFloat = 1) -> CGColor {
+    CGColor(colorSpace: space, components: [
+        CGFloat((hex >> 16) & 255) / 255, CGFloat((hex >> 8) & 255) / 255, CGFloat(hex & 255) / 255, alpha
+    ])!
+}
+
+func layer(size: Int = 1024, _ draw: (CGContext) -> Void) -> CGContext {
+    let context = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: size * 4,
+                            space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    context.translateBy(x: 0, y: CGFloat(size))
+    context.scaleBy(x: CGFloat(size) / canvas, y: -CGFloat(size) / canvas)
+    draw(context)
+    return context
+}
+
+func save(_ context: CGContext, _ name: String) {
+    let url = URL(fileURLWithPath: name)
+    let destination = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil)!
+    CGImageDestinationAddImage(destination, context.makeImage()!, nil)
+    precondition(CGImageDestinationFinalize(destination))
+}
+
+// ID-1 card, 85.6 x 54 mm.
+let cardWidth = 640.0
+let cardHeight = cardWidth * 54 / 85.6
+let cardRect = CGRect(x: 512 - cardWidth / 2, y: 512 - cardHeight / 2, width: cardWidth, height: cardHeight)
+
+func rotated(_ context: CGContext, degrees: CGFloat, offset: CGPoint, _ draw: () -> Void) {
+    context.saveGState()
+    context.translateBy(x: 512 + offset.x, y: 512 + offset.y)
+    context.rotate(by: degrees * .pi / 180)
+    context.translateBy(x: -512, y: -512)
+    draw()
+    context.restoreGState()
+}
+
+func cardShape(_ context: CGContext) {
+    context.addPath(CGPath(roundedRect: cardRect, cornerWidth: 52, cornerHeight: 52, transform: nil))
+}
+
+// Back card: the second side / the next card in a batch, lighter and offset behind.
+let backCard = layer { context in
+    rotated(context, degrees: -16, offset: CGPoint(x: 14, y: -34)) {
+        cardShape(context)
+        context.setFillColor(color(0xBFF3E4))
+        context.fillPath()
+    }
+}
+
+// Front card: brand teal with an abstract portrait and text lines in white.
+let frontCard = layer { context in
+    rotated(context, degrees: -6, offset: CGPoint(x: -28, y: 76)) {
+        context.saveGState()
+        cardShape(context)
+        context.clip()
+        let gradient = CGGradient(colorsSpace: space, colors: [color(0x34E3B9), color(0x0C9C7A)] as CFArray,
+                                  locations: [0, 1])!
+        context.drawLinearGradient(gradient, start: CGPoint(x: 512, y: cardRect.minY),
+                                   end: CGPoint(x: 512, y: cardRect.maxY), options: [])
+        context.restoreGState()
+        context.setFillColor(color(0xFFFFFF, 0.95))
+        let photo = CGRect(x: cardRect.minX + 64, y: cardRect.midY - 92, width: 150, height: 184)
+        context.addPath(CGPath(roundedRect: photo, cornerWidth: 30, cornerHeight: 30, transform: nil))
+        context.fillPath()
+        context.setFillColor(color(0xFFFFFF, 0.85))
+        for (index, width) in [250.0, 210.0, 160.0].enumerated() {
+            let line = CGRect(x: photo.maxX + 48, y: photo.minY + 22 + Double(index) * 62, width: width, height: 28)
+            context.addPath(CGPath(roundedRect: line, cornerWidth: 14, cornerHeight: 14, transform: nil))
+            context.fillPath()
+        }
+    }
+}
+
+// Scan beam: a white band of light crossing the front card, fading at both ends.
+let beam = layer { context in
+    let band = CGRect(x: 140, y: 596, width: 704, height: 30)
+    context.saveGState()
+    context.addPath(CGPath(roundedRect: band, cornerWidth: 15, cornerHeight: 15, transform: nil))
+    context.clip()
+    let gradient = CGGradient(colorsSpace: space,
+                              colors: [color(0xFFFFFF, 0), color(0xFFFFFF), color(0xFFFFFF), color(0xFFFFFF, 0)] as CFArray,
+                              locations: [0, 0.18, 0.82, 1])!
+    context.drawLinearGradient(gradient, start: CGPoint(x: band.minX, y: 0), end: CGPoint(x: band.maxX, y: 0), options: [])
+    context.restoreGState()
+}
+
+save(backCard, "back-card.png")
+save(frontCard, "front-card.png")
+save(beam, "beam.png")
+
+// Flat previews on the light and dark fills (the system adds the glass).
+for (name, top, bottom) in [("preview-light.png", 0xFAFCFB as UInt32, 0xDDE6E2 as UInt32),
+                            ("preview-dark.png", 0x0B0E0D, 0x161B1A)] {
+    let preview = layer { context in
+        let gradient = CGGradient(colorsSpace: space, colors: [color(top), color(bottom)] as CFArray, locations: [0, 1])!
+        context.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: canvas), options: [])
+        for part in [backCard, frontCard, beam] {
+            context.saveGState()
+            context.translateBy(x: 0, y: canvas)
+            context.scaleBy(x: 1, y: -1)
+            context.draw(part.makeImage()!, in: CGRect(x: 0, y: 0, width: canvas, height: canvas))
+            context.restoreGState()
+        }
+    }
+    save(preview, name)
+}
