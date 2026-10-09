@@ -1,18 +1,74 @@
 import AppKit
 import SwiftUI
 
-/// Anchors the system sharing menu in the window; URLs stay alive until app termination.
+/// Anchors the system sharing menu in the window. Each share's files sit in their own folder under `PrivateTemp`,
+/// which is removed once the picker is dismissed without a choice, or the chosen service finishes or fails.
 struct SharingPresenter: NSViewRepresentable {
     @Binding var urls: [URL]
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeNSView(context: Context) -> NSView { NSView() }
 
     func updateNSView(_ view: NSView, context: Context) {
         guard !urls.isEmpty else { return }
         let items = urls
+        let coordinator = context.coordinator
         Task { @MainActor in
             urls = []
-            NSSharingServicePicker(items: items).show(relativeTo: view.bounds, of: view, preferredEdge: .minY)
+            coordinator.present(items, relativeTo: view)
+        }
+    }
+
+    /// Owns the active picker and the share folder to remove. The picker holds its delegate weakly, so this
+    /// coordinator (kept alive by SwiftUI) also serves as the delegate for the picker and the chosen service.
+    @MainActor
+    final class Coordinator: NSObject, @preconcurrency NSSharingServicePickerDelegate,
+        NSSharingServiceDelegate {
+        private var picker: NSSharingServicePicker?
+        private var folder: URL?
+
+        func present(_ items: [URL], relativeTo view: NSView) {
+            removeFolder()
+            let picker = NSSharingServicePicker(items: items)
+            picker.delegate = self
+            self.picker = picker
+            folder = Self.shareFolder(for: items)
+            picker.show(relativeTo: view.bounds, of: view, preferredEdge: .minY)
+        }
+
+        func sharingServicePicker(_ sharingServicePicker: NSSharingServicePicker, didChoose service: NSSharingService?) {
+            // A nil service means the picker was dismissed; a chosen service reports back through its own delegate.
+            if service == nil { removeFolder() }
+        }
+
+        func sharingServicePicker(
+            _ sharingServicePicker: NSSharingServicePicker, delegateFor sharingService: NSSharingService
+        ) -> NSSharingServiceDelegate? {
+            self
+        }
+
+        func sharingService(_ sharingService: NSSharingService, didShareItems items: [Any]) {
+            removeFolder()
+        }
+
+        func sharingService(_ sharingService: NSSharingService, didFailToShareItems items: [Any], error: any Error) {
+            removeFolder()
+        }
+
+        private func removeFolder() {
+            guard let folder else { return }
+            self.folder = nil
+            try? FileManager.default.removeItem(at: folder)
+        }
+
+        /// The share folder holding these files, but only if it is a direct child of `PrivateTemp`.
+        /// Anything else is never removed.
+        private static func shareFolder(for urls: [URL]) -> URL? {
+            let parents = Set(urls.map { $0.deletingLastPathComponent().standardizedFileURL })
+            guard parents.count == 1, let folder = parents.first else { return nil }
+            let root = PrivateTemp.directory.standardizedFileURL
+            return folder.deletingLastPathComponent() == root ? folder : nil
         }
     }
 }
