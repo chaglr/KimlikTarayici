@@ -31,12 +31,12 @@ swift Tools/check-strings.swift
 2. Check the app visually after `./build.command`:
    - Light and dark mode.
    - Whether the scan button label in the `onAccent` colour is readable.
-3. Do a real printer test: a single scan and a multi-card (Çoklu) scan.
+3. Do a real printer test: a single scan and a multi-card scan.
 4. `Tools/make-icon.swift` still uses the old lime colour. Switch it to the accent #2EE6B8 and regenerate the icon.
 5. Decisions for the user:
    - Scan stall timeout: it is 300 s now (URLSession). Change it to 90 s?
    - `lastScannerURL`: add a check that the saved scanner's UUID matches its model.
-6. Optional: remove the old `Kimlik Tarayıcı.app` folder and the scratchpad git worktree (`git worktree prune`).
+6. Optional: remove the old old Turkish-named .app folder and the scratchpad git worktree (`git worktree prune`).
 
 ## Known pitfalls
 - Never use `isolated deinit` on an NSView subclass. It crashed the app; see ZoomableCanvas.
