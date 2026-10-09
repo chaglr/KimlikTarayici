@@ -79,17 +79,29 @@ public enum ImageLoadError: LocalizedError {
 }
 
 public enum ImageLoader {
+    /// Images above this many pixels are refused before decoding (a 200 MP bitmap is ~800 MB).
+    static let maxPixelCount = 200_000_000
+    /// Longest edge / pixel budget of a rasterized PDF page.
+    static let maxPDFPixelCount = 120_000_000
+    static let maxPDFEdge = 20_000.0
+    /// File resolutions below this (screenshots at 72/96 dpi) are metadata noise, not a real scan resolution.
+    static let minimumTrustedDPI = 100.0
+    static let defaultDPI = 300.0
+
     /// Decodes image or PDF data. `dpi` overrides the resolution stored in the file.
     public static func load(_ data: Data, dpi: Double? = nil) throws -> ScanImage {
-        if data.starts(with: Array("%PDF".utf8)) { return try rasterizeFirstPDFPage(data, dpi: dpi ?? 300) }
-        guard
-            let source = CGImageSourceCreateWithData(data as CFData, nil),
-            let image = CGImageSourceCreateImageAtIndex(source, 0, nil)
-        else { throw ImageLoadError.unreadable }
+        if data.starts(with: Array("%PDF".utf8)) { return try rasterizeFirstPDFPage(data, dpi: dpi ?? defaultDPI) }
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { throw ImageLoadError.unreadable }
         let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
-        let fileDPI = (properties?[kCGImagePropertyDPIWidth] as? NSNumber)?.doubleValue
+        let width = (properties?[kCGImagePropertyPixelWidth] as? NSNumber)?.doubleValue ?? 0
+        let height = (properties?[kCGImagePropertyPixelHeight] as? NSNumber)?.doubleValue ?? 0
+        guard width * height <= Double(maxPixelCount) else { throw ImageLoadError.unreadable }
+        guard let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { throw ImageLoadError.unreadable }
+        let fileDPI = (properties?[kCGImagePropertyDPIWidth] as? NSNumber)?.doubleValue.nonZero.flatMap {
+            $0 >= minimumTrustedDPI ? $0 : nil
+        }
         let orientation = (properties?[kCGImagePropertyOrientation] as? NSNumber)?.intValue ?? 1
-        var result = ScanImage(cgImage: image, dpi: dpi ?? fileDPI ?? 300)
+        var result = ScanImage(cgImage: image, dpi: dpi ?? fileDPI ?? defaultDPI)
         // Honour EXIF rotation for phone photos; mirrored variants are rare for documents.
         let turns = [6: 1, 3: 2, 8: 3][orientation] ?? 0
         for _ in 0..<turns { result = result.rotatedClockwise() ?? result }
@@ -102,16 +114,26 @@ public enum ImageLoader {
             let document = CGPDFDocument(provider),
             let page = document.page(at: 1)
         else { throw ImageLoadError.unreadable }
-        let box = page.getBoxRect(.mediaBox)
-        let scale = dpi / 72
-        let width = Int((box.width * scale).rounded(.up)), height = Int((box.height * scale).rounded(.up))
+        let box = page.getBoxRect(.cropBox)
+        let turned = page.rotationAngle % 180 != 0
+        let pageWidth = turned ? box.height : box.width, pageHeight = turned ? box.width : box.height
+        guard pageWidth > 0, pageHeight > 0, dpi > 0 else { throw ImageLoadError.unreadable }
+        let wanted = dpi / 72
+        let scale = min(wanted, maxPDFEdge / max(pageWidth, pageHeight), (Double(maxPDFPixelCount) / (pageWidth * pageHeight)).squareRoot())
+        let width = max(1, Int((pageWidth * scale).rounded(.up))), height = max(1, Int((pageHeight * scale).rounded(.up)))
         guard let context = ScanImage.makeContext(width: width, height: height) else { throw ImageLoadError.unreadable }
         context.setFillColor(gray: 1, alpha: 1)
         context.fill(CGRect(x: 0, y: 0, width: width, height: height))
-        context.scaleBy(x: scale, y: scale)
-        context.translateBy(x: -box.minX, y: -box.minY)
+        // Maps the crop box (with the page's own /Rotate) onto the bitmap.
+        let target = CGRect(x: 0, y: 0, width: width, height: height)
+        context.concatenate(page.getDrawingTransform(.cropBox, rect: target, rotate: 0, preserveAspectRatio: true))
+        context.clip(to: box)
         context.drawPDFPage(page)
         guard let image = context.makeImage() else { throw ImageLoadError.unreadable }
-        return ScanImage(cgImage: image, dpi: dpi)
+        return ScanImage(cgImage: image, dpi: scale < wanted ? 72 * scale : dpi)
     }
+}
+
+private extension Double {
+    var nonZero: Double? { self > 0 ? self : nil }
 }
