@@ -65,7 +65,7 @@ final class CardDeck {
     /// without a type gets a general name instead (`Kimlikler_3_2026-10-09`).
     var fileBaseName: String {
         let onPage = cardsOnPage
-        if onPage.contains(where: { $0.cardInfo != nil }) {
+        if IntelligenceSettings.shared.policy.suggestFileNames, onPage.contains(where: { $0.cardInfo != nil }) {
             return onPage.map { $0.suggestedFileName ?? ASCIIName.fileName(for: [$0.name]) }.joined(separator: "_")
         }
         if onPage.contains(where: { $0.template == nil && $0.label != nil }) {
@@ -105,7 +105,9 @@ final class CardDeck {
         board.status = loc("Set as \(template.name).") + " " + guidance
     }
 
-    var hasPairingMismatch: Bool { cards.contains { $0.isBatchCard && $0.recognition.sidesDisagree } }
+    var hasPairingMismatch: Bool {
+        IntelligenceSettings.shared.policy.recognizeDocuments && cards.contains { $0.isBatchCard && $0.recognition.sidesDisagree }
+    }
 
     /// Adds batch cards to the list. Cards that were already scanned stay; empty placeholders are replaced.
     func append(_ entries: [CardEntry]) {
@@ -166,6 +168,14 @@ final class CardDeck {
             guard let self, let index = cards.firstIndex(where: { $0.id == cardID }),
                   cards[index].images[side]?.current.cgImage === image.cgImage else { return }
             cards[index].recognition[side] = info
+            let policy = IntelligenceSettings.shared.policy
+            let template = info.flatMap { RecognitionPolicy.template(for: $0.docType) }
+            let templateSet = policy.autoSelectTemplate && cards[index].template == nil && template != nil
+            if templateSet {
+                cards[index].template = template
+                if cardAwaitingTemplate == cardID { cardAwaitingTemplate = nil }
+            }
+            IntelligenceSettings.shared.report(info, templateSet: templateSet, board: board)
         }
     }
 

@@ -95,9 +95,35 @@ final class ImageProcessor: Sendable {
         }
     }
 
-    func recognize(_ image: ScanImage) async -> CardInfo? {
-        guard let lines = try? await run(on: recognitionQueue, { try DocumentRecognition.readText(image) }) else { return nil }
-        return await DocumentRecognition.recognize(lines)
+    private struct RecognitionCacheEntry: Sendable {
+        let image: ScanImage
+        let useModel: Bool
+        let task: Task<CardInfo?, Never>
+    }
+    private let recognitionCache = Mutex<[ObjectIdentifier: RecognitionCacheEntry]>([:])
+
+    func cancelRecognition() {
+        recognitionCache.withLock { cache in
+            for entry in cache.values { entry.task.cancel() }
+            cache.removeAll()
+        }
+    }
+
+    func recognize(_ image: ScanImage, policy: RecognitionPolicy) async -> CardInfo? {
+        guard policy.recognizeDocuments else { return nil }
+        let task = recognitionCache.withLock { cache in
+            let key = ObjectIdentifier(image.cgImage)
+            if let cached = cache[key], cached.useModel == policy.useAppleIntelligence { return cached.task }
+            let task = Task.detached(priority: .background) { [self] in
+                guard let lines = try? await run(on: recognitionQueue, {
+                    try DocumentRecognition.readText(image)
+                }) else { return nil as CardInfo? }
+                return await DocumentRecognition.recognize(lines, useModel: policy.useAppleIntelligence)
+            }
+            cache[key] = RecognitionCacheEntry(image: image, useModel: policy.useAppleIntelligence, task: task)
+            return task
+        }
+        return await task.value
     }
 
     func rotated(_ side: SideImage) async -> SideImage? {

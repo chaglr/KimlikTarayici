@@ -18,12 +18,16 @@ final class RecognitionTasks {
         _ cardID: UUID, side: CardSide, image: ScanImage, processor: ImageProcessor,
         receive: @escaping @MainActor (CardInfo?) -> Void
     ) {
+        let policy = IntelligenceSettings.shared.policy
+        guard policy.recognizeDocuments else { return }
         let key = Key(cardID: cardID, side: side)
         tasks[key]?.task.cancel()
         let token = UUID()
         let task = Task(priority: .background) { [weak self] in
-            let info = await processor.recognize(image)
+            let info = await processor.recognize(image, policy: policy)
             guard !Task.isCancelled else { return }
+            guard IntelligenceSettings.shared.policy.recognizeDocuments,
+                  policy.useAppleIntelligence == IntelligenceSettings.shared.policy.useAppleIntelligence else { return }
             receive(info)
             if self?.tasks[key]?.token == token { self?.tasks[key] = nil }
         }

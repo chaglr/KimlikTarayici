@@ -9,6 +9,7 @@ struct SettingsView: View {
         TabView {
             Tab(loc("General"), systemImage: "gearshape") { GeneralSettingsTab(language: language) }
             Tab(loc("Scanner"), systemImage: "scanner") { ScannerSettingsTab() }
+            Tab(loc("Intelligence"), systemImage: "sparkles") { IntelligenceSettingsTab() }
             Tab(loc("Output"), systemImage: "doc.text") { OutputSettingsTab() }
             Tab(loc("Templates"), systemImage: "line.3.horizontal") {
                 ScrollView { TemplateManagerContent().padding(20) }

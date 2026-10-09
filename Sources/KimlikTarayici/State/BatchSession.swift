@@ -95,7 +95,9 @@ enum BatchLayout {
 struct BatchSession {
     var phase = BatchPhase.fronts
     var items: [BatchItem] = []
-    var hasPairingMismatch: Bool { items.contains { $0.recognition.sidesDisagree } }
+    @MainActor var hasPairingMismatch: Bool {
+        IntelligenceSettings.shared.policy.recognizeDocuments && items.contains { $0.recognition.sidesDisagree }
+    }
     /// Cards found by the last backs pass when that differs from the number of fronts.
     var backCountMismatch: Int?
     /// The "How should they be saved?" sheet (layout choice, then naming).
