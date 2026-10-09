@@ -39,7 +39,7 @@ struct SideTile: View {
                 Text(side.title).themeLabel()
                 Spacer()
                 if let size = image?.sizeInMillimeters {
-                    Text(verbatim: "\(size.width.oneDecimal) × \(size.height.oneDecimal) mm")
+                    Text(verbatim: size.millimetresText)
                         .font(.caption).monospacedDigit().foregroundStyle(Theme.textSecondary)
                 }
             }

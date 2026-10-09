@@ -97,50 +97,98 @@
         }
       }
     },
-    "%@ kırpıldı (%@ × %@ mm)." : {
+    "%@ eğiklik düzeltildi." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ zugeschnitten (%@ × %@ mm)."
+            "value" : "Schräglage von %@ korrigiert."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ cropped (%@ × %@ mm)."
+            "value" : "Corrected a %@ tilt."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ recadré (%@ × %@ mm)."
+            "value" : "Inclinaison de %@ corrigée."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ recortado (%@ × %@ mm)."
+            "value" : "Inclinación de %@ corregida."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ritagliato (%@ × %@ mm)."
+            "value" : "Inclinazione di %@ corretta."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ bijgesneden (%@ × %@ mm)."
+            "value" : "Scheefstand van %@ gecorrigeerd."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przycięto: %@ (%@ × %@ mm)."
+            "value" : "Skorygowano przechylenie o %@."
+          }
+        }
+      }
+    },
+    "%@ kırpıldı (%@)." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ zugeschnitten (%@)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cropped (%@)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ recadré (%@)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ recortado (%@)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ritagliato (%@)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bijgesneden (%@)."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przycięto: %@ (%@)."
           }
         }
       }
@@ -189,54 +237,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ustawiono jako %@."
-          }
-        }
-      }
-    },
-    "%@ önce" : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "vor %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ago"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "il y a %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hace %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ fa"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ geleden"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ temu"
           }
         }
       }
@@ -477,54 +477,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@: nie znaleziono krawędzi karty. Przeciągnij wokół karty na obrazie, aby ją przyciąć."
-          }
-        }
-      }
-    },
-    "%@° eğiklik düzeltildi." : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schräglage von %@° korrigiert."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Corrected a %@° tilt."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inclinaison de %@° corrigée."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inclinación de %@° corregida."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inclinazione di %@° corretta."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scheefstand van %@° gecorrigeerd."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skorygowano przechylenie o %@°."
           }
         }
       }
@@ -9265,146 +9217,50 @@
         }
       }
     },
-    "Tarayıcıyla bağlantı koptu: %lld saniyedir yanıt yok." : {
+    "Tarayıcıyla bağlantı koptu: %@ boyunca yanıt gelmedi." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Verbindung zum Scanner verloren: seit %lld Sekunde keine Antwort."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Verbindung zum Scanner verloren: seit %lld Sekunden keine Antwort."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung zum Scanner verloren: %@ lang keine Antwort."
           }
         },
         "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Lost connection to the scanner: no response for %lld second."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Lost connection to the scanner: no response for %lld seconds."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lost connection to the scanner: no response for %@."
           }
         },
         "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Connexion au scanner perdue : aucune réponse depuis %lld seconde."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Connexion au scanner perdue : aucune réponse depuis %lld secondes."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion au scanner perdue : aucune réponse pendant %@."
           }
         },
         "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Se ha perdido la conexión con el escáner: no responde desde hace %lld segundo."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Se ha perdido la conexión con el escáner: no responde desde hace %lld segundos."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se perdió la conexión con el escáner: sin respuesta durante %@."
           }
         },
         "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Connessione allo scanner persa: nessuna risposta da %lld secondo."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Connessione allo scanner persa: nessuna risposta da %lld secondi."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connessione allo scanner persa: nessuna risposta per %@."
           }
         },
         "nl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Verbinding met de scanner verbroken: al %lld seconde geen antwoord."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Verbinding met de scanner verbroken: al %lld seconden geen antwoord."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinding met de scanner verbroken: %@ geen antwoord."
           }
         },
         "pl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Utracono połączenie ze skanerem: brak odpowiedzi od %lld sekundy."
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Utracono połączenie ze skanerem: brak odpowiedzi od %lld sekund."
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Utracono połączenie ze skanerem: brak odpowiedzi od %lld sekund."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Utracono połączenie ze skanerem: brak odpowiedzi od %lld sekund."
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utracono połączenie ze skanerem: brak odpowiedzi przez %@."
           }
         }
       }
@@ -9793,50 +9649,50 @@
         }
       }
     },
-    "Uyarı: diğer yüzle ölçü uyuşmuyor (beklenen %@ × %@ mm); kırpmayı kontrol edin." : {
+    "Uyarı: diğer yüzle ölçü uyuşmuyor (beklenen %@); kırpmayı kontrol edin." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Achtung: Die Größe passt nicht zur anderen Seite (erwartet %@ × %@ mm); prüfen Sie den Zuschnitt."
+            "value" : "Achtung: Die Größe passt nicht zur anderen Seite (erwartet %@); prüfen Sie den Zuschnitt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warning: the size does not match the other side (expected %@ × %@ mm); check the crop."
+            "value" : "Warning: the size does not match the other side (expected %@); check the crop."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attention : la taille ne correspond pas à l'autre face (attendu %@ × %@ mm) ; vérifiez le recadrage."
+            "value" : "Attention : la taille ne correspond pas à l'autre face (attendu %@) ; vérifiez le recadrage."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atención: el tamaño no coincide con la otra cara (se esperaba %@ × %@ mm); revisa el recorte."
+            "value" : "Atención: el tamaño no coincide con la otra cara (se esperaba %@); revisa el recorte."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attenzione: le dimensioni non corrispondono all'altro lato (previste %@ × %@ mm); controlla il ritaglio."
+            "value" : "Attenzione: le dimensioni non corrispondono all'altro lato (previste %@); controlla il ritaglio."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Let op: de grootte komt niet overeen met de andere kant (verwacht %@ × %@ mm); controleer de bijsnijding."
+            "value" : "Let op: de grootte komt niet overeen met de andere kant (verwacht %@); controleer de bijsnijding."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uwaga: rozmiar nie zgadza się z drugą stroną (oczekiwano %@ × %@ mm); sprawdź przycięcie."
+            "value" : "Uwaga: rozmiar nie zgadza się z drugą stroną (oczekiwano %@); sprawdź przycięcie."
           }
         }
       }
@@ -10465,50 +10321,50 @@
         }
       }
     },
-    "Yazıya göre %lld° çevrildi." : {
+    "Yazıya göre %@ çevrildi." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anhand der Schrift um %lld° gedreht."
+            "value" : "Anhand der Schrift um %@ gedreht."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rotated %lld° to match the text."
+            "value" : "Rotated %@ to match the text."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pivotée de %lld° d'après le texte."
+            "value" : "Pivotée de %@ d'après le texte."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Girada %lld° según el texto."
+            "value" : "Girada %@ según el texto."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruotata di %lld° in base al testo."
+            "value" : "Ruotata di %@ in base al testo."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Op basis van de tekst %lld° gedraaid."
+            "value" : "Op basis van de tekst %@ gedraaid."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obrócono o %lld° zgodnie z tekstem."
+            "value" : "Obrócono o %@ zgodnie z tekstem."
           }
         }
       }

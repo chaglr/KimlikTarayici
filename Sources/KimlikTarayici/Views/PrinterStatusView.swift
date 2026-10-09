@@ -90,7 +90,7 @@ private struct PrinterDetails: View {
                 GridRow {
                     Text("Son kontrol").foregroundStyle(Theme.textSecondary)
                     if let checked = connection.printer.lastChecked {
-                        Text("\(checked, style: .relative) önce")
+                        Text(checked, format: .relative(presentation: .named))
                     } else {
                         Text("–")
                     }

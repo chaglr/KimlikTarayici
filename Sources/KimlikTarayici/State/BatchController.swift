@@ -246,7 +246,7 @@ final class BatchController {
         rects.enumerated().compactMap { index, rect in
             let edges = AutoCrop.touchedEdges(rect, of: preview).map(\.title)
             guard !edges.isEmpty else { return nil }
-            return loc("Kart \(index + 1) camın kenarına dayalı (\(edges.joined(separator: ", "))).") + " "
+            return loc("Kart \(index + 1) camın kenarına dayalı (\(edges.formatted(.list(type: .and)))).") + " "
                 + ScanController.edgeAdvice
         }
     }

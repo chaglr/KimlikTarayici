@@ -78,7 +78,7 @@ struct TemplateManagerContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Belge türleri").themeLabel()
-            Text(loc("Hazır kalıplar: \(DocumentTemplate.builtIn.map(\.name).joined(separator: ", "))"))
+            Text(loc("Hazır kalıplar: \(DocumentTemplate.builtIn.map(\.name).formatted(.list(type: .and)))"))
                 .font(.callout).foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             if state.templates.custom.isEmpty {

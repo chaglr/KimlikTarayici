@@ -120,12 +120,15 @@ final class CardDeck {
             board.status = loc("\(label): kart sınırı bulunamadı. Görüntüde kartın çevresini fareyle sürükleyerek kırpın.")
             return
         }
-        var parts = [loc("\(label) kırpıldı (\(size.width.oneDecimal) × \(size.height.oneDecimal) mm).")]
-        if abs(card.correctedAngle) >= 0.3 { parts.append(loc("\(abs(card.correctedAngle).oneDecimal)° eğiklik düzeltildi.")) }
-        if card.quarterTurns != 0 { parts.append(loc("Yazıya göre \(card.quarterTurns * 90)° çevrildi.")) }
+        var parts = [loc("\(label) kırpıldı (\(size.millimetresText)).")]
+        if abs(card.correctedAngle) >= 0.3 { parts.append(loc("\(abs(card.correctedAngle).degreesText()) eğiklik düzeltildi.")) }
+        if card.quarterTurns != 0 {
+            let turn = Double(card.quarterTurns * 90).degreesText(fractionLength: 0)
+            parts.append(loc("Yazıya göre \(turn) çevrildi."))
+        }
         if card.sizeMismatch, let expected {
             parts.append(loc("""
-                Uyarı: diğer yüzle ölçü uyuşmuyor (beklenen \(expected.width.oneDecimal) × \(expected.height.oneDecimal) mm); \
+                Uyarı: diğer yüzle ölçü uyuşmuyor (beklenen \(expected.millimetresText)); \
                 kırpmayı kontrol edin.
                 """))
         }

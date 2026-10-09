@@ -137,7 +137,7 @@ final class ExportService {
             for job in jobs {
                 try await processor.writePDF([job.page], to: job.url, limit: settings.fileSizeLimit)
             }
-            board.status = loc("Kaydedildi: \(jobs.map(\.url.lastPathComponent).joined(separator: ", "))")
+            board.status = loc("Kaydedildi: \(jobs.map(\.url.lastPathComponent).formatted(.list(type: .and)))")
             return jobs.map(\.url)
         } catch {
             board.present(error)

@@ -71,7 +71,8 @@ final class ScanController {
         } catch is CancellationError {
             if stalled {
                 board.status = loc("Tarama durduruldu.")
-                board.warning = loc("Tarayıcıyla bağlantı koptu: \(Int(ScannerConnection.stallLimit)) saniyedir yanıt yok.") + " "
+                let silence = ScannerConnection.stallLimit.formatted(.units(allowed: [.seconds], width: .wide))
+                board.warning = loc("Tarayıcıyla bağlantı koptu: \(silence) boyunca yanıt gelmedi.") + " "
                     + loc("Yazıcı uykuda olabilir ya da Wi-Fi bağlantısı kopmuş olabilir. Yazıcıyı uyandırıp yeniden tarayın.")
             } else {
                 board.status = loc("Tarama iptal edildi.")
@@ -144,7 +145,7 @@ final class ScanController {
         if let cardRect {
             let edges = AutoCrop.touchedEdges(cardRect, of: preview).map(\.title)
             if !edges.isEmpty {
-                notes.append(loc("Kart camın kenarına dayalı (\(edges.joined(separator: ", "))).") + " " + Self.edgeAdvice)
+                notes.append(loc("Kart camın kenarına dayalı (\(edges.formatted(.list(type: .and)))).") + " " + Self.edgeAdvice)
             }
         }
         board.warning = notes.isEmpty ? nil : notes.joined(separator: "\n")

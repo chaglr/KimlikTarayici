@@ -27,7 +27,7 @@ final class ScannerConnection {
 
     static let manualScannerID = "manual"
     /// How long the scanner may stay silent during a scan before the scan is abandoned.
-    static let stallLimit: TimeInterval = 20
+    static let stallLimit = Duration.seconds(20)
 
     private var capabilities: ScannerCapabilities?
     /// Resolved once per scanner; Bonjour resolution is too costly for every status check.
@@ -156,6 +156,6 @@ final class ScannerConnection {
         let silence = Date.now.timeIntervalSince(since)
         // A discovered scanner may have come back under a new address; look it up again.
         if silence > 8, !isManual { resolvedBaseURL = nil }
-        if isScanning(), silence > Self.stallLimit { onStall?() }
+        if isScanning(), silence > Double(Self.stallLimit.components.seconds) { onStall?() }
     }
 }
