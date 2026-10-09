@@ -119,8 +119,8 @@ struct TemplateManagerContent: View {
         ) { template in
             Button("Delete", role: .destructive) { state.templates.remove(template) }
             Button("Cancel", role: .cancel) {}
-        } message: { _ in
-            Text("This cannot be undone.")
+        } message: { template in
+            Text(verbatim: loc("The template “\(template.name)” will be deleted. This cannot be undone."))
         }
     }
 }
