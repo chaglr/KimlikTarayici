@@ -81,10 +81,15 @@ private struct HelpBlockView: View {
 
 /// Help menu: opens the help window instead of the system's "no help available" message.
 struct HelpCommands: Commands {
+    let guide: GuideState
     @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
         CommandGroup(replacing: .help) {
+            Button("Show Guide") {
+                openWindow(id: "main")
+                guide.isPresented = true
+            }
             Button("Beam Scan Help") { openWindow(id: HelpView.windowID) }
                 .keyboardShortcut("?", modifiers: .command)
         }

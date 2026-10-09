@@ -1,6 +1,330 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Apple Intelligence" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence"
+          }
+        }
+      }
+    },
+    "Apple Intelligence reads ID and MRZ information and suggests file names on this Mac. Nothing leaves your device." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence, bu Mac’te kimlik ve MRZ bilgilerini okur ve dosya adları önerir. Hiçbir veri cihazınızdan çıkmaz."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence reads ID and MRZ information and suggests file names on this Mac. Nothing leaves your device."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence liest Ausweis- und MRZ-Daten und schlägt Dateinamen auf diesem Mac vor. Keine Daten verlassen Ihr Gerät."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence lit les informations d’identité et MRZ et suggère des noms de fichiers sur ce Mac. Aucune donnée ne quitte votre appareil."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence lee la información de identidad y MRZ y sugiere nombres de archivo en este Mac. Ningún dato sale de tu dispositivo."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence legge i dati di identità e MRZ e suggerisce nomi di file su questo Mac. Nessun dato lascia il dispositivo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence leest identiteits- en MRZ-gegevens en stelt bestandsnamen voor op deze Mac. Geen gegevens verlaten je apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence odczytuje dane tożsamości i MRZ oraz sugeruje nazwy plików na tym Macu. Żadne dane nie opuszczają urządzenia."
+          }
+        }
+      }
+    },
+    "Beam Scan finds scanners on your local network. When macOS asks for Local Network permission, allow access to connect to your scanner." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan, yerel ağınızdaki tarayıcıları bulur. macOS Yerel Ağ izni istediğinde tarayıcınıza bağlanmak için izin verin."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan finds scanners on your local network. When macOS asks for Local Network permission, allow access to connect to your scanner."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan findet Scanner in Ihrem lokalen Netzwerk. Erlauben Sie den Zugriff, wenn macOS nach der Berechtigung für das lokale Netzwerk fragt, um Ihren Scanner zu verbinden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan trouve les scanners sur votre réseau local. Lorsque macOS demande l’autorisation Réseau local, autorisez l’accès pour connecter votre scanner."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan encuentra escáneres en tu red local. Cuando macOS solicite permiso de Red local, permite el acceso para conectar tu escáner."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan trova gli scanner sulla rete locale. Quando macOS richiede il permesso Rete locale, consenti l’accesso per collegare lo scanner."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan vindt scanners op je lokale netwerk. Sta toegang toe wanneer macOS om toestemming voor het lokale netwerk vraagt om je scanner te verbinden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan znajduje skanery w sieci lokalnej. Gdy macOS poprosi o dostęp do sieci lokalnej, zezwól na niego, aby połączyć skaner."
+          }
+        }
+      }
+    },
+    "Drag and drop files. Delete with Delete and undo with ⌘Z. Use the Share button. Open Help with ⌘?." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosyaları sürükleyip bırakın. Delete ile silin, ⌘Z ile geri alın. Paylaş düğmesini kullanın. Yardımı ⌘? ile açın."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag and drop files. Delete with Delete and undo with ⌘Z. Use the Share button. Open Help with ⌘?."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziehen Sie Dateien hinein. Löschen Sie mit Delete und machen Sie dies mit ⌘Z rückgängig. Nutzen Sie die Teilen-Taste. Öffnen Sie die Hilfe mit ⌘?."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glissez-déposez des fichiers. Supprimez avec Delete et annulez avec ⌘Z. Utilisez le bouton Partager. Ouvrez l’aide avec ⌘?."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrastra y suelta archivos. Elimina con Delete y deshaz con ⌘Z. Usa el botón Compartir. Abre la ayuda con ⌘?."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trascina e rilascia i file. Elimina con Delete e annulla con ⌘Z. Usa il pulsante Condividi. Apri l’aiuto con ⌘?."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleep bestanden naar het venster. Verwijder met Delete en herstel met ⌘Z. Gebruik de knop Delen. Open Help met ⌘?."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeciągaj i upuszczaj pliki. Usuwaj klawiszem Delete i cofaj za pomocą ⌘Z. Użyj przycisku Udostępnij. Otwórz pomoc za pomocą ⌘?."
+          }
+        }
+      }
+    },
+    "Next" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İleri"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivant"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avanti"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volgende"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dalej"
+          }
+        }
+      }
+    },
+    "Scan both sides of ID cards. Scan photos at 1200 dpi. For documents, use the feeder to create a multi-page PDF." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kimlik kartlarının iki yüzünü tarayın. Fotoğrafları 1200 dpi çözünürlükte tarayın. Belgeler için besleyiciyi kullanarak çok sayfalı PDF oluşturun."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan both sides of ID cards. Scan photos at 1200 dpi. For documents, use the feeder to create a multi-page PDF."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scannen Sie beide Seiten von Ausweisen. Scannen Sie Fotos mit 1200 dpi. Erstellen Sie für Dokumente über den Einzug mehrseitige PDFs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numérisez les deux faces des cartes d’identité. Numérisez les photos à 1200 dpi. Pour les documents, utilisez le chargeur pour créer un PDF de plusieurs pages."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escanea ambas caras de los documentos de identidad. Escanea fotos a 1200 dpi. Para documentos, usa el alimentador para crear un PDF de varias páginas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scansiona entrambi i lati delle carte d’identità. Scansiona foto a 1200 dpi. Per i documenti, usa l’alimentatore per creare un PDF multipagina."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan beide zijden van identiteitskaarten. Scan foto’s op 1200 dpi. Gebruik voor documenten de invoer om een PDF met meerdere pagina’s te maken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanuj obie strony dokumentów tożsamości. Skanuj zdjęcia w rozdzielczości 1200 dpi. Do dokumentów użyj podajnika, aby utworzyć wielostronicowy PDF."
+          }
+        }
+      }
+    },
     "Share…" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -14510,6 +14834,60 @@
         }
       }
     },
+    "Show Guide" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kılavuzu Göster"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Guide"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anleitung anzeigen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le guide"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar guía"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra guida"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handleiding tonen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż przewodnik"
+          }
+        }
+      }
+    },
     "Show/Hide Panel" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -17250,6 +17628,114 @@
         }
       }
     },
+    "Three scanning modes" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üç tarama modu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Three scanning modes"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drei Scanmodi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trois modes de numérisation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tres modos de escaneo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tre modalità di scansione"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drie scanmodi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trzy tryby skanowania"
+          }
+        }
+      }
+    },
+    "Tips" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İpuçları"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tips"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conseils"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consejos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggerimenti"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tips"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wskazówki"
+          }
+        }
+      }
+    },
     "To keep the scanner reachable, set Auto-Off to Never in the printer's settings." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -17900,6 +18386,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uwaga: rozmiar nie zgadza się z drugą stroną (oczekiwano %@); sprawdź przycięcie."
+          }
+        }
+      }
+    },
+    "Welcome to Beam Scan" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan’e hoş geldiniz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome to Beam Scan"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Willkommen bei Beam Scan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bienvenue dans Beam Scan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bienvenido a Beam Scan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benvenuto in Beam Scan"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welkom bij Beam Scan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Witaj w Beam Scan"
           }
         }
       }

@@ -6,6 +6,8 @@ import SwiftUI
 /// underneath, and the A4 output panel on the right, on the system window background.
 struct ContentView: View {
     @Environment(AppState.self) private var state
+    @Environment(GuideState.self) private var guide
+    @AppStorage("hasShownFirstRunGuide") private var hasShownGuide = false
     @Environment(\.undoManager) private var undoManager
     @State private var isDropTargeted = false
     @State private var showsInspector = true
@@ -79,7 +81,14 @@ struct ContentView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             state.connection.printer.isInactive = false
         }
-        .task { state.connection.start() }
+        .task {
+            if !hasShownGuide {
+                guide.isPresented = true
+                hasShownGuide = true
+            }
+            state.connection.start()
+        }
+        .sheet(isPresented: Bindable(guide).isPresented) { GuideView() }
         .task(id: state.connection.refreshKey) { await state.refreshCapabilities() }
         .onChange(of: state.connection.discovery.scanners) {
             state.connection.adoptDiscoveredScanner()
