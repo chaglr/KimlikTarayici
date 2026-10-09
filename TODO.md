@@ -30,3 +30,9 @@ State: test hang fixed (see 1). Earlier: commits 9b8eb53, dfc5693, fb58a87, 795f
 - The pairing warning is computed from the cards, so it clears when a card is fixed or removed.
 - Check in the app, which needs Apple Intelligence on: a German ID, a passport, a driving licence (no MRZ, so the model path), and a mismatched batch back.
 - TD2 (2 × 36 characters, including extended document numbers) is supported too.
+
+## 5. Done on 2026-10-09 (orchestrated: Codex + Claude subagents + Gemini review)
+- Remembered scanner address is verified by its eSCL UUID / make-and-model before reuse (Codex; reviewed and fixed).
+- Accessibility/HIG pass on the views; dead code removed and magic numbers named (no behaviour change).
+- Old "Kimlik Tarayıcı.app" moved to the Trash; stale worktrees removed. 159 tests green.
+- Left for the user: confirmation for deleting a template, VoiceOver reading of the check/dash marks in the card list, and the small dismiss button on the warning banner.
