@@ -3,21 +3,32 @@ import SwiftUI
 
 /// The Settings window (⌘,): scanner, output and templates.
 struct SettingsView: View {
+    @State private var selectedTab = "general"
+    private let navigation = IntelligenceSettingsNavigation.shared
     @State private var language = LanguagePreference()
 
     var body: some View {
-        TabView {
-            Tab(loc("General"), systemImage: "gearshape") { GeneralSettingsTab(language: language) }
-            Tab(loc("Scanner"), systemImage: "scanner") { ScannerSettingsTab() }
-            Tab(loc("Intelligence"), systemImage: "sparkles") { IntelligenceSettingsTab() }
-            Tab(loc("Output"), systemImage: "doc.text") { OutputSettingsTab() }
-            Tab(loc("Templates"), systemImage: "line.3.horizontal") {
+        TabView(selection: $selectedTab) {
+            Tab(loc("General"), systemImage: "gearshape", value: "general") { GeneralSettingsTab(language: language) }
+            Tab(loc("Scanner"), systemImage: "scanner", value: "scanner") { ScannerSettingsTab() }
+            Tab(loc("Intelligence"), systemImage: "sparkles", value: "intelligence") { IntelligenceSettingsTab() }
+            Tab(loc("Output"), systemImage: "doc.text", value: "output") { OutputSettingsTab() }
+            Tab(loc("Templates"), systemImage: "line.3.horizontal", value: "templates") {
                 ScrollView { TemplateManagerContent().padding(20) }
             }
         }
         .frame(width: 520, height: 440)
         .tint(Theme.accent)
+        .onAppear { selectRequestedTab() }
+        .onChange(of: navigation.selectIntelligence) { _, _ in selectRequestedTab() }
     }
+    private func selectRequestedTab() {
+        if navigation.selectIntelligence {
+            selectedTab = "intelligence"
+            navigation.selectIntelligence = false
+        }
+    }
+
 }
 
 private struct GeneralSettingsTab: View {

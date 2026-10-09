@@ -187,7 +187,26 @@ public enum DocumentRecognition {
     }
 
     /// Blocking Vision work: call only on ImageProcessor's dispatch queue.
-    public static func readText(_ image: ScanImage) throws -> [String] {
+    public static func readText(
+        _ image: ScanImage, report: @escaping @Sendable (RecognitionTrace) -> Void = { _ in }
+    ) throws -> [String] {
+        var trace = RecognitionTrace()
+        let start = ContinuousClock.now
+        trace.record(.visionOCR, state: .running)
+        report(trace)
+        do {
+            let lines = try recognizedText(image)
+            trace.record(.visionOCR, state: .done, duration: start.duration(to: .now))
+            report(trace)
+            return lines
+        } catch {
+            trace.record(.visionOCR, state: .failed, duration: start.duration(to: .now))
+            report(trace)
+            throw error
+        }
+    }
+
+    private static func recognizedText(_ image: ScanImage) throws -> [String] {
         let pixels = image.pixelSize
         let working = image.scaled(by: min(1, 2000 / max(pixels.width, pixels.height, 1))) ?? image
         let request = VNRecognizeTextRequest()
@@ -200,9 +219,19 @@ public enum DocumentRecognition {
 
     public static func recognize(
         _ lines: [String], useModel: Bool = true,
+        trace initialTrace: RecognitionTrace = RecognitionTrace(),
+        report: @escaping @Sendable (RecognitionTrace) -> Void = { _ in },
         classifier: @escaping @Sendable (String) async -> CardInfo? = { await ModelWarmer.shared.classify($0) }
     ) async -> CardInfo? {
-        if let mrz = MRZParser.parse(lines) {
+        var trace = initialTrace
+        let clock = ContinuousClock()
+        let mrzStart = clock.now
+        trace.record(.mrzParse, state: .running)
+        report(trace)
+        let mrz = MRZParser.parse(lines)
+        trace.record(.mrzParse, state: .done, duration: mrzStart.duration(to: clock.now))
+        report(trace)
+        if let mrz {
             let printed = heuristic(lines)
             let type: DocumentType = mrz.info.docType == .idCard && printed?.docType == .residencePermit
                 ? .residencePermit : mrz.info.docType
@@ -215,7 +244,10 @@ public enum DocumentRecognition {
         guard !text.isEmpty else { return fallback }
         // Unstructured tasks let the deadline return even if the model ignores cancellation.
         let race = RecognitionRace()
-        return await withTaskCancellationHandler {
+        let modelStart = clock.now
+        trace.record(.modelClassify, state: .running)
+        report(trace)
+        let result = await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
                 race.install(continuation)
                 let model = Task { race.finish(await classifier(text)) }
@@ -226,6 +258,10 @@ public enum DocumentRecognition {
                 race.add([model, timer])
             }
         } onCancel: { race.finish(nil) }
+        trace.record(.modelClassify, state: result == nil ? .failed : .done,
+                     duration: modelStart.duration(to: clock.now))
+        report(trace)
+        return result
     }
 
     public static func heuristic(_ lines: [String]) -> CardInfo? {

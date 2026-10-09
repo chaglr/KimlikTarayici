@@ -20,6 +20,7 @@ struct TopBar: View {
                 .controlSize(.large)
                 .layoutPriority(1)
             Spacer(minLength: 12)
+            IntelligenceIndicator()
             Button("Share…", systemImage: "square.and.arrow.up") {
                 Task { await state.prepareShare() }
             }

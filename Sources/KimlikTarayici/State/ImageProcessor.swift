@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import FoundationModels
 import KimlikCore
 import Synchronization
 
@@ -99,6 +100,7 @@ final class ImageProcessor: Sendable {
         let image: ScanImage
         let useModel: Bool
         let task: Task<CardInfo?, Never>
+        let updates: RecognitionUpdates
     }
     private let recognitionCache = Mutex<[ObjectIdentifier: RecognitionCacheEntry]>([:])
 
@@ -109,18 +111,41 @@ final class ImageProcessor: Sendable {
         }
     }
 
-    func recognize(_ image: ScanImage, policy: RecognitionPolicy) async -> CardInfo? {
+    func recognize(
+        _ image: ScanImage, policy: RecognitionPolicy,
+        report: @escaping @Sendable (RecognitionTrace) -> Void = { _ in }
+    ) async -> CardInfo? {
         guard policy.recognizeDocuments else { return nil }
         let task = recognitionCache.withLock { cache in
             let key = ObjectIdentifier(image.cgImage)
-            if let cached = cache[key], cached.useModel == policy.useAppleIntelligence { return cached.task }
-            let task = Task.detached(priority: .background) { [self] in
-                guard let lines = try? await run(on: recognitionQueue, {
-                    try DocumentRecognition.readText(image)
-                }) else { return nil as CardInfo? }
-                return await DocumentRecognition.recognize(lines, useModel: policy.useAppleIntelligence)
+            if let cached = cache[key], cached.useModel == policy.useAppleIntelligence {
+                cached.updates.subscribe(report)
+                return cached.task
             }
-            cache[key] = RecognitionCacheEntry(image: image, useModel: policy.useAppleIntelligence, task: task)
+            let updates = RecognitionUpdates()
+            updates.subscribe(report)
+            let task = Task.detached(priority: .background) { [self] in
+                defer { updates.finish() }
+                do {
+                    let lines = try await run(on: recognitionQueue) {
+                        try DocumentRecognition.readText(image, report: updates.send)
+                    }
+                    return await DocumentRecognition.recognize(
+                        lines, useModel: policy.useAppleIntelligence
+                            && SystemLanguageModel.default.availability == .available
+                            && SystemLanguageModel.default.supportsLocale(Locale.current),
+                        trace: updates.trace, report: updates.send
+                    )
+                } catch {
+                    var trace = updates.trace
+                    if trace[.visionOCR].state == .running {
+                        trace.record(.visionOCR, state: .failed, duration: trace[.visionOCR].duration)
+                        updates.send(trace)
+                    }
+                    return nil
+                }
+            }
+            cache[key] = RecognitionCacheEntry(image: image, useModel: policy.useAppleIntelligence, task: task, updates: updates)
             return task
         }
         return await task.value

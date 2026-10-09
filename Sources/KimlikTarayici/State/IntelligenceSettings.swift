@@ -38,6 +38,7 @@ final class IntelligenceSettings {
     }
 
     private func updateModelGate() {
+        IntelligenceActivity.shared.reset()
         ImageProcessor.shared.cancelRecognition()
         ModelWarmer.shared.setEnabled(policy.useAppleIntelligence)
         if !policy.useAppleIntelligence { Task { await ModelWarmer.shared.clear() } }

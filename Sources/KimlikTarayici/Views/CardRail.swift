@@ -75,6 +75,7 @@ struct CardRail: View {
             && state.deck.selectedCard.id == card.id
         return HStack(spacing: 10) {
             CardRailIcon(card: card, isScanning: isScanning)
+                .modifier(IntelligenceGlow(active: IntelligenceActivity.shared.isRecognizing(card.id), cornerRadius: 3))
             VStack(alignment: .leading, spacing: 1) {
                 Text(card.name)
                     .lineLimit(1)
@@ -91,6 +92,7 @@ struct CardRail: View {
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
+        .accessibilityValue(Text(verbatim: IntelligenceActivity.shared.isRecognizing(card.id) ? loc("Running") : ""))
         .help(Text(verbatim: "\(card.name) – \(progress(of: card))"))
         .contextMenu {
             if isEditable {
