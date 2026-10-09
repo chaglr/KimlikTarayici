@@ -1,61 +1,58 @@
 import KimlikCore
 import SwiftUI
 
-/// Mint-style navigation rail: one item per document on the page, "Add Card" at the bottom in Single mode.
+/// Sidebar list of the documents on the page, with "Add Card" at the bottom in Single mode.
 struct CardRail: View {
     @Environment(AppState.self) private var state
     @State private var showsAddMenu = false
 
     var body: some View {
-        VStack(spacing: 6) {
-            ScrollView {
-                VStack(spacing: 6) {
-                    ForEach(state.deck.cards) { card in
-                        cardItem(card)
-                    }
-                }
-                .padding(.vertical, 10)
-            }
-            .scrollIndicators(.never)
-            .disabled(state.scanner.isScanning)
-
-            if state.scanMode == .single {
-                Button {
-                    showsAddMenu = true
-                } label: {
-                    RailItem(title: loc("Add Card")) {
-                        Image(systemName: "plus").font(.system(size: 18, weight: .light))
-                    }
-                }
-                .buttonStyle(.railItem(selected: false))
-                .disabled(state.scanner.isScanning)
-                .help("Add a card to the page")
-                .popover(isPresented: $showsAddMenu, arrowEdge: .trailing) {
-                    AddCardMenu { showsAddMenu = false }
+        List(selection: Bindable(state.deck).selectedCardID) {
+            Section("Cards") {
+                ForEach(state.deck.cards) { card in
+                    cardRow(card).tag(card.id)
                 }
             }
         }
-        .padding(.horizontal, 6)
-        .padding(.bottom, 12)
-        .frame(width: 76)
+        .listStyle(.sidebar)
+        .scrollContentBackground(.hidden)
+        .disabled(state.scanner.isScanning)
+        .safeAreaInset(edge: .bottom) {
+            if state.scanMode == .single {
+                Button("Add Card", systemImage: "plus") { showsAddMenu = true }
+                    .buttonStyle(.glass)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(10)
+                    .disabled(state.scanner.isScanning)
+                    .help("Add a card to the page")
+                    .popover(isPresented: $showsAddMenu, arrowEdge: .trailing) {
+                        AddCardMenu { showsAddMenu = false }
+                    }
+            }
+        }
+        .frame(width: 190)
         .frame(maxHeight: .infinity)
-        .background(Color.white.opacity(0.02))
         .overlay(alignment: .trailing) {
-            Rectangle().fill(Theme.surfaceStroke).frame(width: 1)
+            Rectangle().fill(Theme.separator).frame(width: 1)
         }
     }
 
-    private func cardItem(_ card: CardEntry) -> some View {
-        let isSelected = card.id == state.deck.selectedCardID
+    private func cardRow(_ card: CardEntry) -> some View {
         let isScanning = state.scanner.isScanning && state.scanMode == .single && state.deck.selectedCard.id == card.id
-        return Button {
-            state.deck.selectedCardID = card.id
-        } label: {
-            RailItem(title: card.name) {
-                CardRailIcon(card: card, isSelected: isSelected, isScanning: isScanning)
+        return HStack(spacing: 10) {
+            CardRailIcon(card: card, isScanning: isScanning)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(card.name)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Text(verbatim: progress(of: card))
+                    .font(.caption)
+                    .foregroundStyle(Theme.textSecondary)
+                    .lineLimit(1)
             }
         }
-        .buttonStyle(.railItem(selected: isSelected))
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
         .help(Text(verbatim: "\(card.name) – \(progress(of: card))"))
         .contextMenu {
             Menu("Type") {
@@ -78,28 +75,9 @@ struct CardRail: View {
     }
 }
 
-/// Icon above a tiny label; the look (lime when selected, hover) comes from `.railItem(selected:)`.
-struct RailItem<Icon: View>: View {
-    let title: String
-    @ViewBuilder var icon: Icon
-
-    var body: some View {
-        VStack(spacing: 5) {
-            icon.frame(width: 42, height: 28)
-            Text(title)
-                .font(.system(size: 10, weight: .medium))
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .truncationMode(.middle)
-        }
-        .frame(width: 64)
-    }
-}
-
-/// Thumbnail of the front scan (or a card symbol) with a small lime check when the card is complete.
+/// Thumbnail of the front scan (or a card symbol) with a small accent check when the card is complete.
 private struct CardRailIcon: View {
     let card: CardEntry
-    let isSelected: Bool
     let isScanning: Bool
 
     var body: some View {
@@ -109,25 +87,25 @@ private struct CardRailIcon: View {
                     .resizable()
                     .scaledToFit()
                     .clipShape(.rect(cornerRadius: 3))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 3)
-                            .strokeBorder(isSelected ? Theme.accent : Theme.surfaceStroke, lineWidth: 1)
-                    )
+                    .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Theme.separator, lineWidth: 1))
             } else {
-                Image(systemName: "person.text.rectangle").font(.system(size: 20, weight: .light))
+                Image(systemName: "person.text.rectangle")
+                    .font(.title3)
+                    .foregroundStyle(Theme.textSecondary)
             }
         }
-        .frame(width: 42, height: 28)
+        .frame(width: 36, height: 24)
         .overlay(alignment: .topTrailing) {
             if isScanning {
                 ProgressView().controlSize(.mini).offset(x: 6, y: -6)
             } else if card.isComplete {
                 Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 11))
-                    .foregroundStyle(Color.black, Theme.accent)
+                    .font(.caption2)
+                    .foregroundStyle(Theme.onAccent, Theme.accent)
                     .offset(x: 5, y: -5)
             }
         }
+        .accessibilityHidden(true)
     }
 }
 
@@ -138,14 +116,14 @@ private struct AddCardMenu: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Add Card").themeLabel().padding(.horizontal, 10).padding(.bottom, 6)
+            Text("Add Card").sectionHeader().padding(.horizontal, 10).padding(.bottom, 6)
             ForEach(state.templates.all) { template in
                 AddCardRow(title: template.name, detail: template.hasBack ? loc("front + back") : loc("front only")) {
                     state.deck.addCard(template)
                     close()
                 }
             }
-            Rectangle().fill(Theme.surfaceStroke).frame(height: 1).padding(.vertical, 6)
+            Divider().padding(.vertical, 6)
             AddCardRow(title: loc("Choose type after scanning"), detail: nil) {
                 state.deck.addCard()
                 close()
@@ -153,7 +131,6 @@ private struct AddCardMenu: View {
         }
         .padding(12)
         .frame(width: 260)
-        .presentationBackground(Theme.background)
     }
 }
 
@@ -170,10 +147,9 @@ private struct AddCardRow: View {
                 Spacer(minLength: 8)
                 if let detail { Text(detail).font(.caption).foregroundStyle(Theme.textTertiary) }
             }
-            .font(.system(size: 13))
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
-            .background(isHovered ? Theme.accentSoft : .clear, in: .rect(cornerRadius: 8))
+            .background(isHovered ? Theme.accentFill : .clear, in: .rect(cornerRadius: 8))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

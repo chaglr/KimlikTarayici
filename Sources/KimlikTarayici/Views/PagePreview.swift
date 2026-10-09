@@ -1,7 +1,7 @@
 import KimlikCore
 import SwiftUI
 
-/// Preview of several pages: shows the current page with a small lime "1 / 2" pager and opens the zoom sheet
+/// Preview of several pages: shows the current page with a small accent "1 / 2" pager and opens the zoom sheet
 /// for that page. With a single page the pager is hidden.
 ///
 /// The small page draws the sides' thumbnails; the zoom sheet draws the full scans.
@@ -28,7 +28,7 @@ struct PageSetPreview: View {
                                     .font(.system(size: 12, weight: .semibold))
                                     .foregroundStyle(Theme.accent)
                                     .padding(7)
-                                    .background(.black.opacity(0.72), in: .circle)
+                                    .themeGlass(in: .circle)
                                     .padding(6)
                                     .transition(.opacity)
                             }
@@ -56,16 +56,18 @@ struct PageSetPreview: View {
             Button { index = max(current - 1, 0) } label: {
                 Label("Previous page", systemImage: "chevron.left")
             }
-            .buttonStyle(.themeIcon)
+            .labelStyle(.iconOnly)
+            .buttonStyle(.borderless)
             .disabled(current == 0)
             Text(verbatim: "\(current + 1) / \(pages.count)")
-                .font(.system(size: 12, weight: .medium)).monospacedDigit()
+                .font(.callout.weight(.medium)).monospacedDigit()
                 .foregroundStyle(Theme.accent)
                 .accessibilityLabel(loc("Page \(current + 1) of \(pages.count)"))
             Button { index = min(current + 1, pages.count - 1) } label: {
                 Label("Next page", systemImage: "chevron.right")
             }
-            .buttonStyle(.themeIcon)
+            .labelStyle(.iconOnly)
+            .buttonStyle(.borderless)
             .disabled(current >= pages.count - 1)
         }
         .accessibilityElement(children: .contain)
@@ -103,7 +105,7 @@ struct PageSheetContent: View {
     }
 }
 
-/// Large "A4 Preview" sheet on a dark background with the same zoom/pan behaviour as the card previews.
+/// Large "A4 Preview" sheet on the window background with the same zoom/pan behaviour as the card previews.
 struct PageZoomSheet: View {
     let layout: PageLayout?
     let images: [CGImage]
@@ -112,11 +114,10 @@ struct PageZoomSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("A4 Preview").themeLabel()
+                Text("A4 Preview").font(.headline)
                 Spacer()
-                Text("Pinch or ⌘ + scroll  ·  Double-click: zoom").themeLabel().opacity(0.6)
+                Text("Pinch or ⌘ + scroll  ·  Double-click: zoom").font(.callout).foregroundStyle(Theme.textSecondary)
                 Button("Close") { dismiss() }
-                    .buttonStyle(.pill)
                     .keyboardShortcut(.cancelAction)
             }
             .padding(.horizontal, 20).padding(.vertical, 14)
@@ -130,6 +131,5 @@ struct PageZoomSheet: View {
         }
         .frame(minWidth: 760, idealWidth: 900, minHeight: 760, idealHeight: 920)
         .background(Theme.background)
-        .preferredColorScheme(.dark)
     }
 }

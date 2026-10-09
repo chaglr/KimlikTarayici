@@ -1,62 +1,84 @@
+import AppKit
 import SwiftUI
 
-/// Design tokens modelled on Mint: pure black canvas, a single lime accent, thin large numerals,
-/// spaced small caps for labels and white outline pill buttons.
+/// "Scan Beam" design tokens: system backgrounds and label colours, plus one accent, phosphor teal, taken from
+/// the app icon's scanner lamp. Every colour adapts to light and dark appearance; colours used for text keep a
+/// contrast of at least 4.5:1 against the window background and `surface` in both appearances.
 enum Theme {
-    /// Lime accent (#C6F432).
-    static let accent = Color(red: 0.776, green: 0.957, blue: 0.196)
-    static let accentSoft = accent.opacity(0.18)
-    static let background = Color(red: 0.02, green: 0.02, blue: 0.02)
-    /// Raised surfaces (tiles, panels) barely lifted from the black canvas.
-    static let surface = Color.white.opacity(0.045)
-    static let surfaceStroke = Color.white.opacity(0.09)
-    static let textPrimary = Color.white
-    static let textSecondary = Color.white.opacity(0.62)
-    /// At least 4.5:1 on the black canvas, so it is safe for small body text.
-    static let textTertiary = Color.white.opacity(0.52)
-    static let warning = Color(red: 1.0, green: 0.72, blue: 0.25)
+    /// Phosphor teal: #2EE6B8 in dark appearance, #0A6F58 in light (5.2:1 on the window background).
+    static let accent = dynamic(light: 0x0A6F58, dark: 0x2EE6B8)
+    /// Text and symbols placed on a solid `accent` fill.
+    static let onAccent = dynamic(light: 0xFFFFFF, dark: 0x062A21)
+    /// Tinted background of a selected or hovered element.
+    static let accentFill = accent.opacity(0.14)
+    /// The scanner lamp: brighter than `accent`, used only for the decorative beam line and its glow.
+    static let beam = dynamic(light: 0x12B892, dark: 0x5CFFD6)
 
-    static let cornerRadius: CGFloat = 18
+    /// Window canvas: the system window background (paper-white in light, graphite in dark).
+    static let background = Color(nsColor: .windowBackgroundColor)
+    /// Raised surfaces (tiles, panels): white paper in light, lifted graphite in dark.
+    static let surface = dynamic(light: 0xFFFFFF, dark: 0x2A2D30)
+    /// Hairline borders and dividers.
+    static let separator = Color(nsColor: .separatorColor)
 
-    /// Huge, thin numerals as in Mint's "155,35 GB".
-    static func display(_ size: CGFloat = 56) -> Font { .system(size: size, weight: .ultraLight, design: .default) }
-    /// Small spaced capitals ("AVAILABLE").
-    static let caption = Font.system(size: 11, weight: .medium).width(.expanded)
+    static let textPrimary = Color(nsColor: .labelColor)
+    static let textSecondary = Color(nsColor: .secondaryLabelColor)
+    /// Quieter than secondary but still 4.5:1 on `surface` (the system tertiary label colour is not).
+    static let textTertiary = dynamic(light: 0x5E5E63, dark: 0x98989D)
+    static let warning = dynamic(light: 0x8A5000, dark: 0xFFB340)
+
+    static let cornerRadius: CGFloat = 14
+
+    /// An asset-free colour that resolves per appearance (light/dark).
+    private static func dynamic(light: UInt32, dark: UInt32) -> Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            return NSColor(rgb: isDark ? dark : light)
+        })
+    }
+}
+
+private extension NSColor {
+    convenience init(rgb: UInt32) {
+        self.init(
+            srgbRed: CGFloat((rgb >> 16) & 0xFF) / 255,
+            green: CGFloat((rgb >> 8) & 0xFF) / 255,
+            blue: CGFloat(rgb & 0xFF) / 255,
+            alpha: 1
+        )
+    }
 }
 
 extension View {
-    /// Small spaced capitals in the secondary colour, Mint's label style.
-    func themeLabel() -> some View {
-        font(Theme.caption).tracking(1.2).textCase(.uppercase).foregroundStyle(Theme.textSecondary)
+    /// Standard section header: subheadline, semibold, secondary label colour.
+    func sectionHeader() -> some View {
+        font(.subheadline.weight(.semibold)).foregroundStyle(Theme.textSecondary)
     }
 
-    /// A barely lifted dark surface with a hairline border.
+    /// A raised surface with a hairline border.
     func themeSurface(cornerRadius: CGFloat = Theme.cornerRadius) -> some View {
         background(Theme.surface, in: .rect(cornerRadius: cornerRadius))
-            .overlay(RoundedRectangle(cornerRadius: cornerRadius).strokeBorder(Theme.surfaceStroke, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: cornerRadius).strokeBorder(Theme.separator, lineWidth: 1))
+    }
+
+    /// Liquid Glass for floating controls; a solid surface with a hairline instead when Reduce Transparency
+    /// is on.
+    func themeGlass<S: InsettableShape>(in shape: S) -> some View {
+        modifier(ThemeGlass(shape: shape))
     }
 }
 
-/// Mint's white outline pill ("Review space →"); `prominent` fills it with the lime accent.
-struct PillButtonStyle: ButtonStyle {
-    var prominent = false
-    @Environment(\.isEnabled) private var isEnabled
+private struct ThemeGlass<S: InsettableShape>: ViewModifier {
+    let shape: S
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 13, weight: .semibold))
-            .padding(.horizontal, 18)
-            .padding(.vertical, 9)
-            .foregroundStyle(prominent ? Color.black : Theme.textPrimary)
-            .background(prominent ? Theme.accent : .clear, in: .capsule)
-            .overlay(Capsule().strokeBorder(prominent ? .clear : Theme.textPrimary.opacity(0.85), lineWidth: 1.2))
-            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.35)
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    func body(content: Content) -> some View {
+        if reduceTransparency {
+            content
+                .background(Theme.surface, in: shape)
+                .overlay(shape.strokeBorder(Theme.separator, lineWidth: 1))
+        } else {
+            content.glassEffect(.regular, in: shape)
+        }
     }
-}
-
-extension ButtonStyle where Self == PillButtonStyle {
-    static var pill: PillButtonStyle { PillButtonStyle() }
-    static var pillProminent: PillButtonStyle { PillButtonStyle(prominent: true) }
 }

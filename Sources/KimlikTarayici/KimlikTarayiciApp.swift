@@ -13,7 +13,7 @@ struct KimlikTarayiciApp: App {
         }
         .defaultSize(width: 1100, height: 660)
         .windowResizability(.contentMinSize)
-        // Mint look: no title bar chrome, only the traffic lights over the black canvas.
+        // No title bar chrome: the top bar's glass controls sit next to the traffic lights.
         .windowStyle(.hiddenTitleBar)
         .commands { AppCommands() }
 

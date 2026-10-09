@@ -1,7 +1,7 @@
 import KimlikCore
 import SwiftUI
 
-/// The A4 page as it will be saved or printed and the page settings, on dark Mint panels.
+/// The A4 page as it will be saved or printed and the page settings, on grouped surfaces.
 /// The settings scroll; Save and Print stay pinned at the bottom so they are never cut off.
 struct OutputInspector: View {
     @Environment(AppState.self) private var state
@@ -22,14 +22,13 @@ struct OutputInspector: View {
                 .padding(16)
             }
             .scrollIndicators(.automatic)
-            Rectangle().fill(Theme.surfaceStroke).frame(height: 1)
+            Divider()
             actions
         }
         .frame(width: 280)
         .frame(maxHeight: .infinity)
-        .background(Color.white.opacity(0.02))
         .overlay(alignment: .leading) {
-            Rectangle().fill(Theme.surfaceStroke).frame(width: 1)
+            Rectangle().fill(Theme.separator).frame(width: 1)
         }
     }
 
@@ -51,7 +50,11 @@ struct OutputInspector: View {
                         ForEach(state.connection.resolutions, id: \.self) { Text(verbatim: "\($0) dpi").tag($0) }
                     }
                 }
-                ThemeSegmented(selection: Bindable(state.settings).color, options: ScanColor.allCases) { $0.title }
+                Picker("Color", selection: Bindable(state.settings).color) {
+                    ForEach(ScanColor.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
             }
             .disabled(state.scanner.isScanning)
         }
@@ -89,34 +92,35 @@ struct OutputInspector: View {
             } label: {
                 Label("Save A4 PDF…", systemImage: "square.and.arrow.down").frame(maxWidth: .infinity)
             }
-            .buttonStyle(.pill)
+            .buttonStyle(.glass)
             .disabled(!state.canSave)
             Button {
                 Task { await state.printPage() }
             } label: {
                 Label(loc("Print (\(OutputSettings.fullScale))…"), systemImage: "printer").frame(maxWidth: .infinity)
             }
-            .buttonStyle(.pill)
+            .buttonStyle(.glass)
             .disabled(!state.canSave)
         }
+        .controlSize(.large)
         .padding(16)
     }
 }
 
-/// Spaced caption above a dark surface holding the section's rows.
+/// Section header above a raised surface holding the section's rows.
 private struct PanelSection<Content: View>: View {
     let title: String
     @ViewBuilder var content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).themeLabel()
+            Text(title).sectionHeader()
             VStack(alignment: .leading, spacing: 10) {
                 content
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .themeSurface(cornerRadius: 14)
+            .themeSurface(cornerRadius: 12)
         }
     }
 }
@@ -135,7 +139,7 @@ private struct SettingRow<Content: View>: View {
                 .pickerStyle(.menu)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .font(.system(size: 12))
+        .font(.callout)
         .frame(minHeight: 22)
     }
 }

@@ -20,7 +20,7 @@ struct BatchWorkspace: View {
             .clipShape(.rect(cornerRadius: 16))
             .background(Theme.surface, in: .rect(cornerRadius: 16))
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(
-                state.scanner.isScanning ? Theme.accent.opacity(0.6) : Theme.surfaceStroke, lineWidth: 1
+                state.scanner.isScanning ? Theme.accent : Theme.separator, lineWidth: 1
             ))
             .frame(maxHeight: .infinity)
             if let warning = state.board.warning {
@@ -36,10 +36,13 @@ struct BatchWorkspace: View {
     private var header: some View {
         HStack(alignment: .firstTextBaseline, spacing: 14) {
             Text(verbatim: "\(batch.phase.number)")
-                .font(Theme.display(52))
-                .foregroundStyle(Theme.accent)
+                .font(.title3.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(Theme.onAccent)
+                .frame(width: 30, height: 30)
+                .background(Theme.accent, in: .circle)
             VStack(alignment: .leading, spacing: 4) {
-                Text(batch.phase.title).font(Theme.display(34))
+                Text(batch.phase.title).font(.title2.weight(.semibold))
                 Text(batch.phase.instruction)
                     .font(.callout)
                     .foregroundStyle(Theme.textSecondary)
@@ -47,7 +50,13 @@ struct BatchWorkspace: View {
             }
             Spacer(minLength: 12)
             if !batch.items.isEmpty {
-                StatColumn(value: "\(batch.items.count)", caption: loc("cards found"), size: 30)
+                Text(verbatim: loc("\(batch.items.count) cards"))
+                    .font(.callout.weight(.medium))
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.accent)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(Theme.accentFill, in: .capsule)
             }
         }
         .padding(.horizontal, 4)
@@ -58,11 +67,9 @@ struct BatchWorkspace: View {
             if batch.phase == .backs {
                 if batch.backCountMismatch != nil {
                     Button("Continue Anyway") { state.batch.acceptMismatchedBacks() }
-                        .buttonStyle(.pill)
                         .disabled(state.scanner.isScanning)
                 }
                 Button("No back") { state.batch.skipBacks() }
-                    .buttonStyle(.pill)
                     .disabled(state.scanner.isScanning)
                     .help("The cards have no back (e.g. a passport): continue with the fronts only")
             }
@@ -70,7 +77,6 @@ struct BatchWorkspace: View {
             Spacer(minLength: 8)
             if batch.phase != .done, batch.phase != .fronts || !batch.items.isEmpty {
                 Button("Start Over", systemImage: "arrow.counterclockwise") { state.batch.restart() }
-                    .buttonStyle(.pill)
                     .disabled(state.scanner.isScanning)
                     .help("Discard this batch scan and start again with the fronts; cards already added to the list stay")
             }
@@ -84,7 +90,6 @@ struct BatchWorkspace: View {
             Button(batch.savedFolder == nil ? loc("Save to Folder…") : loc("Save Again…"), systemImage: "folder") {
                 state.export.requestFolderExport()
             }
-            .buttonStyle(.pill)
         }
     }
 }
@@ -115,14 +120,14 @@ private struct BatchCardList: View {
     private func row(number: Int, front: CGImage?, back: CGImage?, name: String?) -> some View {
         HStack(spacing: 14) {
             Text(verbatim: "\(number)")
-                .font(Theme.display(30))
+                .font(.title3.weight(.medium))
                 .monospacedDigit()
                 .foregroundStyle(front == nil ? Theme.textTertiary : Theme.textPrimary)
-                .frame(width: 34)
+                .frame(width: 30)
             CardThumbnail(image: front, placeholder: CardSide.front.title)
             CardThumbnail(image: back, placeholder: backPlaceholder(hasFront: front != nil))
             if let name {
-                Text(name).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.accent).lineLimit(1)
+                Text(name).font(.callout.weight(.medium)).foregroundStyle(Theme.accent).lineLimit(1)
             }
             Spacer(minLength: 0)
         }
@@ -137,7 +142,7 @@ private struct BatchCardList: View {
     }
 }
 
-/// A scanned side at card proportions, or a dim ring in a dashed outline while it is still missing.
+/// A scanned side at card proportions, or a dim static beam in a dashed outline while it is still missing.
 struct CardThumbnail: View {
     /// The side's thumbnail (`SideImage.thumbnail`).
     let image: CGImage?
@@ -153,19 +158,22 @@ struct CardThumbnail: View {
                     .clipShape(.rect(cornerRadius: 6))
                     .padding(6)
             } else {
-                ParticleRing(progress: nil, particleCount: 120).opacity(0.15).padding(6)
-                Text(placeholder).themeLabel()
+                VStack(spacing: 2) {
+                    Text(placeholder).sectionHeader()
+                    ScanBeam(intensity: 0.3)
+                }
+                .padding(.horizontal, 10)
             }
         }
         .aspectRatio(1.5, contentMode: .fit)
         .frame(maxWidth: maxWidth)
-        .background(Color.black.opacity(0.25), in: .rect(cornerRadius: 10))
+        .background(Theme.background, in: .rect(cornerRadius: 10))
         .overlay {
             if image == nil {
                 RoundedRectangle(cornerRadius: 10)
-                    .strokeBorder(Theme.surfaceStroke, style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+                    .strokeBorder(Theme.separator, style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
             } else {
-                RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.surfaceStroke, lineWidth: 1)
+                RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.separator, lineWidth: 1)
             }
         }
     }

@@ -2,8 +2,8 @@ import AppKit
 import KimlikCore
 import SwiftUI
 
-/// Mint-style shell: card rail on the left, top bar, the two sides of the selected card with stats underneath,
-/// and the A4 output panel on the right, all on the black starfield.
+/// Main window: card sidebar on the left, top bar, the two sides of the selected card with a summary
+/// underneath, and the A4 output panel on the right, on the system window background.
 struct ContentView: View {
     @Environment(AppState.self) private var state
     @State private var showsInspector = true
@@ -30,11 +30,10 @@ struct ContentView: View {
         }
         .foregroundStyle(Theme.textPrimary)
         .tint(Theme.accent)
-        .background { StarfieldBackground() }
-        .preferredColorScheme(.dark)
+        .background(Theme.background.ignoresSafeArea())
         .navigationTitle("ID Scanner")
         .navigationSubtitle(ScannerSummary.text(for: state))
-        .frame(minWidth: 900, minHeight: 560)
+        .frame(minWidth: 980, minHeight: 560)
         .environment(\.zoomRouter, zoomRouter)
         .focusedSceneValue(\.appState, state)
         .focusedSceneValue(\.inspectorVisible, $showsInspector)
@@ -83,41 +82,41 @@ struct ContentView: View {
     /// Single mode: the two sides of the selected card and the stats row.
     @ViewBuilder
     private var singleWorkspace: some View {
-        ZStack {
-            if state.deck.pageImages.isEmpty, !state.scanner.isScanning {
-                // Idle ornament behind the empty workspace, as Mint's hero ring.
-                ParticleRing(progress: nil)
-                    .opacity(0.22)
-                    .padding(.horizontal, 30)
-                    .padding(.vertical, 50)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-                    .transition(.opacity)
-            }
-            ScanWorkspace()
-        }
-        .animation(.easeInOut(duration: 0.4), value: state.deck.pageImages.isEmpty)
-        StatsRow(deck: state.deck, settings: state.settings)
+        ScanWorkspace()
+        SummaryRow(deck: state.deck, settings: state.settings)
     }
 }
 
-/// Mint's bottom stats: big thin numbers with spaced captions.
-private struct StatsRow: View {
+/// Compact page summary under the workspace: "1 card · 0/2 sides scanned · 600 dpi" with a small progress bar.
+private struct SummaryRow: View {
     let deck: CardDeck
     let settings: OutputSettings
 
     private var neededSides: Int { deck.cards.map(\.sides.count).reduce(0, +) }
+    private var text: String {
+        [
+            loc("\(deck.cards.count) cards"),
+            "\(deck.pageImages.count)/\(neededSides) " + loc("sides scanned"),
+            "\(settings.dpi) dpi"
+        ].joined(separator: " · ")
+    }
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 36) {
-            StatColumn(value: "\(deck.cards.count)", caption: loc("cards on page"))
-            StatColumn(value: "\(deck.pageImages.count)/\(neededSides)", caption: loc("sides scanned"))
-            StatColumn(value: "\(settings.dpi)", caption: "dpi")
-            Spacer(minLength: 12)
+        HStack(spacing: 10) {
+            ProgressView(value: Double(deck.pageImages.count), total: Double(max(neededSides, 1)))
+                .progressViewStyle(.linear)
+                .tint(Theme.accent)
+                .frame(width: 56)
+                .accessibilityHidden(true)
+            Text(verbatim: text)
+                .font(.callout)
+                .monospacedDigit()
+                .foregroundStyle(Theme.textSecondary)
+                .contentTransition(.numericText())
+            Spacer(minLength: 0)
         }
-        .padding(.horizontal, 22)
-        .padding(.top, 4)
-        .padding(.bottom, 14)
+        .padding(.horizontal, 18)
+        .padding(.bottom, 12)
         .animation(.default, value: deck.pageImages.count)
     }
 }

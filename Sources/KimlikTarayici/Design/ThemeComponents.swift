@@ -2,35 +2,27 @@ import SwiftUI
 
 extension EnvironmentValues {
     /// True inside a `HoverTileButtonStyle` label while the tile is hovered, pressed or selected, so labels
-    /// can tint inner icons lime.
+    /// can tint inner icons with the accent.
     @Entry var isTileHighlighted = false
 }
 
-/// Dark tile that lights up lime on hover, press or selection. Two variants:
-/// `.tile` (surface, 1 px stroke; template and batch tiles) and `.rail` (no stroke; card-rail items).
+/// Surface tile that takes the accent tint on hover, press or selection (template and batch choice tiles).
 ///
 /// Usage: `Button(action) { HStack { … } }.buttonStyle(HoverTileButtonStyle(isSelected: selected))`.
 /// Inside the label read `@Environment(\.isTileHighlighted)` to tint secondary icons.
 struct HoverTileButtonStyle: ButtonStyle {
-    enum Variant: Sendable { case tile, rail }
-
     var isSelected = false
-    var variant = Variant.tile
-    var cornerRadius: CGFloat = 14
+    var cornerRadius: CGFloat = 12
     var padding: CGFloat = 12
 
     func makeBody(configuration: Configuration) -> some View {
-        HoverTileBody(
-            configuration: configuration, isSelected: isSelected, variant: variant,
-            cornerRadius: cornerRadius, padding: padding
-        )
+        HoverTileBody(configuration: configuration, isSelected: isSelected, cornerRadius: cornerRadius, padding: padding)
     }
 }
 
 private struct HoverTileBody: View {
     let configuration: ButtonStyleConfiguration
     let isSelected: Bool
-    let variant: HoverTileButtonStyle.Variant
     let cornerRadius: CGFloat
     let padding: CGFloat
     @State private var isHovered = false
@@ -39,50 +31,32 @@ private struct HoverTileBody: View {
     private var highlighted: Bool { isHovered || configuration.isPressed || isSelected }
 
     var body: some View {
-        switch variant {
-        case .tile:
-            configuration.label
-                .foregroundStyle(highlighted ? Theme.accent : Theme.textPrimary)
-                .environment(\.isTileHighlighted, highlighted)
-                .padding(padding)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(highlighted ? Theme.accentSoft : Theme.surface, in: .rect(cornerRadius: cornerRadius))
-                .overlay(
-                    RoundedRectangle(cornerRadius: cornerRadius)
-                        .strokeBorder(highlighted ? Theme.accent.opacity(0.6) : Theme.surfaceStroke, lineWidth: 1)
-                )
-                .contentShape(.rect(cornerRadius: cornerRadius))
-                .opacity(isEnabled ? 1 : 0.4)
-                .onHover { isHovered = $0 }
-                .animation(.easeOut(duration: 0.12), value: highlighted)
-        case .rail:
-            let hot = isHovered || configuration.isPressed
-            configuration.label
-                .foregroundStyle(isSelected ? Theme.accent : (hot ? Theme.textPrimary : Theme.textSecondary))
-                .environment(\.isTileHighlighted, highlighted)
-                .padding(.vertical, 8)
-                .background(
-                    RoundedRectangle(cornerRadius: cornerRadius)
-                        .fill(isSelected ? Theme.accentSoft : (hot ? Theme.surface : .clear))
-                )
-                .contentShape(.rect(cornerRadius: cornerRadius))
-                .opacity(isEnabled ? 1 : 0.4)
-                .onHover { isHovered = $0 }
-                .animation(.easeOut(duration: 0.15), value: highlighted)
-        }
+        configuration.label
+            .foregroundStyle(Theme.textPrimary)
+            .environment(\.isTileHighlighted, highlighted)
+            .padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                RoundedRectangle(cornerRadius: cornerRadius).fill(Theme.surface)
+                    .overlay(RoundedRectangle(cornerRadius: cornerRadius).fill(highlighted ? Theme.accentFill : .clear))
+            }
+            .overlay(
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .strokeBorder(highlighted ? Theme.accent : Theme.separator, lineWidth: 1)
+            )
+            .contentShape(.rect(cornerRadius: cornerRadius))
+            .opacity(isEnabled ? 1 : 0.4)
+            .onHover { isHovered = $0 }
+            .animation(.easeOut(duration: 0.12), value: highlighted)
     }
 }
 
 extension ButtonStyle where Self == HoverTileButtonStyle {
     static var hoverTile: HoverTileButtonStyle { HoverTileButtonStyle() }
     static func hoverTile(selected: Bool) -> HoverTileButtonStyle { HoverTileButtonStyle(isSelected: selected) }
-    /// Card-rail item look (radius 12, no stroke); the caller still sets its own width.
-    static func railItem(selected: Bool) -> HoverTileButtonStyle {
-        HoverTileButtonStyle(isSelected: selected, variant: .rail, cornerRadius: 12, padding: 0)
-    }
 }
 
-/// Amber warning card: icon + message, optionally dismissable.
+/// Warning card in the warning colour: icon + message, optionally dismissable.
 ///
 /// Usage: `if let warning { WarningBanner(text: warning) { state.warning = nil } }`
 /// (omit the trailing closure for a non-dismissable banner).
@@ -105,7 +79,7 @@ struct WarningBanner: View {
                 Button(action: onDismiss) {
                     Label("Dismiss warning", systemImage: "xmark")
                         .labelStyle(.iconOnly)
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.caption.weight(.semibold))
                         .foregroundStyle(Theme.warning)
                         .contentShape(.rect)
                 }
@@ -114,8 +88,8 @@ struct WarningBanner: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(Theme.warning.opacity(0.10), in: .rect(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.warning.opacity(0.35), lineWidth: 1))
+        .background(Theme.warning.opacity(0.10), in: .rect(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.warning.opacity(0.35), lineWidth: 1))
         .accessibilityElement(children: .contain)
     }
 }

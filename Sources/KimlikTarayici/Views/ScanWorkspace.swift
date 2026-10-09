@@ -22,7 +22,7 @@ struct ScanWorkspace: View {
     }
 }
 
-/// One side of the card: the image (drag to crop by hand) with its controls on a dark surface.
+/// One side of the card: the image (drag to crop by hand) with its controls on a raised surface.
 struct SideTile: View {
     let side: CardSide
     @Environment(AppState.self) private var state
@@ -36,7 +36,7 @@ struct SideTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text(side.title).themeLabel()
+                Text(side.title).sectionHeader()
                 Spacer()
                 if let size = image?.sizeInMillimeters {
                     Text(verbatim: size.millimetresText)
@@ -60,7 +60,7 @@ struct SideTile: View {
             }
             .aspectRatio(1.5, contentMode: .fit)
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(
-                isScanningThis || flashing ? Theme.accent.opacity(0.6) : Theme.surfaceStroke, lineWidth: 1
+                isScanningThis || flashing ? Theme.accent : Theme.separator, lineWidth: 1
             ))
         }
         .onChange(of: state.scanner.scanningSide) { old, new in
@@ -80,25 +80,28 @@ struct SideTile: View {
     @ViewBuilder
     private var content: some View {
         if !isUsed {
-            emptyState(title: loc("No back"), detail: loc("This document type is single-sided."), ring: false)
+            emptyState(title: loc("No back"), detail: loc("This document type is single-sided."), illustrated: false)
         } else if let image {
             CropImageView(image: image) { rect in Task { await state.deck.crop(side, to: rect) } }
                 .allowsHitTesting(!state.scanner.isScanning)
                 .padding(EdgeInsets(top: 12, leading: 12, bottom: 56, trailing: 12))
         } else {
-            emptyState(title: loc("Not scanned yet"), detail: loc("Place the card on the glass and click “Scan Next”."), ring: true)
+            emptyState(
+                title: loc("Not scanned yet"), detail: loc("Place the card on the glass and click “Scan Next”."), illustrated: true
+            )
         }
     }
 
-    private func emptyState(title: String, detail: String, ring: Bool) -> some View {
-        ZStack {
-            if ring { ParticleRing(progress: nil, particleCount: 220).opacity(0.25).padding(8) }
-            VStack(spacing: 4) {
-                Text(title).themeLabel()
-                Text(detail).font(.caption).foregroundStyle(Theme.textTertiary).multilineTextAlignment(.center)
+    /// A still card outline with a dim beam (never animated), the title and a hint.
+    private func emptyState(title: String, detail: String, illustrated: Bool) -> some View {
+        VStack(spacing: 8) {
+            if illustrated {
+                CardOutlineIllustration().frame(maxWidth: 120, maxHeight: 76)
             }
-            .padding(.horizontal, 24)
+            Text(title).font(.headline).foregroundStyle(Theme.textSecondary)
+            Text(detail).font(.caption).foregroundStyle(Theme.textTertiary).multilineTextAlignment(.center)
         }
+        .padding(.horizontal, 24)
     }
 
     /// A scanned side gets "Rescan", rotate and reset; an empty side only "From File" (the top bar scans).
@@ -123,14 +126,13 @@ struct SideTile: View {
                     .help("Reset the crop; then drag around the card to select it by hand")
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         // Results must not land on the wrong card while a scan runs.
         .disabled(state.scanner.isScanning)
-        .font(.system(size: 13, weight: .medium))
+        .font(.callout.weight(.medium))
         .foregroundStyle(Theme.textPrimary)
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
-        .background(Color.black.opacity(0.7), in: .capsule)
-        .overlay(Capsule().strokeBorder(Theme.surfaceStroke, lineWidth: 1))
+        .themeGlass(in: .capsule)
     }
 }

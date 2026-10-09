@@ -13,7 +13,7 @@ extension PrinterMonitor.Health {
     }
 }
 
-/// "● HP OfficeJet · Ready" in an outline capsule; click for details and actions.
+/// "● HP OfficeJet · Ready" on a glass capsule; click for details and actions.
 struct ScannerStatusControl: View {
     let connection: ScannerConnection
     @State private var showsDetails = false
@@ -25,13 +25,16 @@ struct ScannerStatusControl: View {
             HStack(spacing: 7) {
                 StatusDot(health: connection.printer.health)
                 Text(verbatim: "\(connection.scannerName) · \(connection.printer.health.title)")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.callout.weight(.medium))
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
             .frame(maxWidth: 260)
-            .themeOutlineCapsule()
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .themeGlass(in: .capsule)
+            .contentShape(.capsule)
         }
         .buttonStyle(.plain)
         .fixedSize()
@@ -40,7 +43,6 @@ struct ScannerStatusControl: View {
             PrinterDetails(connection: connection) { showsDetails = false }
                 .padding(18)
                 .frame(width: 340)
-                .presentationBackground(Theme.background)
         }
     }
 }
@@ -52,7 +54,7 @@ struct StatusDot: View {
         Circle()
             .fill(health.color.gradient)
             .frame(width: 8, height: 8)
-            .shadow(color: health.color.opacity(0.8), radius: 4)
+            .accessibilityHidden(true)
     }
 }
 
@@ -71,10 +73,10 @@ private struct PrinterDetails: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Scanner").themeLabel()
+            Text("Scanner").sectionHeader()
             HStack(spacing: 8) {
                 StatusDot(health: connection.printer.health)
-                Text(connection.printer.health.title).font(.system(size: 22, weight: .light))
+                Text(connection.printer.health.title).font(.title3.weight(.semibold))
             }
             Text(connection.printer.health.detail).font(.callout).foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -105,12 +107,10 @@ private struct PrinterDetails: View {
                     .disabled(connection.printer.webPage == nil)
                 Button("Reconnect", systemImage: "arrow.clockwise") { Task { await state.reconnect() } }
             }
-            .buttonStyle(.pill)
             Button("Change Device…", systemImage: "gearshape") {
                 close()
                 openSettings()
             }
-            .buttonStyle(.pill)
             .disabled(state.scanner.isScanning)
         }
         .foregroundStyle(Theme.textPrimary)

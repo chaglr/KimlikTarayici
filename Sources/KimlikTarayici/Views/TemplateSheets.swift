@@ -9,8 +9,8 @@ struct TemplatePickerSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Document type").themeLabel()
-            Text("What did you scan?").font(Theme.display(34))
+            Text("Document type").sectionHeader()
+            Text("What did you scan?").font(.title.weight(.semibold))
             Text("Choose the document type; the PDF and its file name use this name.").foregroundStyle(Theme.textSecondary)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 10)], spacing: 10) {
                 ForEach(state.templates.all) { template in
@@ -28,17 +28,16 @@ struct TemplatePickerSheet: View {
             HStack {
                 Spacer()
                 Button("Choose Later") { dismiss() }
-                    .buttonStyle(.pill)
                     .keyboardShortcut(.cancelAction)
             }
         }
         .padding(26)
         .frame(width: 540)
-        .mintSheet()
+        .themeSheet()
     }
 }
 
-/// A template as a dark tile; hovering lights it lime.
+/// A template as a surface tile; hovering tints it with the accent.
 struct TemplateTile: View {
     let template: DocumentTemplate
     let action: () -> Void
@@ -58,11 +57,11 @@ private struct TemplateTileLabel: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: template.hasBack ? "rectangle.on.rectangle" : "rectangle")
-                .font(.system(size: 18, weight: .light))
+                .font(.title3)
                 .foregroundStyle(highlighted ? Theme.accent : Theme.textSecondary)
                 .frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
-                Text(template.name).font(.system(size: 14, weight: .medium)).lineLimit(1)
+                Text(template.name).font(.body.weight(.medium)).lineLimit(1)
                 Text(template.hasBack ? loc("Front + back") : loc("Front only"))
                     .font(.caption).foregroundStyle(Theme.textSecondary)
             }
@@ -77,7 +76,7 @@ struct TemplateManagerContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Document types").themeLabel()
+            Text("Document types").sectionHeader()
             Text(loc("Built-in templates: \(DocumentTemplate.builtIn.map(\.name).formatted(.list(type: .and)))"))
                 .font(.callout).foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -87,13 +86,14 @@ struct TemplateManagerContent: View {
                 VStack(spacing: 0) {
                     ForEach(state.templates.custom) { template in
                         HStack {
-                            Text(template.name).font(.system(size: 14, weight: .medium))
+                            Text(template.name).font(.body.weight(.medium))
                             Text(template.hasBack ? loc("front + back") : loc("front only")).foregroundStyle(Theme.textSecondary)
                             Spacer()
                             Button("Delete Template", systemImage: "trash", role: .destructive) {
                                 state.templates.remove(template)
                             }
-                            .buttonStyle(.themeIcon)
+                            .labelStyle(.iconOnly)
+                            .buttonStyle(.borderless)
                             .help("Delete Template")
                         }
                         .padding(.horizontal, 12)
@@ -119,10 +119,10 @@ struct NewTemplateForm: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("New template").themeLabel()
+            Text("New template").sectionHeader()
             HStack(spacing: 10) {
                 TextField("e.g. Fuehrungszeugnis", text: $name)
-                    .themeField()
+                    .textFieldStyle(.roundedBorder)
                     .onSubmit(add)
                 Toggle("Has a back", isOn: $hasBack)
                     .toggleStyle(.switch)
@@ -130,7 +130,6 @@ struct NewTemplateForm: View {
                     .tint(Theme.accent)
                     .fixedSize()
                 Button("Add", action: add)
-                    .buttonStyle(.pill)
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
             }
             if let message {
@@ -152,17 +151,15 @@ struct NewTemplateForm: View {
 
 struct SheetDivider: View {
     var body: some View {
-        Rectangle().fill(Theme.surfaceStroke).frame(height: 1)
+        Divider()
     }
 }
 
 extension View {
-    /// Black starfield sheet in dark appearance with the lime accent.
-    func mintSheet() -> some View {
+    /// Sheet on the window background with the app accent; follows the system appearance.
+    func themeSheet() -> some View {
         foregroundStyle(Theme.textPrimary)
             .tint(Theme.accent)
-            .background { StarfieldBackground() }
             .presentationBackground(Theme.background)
-            .preferredColorScheme(.dark)
     }
 }

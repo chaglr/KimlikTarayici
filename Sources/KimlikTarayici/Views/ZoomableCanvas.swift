@@ -81,10 +81,10 @@ struct ZoomableCanvas<Content: View>: View {
             .overlay(alignment: .topLeading) {
                 if state.isZoomed, onSelect != nil {
                     Text("Hold ⌥ and drag to crop")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.caption.weight(.medium))
                         .foregroundStyle(Theme.textSecondary)
                         .padding(.horizontal, 10).padding(.vertical, 5)
-                        .background(.black.opacity(0.6), in: .capsule)
+                        .themeGlass(in: .capsule)
                         .padding(10)
                         .allowsHitTesting(false)
                 }
@@ -219,8 +219,7 @@ struct ZoomableCanvas<Content: View>: View {
             .disabled(!state.isZoomed)
         }
         .padding(.horizontal, 6).padding(.vertical, 4)
-        .background(.black.opacity(0.72), in: .capsule)
-        .overlay(Capsule().strokeBorder(Theme.surfaceStroke, lineWidth: 1))
+        .themeGlass(in: .capsule)
     }
 
     private func controlButton(_ symbol: String, help: String, action: @escaping () -> Void) -> some View {

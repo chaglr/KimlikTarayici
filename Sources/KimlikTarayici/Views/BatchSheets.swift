@@ -17,7 +17,7 @@ struct BatchSaveSheet: View {
         }
         .padding(26)
         .frame(width: 600)
-        .mintSheet()
+        .themeSheet()
     }
 }
 
@@ -30,8 +30,8 @@ private struct BatchLayoutChoiceView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(verbatim: loc("Batch scan") + " · " + loc("\(count) cards")).themeLabel()
-            Text("How should they be saved?").font(Theme.display(34))
+            Text(verbatim: loc("Batch scan") + " · " + loc("\(count) cards")).sectionHeader()
+            Text("How should they be saved?").font(.title.weight(.semibold))
             HStack(alignment: .top, spacing: 12) {
                 ChoiceTile(
                     title: loc("One PDF"), systemImage: "doc.text",
@@ -47,7 +47,6 @@ private struct BatchLayoutChoiceView: View {
             HStack {
                 Spacer()
                 Button("Later") { dismiss() }
-                    .buttonStyle(.pill)
                     .keyboardShortcut(.cancelAction)
             }
         }
@@ -75,7 +74,7 @@ private struct BatchLayoutChoiceView: View {
     }
 }
 
-/// A big choice as a dark tile; hovering lights it lime.
+/// A big choice as a surface tile; hovering tints it with the accent.
 private struct ChoiceTile: View {
     let title: String
     let systemImage: String
@@ -101,9 +100,9 @@ private struct ChoiceTileLabel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Image(systemName: systemImage)
-                .font(.system(size: 30, weight: .ultraLight))
+                .font(.largeTitle)
                 .foregroundStyle(highlighted ? Theme.accent : Theme.textSecondary)
-            Text(title).font(Theme.display(26))
+            Text(title).font(.title3.weight(.semibold))
             Text(detail).font(.callout).foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             if let note {
@@ -126,8 +125,8 @@ private struct BatchNamingView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(verbatim: loc("Card \(index + 1) of \(state.batch.session.items.count)")).themeLabel()
-            Text("What did you scan?").font(Theme.display(34))
+            Text(verbatim: loc("Card \(index + 1) of \(state.batch.session.items.count)")).sectionHeader()
+            Text("What did you scan?").font(.title.weight(.semibold))
             HStack(spacing: 10) {
                 CardThumbnail(image: item?.front.thumbnail, placeholder: CardSide.front.title, maxWidth: 200)
                 CardThumbnail(image: item?.back?.thumbnail, placeholder: loc("No back"), maxWidth: 200)
@@ -143,10 +142,8 @@ private struct BatchNamingView: View {
             NewTemplateForm { state.batch.nameCard($0) }
             HStack {
                 Button(index == 0 ? loc("Go Back") : loc("Previous Card")) { state.batch.previousCard() }
-                    .buttonStyle(.pill)
                 Spacer()
                 Button("Later") { dismiss() }
-                    .buttonStyle(.pill)
                     .keyboardShortcut(.cancelAction)
             }
         }

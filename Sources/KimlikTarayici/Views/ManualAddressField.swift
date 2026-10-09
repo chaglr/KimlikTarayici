@@ -11,7 +11,7 @@ struct ManualAddressField: View {
 
     var body: some View {
         TextField("IP address", text: $text, prompt: Text(verbatim: "192.168.1.20"))
-            .themeField()
+            .textFieldStyle(.roundedBorder)
             .focused($isFocused)
             .onAppear { text = connection.manualAddress }
             .onSubmit(commit)

@@ -1,8 +1,8 @@
 import KimlikCore
 import SwiftUI
 
-/// Mint's minimal top bar: the scanner status on the left, the one lime scan action in the middle,
-/// the panel toggle on the right.
+/// The top bar: the scanner status and the mode switch on the left, the one prominent scan action in the
+/// middle, the panel toggle on the right. Controls float on Liquid Glass.
 struct TopBar: View {
     @Environment(AppState.self) private var state
     @Binding var showsInspector: Bool
@@ -10,19 +10,29 @@ struct TopBar: View {
     var body: some View {
         HStack(spacing: 10) {
             ScannerStatusControl(connection: state.connection)
-            ThemeSegmented(selection: Bindable(state).scanMode, options: ScanMode.allCases) { $0.title }
-                .frame(width: 130)
+            Picker("Mode", selection: Bindable(state).scanMode) {
+                ForEach(ScanMode.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .fixedSize()
                 .disabled(state.scanner.isScanning)
                 .help("Single: scans cards one at a time. Batch: scans all cards on the glass together.")
             Spacer(minLength: 12)
             mainAction
-                .buttonStyle(.pillProminent)
+                .buttonStyle(.glassProminent)
+                .tint(Theme.accent)
+                .foregroundStyle(Theme.onAccent)
+                .controlSize(.large)
                 .layoutPriority(1)
             Spacer(minLength: 12)
             Button("Preview", systemImage: "sidebar.right") {
                 withAnimation(.easeInOut(duration: 0.25)) { showsInspector.toggle() }
             }
-            .buttonStyle(.themeIcon(active: showsInspector))
+            .labelStyle(.iconOnly)
+            .buttonStyle(.glass)
+            .foregroundStyle(showsInspector ? Theme.accent : Theme.textPrimary)
+            .controlSize(.large)
             .help("Show/hide the A4 preview panel (⌥⌘I)")
         }
         .padding(.horizontal, 16)

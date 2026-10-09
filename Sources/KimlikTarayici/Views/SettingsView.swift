@@ -13,7 +13,6 @@ struct SettingsView: View {
         }
         .frame(width: 520, height: 440)
         .tint(Theme.accent)
-        .preferredColorScheme(.dark)
     }
 }
 
