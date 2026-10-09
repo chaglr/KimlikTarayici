@@ -46,3 +46,10 @@ State: test hang fixed (see 1). Earlier: commits 9b8eb53, dfc5693, fb58a87, 795f
 - Unverified on devices: HTTPS scanners, IPP on non-HP printers, the 1200 dpi timing and memory, the ADF flow.
 - Next options: App Store prep (Xcode project, sandbox entitlements, privacy manifest, real bundle id, demo
   mode), iOS target sharing KimlikCore (plus a VisionKit camera scan), and IPP `rp` from `_ipp._tcp` browsing.
+
+## 7. Renamed to Beam Scan (2026-10-09)
+- The display name is "Beam Scan" in every language. The build makes `Beam Scan.app`. The repo, the target, the
+  executable name and the bundle id are unchanged (`local.kimliktarayici.app`); the bundle id changes during
+  App Store prep.
+- The new icon has a document, a photo and an ID card under a scan beam. Tools/make-icon-layers.swift renders the
+  layers into Resources/AppIcon.icon/Assets.

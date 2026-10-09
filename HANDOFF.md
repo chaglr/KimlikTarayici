@@ -1,4 +1,4 @@
-# Handoff — ID Scanner (KimlikTarayici)
+# Handoff — Beam Scan (repo: KimlikTarayici)
 
 State at commit 46f3e09. All of these are green: build, swiftlint (0 warnings), `Tools/check-strings.swift`, and 124 tests.
 

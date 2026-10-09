@@ -76,7 +76,7 @@ final class ScannerDiscovery {
     }
 
     nonisolated static var permissionMessage: String {
-        loc("No Local Network access: allow ID Scanner in System Settings › Privacy & Security › Local Network.")
+        loc("No Local Network access: allow Beam Scan in System Settings › Privacy & Security › Local Network.")
     }
 
     private func updateScanners() {

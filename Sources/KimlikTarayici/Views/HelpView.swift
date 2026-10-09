@@ -85,7 +85,7 @@ struct HelpCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .help) {
-            Button("ID Scanner Help") { openWindow(id: HelpView.windowID) }
+            Button("Beam Scan Help") { openWindow(id: HelpView.windowID) }
                 .keyboardShortcut("?", modifiers: .command)
         }
     }

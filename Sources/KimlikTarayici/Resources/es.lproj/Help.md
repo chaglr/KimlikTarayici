@@ -1,6 +1,6 @@
-# Escáner de documentos – Ayuda
+# Beam Scan – Ayuda
 
-Escáner de documentos escanea tarjetas de identidad, pasaportes, fotos antiguas y documentos de varias páginas con un escáner AirScan (eSCL) conectado a la red. Detecta y endereza las tarjetas automáticamente, y las guarda o imprime a tamaño real en un PDF A4. Todo se procesa en tu Mac; no se envían datos al exterior.
+Beam Scan escanea tarjetas de identidad, pasaportes, fotos antiguas y documentos de varias páginas con un escáner AirScan (eSCL) conectado a la red. Detecta y endereza las tarjetas automáticamente, y las guarda o imprime a tamaño real en un PDF A4. Todo se procesa en tu Mac; no se envían datos al exterior.
 
 ## Primeros pasos
 
@@ -132,4 +132,4 @@ Si el escáner guardado está en reposo o apagado, permanece en la lista como **
 - **La tarjeta toca el borde del cristal:** Muévela un poco hacia dentro y vuelve a escanear; de lo contrario, el borde puede quedar cortado.
 - **Tamaño incorrecto al imprimir:** En el cuadro de diálogo de impresión, comprueba que la escala sea del 100 % y que «Ajustar a la página» esté desactivado.
 - **El escaneo tarda mucho:** Las fotos y los escaneos de alta resolución pueden tardar minutos. Si el escaneo no avanza, la app lo detiene al cabo de un tiempo; también puedes cancelarlo con ⌘..
-- **No llegan notificaciones:** Permite las notificaciones en Ajustes del Sistema › Notificaciones › Escáner de documentos.
+- **No llegan notificaciones:** Permite las notificaciones en Ajustes del Sistema › Notificaciones › Beam Scan.

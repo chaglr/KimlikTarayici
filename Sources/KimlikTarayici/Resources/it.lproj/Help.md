@@ -1,6 +1,6 @@
-# Scanner documenti – Aiuto
+# Beam Scan – Aiuto
 
-Scanner documenti scansiona carte d’identità, passaporti, vecchie foto e documenti di più pagine con uno scanner AirScan (eSCL) in rete. Rileva e raddrizza automaticamente le tessere, poi le salva o le stampa a dimensioni reali in un PDF A4. Tutto avviene sul Mac; nessun dato viene inviato all’esterno.
+Beam Scan scansiona carte d’identità, passaporti, vecchie foto e documenti di più pagine con uno scanner AirScan (eSCL) in rete. Rileva e raddrizza automaticamente le tessere, poi le salva o le stampa a dimensioni reali in un PDF A4. Tutto avviene sul Mac; nessun dato viene inviato all’esterno.
 
 ## Per iniziare
 
@@ -132,4 +132,4 @@ Se lo scanner salvato è in sospensione o spento, resta nell’elenco come **Sca
 - **La tessera tocca il bordo del vetro:** Spostala leggermente verso l’interno e ripeti la scansione, altrimenti il bordo potrebbe essere tagliato.
 - **Dimensioni errate in stampa:** Nella finestra di stampa, verifica che la scala sia al 100% e che “Adatta alla pagina” sia disattivato.
 - **La scansione richiede molto tempo:** Le foto e le scansioni ad alta risoluzione possono richiedere minuti. Se la scansione non avanza, l’app la interrompe dopo un po’; puoi anche annullarla con ⌘..
-- **Nessuna notifica:** Consenti le notifiche in Impostazioni di Sistema › Notifiche › Scanner documenti.
+- **Nessuna notifica:** Consenti le notifiche in Impostazioni di Sistema › Notifiche › Beam Scan.

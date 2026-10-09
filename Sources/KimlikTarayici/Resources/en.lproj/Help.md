@@ -1,6 +1,6 @@
-# ID Scanner – Help
+# Beam Scan – Help
 
-ID Scanner scans ID cards, passports, old photos and multipage documents using an AirScan (eSCL) scanner on your network. It automatically detects and straightens cards, then saves or prints them at actual size as an A4 PDF. Everything happens on your Mac; no data is sent elsewhere.
+Beam Scan scans ID cards, passports, old photos and multipage documents using an AirScan (eSCL) scanner on your network. It automatically detects and straightens cards, then saves or prints them at actual size as an A4 PDF. Everything happens on your Mac; no data is sent elsewhere.
 
 ## Getting started
 
@@ -132,4 +132,4 @@ If the saved scanner is asleep or off, it remains listed as **Saved Scanner (Off
 - **Card touches the edge of the glass:** Move the card slightly inward and scan again, otherwise its edge may be cut off.
 - **Card prints at the wrong size:** In the print dialog, make sure the scale is 100% and "Scale to Fit" is off.
 - **Scanning takes a long time:** High-resolution and photo scans can take minutes. If scanning makes no progress, the app stops it after a while; you can also cancel with ⌘..
-- **No notifications:** Allow notifications in System Settings › Notifications › ID Scanner.
+- **No notifications:** Allow notifications in System Settings › Notifications › Beam Scan.

@@ -70,7 +70,7 @@ struct ContentView: View {
         .foregroundStyle(Theme.textPrimary)
         .tint(Theme.accent)
         .background(Theme.background.ignoresSafeArea())
-        .navigationTitle("ID Scanner")
+        .navigationTitle("Beam Scan")
         .navigationSubtitle(ScannerSummary.text(for: state))
         .frame(minWidth: Self.minimumWidth, minHeight: 560)
         .environment(\.zoomRouter, zoomRouter)

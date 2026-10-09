@@ -7,7 +7,7 @@ struct KimlikTarayiciApp: App {
     @State private var state = AppState()
 
     var body: some Scene {
-        Window("ID Scanner", id: "main") {
+        Window("Beam Scan", id: "main") {
             ContentView()
                 .environment(state)
         }
@@ -20,7 +20,7 @@ struct KimlikTarayiciApp: App {
             HelpCommands()
         }
 
-        Window("ID Scanner Help", id: HelpView.windowID) {
+        Window("Beam Scan Help", id: HelpView.windowID) {
             HelpView()
         }
         .defaultSize(width: 760, height: 720)

@@ -1,6 +1,6 @@
-# Ausweis-Scanner – Hilfe
+# Beam Scan – Hilfe
 
-Ausweis-Scanner scannt Ausweiskarten, Reisepässe, alte Fotos und mehrseitige Dokumente mit einem AirScan-Scanner (eSCL) im Netzwerk. Karten werden automatisch erkannt, gerade ausgerichtet und in Originalgröße als A4-PDF gespeichert oder gedruckt. Alles wird auf Ihrem Mac verarbeitet; es werden keine Daten nach außen gesendet.
+Beam Scan scannt Ausweiskarten, Reisepässe, alte Fotos und mehrseitige Dokumente mit einem AirScan-Scanner (eSCL) im Netzwerk. Karten werden automatisch erkannt, gerade ausgerichtet und in Originalgröße als A4-PDF gespeichert oder gedruckt. Alles wird auf Ihrem Mac verarbeitet; es werden keine Daten nach außen gesendet.
 
 ## Erste Schritte
 
@@ -132,4 +132,4 @@ Ist der gespeicherte Scanner im Ruhezustand oder ausgeschaltet, bleibt er als **
 - **Karte berührt den Glasrand:** Schieben Sie die Karte etwas nach innen und scannen Sie erneut, sonst kann der Rand abgeschnitten werden.
 - **Falsche Kartengröße beim Drucken:** Stellen Sie im Druckdialog sicher, dass der Maßstab 100 % beträgt und „An Papierformat anpassen“ deaktiviert ist.
 - **Scan dauert lange:** Scans mit hoher Auflösung und Fotoscans können Minuten dauern. Gibt es keinen Fortschritt, beendet die App den Scan nach einer Weile. Sie können ihn auch mit ⌘. abbrechen.
-- **Keine Mitteilungen:** Erlauben Sie Mitteilungen unter Systemeinstellungen › Mitteilungen › Ausweis-Scanner.
+- **Keine Mitteilungen:** Erlauben Sie Mitteilungen unter Systemeinstellungen › Mitteilungen › Beam Scan.

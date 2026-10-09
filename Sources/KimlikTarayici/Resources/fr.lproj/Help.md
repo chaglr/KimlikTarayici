@@ -1,6 +1,6 @@
-# Scanner d'identité – Aide
+# Beam Scan – Aide
 
-Scanner d'identité numérise les cartes d’identité, passeports, anciennes photos et documents de plusieurs pages avec un scanner AirScan (eSCL) sur le réseau. L’app détecte et redresse automatiquement les cartes, puis les enregistre ou les imprime à taille réelle dans un PDF A4. Tout se fait sur votre Mac ; aucune donnée n’est envoyée à l’extérieur.
+Beam Scan numérise les cartes d’identité, passeports, anciennes photos et documents de plusieurs pages avec un scanner AirScan (eSCL) sur le réseau. L’app détecte et redresse automatiquement les cartes, puis les enregistre ou les imprime à taille réelle dans un PDF A4. Tout se fait sur votre Mac ; aucune donnée n’est envoyée à l’extérieur.
 
 ## Premiers pas
 
@@ -132,4 +132,4 @@ Si le scanner enregistré est en veille ou éteint, il reste dans la liste sous 
 - **La carte touche le bord de la vitre:** Décalez-la légèrement vers l’intérieur et relancez la numérisation, sinon son bord risque d’être coupé.
 - **Taille incorrecte à l’impression:** Dans la fenêtre d’impression, vérifiez que l’échelle est de 100 % et que l’option « Adapter à la page » est désactivée.
 - **Numérisation lente:** Les photos et les numérisations haute résolution peuvent prendre plusieurs minutes. Si la numérisation ne progresse pas, l’app l’arrête après un certain temps ; vous pouvez aussi l’annuler avec ⌘..
-- **Aucune notification:** Autorisez les notifications dans Réglages Système › Notifications › Scanner d'identité.
+- **Aucune notification:** Autorisez les notifications dans Réglages Système › Notifications › Beam Scan.

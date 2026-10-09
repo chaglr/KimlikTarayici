@@ -1,6 +1,6 @@
-# Skaner dokumentów – Pomoc
+# Beam Scan – Pomoc
 
-Skaner dokumentów skanuje dowody osobiste, paszporty, stare zdjęcia i dokumenty wielostronicowe za pomocą skanera AirScan (eSCL) w sieci. Automatycznie wykrywa i prostuje karty, a następnie zapisuje je lub drukuje w rzeczywistym rozmiarze jako PDF A4. Wszystko odbywa się na Macu; żadne dane nie są wysyłane na zewnątrz.
+Beam Scan skanuje dowody osobiste, paszporty, stare zdjęcia i dokumenty wielostronicowe za pomocą skanera AirScan (eSCL) w sieci. Automatycznie wykrywa i prostuje karty, a następnie zapisuje je lub drukuje w rzeczywistym rozmiarze jako PDF A4. Wszystko odbywa się na Macu; żadne dane nie są wysyłane na zewnątrz.
 
 ## Pierwsze kroki
 
@@ -132,4 +132,4 @@ Jeśli zapisany skaner jest uśpiony lub wyłączony, pozostaje na liście jako 
 - **Karta dotyka krawędzi szyby:** Przesuń ją nieco do środka i zeskanuj ponownie, inaczej jej brzeg może zostać ucięty.
 - **Nieprawidłowy rozmiar wydruku karty:** W oknie drukowania upewnij się, że skala wynosi 100%, a opcja „Dopasuj do strony” jest wyłączona.
 - **Skanowanie trwa długo:** Skanowanie zdjęć i skanowanie w wysokiej rozdzielczości może trwać kilka minut. Jeśli nie ma postępu, aplikacja zatrzyma skanowanie po pewnym czasie; możesz też anulować je skrótem ⌘..
-- **Brak powiadomień:** Zezwól na powiadomienia w Ustawieniach systemowych › Powiadomienia › Skaner dokumentów.
+- **Brak powiadomień:** Zezwól na powiadomienia w Ustawieniach systemowych › Powiadomienia › Beam Scan.

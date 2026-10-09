@@ -1,6 +1,6 @@
-# Kimlik Tarayıcı – Yardım
+# Beam Scan – Yardım
 
-Kimlik Tarayıcı, ağdaki bir AirScan (eSCL) tarayıcısıyla kimlik kartlarını, pasaportları, eski fotoğrafları ve çok sayfalı belgeleri tarar. Kartları otomatik bulur, düzeltir ve gerçek boyutta A4 PDF olarak kaydeder ya da yazdırır. Bütün işlemler Mac'inizde yapılır, hiçbir veri dışarıya gönderilmez.
+Beam Scan, ağdaki bir AirScan (eSCL) tarayıcısıyla kimlik kartlarını, pasaportları, eski fotoğrafları ve çok sayfalı belgeleri tarar. Kartları otomatik bulur, düzeltir ve gerçek boyutta A4 PDF olarak kaydeder ya da yazdırır. Bütün işlemler Mac'inizde yapılır, hiçbir veri dışarıya gönderilmez.
 
 ## Başlarken
 
@@ -132,4 +132,4 @@ Kayıtlı tarayıcı uyuyor veya kapalıysa listede **Kayıtlı tarayıcı (çev
 - **Kart camın kenarına değiyor:** Kartı biraz içeri kaydırıp yeniden tarayın, yoksa kenarı kesilebilir.
 - **Baskıda kart yanlış boyutta:** Yazdırma penceresinde ölçeğin %100 olduğundan ve "Sayfaya sığdır" seçeneğinin kapalı olduğundan emin olun.
 - **Tarama uzun sürüyor:** Yüksek çözünürlük ve fotoğraf taramaları dakikalar sürebilir. Tarama hiç ilerlemezse uygulama bir süre sonra durdurur, ⌘. ile siz de iptal edebilirsiniz.
-- **Bildirim gelmiyor:** Sistem Ayarları › Bildirimler › Kimlik Tarayıcı'dan bildirimlere izin verin.
+- **Bildirim gelmiyor:** Sistem Ayarları › Bildirimler › Beam Scan'den bildirimlere izin verin.

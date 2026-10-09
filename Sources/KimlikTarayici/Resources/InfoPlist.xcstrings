@@ -8,49 +8,49 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kimlik Tarayıcı"
+            "value": "Beam Scan"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ausweis-Scanner"
+            "value": "Beam Scan"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "ID Scanner"
+            "value": "Beam Scan"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scanner d'identité"
+            "value": "Beam Scan"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escáner de documentos"
+            "value": "Beam Scan"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scanner documenti"
+            "value": "Beam Scan"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "ID-scanner"
+            "value": "Beam Scan"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skaner dokumentów"
+            "value": "Beam Scan"
           }
         }
       }
@@ -62,49 +62,49 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kimlik Tarayıcı"
+            "value": "Beam Scan"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ausweis-Scanner"
+            "value": "Beam Scan"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "ID Scanner"
+            "value": "Beam Scan"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scanner d'identité"
+            "value": "Beam Scan"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escáner de documentos"
+            "value": "Beam Scan"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scanner documenti"
+            "value": "Beam Scan"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "ID-scanner"
+            "value": "Beam Scan"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skaner dokumentów"
+            "value": "Beam Scan"
           }
         }
       }

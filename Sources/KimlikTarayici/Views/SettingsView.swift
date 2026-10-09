@@ -38,7 +38,7 @@ private struct GeneralSettingsTab: View {
                     LabeledContent {
                         Button("Restart Now") { Task { await language.relaunch() } }
                     } label: {
-                        Text("Restart ID Scanner to apply the language.")
+                        Text("Restart Beam Scan to apply the language.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

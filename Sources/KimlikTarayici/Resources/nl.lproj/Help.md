@@ -1,6 +1,6 @@
-# ID-scanner – Help
+# Beam Scan – Help
 
-ID-scanner scant identiteitskaarten, paspoorten, oude foto’s en documenten met meerdere pagina’s via een AirScan-scanner (eSCL) op het netwerk. De app vindt kaarten automatisch, zet ze recht en bewaart of print ze op ware grootte als A4-pdf. Alles gebeurt op je Mac; er worden geen gegevens naar buiten verstuurd.
+Beam Scan scant identiteitskaarten, paspoorten, oude foto’s en documenten met meerdere pagina’s via een AirScan-scanner (eSCL) op het netwerk. De app vindt kaarten automatisch, zet ze recht en bewaart of print ze op ware grootte als A4-pdf. Alles gebeurt op je Mac; er worden geen gegevens naar buiten verstuurd.
 
 ## Aan de slag
 
@@ -132,4 +132,4 @@ Als de opgeslagen scanner slaapt of uitstaat, blijft hij in de lijst staan als *
 - **Kaart raakt de rand van de glasplaat:** Schuif de kaart iets naar binnen en scan opnieuw, anders kan de rand worden afgesneden.
 - **Kaart wordt op de verkeerde grootte geprint:** Controleer in het printvenster of de schaal 100% is en ‘Pas aan pagina aan’ uitstaat.
 - **Scannen duurt lang:** Fotoscans en scans op hoge resolutie kunnen minuten duren. Als er geen voortgang is, stopt de app de scan na een tijdje; je kunt ook annuleren met ⌘..
-- **Geen meldingen:** Sta meldingen toe in Systeeminstellingen › Meldingen › ID-scanner.
+- **Geen meldingen:** Sta meldingen toe in Systeeminstellingen › Meldingen › Beam Scan.

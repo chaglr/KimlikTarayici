@@ -22,8 +22,8 @@
       "layers": [
         {
           "glass": true,
-          "image-name": "front-card.png",
-          "name": "front card"
+          "image-name": "card.png",
+          "name": "id card"
         }
       ],
       "shadow": {
@@ -40,8 +40,26 @@
       "layers": [
         {
           "glass": true,
-          "image-name": "back-card.png",
-          "name": "back card"
+          "image-name": "photo.png",
+          "name": "photo"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0.0
+      }
+    },
+    {
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "document.png",
+          "name": "document"
         }
       ],
       "shadow": {
@@ -51,7 +69,7 @@
       "specular": true,
       "translucency": {
         "enabled": true,
-        "value": 0.35
+        "value": 0.2
       }
     }
   ],

@@ -3043,6 +3043,102 @@
         }
       }
     },
+    "Beam Scan" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan"
+          }
+        }
+      }
+    },
+    "Beam Scan Help" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan Yardımı"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam-Scan-Hilfe"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aide de Beam Scan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda de Beam Scan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guida di Beam Scan"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan Help"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomoc Beam Scan"
+          }
+        }
+      }
+    },
     "Black" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -6487,102 +6583,6 @@
         }
       }
     },
-    "ID Scanner" : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kimlik Tarayıcı"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ausweis-Scanner"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scanner d'identité"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escáner de documentos"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scanner documenti"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ID-scanner"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skaner dokumentów"
-          }
-        }
-      }
-    },
-    "ID Scanner Help" : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kimlik Tarayıcı Yardımı"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ID-Scanner-Hilfe"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aide d’ID Scanner"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ayuda de ID Scanner"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guida di ID Scanner"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ID Scanner Help"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pomoc ID Scanner"
-          }
-        }
-      }
-    },
     "ID card" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -7861,50 +7861,50 @@
         }
       }
     },
-    "No Local Network access: allow ID Scanner in System Settings › Privacy & Security › Local Network." : {
+    "No Local Network access: allow Beam Scan in System Settings › Privacy & Security › Local Network." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yerel ağ izni yok: Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ'dan Kimlik Tarayıcı'ya izin verin."
+            "value" : "Yerel ağ izni yok: Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ'dan Beam Scan'e izin verin."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kein Zugriff auf das lokale Netzwerk: Erlauben Sie ihn für Kimlik Tarayıcı unter Systemeinstellungen › Datenschutz & Sicherheit › Lokales Netzwerk."
+            "value" : "Kein Zugriff auf das lokale Netzwerk: Erlauben Sie ihn für Beam Scan unter Systemeinstellungen › Datenschutz & Sicherheit › Lokales Netzwerk."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas d'accès au réseau local : autorisez Kimlik Tarayıcı dans Réglages Système › Confidentialité et sécurité › Réseau local."
+            "value" : "Pas d'accès au réseau local : autorisez Beam Scan dans Réglages Système › Confidentialité et sécurité › Réseau local."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sin acceso a la red local: permite Kimlik Tarayıcı en Ajustes del Sistema › Privacidad y seguridad › Red local."
+            "value" : "Sin acceso a la red local: permite Beam Scan en Ajustes del Sistema › Privacidad y seguridad › Red local."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nessun accesso alla rete locale: consenti Kimlik Tarayıcı in Impostazioni di Sistema › Privacy e sicurezza › Rete locale."
+            "value" : "Nessun accesso alla rete locale: consenti Beam Scan in Impostazioni di Sistema › Privacy e sicurezza › Rete locale."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geen toegang tot lokaal netwerk: sta Kimlik Tarayıcı toe in Systeeminstellingen › Privacy en beveiliging › Lokaal netwerk."
+            "value" : "Geen toegang tot lokaal netwerk: sta Beam Scan toe in Systeeminstellingen › Privacy en beveiliging › Lokaal netwerk."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brak dostępu do sieci lokalnej: zezwól aplikacji Kimlik Tarayıcı w Ustawieniach systemowych › Prywatność i ochrona › Sieć lokalna."
+            "value" : "Brak dostępu do sieci lokalnej: zezwól aplikacji Beam Scan w Ustawieniach systemowych › Prywatność i ochrona › Sieć lokalna."
           }
         }
       }
@@ -11308,50 +11308,50 @@
         }
       }
     },
-    "Restart ID Scanner to apply the language." : {
+    "Restart Beam Scan to apply the language." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dili uygulamak için ID Scanner'ı yeniden başlatın."
+            "value" : "Dili uygulamak için Beam Scan'i yeniden başlatın."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Starten Sie ID Scanner neu, um die Sprache zu übernehmen."
+            "value" : "Starten Sie Beam Scan neu, um die Sprache zu übernehmen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Redémarrez ID Scanner pour appliquer la langue."
+            "value" : "Redémarrez Beam Scan pour appliquer la langue."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reinicia ID Scanner para aplicar el idioma."
+            "value" : "Reinicia Beam Scan para aplicar el idioma."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riavvia ID Scanner per applicare la lingua."
+            "value" : "Riavvia Beam Scan per applicare la lingua."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Herstart ID Scanner om de taal toe te passen."
+            "value" : "Herstart Beam Scan om de taal toe te passen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uruchom ponownie ID Scanner, aby zastosować język."
+            "value" : "Uruchom ponownie Beam Scan, aby zastosować język."
           }
         }
       }
@@ -16278,56 +16278,56 @@
         }
       }
     },
-    "This scanner does not offer JPEG images, which ID Scanner needs." : {
+    "This scanner does not offer JPEG images, which Beam Scan needs." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu tarayıcı JPEG görüntü sunmuyor; ID Scanner'ın buna ihtiyacı var."
+            "value" : "Bu tarayıcı JPEG görüntü sunmuyor; Beam Scan'in buna ihtiyacı var."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieser Scanner liefert keine JPEG-Bilder, die ID Scanner benötigt."
+            "value" : "Dieser Scanner liefert keine JPEG-Bilder, die Beam Scan benötigt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This scanner does not offer JPEG images, which ID Scanner needs."
+            "value" : "This scanner does not offer JPEG images, which Beam Scan needs."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce scanner ne fournit pas d'images JPEG, nécessaires à ID Scanner."
+            "value" : "Ce scanner ne fournit pas d'images JPEG, nécessaires à Beam Scan."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este escáner no ofrece imágenes JPEG, que ID Scanner necesita."
+            "value" : "Este escáner no ofrece imágenes JPEG, que Beam Scan necesita."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo scanner non fornisce immagini JPEG, necessarie a ID Scanner."
+            "value" : "Questo scanner non fornisce immagini JPEG, necessarie a Beam Scan."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deze scanner levert geen JPEG-afbeeldingen, die ID Scanner nodig heeft."
+            "value" : "Deze scanner levert geen JPEG-afbeeldingen, die Beam Scan nodig heeft."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ten skaner nie udostępnia obrazów JPEG, których potrzebuje ID Scanner."
+            "value" : "Ten skaner nie udostępnia obrazów JPEG, których potrzebuje Beam Scan."
           }
         }
       }

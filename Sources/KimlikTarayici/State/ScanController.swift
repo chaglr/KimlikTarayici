@@ -248,7 +248,7 @@ enum ScanSetupError: LocalizedError {
     case noJPEG
 
     var errorDescription: String? {
-        loc("This scanner does not offer JPEG images, which ID Scanner needs.")
+        loc("This scanner does not offer JPEG images, which Beam Scan needs.")
     }
 }
 

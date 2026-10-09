@@ -14,10 +14,10 @@ else
 fi
 BINDIR="$(swift build "${FLAGS[@]}" --show-bin-path)"
 BIN="$BINDIR/KimlikTarayici"
-DEST="$PWD/KimlikTarayici.app"
+DEST="$PWD/Beam Scan.app"
 STAGING=$(mktemp -d /tmp/idscan-build.XXXXXX)
 trap 'rm -rf "$STAGING"' EXIT
-APP="$STAGING/KimlikTarayici.app"
+APP="$STAGING/Beam Scan.app"
 mkdir -p "$APP/Contents/MacOS"
 cp "$BIN" "$APP/Contents/MacOS/KimlikTarayici"
 cp Info.plist "$APP/Contents/Info.plist"
