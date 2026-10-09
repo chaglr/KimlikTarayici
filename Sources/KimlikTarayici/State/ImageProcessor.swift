@@ -173,17 +173,17 @@ final class ImageProcessor: Sendable {
     }
 
     /// The finished PDF (one page per entry) in memory, e.g. for the save panel or the print system.
-    func pdfData(_ pages: [OutputPage], limit: FileSizeLimit = .none) async throws -> Data {
+    func pdfData(_ pages: [OutputPage], limit: FileSizeLimit = .none, searchable: Bool = true) async throws -> Data {
         try await run {
             let url = PrivateTemp.directory.appending(path: "\(UUID().uuidString).pdf")
             defer { try? FileManager.default.removeItem(at: url) }
-            try PDFComposer.write(pages: pages.map { ($0.images, $0.layout) }, to: url, limit: limit)
+            try PDFComposer.write(pages: pages.map { ($0.images, $0.layout) }, to: url, limit: limit, searchable: searchable)
             return try Data(contentsOf: url)
         }
     }
 
-    func writePDF(_ pages: [OutputPage], to url: URL, limit: FileSizeLimit = .none) async throws {
-        try await run { try PDFComposer.write(pages: pages.map { ($0.images, $0.layout) }, to: url, limit: limit) }
+    func writePDF(_ pages: [OutputPage], to url: URL, limit: FileSizeLimit = .none, searchable: Bool = true) async throws {
+        try await run { try PDFComposer.write(pages: pages.map { ($0.images, $0.layout) }, to: url, limit: limit, searchable: searchable) }
     }
 
     private static func extract(from image: ScanImage, expectedSize: CGSize?) -> (side: SideImage, card: ExtractedCard) {
