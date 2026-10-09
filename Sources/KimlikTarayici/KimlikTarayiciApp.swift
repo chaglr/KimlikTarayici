@@ -5,11 +5,13 @@ import SwiftUI
 struct KimlikTarayiciApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var state = AppState()
+    @State private var guide = GuideState()
 
     var body: some Scene {
         Window("Beam Scan", id: "main") {
             ContentView()
                 .environment(state)
+                .environment(guide)
         }
         .defaultSize(width: 1100, height: 660)
         .windowResizability(.contentMinSize)
@@ -17,7 +19,7 @@ struct KimlikTarayiciApp: App {
         .windowStyle(.hiddenTitleBar)
         .commands {
             AppCommands()
-            HelpCommands()
+            HelpCommands(guide: guide)
         }
 
         Window("Beam Scan Help", id: HelpView.windowID) {
