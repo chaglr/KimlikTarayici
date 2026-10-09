@@ -25,12 +25,13 @@ struct PageSetPreview: View {
                         .overlay(alignment: .bottomTrailing) {
                             if isHovering {
                                 Image(systemName: "magnifyingglass")
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(.caption.weight(.semibold))
                                     .foregroundStyle(Theme.accent)
                                     .padding(7)
                                     .themeGlass(in: .circle)
                                     .padding(6)
                                     .transition(.opacity)
+                                    .accessibilityHidden(true)
                             }
                         }
                         .contentShape(Rectangle())

@@ -19,19 +19,24 @@ struct ScanProgressOverlay: View {
             Rectangle().fill(Theme.surface.opacity(0.55))
             if showsBeam { beam }
             VStack(spacing: 6) {
-                Text(percent)
-                    .font(.title2.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(Theme.textPrimary)
-                    .contentTransition(.numericText())
-                Text(phase?.title ?? "")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.textSecondary)
-                ProgressView(value: min(max(progress, 0), 1))
-                    .progressViewStyle(.linear)
-                    .tint(Theme.accent)
-                    .frame(width: 140)
-                    .accessibilityHidden(true)
+                // One spoken status element; Cancel stays a separate, reachable button.
+                VStack(spacing: 6) {
+                    Text(percent)
+                        .font(.title2.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.textPrimary)
+                        .contentTransition(.numericText())
+                    Text(phase?.title ?? "")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.textSecondary)
+                    ProgressView(value: min(max(progress, 0), 1))
+                        .progressViewStyle(.linear)
+                        .tint(Theme.accent)
+                        .frame(width: 140)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: "\(phase?.title ?? ScanPhase.scanning.title), \(percent)"))
+                .accessibilityAddTraits(.updatesFrequently)
                 Button("Cancel", action: onCancel)
                     .buttonStyle(.glass)
                     .controlSize(.small)
@@ -42,8 +47,7 @@ struct ScanProgressOverlay: View {
             .padding(.vertical, 12)
             .themeGlass(in: .rect(cornerRadius: 16))
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text(verbatim: "\(phase?.title ?? ScanPhase.scanning.title), \(percent)"))
+        .accessibilityElement(children: .contain)
     }
 
     /// The lamp travels top to bottom; its position follows the estimated phase progress, so it never runs

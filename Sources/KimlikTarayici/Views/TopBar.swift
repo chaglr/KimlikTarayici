@@ -33,8 +33,9 @@ struct TopBar: View {
                 // The window tint colours this glass in the accent, so the icon stays in the primary colour.
                 Image(systemName: "sidebar.right")
                     .foregroundStyle(Theme.textPrimary)
-                    .accessibilityLabel("Preview")
             }
+            .accessibilityLabel("Preview")
+            .accessibilityAddTraits(showsInspector ? .isSelected : [])
             .buttonStyle(.glass)
             .tint(nil)
             .controlSize(.large)

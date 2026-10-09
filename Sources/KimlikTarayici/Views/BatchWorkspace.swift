@@ -44,8 +44,10 @@ struct BatchWorkspace: View {
                 .foregroundStyle(Theme.onAccent)
                 .frame(width: 30, height: 30)
                 .background(Theme.accent, in: .circle)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(batch.phase.title).font(.title2.weight(.semibold))
+                    .accessibilityAddTraits(.isHeader)
                 Text(batch.phase.instruction)
                     .font(.callout)
                     .foregroundStyle(Theme.textSecondary)
@@ -163,6 +165,7 @@ private struct BatchCardList: View {
             }
             Spacer(minLength: 0)
         }
+        .accessibilityElement(children: .combine)
         .transition(.opacity.combined(with: .move(edge: .top)))
     }
 
@@ -184,7 +187,8 @@ struct CardThumbnail: View {
     var body: some View {
         ZStack {
             if let image {
-                Image(decorative: image, scale: 1)
+                // Labelled with the side ("Front"/"Back") so VoiceOver announces what was scanned.
+                Image(image, scale: 1, label: Text(placeholder))
                     .resizable()
                     .scaledToFit()
                     .clipShape(.rect(cornerRadius: 6))

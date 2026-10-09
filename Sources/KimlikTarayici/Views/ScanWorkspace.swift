@@ -123,6 +123,7 @@ struct SideTile: View {
             Text(detail).font(.caption).foregroundStyle(Theme.textTertiary).multilineTextAlignment(.center)
         }
         .padding(.horizontal, 24)
+        .accessibilityElement(children: .combine)
     }
 
     /// A scanned side gets "Rescan", rotate and reset; an empty side only "From File" (the top bar scans).
