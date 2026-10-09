@@ -36,7 +36,7 @@ swift Tools/check-strings.swift
 5. Decisions for the user:
    - Scan stall timeout: it is 300 s now (URLSession). Change it to 90 s?
    - `lastScannerURL`: add a check that the saved scanner's UUID matches its model.
-6. Optional: remove the old old Turkish-named .app folder and the scratchpad git worktree (`git worktree prune`).
+6. Optional: remove the old Turkish-named .app folder and the scratchpad git worktree (`git worktree prune`).
 
 ## Known pitfalls
 - Never use `isolated deinit` on an NSView subclass. It crashed the app; see ZoomableCanvas.
