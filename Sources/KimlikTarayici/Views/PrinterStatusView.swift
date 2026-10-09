@@ -77,6 +77,11 @@ private struct PrinterDetails: View {
             HStack(spacing: 8) {
                 StatusDot(health: connection.printer.health)
                 Text(connection.printer.health.title).font(.title3.weight(.semibold))
+                if connection.printer.health == .ready, connection.printer.deviceInfo?.isInPowerSave == true {
+                    Text("Asleep: wakes up when you scan")
+                        .font(.callout).foregroundStyle(Theme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Text(connection.printer.health.detail).font(.callout).foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -102,6 +107,9 @@ private struct PrinterDetails: View {
                 }
             }
             .font(.callout)
+            if let info = connection.printer.deviceInfo {
+                HPPrinterDetails(info: info)
+            }
             HStack(spacing: 8) {
                 Button("Open Web Page", systemImage: "safari") { connection.printer.webPage.map { openURL($0) } }
                     .disabled(connection.printer.webPage == nil)
@@ -114,5 +122,79 @@ private struct PrinterDetails: View {
             .disabled(state.scanner.isScanning)
         }
         .foregroundStyle(Theme.textPrimary)
+    }
+}
+
+/// Optional management details; the existing web-page button opens the printer's settings.
+private struct HPPrinterDetails: View {
+    let info: HPPrinterStatus
+
+    private var attention: [String] {
+        info.categories.compactMap { category in
+            switch category {
+            case .cartridgeLow: loc("Ink is low")
+            case .cartridgeVeryLow: loc("Ink is very low")
+            case .cartridgeMissing: loc("Cartridge missing")
+            case .scannerAdfJam: loc("Document feeder jam")
+            case .scannerAdfDoorOpen: loc("Document feeder door open")
+            case .trayEmptyOrOpen: loc("Paper tray empty or open")
+            case .jamInPrinter: loc("Paper jam")
+            case .closeDoorOrCover: loc("Close the door or cover")
+            default: nil
+            }
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if !info.inkLevels.isEmpty {
+                Text("Ink").sectionHeader()
+                ForEach(Array(info.inkLevels.enumerated()), id: \.offset) { _, ink in
+                    let label = ink.label == "CMY" ? loc("Color") : ink.label == "K" ? loc("Black") : ink.label
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text(label)
+                            Spacer()
+                            Text(ink.percent, format: .percent.scale(1))
+                        }
+                        ProgressView(value: Double(ink.percent), total: 100)
+                            .accessibilityLabel(Text(label))
+                            .accessibilityValue(Text(ink.percent, format: .percent.scale(1)))
+                    }
+                    .font(.callout)
+                }
+            }
+            if let power = info.power {
+                Text("Power").sectionHeader()
+                if let minutes = power.sleepAfterMinutes {
+                    Text(loc("Sleeps after \(duration(minutes))"))
+                }
+                if power.autoOffEnabled == true {
+                    if let minutes = power.autoOffAfterMinutes {
+                        Text(loc("Turns itself off after \(duration(minutes)) idle"))
+                    }
+                    Text("To keep the scanner reachable, set Auto-Off to Never in the printer's settings.")
+                        .foregroundStyle(Theme.textSecondary)
+                } else if power.autoOffEnabled == false {
+                    Text("Auto-Off is disabled")
+                }
+            }
+            if !attention.isEmpty {
+                Text("Attention").sectionHeader()
+                ForEach(attention, id: \.self) { text in
+                    Label(text, systemImage: "exclamationmark.triangle")
+                        .foregroundStyle(Theme.textSecondary)
+                }
+            }
+        }
+        .font(.callout)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func duration(_ minutes: Int) -> String {
+        let formatter = DateComponentsFormatter()
+        formatter.unitsStyle = .abbreviated
+        formatter.allowedUnits = minutes.isMultiple(of: 60) ? [.hour] : [.hour, .minute]
+        return formatter.string(from: TimeInterval(minutes) * 60) ?? minutes.formatted()
     }
 }

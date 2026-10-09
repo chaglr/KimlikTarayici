@@ -33,6 +33,7 @@ final class PrinterMonitor {
     }
 
     private(set) var health = Health.searching
+    private(set) var deviceInfo: HPPrinterStatus?
     private(set) var lastChecked: Date?
     /// Since when the scanner has stopped answering; nil while it answers.
     private(set) var unreachableSince: Date?
@@ -79,6 +80,10 @@ final class PrinterMonitor {
     private var failures = 0
     private var wakeRequested = false
     private var task: Task<Void, Never>?
+    private var detailsTask: Task<Void, Never>?
+    private var detailsChecked: Date?
+    private var detailsGeneration = UUID()
+    static let detailsInterval: TimeInterval = 60
 
     /// Seconds to wait before the next check.
     static func interval(boosted: Bool, failures: Int) -> Double {
@@ -120,6 +125,7 @@ final class PrinterMonitor {
 
     /// Forget the current answer, e.g. after the user picked another scanner.
     func reset() {
+        clearDetails()
         health = .searching
         unreachableSince = nil
         baseURL = nil
@@ -131,6 +137,8 @@ final class PrinterMonitor {
         let url: URL
         switch await resolve() {
         case .noScanner:
+            clearDetails()
+            baseURL = nil
             health = .searching
             return
         case .offline:
@@ -139,7 +147,9 @@ final class PrinterMonitor {
         case .found(let found):
             url = found
         }
+        selectDetailsDevice(url)
         baseURL = url
+        let wasNotAnswering = health == .unreachable || health == .searching
         let client = ESCLClient(baseURL: url, requestTimeout: Self.statusTimeout)
         do {
             let state = try await client.status()
@@ -165,9 +175,37 @@ final class PrinterMonitor {
             return
         }
         lastChecked = .now
+        fetchDetails(for: url, recovered: wasNotAnswering)
+    }
+
+    private func selectDetailsDevice(_ url: URL) {
+        if baseURL != url { clearDetails() }
+    }
+
+    private func clearDetails() {
+        detailsTask?.cancel()
+        detailsTask = nil
+        detailsChecked = nil
+        deviceInfo = nil
+        detailsGeneration = UUID()
+    }
+
+    private func fetchDetails(for url: URL, recovered: Bool) {
+        guard detailsTask == nil,
+              recovered || detailsChecked.map({ Date.now.timeIntervalSince($0) >= Self.detailsInterval }) ?? true
+        else { return }
+        detailsChecked = .now
+        let generation = detailsGeneration
+        detailsTask = Task { [weak self] in
+            let info = await HPDeviceInfoClient(baseURL: url).fetch()
+            guard let self, !Task.isCancelled, detailsGeneration == generation, baseURL == url else { return }
+            if health != .unreachable, health != .searching { deviceInfo = info }
+            detailsTask = nil
+        }
     }
 
     private func markUnreachable() {
+        deviceInfo = nil
         health = .unreachable
         failures += 1
         if unreachableSince == nil {
