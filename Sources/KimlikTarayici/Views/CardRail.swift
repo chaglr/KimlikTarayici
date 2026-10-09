@@ -7,13 +7,7 @@ struct CardRail: View {
     @State private var showsAddMenu = false
 
     var body: some View {
-        List(selection: Bindable(state.deck).selectedCardID) {
-            Section("Cards") {
-                ForEach(state.deck.cards) { card in
-                    cardRow(card).tag(card.id)
-                }
-            }
-        }
+        list
         .listStyle(.sidebar)
         .scrollContentBackground(.hidden)
         .disabled(state.scanner.isScanning)
@@ -37,8 +31,41 @@ struct CardRail: View {
         }
     }
 
-    private func cardRow(_ card: CardEntry) -> some View {
-        let isScanning = state.scanner.isScanning && state.scanMode == .single && state.deck.selectedCard.id == card.id
+    /// Batch mode shows the batch's own cards until they are saved into the list; Single mode and a saved
+    /// batch show the list itself.
+    @ViewBuilder
+    private var list: some View {
+        if state.scanMode == .multi, state.batch.session.phase != .done {
+            List {
+                Section("Cards") {
+                    ForEach(Array(state.batch.session.items.enumerated()), id: \.element.id) { index, item in
+                        cardRow(state.batch.railEntry(item, number: index + 1), isEditable: false)
+                    }
+                }
+            }
+            .overlay {
+                if state.batch.session.items.isEmpty {
+                    Text("Scanned cards appear here.")
+                        .font(.callout)
+                        .foregroundStyle(Theme.textTertiary)
+                        .multilineTextAlignment(.center)
+                        .padding(16)
+                }
+            }
+        } else {
+            List(selection: Bindable(state.deck).selectedCardID) {
+                Section("Cards") {
+                    ForEach(state.deck.cards) { card in
+                        cardRow(card).tag(card.id)
+                    }
+                }
+            }
+        }
+    }
+
+    private func cardRow(_ card: CardEntry, isEditable: Bool = true) -> some View {
+        let isScanning = isEditable && state.scanner.isScanning && state.scanMode == .single
+            && state.deck.selectedCard.id == card.id
         return HStack(spacing: 10) {
             CardRailIcon(card: card, isScanning: isScanning)
             VStack(alignment: .leading, spacing: 1) {
@@ -55,15 +82,17 @@ struct CardRail: View {
         .accessibilityElement(children: .combine)
         .help(Text(verbatim: "\(card.name) – \(progress(of: card))"))
         .contextMenu {
-            Menu("Type") {
-                ForEach(state.templates.all) { template in
-                    Button(template.name) { state.deck.setTemplate(template, for: card.id) }
+            if isEditable {
+                Menu("Type") {
+                    ForEach(state.templates.all) { template in
+                        Button(template.name) { state.deck.setTemplate(template, for: card.id) }
+                    }
                 }
+                Button("Remove", role: .destructive) {
+                    state.deck.removeCard(card.id)
+                }
+                .disabled(state.deck.cards.count < 2)
             }
-            Button("Remove", role: .destructive) {
-                state.deck.removeCard(card.id)
-            }
-            .disabled(state.deck.cards.count < 2)
         }
     }
 

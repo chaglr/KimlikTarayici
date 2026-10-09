@@ -77,6 +77,8 @@ struct BatchSession {
     var showsChoice = false
     var namingIndex = 0
     var layout: BatchLayout?
+    /// The deck entries this batch added once it was saved (so the choice can be changed afterwards).
+    var committedCardIDs: [CardEntry.ID] = []
     /// Where the separate PDFs were written; nil until saved.
     var savedFolder: URL?
     /// What to do once the batch sheet has closed.

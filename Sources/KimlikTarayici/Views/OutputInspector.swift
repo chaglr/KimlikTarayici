@@ -10,11 +10,13 @@ struct OutputInspector: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    PanelSection(title: loc("A4 page")) {
-                        PageSetPreview(pages: state.export.previewPages)
-                            .frame(maxHeight: 170)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 4)
+                    if !(state.scanMode == .multi && state.batch.session.layout == .separatePages) {
+                        PanelSection(title: loc("A4 page")) {
+                            PageSetPreview(pages: state.outputPreviewPages)
+                                .frame(maxHeight: 170)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 4)
+                        }
                     }
                     scannerSection
                     pageSection
@@ -22,8 +24,10 @@ struct OutputInspector: View {
                 .padding(16)
             }
             .scrollIndicators(.automatic)
-            Divider()
-            actions
+            if state.showsPageActions {
+                Divider()
+                actions
+            }
         }
         .frame(width: 280)
         .frame(maxHeight: .infinity)
@@ -62,7 +66,8 @@ struct OutputInspector: View {
 
     private var pageSection: some View {
         let options = OutputSettings.PageOptions(
-            mode: state.scanMode, sideCount: state.deck.pageImages.count, cardCount: state.deck.cardsOnPage.count,
+            mode: state.scanMode, sideCount: state.outputCards.reduce(0) { $0 + $1.pageSides.count },
+            cardCount: state.outputCards.count,
             cardLimit: OutputSettings.realSizeCardLimit
         )
         return PanelSection(title: loc("Page")) {

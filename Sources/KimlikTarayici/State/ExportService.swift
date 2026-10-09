@@ -37,17 +37,23 @@ final class ExportService {
     }
 
     /// The loaded cards spread over A4 pages (real size, extra pages or shrinking per `settings.overflow`).
-    var plan: PagePlan {
+    var plan: PagePlan { plan(for: deck.cardsOnPage) }
+
+    /// `cards` spread over A4 pages under the current page settings.
+    func plan(for cards: [CardEntry]) -> PagePlan {
         PagePlan(
-            cards: deck.cardsOnPage.map { $0.pageImages.map(\.sizeInMillimeters) },
+            cards: cards.map { $0.pageImages.map(\.sizeInMillimeters) },
             arrangement: settings.arrangement, sizeMode: settings.sizeMode, overflow: settings.overflow
         )
     }
 
     /// The preview's pages with the sides placed on each (thumbnails for the small page).
-    var previewPages: [(layout: PageLayout, sides: [SideImage])] {
-        let plan = plan
-        return Array(zip(plan.pages, plan.split(deck.cardsOnPage.map(\.pageSides))))
+    var previewPages: [(layout: PageLayout, sides: [SideImage])] { previewPages(for: deck.cardsOnPage) }
+
+    /// The preview of `cards` as they would be laid out: every page, honouring the overflow setting.
+    func previewPages(for cards: [CardEntry]) -> [(layout: PageLayout, sides: [SideImage])] {
+        let plan = plan(for: cards)
+        return Array(zip(plan.pages, plan.split(cards.map(\.pageSides))))
     }
 
     /// The pages as they are saved and printed.

@@ -105,6 +105,13 @@ final class CardDeck {
         selectedCardID = entries.first?.id
     }
 
+    /// Removes cards added earlier by `append`; the deck never stays empty.
+    func remove(_ cardIDs: [CardEntry.ID]) {
+        cards.removeAll { cardIDs.contains($0.id) }
+        if cards.isEmpty { cards = [CardEntry()] }
+        selectedCardID = cards.first?.id
+    }
+
     /// Cuts the card out of a scan or file and stores it as `side` of the card `cardID`; reports the result.
     func accept(_ image: ScanImage, for side: CardSide, cardID: CardEntry.ID) async throws {
         // Front and back are the same card, so the side already scanned tells the size to expect.

@@ -31,7 +31,25 @@ final class AppState {
         )
     }
 
-    var canSave: Bool { !deck.pageImages.isEmpty && !scanner.isScanning }
+    /// Whether the A4 PDF of the list can be saved or printed. A batch is saved from its own panel: as one PDF,
+    /// or per card to a folder, so the A4 actions wait for the "One PDF" choice.
+    var canSave: Bool {
+        guard !deck.pageImages.isEmpty, !scanner.isScanning else { return false }
+        return scanMode == .single || batch.session.layout == .onePage
+    }
+
+    /// Whether the output panel offers "Save A4 PDF…" and "Print": not for a batch saved as separate files.
+    var showsPageActions: Bool { scanMode == .single || batch.session.layout == .onePage }
+
+    /// The cards the output panel previews: the list, or in Batch mode before the choice what "One PDF" would hold.
+    var outputCards: [CardEntry] {
+        scanMode == .multi && batch.session.layout == nil ? batch.onePDFEntries : deck.cardsOnPage
+    }
+
+    /// The A4 pages of `outputCards`; none for separate files, which have no shared page.
+    var outputPreviewPages: [(layout: PageLayout, sides: [SideImage])] {
+        scanMode == .multi && batch.session.layout == .separatePages ? [] : export.previewPages(for: outputCards)
+    }
 
     func start() async {
         _ = PrivateTemp.directory

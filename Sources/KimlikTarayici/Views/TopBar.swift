@@ -22,21 +22,30 @@ struct TopBar: View {
             mainAction
                 .buttonStyle(.glassProminent)
                 .tint(Theme.accent)
-                .foregroundStyle(Theme.onAccent)
                 .controlSize(.large)
                 .layoutPriority(1)
             Spacer(minLength: 12)
-            Button("Preview", systemImage: "sidebar.right") {
+            Button {
                 withAnimation(.easeInOut(duration: 0.25)) { showsInspector.toggle() }
+            } label: {
+                // Colour on the icon only: a style set on the button itself would also override the system's
+                // dimmed look and leave the glass looking blank.
+                Image(systemName: "sidebar.right")
+                    .foregroundStyle(showsInspector ? Theme.accent : Theme.textPrimary)
+                    .accessibilityLabel("Preview")
             }
-            .labelStyle(.iconOnly)
             .buttonStyle(.glass)
-            .foregroundStyle(showsInspector ? Theme.accent : Theme.textPrimary)
             .controlSize(.large)
             .help("Show/hide the A4 preview panel (⌥⌘I)")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
+    }
+
+    /// The label colour of the prominent action: readable on the accent, plain secondary when it is disabled.
+    private var mainActionStyle: Color {
+        let enabled = state.scanMode == .multi ? state.batch.canRunStep : state.scanner.canStart
+        return enabled ? Theme.onAccent : Theme.textSecondary
     }
 
     /// ⌘T (Scan menu): the next missing side in Single mode, the current batch step in Batch mode.
@@ -48,6 +57,7 @@ struct TopBar: View {
             } label: {
                 Label(state.batch.stepTitle, systemImage: state.scanner.isScanning ? "hourglass" : "square.stack.3d.down.right")
                     .lineLimit(1)
+                    .foregroundStyle(mainActionStyle)
             }
             .disabled(!state.batch.canRunStep)
             .help("⌘T – next step of the batch scan")
@@ -58,6 +68,7 @@ struct TopBar: View {
                 Label(state.deck.nextStepTitle, systemImage: state.scanner.isScanning ? "hourglass" : "scanner")
                     .lineLimit(1)
                     .truncationMode(.middle)
+                    .foregroundStyle(mainActionStyle)
             }
             .disabled(!state.scanner.canStart)
             .help("⌘T – scans the next missing side")

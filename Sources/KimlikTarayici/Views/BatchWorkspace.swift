@@ -73,6 +73,12 @@ struct BatchWorkspace: View {
                     .disabled(state.scanner.isScanning)
                     .help("The cards have no back (e.g. a passport): continue with the fronts only")
             }
+            if batch.phase == .choosing { layoutChoice }
+            if batch.phase == .naming {
+                Button("Name Cards", systemImage: "list.bullet.clipboard") { Task { await state.batch.runStep() } }
+                    .buttonStyle(.glassProminent)
+                    .disabled(state.scanner.isScanning)
+            }
             if batch.phase == .done { doneActions }
             Spacer(minLength: 8)
             if batch.phase != .done, batch.phase != .fronts || !batch.items.isEmpty {
@@ -83,14 +89,28 @@ struct BatchWorkspace: View {
         }
     }
 
-    /// Separate PDFs are written to a folder; a one-PDF batch is saved and printed from the panel (⌘S, ⌘P).
+    /// The layout question, always reachable here even when the sheet was closed with "Later".
+    @ViewBuilder
+    private var layoutChoice: some View {
+        Button("One PDF", systemImage: "doc.text") { state.batch.chooseOnePage() }
+            .buttonStyle(.glassProminent)
+        Button("Separate pages", systemImage: "doc.on.doc") { state.batch.chooseSeparatePages() }
+            .buttonStyle(.glass)
+    }
+
+    /// Separate PDFs are written to a folder (the one primary action); a one-PDF batch is saved and printed
+    /// from the panel (⌘S, ⌘P). Either way the choice can be changed.
     @ViewBuilder
     private var doneActions: some View {
         if batch.layout == .separatePages {
             Button(batch.savedFolder == nil ? loc("Save to Folder…") : loc("Save Again…"), systemImage: "folder") {
                 state.export.requestFolderExport()
             }
+            .buttonStyle(.glassProminent)
         }
+        Button("How to Save?") { state.batch.changeLayout() }
+            .buttonStyle(.glass)
+            .disabled(state.scanner.isScanning)
     }
 }
 

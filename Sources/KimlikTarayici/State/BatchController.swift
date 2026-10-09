@@ -72,12 +72,18 @@ final class BatchController {
 
     /// The "One PDF" choice for this batch: the cards already in the list plus these, over as many pages as
     /// `settings.overflow` allows.
-    var onePDFPlan: PagePlan {
-        let entries = deck.cardsOnPage + session.items.enumerated().map { $1.cardEntry(number: $0 + 1) }
-        return PagePlan(
-            cards: entries.map { $0.pageImages.map(\.sizeInMillimeters) },
-            arrangement: settings.arrangement, sizeMode: settings.sizeMode, overflow: settings.overflow
-        )
+    var onePDFPlan: PagePlan { export.plan(for: onePDFEntries) }
+
+    /// The cards a "One PDF" save would hold: the ones already in the list plus this batch.
+    var onePDFEntries: [CardEntry] {
+        deck.cardsOnPage + session.items.enumerated().map { $1.cardEntry(number: $0 + 1) }
+    }
+
+    /// A batch card as the left rail shows it; the backs are still to come during the fronts and backs passes.
+    func railEntry(_ item: BatchItem, number: Int) -> CardEntry {
+        var entry = item.cardEntry(number: number)
+        entry.backless = item.back == nil && session.phase != .fronts && session.phase != .backs
+        return entry
     }
 
     /// "No back": the cards have no back worth scanning (passport data pages, for example).
@@ -103,6 +109,8 @@ final class BatchController {
     func chooseOnePage() {
         guard !session.items.isEmpty else { return }
         session.layout = .onePage
+        // The save panel is for the sheet's choice; the inline choice leaves it to the Save button.
+        session.afterSheet = session.showsChoice ? .savePDF : nil
         session.showsChoice = false
         commitCards()
         session.phase = .done
@@ -111,7 +119,6 @@ final class BatchController {
             : loc("\(session.items.count) cards placed on one A4 page.")
         board.status = ([placed] + [export.overflowNote].compactMap(\.self)).joined(separator: " ")
         // The save panel opens once the sheet has closed, see `sheetDismissed`.
-        session.afterSheet = .savePDF
     }
 
     func chooseSeparatePages() {
@@ -133,6 +140,18 @@ final class BatchController {
         commitCards()
         session.phase = .done
         session.afterSheet = .chooseFolder
+    }
+
+    /// Takes the saved cards out of the list again and asks once more how to save them.
+    func changeLayout() {
+        guard session.phase == .done, !scanner.isScanning else { return }
+        deck.remove(session.committedCardIDs)
+        session.committedCardIDs = []
+        session.layout = nil
+        session.savedFolder = nil
+        board.warning = nil
+        board.status = BatchPhase.choosing.instruction
+        askForLayout()
     }
 
     func previousCard() {
@@ -171,7 +190,9 @@ final class BatchController {
     }
 
     private func commitCards() {
-        deck.append(session.items.enumerated().map { $1.cardEntry(number: $0 + 1) })
+        let entries = session.items.enumerated().map { $1.cardEntry(number: $0 + 1) }
+        session.committedCardIDs = entries.map(\.id)
+        deck.append(entries)
     }
 
     private func scanPass(_ side: CardSide, preview: ScanImage? = nil) async {
