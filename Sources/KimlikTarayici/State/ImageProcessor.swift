@@ -10,86 +10,107 @@ struct OutputPage: Sendable {
 
 /// Runs blocking image work (decoding, Vision, Core Image, PDF encoding) off the main actor.
 ///
-/// The actor executes on its own serial dispatch queue instead of Swift's shared thread pool: Vision blocks
-/// its caller while it schedules its own work on that pool, so calling it from a pool thread can starve the
-/// pool and deadlock. Every method checks for cancellation before (and between) expensive steps.
-actor ImageProcessor {
+/// The work runs on a private serial dispatch queue instead of Swift's shared thread pool: Vision blocks its
+/// caller while it schedules its own work on that pool, so calling it from a pool thread can starve the pool
+/// and deadlock. A plain queue plus a continuation is used rather than an actor with a custom
+/// `DispatchSerialQueue` executor, which corrupted the main executor checks on macOS 27 (crashes in
+/// `swift_task_isMainExecutorImpl` during hit-testing). Cancellation is checked before and after each job.
+final class ImageProcessor: Sendable {
     static let shared = ImageProcessor()
     /// Longest side in pixels of the thumbnails kept for the rail, the batch list and the page preview.
     static let thumbnailPixels = 480
 
-    private let queue = DispatchSerialQueue(label: "local.kimliktarayici.image-processor", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "local.kimliktarayici.image-processor", qos: .userInitiated)
 
-    nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
-
-    /// Decodes scanner output or an image/PDF file; `dpi` overrides the resolution stored in the data.
-    func load(_ data: Data, dpi: Double? = nil) throws -> ScanImage {
+    /// Runs `work` on `queue` and hands its result back to the calling task.
+    private func run<T: Sendable>(_ work: @escaping @Sendable () throws -> T) async throws -> T {
         try Task.checkCancellation()
-        return try ImageLoader.load(data, dpi: dpi)
+        let result = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<T, any Error>) in
+            queue.async { continuation.resume(with: Result { try work() }) }
+        }
+        try Task.checkCancellation()
+        return result
     }
 
-    func load(contentsOf url: URL) throws -> ScanImage {
-        try Task.checkCancellation()
-        return try ImageLoader.load(Data(contentsOf: url))
+    /// `run` for quick edits that cannot fail and need no cancellation check.
+    private func perform<T: Sendable>(_ work: @escaping @Sendable () -> T) async -> T {
+        await withCheckedContinuation { continuation in
+            queue.async { continuation.resume(returning: work()) }
+        }
+    }
+
+    /// Decodes scanner output or an image/PDF file; `dpi` overrides the resolution stored in the data.
+    func load(_ data: Data, dpi: Double? = nil) async throws -> ScanImage {
+        try await run { try ImageLoader.load(data, dpi: dpi) }
+    }
+
+    func load(contentsOf url: URL) async throws -> ScanImage {
+        try await run { try ImageLoader.load(Data(contentsOf: url)) }
     }
 
     /// One silhouette pass over a whole-glass preview: card rectangle(s) and glass warnings.
-    func analyse(_ preview: ScanImage) throws -> GlassAnalysis {
-        try Task.checkCancellation()
-        return AutoCrop.analyse(preview)
+    func analyse(_ preview: ScanImage) async throws -> GlassAnalysis {
+        try await run { AutoCrop.analyse(preview) }
     }
 
     /// Cuts the card out of a scan; `expectedSize` is the other side's measured size, if known.
-    func extractCard(from image: ScanImage, expectedSize: CGSize?) throws -> (side: SideImage, card: ExtractedCard) {
-        try Task.checkCancellation()
-        let card = Deskew.extractCard(from: image, expectedSize: expectedSize)
-        try Task.checkCancellation()
-        return (makeSide(original: image, current: card.image, cardSize: card.cardSize), card)
+    func extractCard(from image: ScanImage, expectedSize: CGSize?) async throws -> (side: SideImage, card: ExtractedCard) {
+        try await run { Self.extract(from: image, expectedSize: expectedSize) }
     }
 
     /// Cuts every card found in the preview (`rects`) out of a multi-card scan of `region`.
     /// `expected` holds the size each card should have (the fronts' sizes when scanning backs).
     func extractCards(
         from scan: ScanImage, rects: [CGRect], previewDPI: Double, region: CGRect, expected: [CGSize?]
-    ) throws -> [(side: SideImage, card: ExtractedCard)] {
-        try Task.checkCancellation()
-        let crops = MultiCard.crops(of: rects, previewDPI: previewDPI, from: scan, region: region)
-        return try crops.enumerated().map { index, crop in
-            try extractCard(from: crop, expectedSize: index < expected.count ? expected[index] : nil)
+    ) async throws -> [(side: SideImage, card: ExtractedCard)] {
+        try await run {
+            let crops = MultiCard.crops(of: rects, previewDPI: previewDPI, from: scan, region: region)
+            return crops.enumerated().map { index, crop in
+                Self.extract(from: crop, expectedSize: index < expected.count ? expected[index] : nil)
+            }
         }
     }
 
-    /// A side with a fresh thumbnail of `current`.
-    func makeSide(original: ScanImage, current: ScanImage, cardSize: CGSize?) -> SideImage {
-        SideImage(
-            original: original, current: current, cardSize: cardSize,
-            thumbnail: current.thumbnail(maxPixelSize: Self.thumbnailPixels)
-        )
+    func rotated(_ side: SideImage) async -> SideImage? {
+        await perform {
+            side.current.rotatedClockwise().map { Self.makeSide(original: side.original, current: $0, cardSize: side.cardSize) }
+        }
     }
 
-    func rotated(_ side: SideImage) -> SideImage? {
-        side.current.rotatedClockwise().map { makeSide(original: side.original, current: $0, cardSize: side.cardSize) }
+    func cropped(_ side: SideImage, to pixelRect: CGRect) async -> SideImage? {
+        await perform {
+            side.current.cropped(to: pixelRect).map { Self.makeSide(original: side.original, current: $0, cardSize: side.cardSize) }
+        }
     }
 
-    func cropped(_ side: SideImage, to pixelRect: CGRect) -> SideImage? {
-        side.current.cropped(to: pixelRect).map { makeSide(original: side.original, current: $0, cardSize: side.cardSize) }
-    }
-
-    func restored(_ side: SideImage) -> SideImage {
-        makeSide(original: side.original, current: side.original, cardSize: side.cardSize)
+    func restored(_ side: SideImage) async -> SideImage {
+        await perform { Self.makeSide(original: side.original, current: side.original, cardSize: side.cardSize) }
     }
 
     /// The finished PDF (one page per entry) in memory, e.g. for the save panel or the print system.
-    func pdfData(_ pages: [OutputPage], limit: FileSizeLimit = .none) throws -> Data {
-        let url = PrivateTemp.directory.appending(path: "\(UUID().uuidString).pdf")
-        defer { try? FileManager.default.removeItem(at: url) }
-        try writePDF(pages, to: url, limit: limit)
-        try Task.checkCancellation()
-        return try Data(contentsOf: url)
+    func pdfData(_ pages: [OutputPage], limit: FileSizeLimit = .none) async throws -> Data {
+        try await run {
+            let url = PrivateTemp.directory.appending(path: "\(UUID().uuidString).pdf")
+            defer { try? FileManager.default.removeItem(at: url) }
+            try PDFComposer.write(pages: pages.map { ($0.images, $0.layout) }, to: url, limit: limit)
+            return try Data(contentsOf: url)
+        }
     }
 
-    func writePDF(_ pages: [OutputPage], to url: URL, limit: FileSizeLimit = .none) throws {
-        try Task.checkCancellation()
-        try PDFComposer.write(pages: pages.map { ($0.images, $0.layout) }, to: url, limit: limit)
+    func writePDF(_ pages: [OutputPage], to url: URL, limit: FileSizeLimit = .none) async throws {
+        try await run { try PDFComposer.write(pages: pages.map { ($0.images, $0.layout) }, to: url, limit: limit) }
+    }
+
+    private static func extract(from image: ScanImage, expectedSize: CGSize?) -> (side: SideImage, card: ExtractedCard) {
+        let card = Deskew.extractCard(from: image, expectedSize: expectedSize)
+        return (makeSide(original: image, current: card.image, cardSize: card.cardSize), card)
+    }
+
+    /// A side with a fresh thumbnail of `current`.
+    private static func makeSide(original: ScanImage, current: ScanImage, cardSize: CGSize?) -> SideImage {
+        SideImage(
+            original: original, current: current, cardSize: cardSize,
+            thumbnail: current.thumbnail(maxPixelSize: thumbnailPixels)
+        )
     }
 }
