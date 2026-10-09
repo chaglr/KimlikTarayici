@@ -25,7 +25,7 @@ public enum Deskew {
     /// `expectedSize` (mm, long side first) is the other side of the same card: front and back are the
     /// same size, so the outline closest to it wins when several are plausible.
     public static func extractCard(
-        from image: ScanImage, margin: Double = 2, fixUpsideDown: Bool = true, expectedSize: CGSize? = nil
+        from image: ScanImage, margin: Double = ScanTuning.cardMarginMillimetres, fixUpsideDown: Bool = true, expectedSize: CGSize? = nil
     ) -> ExtractedCard {
         let card = cutOut(from: image, margin: margin, expectedSize: expectedSize)
         guard fixUpsideDown, card.foundEdges else { return card }
@@ -38,7 +38,7 @@ public enum Deskew {
         guard let content = AutoCrop.contentBounds(in: image, addPadding: false) ?? AutoCrop.rectangleViaVision(in: image) else {
             return ExtractedCard(image: image, correctedAngle: 0, foundEdges: false)
         }
-        let millimetre = image.dpi / 25.4
+        let millimetre = Units.pixelsPerMillimetre(dpi: image.dpi)
         let ink = inkQuad(in: image)
         // Compare Vision with the dust-free outline rather than the raw ink box.
         let expected = ink.map { quad in
@@ -48,7 +48,7 @@ public enum Deskew {
         let vision = cardQuad(in: image, near: expected).flatMap { $0.isRectangular ? $0 : nil }
         let visionTrusted = vision.map { quad in
             guard let ink else { return true }
-            return quad.agrees(with: ink, tolerance: 3 * millimetre)
+            return quad.agrees(with: ink, tolerance: ScanTuning.outlineAgreementMillimetres * millimetre)
                 || (quad.isCardShaped && ink.contains(quad, slack: millimetre))
         } ?? false
 
@@ -59,11 +59,11 @@ public enum Deskew {
             func error(_ quad: Quad) -> Double { quad.sizeError(to: expectedSize, millimetre: millimetre) }
             let candidates = [vision, ink].compactMap { $0 }
             chosen = candidates.min { error($0) < error($1) } ?? chosen
-            mismatch = chosen.map { error($0) > 2.5 } ?? true
+            mismatch = chosen.map { error($0) > CardGeometry.sizeMismatchMillimetres } ?? true
         }
         if let quad = chosen {
             // If the card still touches the border, the outline was off: retry once with a wider margin.
-            for extra in [0.0, 3.0] {
+            for extra in [0.0, ScanTuning.retryMarginMillimetres] {
                 guard let straight = straighten(image, quad: quad.expanded(by: (margin + extra) * millimetre)) else { break }
                 // With no margin asked for, the card is meant to fill the image.
                 if extra > 0 || margin < 1 || !touchesBorder(straight) {
@@ -113,7 +113,7 @@ public enum Deskew {
                 )
             }
             let lengths = [topLength, sideLength]
-            let isCardShaped = (lengths.max() ?? 0) / max(lengths.min() ?? 1, 1) >= 1.45
+            let isCardShaped = (lengths.max() ?? 0) / max(lengths.min() ?? 1, 1) >= CardGeometry.minimumCardRatio
             let pool = isCardShaped ? options.filter { $0.topLength >= $0.sideLength } : options
             return pool.min { abs($0.angle) < abs($1.angle) } ?? self
         }
@@ -142,11 +142,15 @@ public enum Deskew {
         request.minimumConfidence = 0.5
         request.maximumObservations = 8
         request.quadratureTolerance = 20
-        try? VNImageRequestHandler(cgImage: image.cgImage, options: [:]).perform([request])
+        do {
+            try VNImageRequestHandler(cgImage: image.cgImage, options: [:]).perform([request])
+        } catch {
+            Log.vision.error("Card rectangle detection failed: \(error.localizedDescription, privacy: .public)")
+        }
 
         let size = image.pixelSize
         // Content bounds include the ~1 mm edge shadow, so allow a few millimetres of slack.
-        let tolerance = image.dpi * 3 / 25.4
+        let tolerance = image.dpi * ScanTuning.outlineAgreementMillimetres / Units.millimetresPerInch
         let expected = CGRect(
             x: content.minX, y: size.height - content.maxY, width: content.width, height: content.height
         )
@@ -186,9 +190,13 @@ public enum Deskew {
             )
             context?.interpolationQuality = .medium
             context?.draw(part.cgImage, in: CGRect(x: 0, y: 0, width: 1, height: 1))
-            return (context?.data?.load(as: UInt8.self) ?? 255) < 240
+            return (context?.data?.load(as: UInt8.self) ?? 255) < ScanTuning.borderThreshold
         }
     }
+
+    /// One Core Image context for all straightening; creating one per call is expensive, and
+    /// `CIContext` is documented as thread-safe.
+    private static let ciContext = CIContext(options: [.workingColorSpace: CGColorSpace(name: CGColorSpace.sRGB) as Any])
 
     static func straighten(_ image: ScanImage, quad: Quad) -> ScanImage? {
         // White beyond the scan's edge, in case the margin reaches past it.
@@ -207,8 +215,7 @@ public enum Deskew {
             width: output.extent.width.rounded(.down) - 1, height: output.extent.height.rounded(.down) - 1
         )
         let flattened = output.composited(over: CIImage(color: .white)).cropped(to: extent)
-        let context = CIContext(options: [.workingColorSpace: CGColorSpace(name: CGColorSpace.sRGB) as Any])
-        guard let straightened = context.createCGImage(
+        guard let straightened = ciContext.createCGImage(
             flattened, from: extent, format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)
         ) else { return nil }
         return ScanImage(cgImage: straightened, dpi: image.dpi)

@@ -83,7 +83,7 @@ public struct PagePlan: Sendable, Equatable {
 
 public struct PageLayout: Sendable, Equatable {
     public static let a4 = CGSize(width: 210, height: 297)
-    public static let idCardLongSide = 85.6
+    public static let idCardLongSide = CardGeometry.id1LongSide
 
     /// The arrangement actually used; never `.automatic`.
     public let arrangement: Arrangement

@@ -17,7 +17,7 @@ public struct ScannerCapabilities: Sendable, Equatable {
     public var maxHeight: Int
 
     public static let fallback = ScannerCapabilities(
-        version: "2.0", platenResolutions: [150, 200, 300, 600], maxWidth: 2480, maxHeight: 3508
+        version: "2.0", platenResolutions: [150, 200, 300, 600], maxWidth: Glass.a4WidthUnits, maxHeight: Glass.a4HeightUnits
     )
 
     public init(version: String, platenResolutions: [Int], maxWidth: Int, maxHeight: Int) {
@@ -61,6 +61,7 @@ public enum ESCLError: LocalizedError {
     case busy
     case rejected(Int)
     case missingJob
+    case invalidResponse
     case noDocument
     case timedOut
 
@@ -70,6 +71,7 @@ public enum ESCLError: LocalizedError {
         case .busy: loc("Tarayıcı meşgul. Yazıcı ekranında başka bir işlem varsa bitmesini bekleyin.")
         case .rejected(let code): loc("Tarayıcı isteği reddetti (HTTP \(code)).")
         case .missingJob: loc("Tarayıcı tarama işini başlatmadı.")
+        case .invalidResponse: loc("Tarayıcıdan geçersiz yanıt alındı.")
         case .noDocument: loc("Tarayıcı görüntü göndermedi. Kapağın kapalı ve camın boş olmadığını kontrol edin.")
         case .timedOut: loc("Tarama zaman aşımına uğradı.")
         }
@@ -94,26 +96,33 @@ public enum ScannerState: String, Sendable {
 public struct ESCLClient: Sendable {
     /// Root of the eSCL service, e.g. `http://192.168.1.20:8080/eSCL`.
     public let baseURL: URL
-    private let session: URLSession
+    private let requestTimeout: TimeInterval
+
+    /// One session for every client: clients are created freely (the printer monitor makes one every few
+    /// seconds) and each `URLSession` would otherwise hold on to its resources. Timeouts are per request.
+    private static let session: URLSession = {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.waitsForConnectivity = false
+        return URLSession(configuration: configuration)
+    }()
 
     /// `requestTimeout` is how long a request may sit without data; a whole-glass scan at high
     /// resolution can take minutes, while a status check should give up within seconds.
     public init(baseURL: URL, requestTimeout: TimeInterval = 300) {
         self.baseURL = baseURL
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.timeoutIntervalForRequest = requestTimeout
-        configuration.timeoutIntervalForResource = max(requestTimeout * 2, 30)
-        session = URLSession(configuration: configuration)
+        self.requestTimeout = requestTimeout
     }
 
     /// The printer's own web page (HP Embedded Web Server), e.g. `http://192.168.1.20/`.
-    public var webPageURL: URL? {
+    public static func webPageURL(for baseURL: URL) -> URL? {
         var parts = URLComponents()
         parts.scheme = "http"
         parts.host = baseURL.host()
         parts.path = "/"
         return parts.url
     }
+
+    public var webPageURL: URL? { Self.webPageURL(for: baseURL) }
 
     public func status() async throws -> ScannerState {
         let (data, response) = try await send(URLRequest(url: baseURL.appending(path: "ScannerStatus")))
@@ -125,7 +134,11 @@ public struct ESCLClient: Sendable {
     public func cancelJob(_ jobURL: URL) async {
         var request = URLRequest(url: jobURL)
         request.httpMethod = "DELETE"
-        _ = try? await send(request)
+        do {
+            _ = try await send(request)
+        } catch {
+            Log.scanner.debug("Cancelling the job failed: \(error.localizedDescription, privacy: .public)")
+        }
     }
 
     public func capabilities() async throws -> ScannerCapabilities {
@@ -163,9 +176,9 @@ public struct ESCLClient: Sendable {
         do {
             return try await nextDocument(of: jobURL)
         } catch is CancellationError {
-            // Free the scanner on a separate task: this one is cancelled and cannot send requests.
+            // Free the scanner on an unstructured task: it does not inherit this task's cancellation.
             let client = self
-            Task.detached { await client.cancelJob(jobURL) }
+            Task { await client.cancelJob(jobURL) }
             throw CancellationError()
         }
     }
@@ -187,15 +200,21 @@ public struct ESCLClient: Sendable {
 
     /// Converts a pixel rectangle of a scan at `dpi` into an eSCL region (1/300 inch),
     /// grown by `paddingMillimetres` so the card edge is never clipped.
-    public static func region(forPixelRect rect: CGRect, dpi: Double, paddingMillimetres: Double = 3) -> CGRect {
-        let factor = 300 / dpi, pad = paddingMillimetres / 25.4 * 300
+    public static func region(
+        forPixelRect rect: CGRect, dpi: Double, paddingMillimetres: Double = ScanTuning.scanRegionPaddingMillimetres
+    ) -> CGRect {
+        let factor = Units.esclUnitsPerInch / dpi
+        let pad = paddingMillimetres / Units.millimetresPerInch * Units.esclUnitsPerInch
         return CGRect(x: rect.minX * factor, y: rect.minY * factor, width: rect.width * factor, height: rect.height * factor)
             .insetBy(dx: -pad, dy: -pad)
     }
 
     static func jobXML(dpi: Int, color: ScanColor, capabilities: ScannerCapabilities, region: CGRect? = nil) -> String {
         // A4 portrait by default, always clipped to the glass.
-        let glass = CGRect(x: 0, y: 0, width: min(2480, capabilities.maxWidth), height: min(3508, capabilities.maxHeight))
+        let glass = CGRect(
+            x: 0, y: 0,
+            width: min(Glass.a4WidthUnits, capabilities.maxWidth), height: min(Glass.a4HeightUnits, capabilities.maxHeight)
+        )
         let area = (region ?? glass).intersection(glass).integral
         let (x, y, width, height) = (Int(area.minX), Int(area.minY), Int(area.width), Int(area.height))
         return """
@@ -222,9 +241,11 @@ public struct ESCLClient: Sendable {
     }
 
     private func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        var request = request
+        request.timeoutInterval = requestTimeout
         do {
-            let (data, response) = try await session.data(for: request)
-            guard let http = response as? HTTPURLResponse else { throw ESCLError.missingJob }
+            let (data, response) = try await Self.session.data(for: request)
+            guard let http = response as? HTTPURLResponse else { throw ESCLError.invalidResponse }
             return (data, http)
         } catch let error as URLError where error.code == .cancelled {
             throw CancellationError()

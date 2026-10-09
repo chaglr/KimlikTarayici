@@ -47,7 +47,7 @@ final class PrinterMonitor {
     private(set) var baseURL: URL?
 
     var host: String? { baseURL?.host() }
-    var webPage: URL? { baseURL.flatMap { ESCLClient(baseURL: $0).webPageURL } }
+    var webPage: URL? { baseURL.flatMap { ESCLClient.webPageURL(for: $0) } }
 
     /// Outcome of looking up the scanner's address before a status check.
     enum Lookup {

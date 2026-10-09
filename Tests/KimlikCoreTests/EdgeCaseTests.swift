@@ -65,4 +65,24 @@ struct GlassEdgeCaseTests {
         let rect = try #require(AutoCrop.detectCard(in: preview))
         #expect(AutoCrop.touchedEdges(rect, of: preview) == [.left])
     }
+
+    @Test func analyseMatchesTheSeparateFunctions() {
+        let previews = [
+            glassPreview(cards: [Placement(x: 100, y: 120, degrees: 12)], dust: true),
+            glassPreview(cards: [Placement(x: 60, y: 60, degrees: 0), Placement(x: 140, y: 200, degrees: 20)]),
+            glassPreview(cards: [Placement(x: 100, y: 120, degrees: 5)], background: 0.12),
+            glassPreview(cards: [])
+        ]
+        for preview in previews {
+            let analysis = AutoCrop.analyse(preview)
+            #expect(analysis.cardRect == AutoCrop.detectCard(in: preview))
+            #expect(analysis.cardRects == MultiCard.detectCards(in: preview))
+            #expect(analysis.warnings == AutoCrop.glassWarnings(in: preview))
+        }
+    }
+
+    @Test func warningAndEdgeIdsAreStable() {
+        #expect(AutoCrop.GlassWarning.lidOpen.rawValue == "lidOpen")
+        #expect(AutoCrop.Edge.left.rawValue == "left")
+    }
 }

@@ -16,7 +16,8 @@ public struct ScanImage: @unchecked Sendable {
     public var pixelSize: CGSize { CGSize(width: cgImage.width, height: cgImage.height) }
 
     public var sizeInMillimeters: CGSize {
-        CGSize(width: Double(cgImage.width) / dpi * 25.4, height: Double(cgImage.height) / dpi * 25.4)
+        let millimetre = Units.pixelsPerMillimetre(dpi: dpi)
+        return CGSize(width: Double(cgImage.width) / millimetre, height: Double(cgImage.height) / millimetre)
     }
 
     /// Crops to a rectangle in pixel coordinates with a top-left origin.

@@ -10,16 +10,16 @@ public enum TextOrientation {
     public static func upright(_ image: ScanImage) -> (image: ScanImage, quarterTurns: Int) {
         let pixels = image.pixelSize
         // Card backs carry small print; about 24 px per millimetre keeps it readable for the fast recogniser.
-        guard let small = image.scaled(by: min(1, 2200 / Double(max(pixels.width, pixels.height, 1)))) else {
+        guard let small = image.scaled(by: min(1, ScanTuning.textWorkingSize / Double(max(pixels.width, pixels.height, 1)))) else {
             return (image, 0)
         }
-        let isLandscapeCard = pixels.width / max(pixels.height, 1) >= 1.3
+        let isLandscapeCard = pixels.width / max(pixels.height, 1) >= ScanTuning.landscapeRatio
         let turns = isLandscapeCard ? [0, 2] : [0, 1, 2, 3]
         let scores = turns.map { turn in (turn, wordScore(readFast(rotated(small, quarterTurns: turn)))) }
             .sorted { $0.1 > $1.1 }
         // Turn only on a clear win, so cards with little text are never flipped by noise.
-        guard let best = scores.first, best.0 != 0, best.1 >= 6,
-              Double(best.1) >= 1.5 * Double(scores.dropFirst().first?.1 ?? 0),
+        guard let best = scores.first, best.0 != 0, best.1 >= ScanTuning.minimumOrientationScore,
+              Double(best.1) >= ScanTuning.orientationWinFactor * Double(scores.dropFirst().first?.1 ?? 0),
               let turned = rotated(image, quarterTurns: best.0)
         else { return (image, 0) }
         return (turned, best.0)
@@ -53,7 +53,11 @@ public enum TextOrientation {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .fast
         request.usesLanguageCorrection = false
-        try? VNImageRequestHandler(cgImage: image.cgImage, options: [:]).perform([request])
+        do {
+            try VNImageRequestHandler(cgImage: image.cgImage, options: [:]).perform([request])
+        } catch {
+            Log.vision.error("Text recognition failed: \(error.localizedDescription, privacy: .public)")
+        }
         return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
     }
 

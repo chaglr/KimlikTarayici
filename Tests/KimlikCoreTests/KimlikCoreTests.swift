@@ -179,8 +179,8 @@ struct ImageTests {
     @Test func cardPushedIntoCornerIsReported() throws {
         let image = syntheticScan(dpi: 75)
         let inside = try #require(AutoCrop.detectCard(in: image))
-        #expect(!AutoCrop.touchesEdge(inside, of: image))
-        #expect(AutoCrop.touchesEdge(CGRect(x: 0, y: 0, width: 250, height: 160), of: image))
+        #expect(AutoCrop.touchedEdges(inside, of: image).isEmpty)
+        #expect(!AutoCrop.touchedEdges(CGRect(x: 0, y: 0, width: 250, height: 160), of: image).isEmpty)
         #expect(AutoCrop.touchedEdges(CGRect(x: 0, y: 300, width: 250, height: 160), of: image) == [.left])
         #expect(AutoCrop.touchedEdges(inside, of: image).isEmpty)
     }

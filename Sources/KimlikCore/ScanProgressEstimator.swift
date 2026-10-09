@@ -31,6 +31,12 @@ public enum ScanPhase: Int, CaseIterable, Sendable {
 public struct ScanProgressEstimator: Sendable {
     /// Share of the glass a card covers (about 54 × 86 mm of an A4 sheet).
     public static let cardAreaFraction = 0.08
+    /// Resolution in dpi at which a card scan takes `referenceSeconds`.
+    private static let referenceDPI = 600.0
+    /// Measured seconds for a card at `referenceDPI`.
+    private static let referenceSeconds = 12.0
+    /// Scan time grows with dpi to this power (4 s at 300 dpi against 12 s at 600).
+    private static let dpiExponent = 1.585
 
     public var dpi: Int
     /// Fraction of the glass the high-resolution scan covers; nil scans everything.
@@ -51,8 +57,8 @@ public struct ScanProgressEstimator: Sendable {
         case .scanning:
             // About 12 s for a card at 600 dpi and 4 s at 300 dpi: time grows with dpi^1.585.
             let area = min(max(areaFraction ?? 1, 0.01), 1)
-            let dpiFactor = pow(Double(max(dpi, 75)) / 600, 1.585)
-            return 12 * dpiFactor * (0.35 + 0.65 * area / Self.cardAreaFraction)
+            let dpiFactor = pow(Double(max(dpi, 75)) / Self.referenceDPI, Self.dpiExponent)
+            return Self.referenceSeconds * dpiFactor * (0.35 + 0.65 * area / Self.cardAreaFraction)
         }
     }
 

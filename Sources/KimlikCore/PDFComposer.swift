@@ -24,7 +24,7 @@ public enum FileSizeLimit: Int, CaseIterable, Identifiable, Sendable {
 }
 
 public enum PDFComposer {
-    private static let pointsPerMillimetre = 72 / 25.4
+    private static let pointsPerMillimetre = Units.pointsPerInch / Units.millimetresPerInch
     /// Room left for the PDF structure itself (objects, xref, metadata).
     private static let overheadBytes = 16_000
 

@@ -7,9 +7,17 @@ public enum MultiCard {
     /// order: top to bottom, and left to right within a row. Dust and small marks are ignored.
     public static func detectCards(in preview: ScanImage) -> [CGRect] {
         guard let shape = Deskew.silhouette(of: preview) else { return [] }
-        let pixelsPerMillimetre = preview.dpi * shape.scale / 25.4
+        return cards(in: shape, preview: preview)
+    }
+
+    /// `detectCards` for an already computed silhouette of `preview`.
+    static func cards(in shape: Deskew.Silhouette, preview: ScanImage) -> [CGRect] {
+        let pixelsPerMillimetre = Units.pixelsPerMillimetre(dpi: preview.dpi) * shape.scale
         // A quarter of an ID-1 card: smaller than any document, far larger than dust or a hair.
-        let minimum = Int(85.6 * 53.98 * pixelsPerMillimetre * pixelsPerMillimetre * 0.25)
+        let minimum = Int(
+            CardGeometry.id1LongSide * CardGeometry.id1ShortSide * pixelsPerMillimetre * pixelsPerMillimetre
+                * CardGeometry.minimumAreaShare
+        )
         let kept = shape.blobSizes.indices.filter { shape.blobSizes[$0] >= minimum }.map { Int32($0 + 1) }
         guard !kept.isEmpty else { return [] }
 
@@ -25,7 +33,7 @@ public enum MultiCard {
                 boxes[label] = box
             }
         }
-        let pad = preview.dpi * 0.5 / 25.4
+        let pad = preview.dpi * ScanTuning.detectionPaddingMillimetres / Units.millimetresPerInch
         let bounds = CGRect(origin: .zero, size: preview.pixelSize)
         let rects = boxes.values.map { box in
             CGRect(
@@ -52,7 +60,10 @@ public enum MultiCard {
 
     /// One eSCL region (1/300 inch) covering every card plus `paddingMillimetres`, never left of or above
     /// the glass origin, so the scan's top-left corner is known exactly.
-    public static func scanRegion(for rects: [CGRect], previewDPI: Double, paddingMillimetres: Double = 4) -> CGRect? {
+    public static func scanRegion(
+        for rects: [CGRect], previewDPI: Double,
+        paddingMillimetres: Double = ScanTuning.multiCardRegionPaddingMillimetres
+    ) -> CGRect? {
         guard let first = rects.first else { return nil }
         let union = rects.dropFirst().reduce(first) { $0.union($1) }
         let region = ESCLClient.region(forPixelRect: union, dpi: previewDPI, paddingMillimetres: paddingMillimetres)
@@ -66,11 +77,12 @@ public enum MultiCard {
     /// Cuts each card (preview rectangles) out of a high-resolution scan of `region`, with
     /// `paddingMillimetres` of glass around it for `Deskew.extractCard` to work with.
     public static func crops(
-        of rects: [CGRect], previewDPI: Double, from scan: ScanImage, region: CGRect, paddingMillimetres: Double = 3
+        of rects: [CGRect], previewDPI: Double, from scan: ScanImage, region: CGRect,
+        paddingMillimetres: Double = ScanTuning.multiCardCropPaddingMillimetres
     ) -> [ScanImage] {
         let factor = scan.dpi / previewDPI
-        let origin = CGPoint(x: region.minX * scan.dpi / 300, y: region.minY * scan.dpi / 300)
-        let pad = paddingMillimetres * scan.dpi / 25.4
+        let origin = CGPoint(x: region.minX * scan.dpi / Units.esclUnitsPerInch, y: region.minY * scan.dpi / Units.esclUnitsPerInch)
+        let pad = paddingMillimetres * scan.dpi / Units.millimetresPerInch
         let bounds = CGRect(origin: .zero, size: scan.pixelSize)
         return rects.compactMap { rect in
             let mapped = CGRect(

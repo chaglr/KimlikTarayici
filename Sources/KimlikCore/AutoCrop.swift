@@ -2,6 +2,15 @@ import CoreGraphics
 import Foundation
 import Vision
 
+/// What the whole-glass preview shows, computed from one silhouette pass.
+public struct GlassAnalysis: Sendable, Equatable {
+    /// The card to scan (top-left origin pixels), as `AutoCrop.detectCard` finds it; nil when none.
+    public let cardRect: CGRect?
+    /// Every card-sized object in `MultiCard.detectCards` order.
+    public let cardRects: [CGRect]
+    public let warnings: [AutoCrop.GlassWarning]
+}
+
 public enum AutoCrop {
     /// Finds the card on a flatbed scan. Returns a pixel rectangle with a top-left origin, or nil.
     /// The card's whole silhouette is used, pale borders included; printed ink alone sits millimetres
@@ -10,13 +19,30 @@ public enum AutoCrop {
         silhouetteBounds(in: image) ?? contentBounds(in: image) ?? rectangleViaVision(in: image)
     }
 
+    /// Analyses a whole-glass preview once: the silhouette is computed a single time and the card
+    /// rectangle, all card rectangles and the warnings are derived from it.
+    public static func analyse(_ preview: ScanImage) -> GlassAnalysis {
+        let shape = Deskew.silhouette(of: preview)
+        let card = silhouetteBounds(in: preview, shape: shape) ?? contentBounds(in: preview)
+            ?? rectangleViaVision(in: preview)
+        return GlassAnalysis(
+            cardRect: card,
+            cardRects: shape.map { MultiCard.cards(in: $0, preview: preview) } ?? [],
+            warnings: shape.map(warnings(in:)) ?? []
+        )
+    }
+
     static func silhouetteBounds(in image: ScanImage) -> CGRect? {
-        guard let quad = Deskew.inkQuad(in: image) else { return nil }
+        silhouetteBounds(in: image, shape: Deskew.silhouette(of: image))
+    }
+
+    private static func silhouetteBounds(in image: ScanImage, shape: Deskew.Silhouette?) -> CGRect? {
+        guard let shape, let quad = Deskew.inkQuad(in: image, shape: shape) else { return nil }
         let box = quad.bounds, size = image.pixelSize
         let rect = CGRect(x: box.minX, y: size.height - box.maxY, width: box.width, height: box.height)
             .intersection(CGRect(origin: .zero, size: size))
         let fraction = rect.width * rect.height / (size.width * size.height)
-        guard fraction > 0.005, fraction < 0.995 else { return nil }
+        guard ScanTuning.silhouetteAreaShare.contains(fraction) else { return nil }
         return padded(rect, image: image)
     }
 
@@ -28,7 +54,11 @@ public enum AutoCrop {
         request.minimumConfidence = 0.6
         request.maximumObservations = 12
         request.quadratureTolerance = 15
-        try? VNImageRequestHandler(cgImage: image.cgImage, options: [:]).perform([request])
+        do {
+            try VNImageRequestHandler(cgImage: image.cgImage, options: [:]).perform([request])
+        } catch {
+            Log.vision.error("Rectangle detection failed: \(error.localizedDescription, privacy: .public)")
+        }
         // Reject the glass border; prefer the whole card over small inner frames such as the photo box.
         let best = (request.results ?? [])
             .filter { (0.005..<0.85).contains(area($0)) }
@@ -45,7 +75,7 @@ public enum AutoCrop {
     /// Flatbed scans have a uniform white lid, so the densest block of non-white pixels is the card.
     static func contentBounds(in image: ScanImage, addPadding: Bool = true) -> CGRect? {
         let source = image.cgImage
-        let scale = min(1, 800 / Double(max(source.width, source.height)))
+        let scale = min(1, ScanTuning.silhouetteWorkingSize / Double(max(source.width, source.height)))
         let width = max(1, Int(Double(source.width) * scale)), height = max(1, Int(Double(source.height) * scale))
         guard let context = CGContext(
             data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
@@ -57,7 +87,7 @@ public enum AutoCrop {
 
         // Thin margin only: cards are usually pushed into the glass corner.
         let marginX = width / 250, marginY = height / 250
-        let isInk = { (x: Int, y: Int) in pixels[y * width + x] < 215 }
+        let isInk = { (x: Int, y: Int) in pixels[y * width + x] < ScanTuning.inkThreshold }
         var rowCounts = [Int](repeating: 0, count: height)
         for y in marginY..<(height - marginY) {
             for x in marginX..<(width - marginX) where isInk(x, y) { rowCounts[y] += 1 }
@@ -76,21 +106,15 @@ public enum AutoCrop {
         )
         let fraction = rect.width * rect.height / (image.pixelSize.width * image.pixelSize.height)
         // Region scans are cut close around the card, so it may fill almost the whole image.
-        guard fraction > 0.01, fraction < 0.995 else { return nil }
+        guard ScanTuning.contentAreaShare.contains(fraction) else { return nil }
         return addPadding ? padded(rect, image: image) : rect
     }
 
-    /// True when the card reaches the edge of the scanned area: the scanner cannot see the outermost
-    /// millimetre or so of the glass, so part of the card may be missing.
-    public static func touchesEdge(_ rect: CGRect, of image: ScanImage) -> Bool {
-        !touchedEdges(rect, of: image).isEmpty
-    }
-
+    /// Problems seen on the glass. Raw values are stable ids; show `message` to the user.
     public enum GlassWarning: String, CaseIterable, Sendable {
-        case lidOpen = "Kapak açık görünüyor: zemin beyaz değil, kart sınırı yanlış bulunabilir. Kapağı kapatıp yeniden tarayın."
-        case severalObjects = "Camda birden fazla nesne var: yalnızca en büyüğü kullanıldı. Her seferinde tek kart koyun."
+        case lidOpen, severalObjects
 
-        /// The warning in the user's language; the raw value stays the Turkish source text.
+        /// The warning in the user's language.
         public var message: String {
             switch self {
             case .lidOpen: loc("Kapak açık görünüyor: zemin beyaz değil, kart sınırı yanlış bulunabilir. Kapağı kapatıp yeniden tarayın.")
@@ -101,7 +125,10 @@ public enum AutoCrop {
 
     /// Problems visible in the low-resolution preview of the whole glass.
     public static func glassWarnings(in preview: ScanImage) -> [GlassWarning] {
-        guard let shape = Deskew.silhouette(of: preview) else { return [] }
+        Deskew.silhouette(of: preview).map(warnings(in:)) ?? []
+    }
+
+    private static func warnings(in shape: Deskew.Silhouette) -> [GlassWarning] {
         var warnings: [GlassWarning] = []
         // A closed lid is white all round; an open one shows the dark room along the glass edges.
         let band = max(3, shape.width / 30)
@@ -112,17 +139,20 @@ public enum AutoCrop {
                 count += 1
             }
         }
-        if count > 0, sum / count < 200 { warnings.append(.lidOpen) }
+        if count > 0, sum / count < ScanTuning.lidOpenMeanGray { warnings.append(.lidOpen) }
         // A second blob at least a quarter the size of the biggest is another card, not dust.
         let sizes = shape.blobSizes.sorted(by: >)
-        if !warnings.contains(.lidOpen), sizes.count > 1, sizes[1] * 4 >= sizes[0] { warnings.append(.severalObjects) }
+        if !warnings.contains(.lidOpen), sizes.count > 1,
+           Double(sizes[1]) >= ScanTuning.secondObjectShare * Double(sizes[0]) {
+            warnings.append(.severalObjects)
+        }
         return warnings
     }
 
     public enum Edge: String, CaseIterable, Sendable {
-        case left = "sol", top = "üst", right = "sağ", bottom = "alt"
+        case left, top, right, bottom
 
-        /// Side name in the user's language, as listed in "(sol, üst)".
+        /// Side name in the user's language, as listed in "(sol, üst)"; the raw value is a stable id.
         public var title: String {
             switch self {
             case .left: loc("sol")
@@ -135,9 +165,7 @@ public enum AutoCrop {
 
     /// Which sides of the scan (as it appears on screen) the card reaches.
     public static func touchedEdges(_ rect: CGRect, of image: ScanImage) -> [Edge] {
-        // 1.2 mm: the silhouette skips the outermost 2 px (0.7 mm at 75 dpi) and the scanner itself
-        // cannot see the last ~2 mm of glass, so a card this close is already cut.
-        let tolerance = image.dpi * 1.2 / 25.4, size = image.pixelSize
+        let tolerance = image.dpi * ScanTuning.edgeToleranceMillimetres / Units.millimetresPerInch, size = image.pixelSize
         return Edge.allCases.filter { edge in
             switch edge {
             case .left: rect.minX <= tolerance
@@ -176,7 +204,7 @@ public enum AutoCrop {
 
     /// Adds about half a millimetre so the card edge is not shaved off.
     private static func padded(_ rect: CGRect, image: ScanImage) -> CGRect {
-        let pad = image.dpi * 0.5 / 25.4
+        let pad = image.dpi * ScanTuning.detectionPaddingMillimetres / Units.millimetresPerInch
         return rect.insetBy(dx: -pad, dy: -pad).intersection(CGRect(origin: .zero, size: image.pixelSize))
     }
 }

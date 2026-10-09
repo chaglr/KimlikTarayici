@@ -5,7 +5,12 @@ extension Deskew {
     /// The smallest rotated rectangle around the card's dark pixels, in Core Image space.
     /// It needs no edge detection, so busy card backs (tables, holograms) cannot mislead it.
     static func inkQuad(in image: ScanImage) -> Quad? {
-        let points = inkOutline(in: image)
+        silhouette(of: image).flatMap { inkQuad(in: image, shape: $0) }
+    }
+
+    /// Same as `inkQuad(in:)` for an already computed silhouette of `image`.
+    static func inkQuad(in image: ScanImage, shape: Silhouette) -> Quad? {
+        let points = inkOutline(of: shape)
         guard points.count >= 8 else { return nil }
 
         /// Extent of the points along the rotated axes `u` (along the card) and `v` (across it).
@@ -60,7 +65,7 @@ extension Deskew {
     static func silhouette(of image: ScanImage) -> Silhouette? {
         let source = image.cgImage
         // About 8 px per millimetre on a card-sized region scan: precise enough, and quick.
-        let scale = min(1, 800 / Double(max(source.width, source.height)))
+        let scale = min(1, ScanTuning.silhouetteWorkingSize / Double(max(source.width, source.height)))
         let width = max(1, Int(Double(source.width) * scale)), height = max(1, Int(Double(source.height) * scale))
         var gray = [UInt8](repeating: 255, count: width * height)
         let drawn = gray.withUnsafeMutableBytes { bytes -> Bool in
@@ -74,18 +79,21 @@ extension Deskew {
         }
         guard drawn else { return nil }
         var mask = [UInt8](repeating: 0, count: width * height)
-        for y in 2..<max(2, height - 2) {
-            for x in 2..<max(2, width - 2) where gray[y * width + x] < 244 { mask[y * width + x] = 1 }
+        let skip = ScanTuning.silhouetteBorderSkip
+        for y in skip..<max(skip, height - skip) {
+            for x in skip..<max(skip, width - skip) where gray[y * width + x] < ScanTuning.silhouetteThreshold {
+                mask[y * width + x] = 1
+            }
         }
-        let radius = max(1, Int((image.dpi * scale * 0.6 / 25.4).rounded()))
+        let radius = max(1, Int((image.dpi * scale * ScanTuning.dilationMillimetres / Units.millimetresPerInch).rounded()))
         let grown = dilate(mask, width: width, height: height, radius: radius)
         let (labels, sizes) = label(grown, weights: mask, width: width)
         return Silhouette(width: width, height: height, scale: scale, gray: gray, mask: mask, labels: labels, blobSizes: sizes)
     }
 
     /// Outermost pixel of the largest blob in every row and column, in full-resolution pixels (y down).
-    private static func inkOutline(in image: ScanImage) -> [CGPoint] {
-        guard let shape = silhouette(of: image), let card = shape.largestLabel else { return [] }
+    private static func inkOutline(of shape: Silhouette) -> [CGPoint] {
+        guard let card = shape.largestLabel else { return [] }
         let kept = zip(shape.mask, shape.labels).map { $0 == 1 && $1 == card ? UInt8(1) : 0 }
         return outline(of: kept, width: shape.width, height: shape.height).map {
             CGPoint(x: ($0.x + 0.5) / shape.scale, y: ($0.y + 0.5) / shape.scale)
@@ -152,13 +160,22 @@ extension Deskew {
             while let index = stack.popLast() {
                 weight += Int(weights[index])
                 let x = index % width
-                for neighbour in [index - 1, index + 1, index - width, index + width] {
-                    guard neighbour >= 0, neighbour < grown.count,
-                          neighbour != index - 1 || x > 0, neighbour != index + 1 || x < width - 1,
-                          grown[neighbour] == 1, labels[neighbour] == 0
-                    else { continue }
-                    labels[neighbour] = current
-                    stack.append(neighbour)
+                // The four neighbours are checked inline to avoid an array allocation per pixel.
+                if x > 0, grown[index - 1] == 1, labels[index - 1] == 0 {
+                    labels[index - 1] = current
+                    stack.append(index - 1)
+                }
+                if x < width - 1, grown[index + 1] == 1, labels[index + 1] == 0 {
+                    labels[index + 1] = current
+                    stack.append(index + 1)
+                }
+                if index >= width, grown[index - width] == 1, labels[index - width] == 0 {
+                    labels[index - width] = current
+                    stack.append(index - width)
+                }
+                if index + width < grown.count, grown[index + width] == 1, labels[index + width] == 0 {
+                    labels[index + width] = current
+                    stack.append(index + width)
                 }
             }
             sizes.append(weight)
@@ -193,7 +210,7 @@ extension Deskew.Quad {
     /// Long-to-short side ratio of an ID-1 card (85.6 × 53.98 mm), within 5 %.
     var isCardShaped: Bool {
         let ratio = max(topLength, sideLength) / max(min(topLength, sideLength), 1)
-        return abs(ratio - 1.586) / 1.586 < 0.05
+        return abs(ratio - CardGeometry.id1AspectRatio) / CardGeometry.id1AspectRatio < CardGeometry.aspectTolerance
     }
 
     /// Every corner of `other` lies inside this quad, allowing `slack` pixels.
