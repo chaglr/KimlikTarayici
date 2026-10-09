@@ -120,6 +120,18 @@ struct ReviewFixTests {
         #expect(StubProtocol.requests(host: "retryjob.test").filter { $0.httpMethod == "POST" }.count == 1)
     }
 
+    /// Real HP status: an idle scanner still lists its finished jobs, which must not block the retry.
+    @Test func finishedJobsDoNotCountAsActive() {
+        let xml = """
+        <scan:ScannerStatus xmlns:pwg="p" xmlns:scan="s"><pwg:State>Idle</pwg:State><scan:Jobs>
+        <scan:JobInfo><pwg:JobUri>/eSCL/ScanJobs/a</pwg:JobUri><pwg:JobState>Completed</pwg:JobState></scan:JobInfo>
+        <scan:JobInfo><pwg:JobUri>/eSCL/ScanJobs/b</pwg:JobUri><pwg:JobState>Canceled</pwg:JobState></scan:JobInfo>
+        <scan:JobInfo><pwg:JobUri>/eSCL/ScanJobs/c</pwg:JobUri><pwg:JobState>Processing</pwg:JobState></scan:JobInfo>
+        </scan:Jobs></scan:ScannerStatus>
+        """
+        #expect(ScannerStatus(xml: xml).jobURIs == ["/eSCL/ScanJobs/c"])
+    }
+
     @Test func lostPostRetriesAreBoundedEvenWhenScannerStaysIdle() async {
         let client = make("retryloop.test") { request in
             request.httpMethod == "POST" ? .fail(.networkConnectionLost) : .http(200, [:], Self.idleStatus)

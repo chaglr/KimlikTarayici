@@ -16,7 +16,9 @@ public struct ScannerStatus: Sendable, Equatable {
     public var state: ScannerState
     /// `scan:AdfState`: true when `ScannerAdfLoaded`, false when `ScannerAdfEmpty`, nil if absent or something else (jam, ...).
     public var adfLoaded: Bool?
-    /// `JobUri` of every job the scanner still lists (`scan:Jobs`); empty when it has none.
+    /// `JobUri` of every job the scanner lists that is not finished (`scan:Jobs`); empty when it has none.
+    /// Scanners keep finished jobs in the list for a while (`JobState` Completed, Canceled or Aborted);
+    /// those are left out. A job without a readable state counts as active.
     public var jobURIs: [String]
 
     public init(state: ScannerState, adfLoaded: Bool? = nil, jobURIs: [String] = []) {
@@ -32,11 +34,18 @@ public struct ScannerStatus: Sendable, Equatable {
         } else {
             state = .stopped
         }
-        jobURIs = root.descendants("JobUri").map(\.value).filter { !$0.isEmpty }
+        let jobs = root.descendants("JobInfo")
+        let listed = jobs.isEmpty ? root.descendants("JobUri").map(\.value) : jobs.compactMap { job -> String? in
+            guard !Self.finishedJobStates.contains(job.firstDescendant("JobState")?.value ?? "") else { return nil }
+            return job.firstDescendant("JobUri")?.value
+        }
+        jobURIs = listed.filter { !$0.isEmpty }
         switch root.firstDescendant("AdfState")?.value {
         case "ScannerAdfLoaded": adfLoaded = true
         case "ScannerAdfEmpty": adfLoaded = false
         default: adfLoaded = nil
         }
     }
+
+    static let finishedJobStates: Set<String> = ["Completed", "Canceled", "Aborted"]
 }
