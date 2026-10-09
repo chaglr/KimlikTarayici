@@ -36,10 +36,10 @@ final class CardDeck {
 
     /// The next missing side in page order: each card's front, then its back, then the next card.
     var nextStep: (card: CardEntry, side: CardSide)? {
-        for card in cards {
-            if let side = card.sides.first(where: { card.images[$0] == nil }) { return (card, side) }
-        }
-        return nil
+        let scanned = cards.map { card in card.sides.map { card.images[$0] != nil } }
+        guard let next = ScanOrder.nextMissing(scanned) else { return nil }
+        let card = cards[next.card]
+        return (card, card.sides[next.side])
     }
 
     var nextStepTitle: String {

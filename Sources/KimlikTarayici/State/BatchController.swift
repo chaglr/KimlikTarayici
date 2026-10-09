@@ -224,15 +224,16 @@ final class BatchController {
     /// Pairs backs with fronts by order; returns a warning when the counts differ.
     private func storeBacks(_ sides: [SideImage]) -> [String] {
         let fronts = session.items.count
-        for index in session.items.indices { session.items[index].back = index < sides.count ? sides[index] : nil }
-        guard sides.count != fronts else {
+        let pairing = BatchPairing.pair(fronts: fronts, backs: sides)
+        for (index, back) in pairing.backs.enumerated() { session.items[index].back = back }
+        guard pairing.mismatch != nil else {
             session.backCountMismatch = nil
             board.status = loc("\(fronts) kartın arka yüzü eşleşti.")
             askForLayout()
             return []
         }
         session.backCountMismatch = sides.count
-        let paired = min(sides.count, fronts)
+        let paired = pairing.pairedCount
         board.status = loc("Arka yüz sayısı ön yüzlerle uyuşmuyor.")
         return [[
             loc("Kart sayısı: ön yüzler \(fronts), arka yüzler \(sides.count)."),
