@@ -79,4 +79,10 @@ struct BatchSession {
     var layout: BatchLayout?
     /// Where the separate PDFs were written; nil until saved.
     var savedFolder: URL?
+    /// What to do once the batch sheet has closed.
+    var afterSheet: AfterSheet?
+
+    enum AfterSheet {
+        case savePDF, chooseFolder
+    }
 }

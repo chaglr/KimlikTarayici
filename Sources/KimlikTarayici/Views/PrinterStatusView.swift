@@ -31,6 +31,18 @@ struct PrinterStatusButton: View {
     }
 }
 
+extension PrinterMonitor.Health {
+    var color: Color {
+        switch self {
+        case .searching: .gray
+        case .ready: .green
+        case .busy: .yellow
+        case .unreachable: .red
+        case .problem: .orange
+        }
+    }
+}
+
 struct StatusDot: View {
     let health: PrinterMonitor.Health
 
@@ -45,6 +57,7 @@ struct StatusDot: View {
 /// Name, address, state and last check, plus "open web page" and "reconnect".
 struct PrinterDetails: View {
     @Bindable var state: AppState
+    @Environment(\.openURL) private var openURL
 
     private var name: String {
         state.discovery.scanners.first { $0.id == state.selectedScannerID }?.name
@@ -80,7 +93,7 @@ struct PrinterDetails: View {
             }
             .font(.callout)
             HStack(spacing: 8) {
-                Button("Web sayfasını aç", systemImage: "safari") { state.openPrinterWebPage() }
+                Button("Web sayfasını aç", systemImage: "safari") { state.printer.webPage.map { openURL($0) } }
                     .disabled(state.printer.webPage == nil)
                 Button("Yeniden bağlan", systemImage: "arrow.clockwise") { state.reconnect() }
             }

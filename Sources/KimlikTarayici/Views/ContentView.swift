@@ -55,15 +55,18 @@ struct ContentView: View {
                 TemplatePickerSheet(cardID: cardID, state: state)
             }
         }
-        .sheet(isPresented: $state.batch.showsChoice) {
-            BatchSaveSheet(state: state)
-        }
+        .sheet(
+            isPresented: $state.batch.showsChoice,
+            onDismiss: { Task { await state.batchSheetDismissed() } },
+            content: { BatchSaveSheet(state: state) }
+        )
         .sheet(isPresented: $state.showsTemplateManager) {
             TemplateManagerSheet(state: state)
         }
         .sheet(isPresented: $showsManualAddress) {
             ManualAddressSheet(state: state)
         }
+        .filePanels(state: state)
     }
 
     /// Tekli mode: the two sides of the selected card and the stats row.

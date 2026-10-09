@@ -1,6 +1,5 @@
-import AppKit
+import Foundation
 import KimlikCore
-import UniformTypeIdentifiers
 
 @MainActor
 @Observable
@@ -12,6 +11,21 @@ final class AppState {
     /// The card whose type is asked for ("Ne taradınız?") right after its first scan.
     var cardAwaitingTemplate: CardEntry.ID?
     var showsTemplateManager = false
+    /// Shown as an alert by the window.
+    var presentedError: AppError?
+    /// A PDF ready to be saved; the window shows the save panel. Closing the panel clears it, so the
+    /// result handler reads `pendingExport`.
+    var exportRequest: PDFExport? {
+        didSet { if let exportRequest { pendingExport = exportRequest } }
+    }
+    private(set) var pendingExport: PDFExport?
+    /// A PDF ready to be printed; the window runs the print panel.
+    var printRequest: PrintJob?
+    /// The window shows an open panel for this; `pendingImport` keeps it for the result handler.
+    var importRequest: ImportRequest? {
+        didSet { if let importRequest { pendingImport = importRequest } }
+    }
+    private(set) var pendingImport: ImportRequest?
     /// Tekli: one card at a time (guided). Çoklu: several cards per pass, see `AppState+Batch`.
     var scanMode = ScanMode.single {
         didSet {
@@ -58,7 +72,7 @@ final class AppState {
     var scanStalled = false
     /// How long the scanner may stay silent during a scan before the scan is abandoned.
     static let stallLimit: TimeInterval = 20
-    private let defaults = UserDefaults.standard
+    let defaults = UserDefaults.standard
     let processor = ImageProcessor.shared
 
     static let manualScannerID = "manual"
@@ -197,11 +211,15 @@ final class AppState {
         }
     }
 
-    func importFile(_ side: CardSide) async {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.jpeg, .png, .tiff, .heic, .pdf]
-        panel.allowsMultipleSelection = false
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+    /// Asks the window for an image or PDF file for `side` of the selected card.
+    func requestImport(_ side: CardSide) {
+        importRequest = .image(side)
+    }
+
+    /// Loads a picked image or PDF into `side` of the selected card.
+    func importFile(_ url: URL, for side: CardSide) async {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         do {
             let cardID = selectedCard.id
             let image = try await processor.load(contentsOf: url)
@@ -235,37 +253,6 @@ final class AppState {
               let index = cards.firstIndex(where: { $0.id == cardID }) else { return false }
         cards[index].images[side] = edited
         return true
-    }
-
-    func savePDF() async {
-        guard canSave, let layout else { return }
-        let panel = NSSavePanel()
-        panel.allowedContentTypes = [.pdf]
-        panel.nameFieldStringValue = fileBaseName + ".pdf"
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        do {
-            try await processor.writePDF(outputPages, to: url, limit: fileSizeLimit)
-            let bytes = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-            let size = ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
-            status = loc("Kaydedildi: \(url.lastPathComponent) — \(size) · A4 · \(layout.arrangement.title)")
-            NSWorkspace.shared.activateFileViewerSelecting([url])
-        } catch {
-            present(error)
-        }
-    }
-
-    /// Sends the page straight to a printer at 100 % scale (real card size).
-    func printPage() async {
-        let pages = outputPages
-        guard canSave, !pages.isEmpty else { return }
-        do {
-            // Full quality for paper.
-            let data = try await processor.pdfData(pages)
-            try PagePrinter.print(data, jobTitle: fileBaseName)
-            status = loc("Yazdırma işi gönderildi (A4, \(Self.fullScale) ölçek – kartlar gerçek boyutta).")
-        } catch {
-            present(error)
-        }
     }
 
     // MARK: - Private
@@ -343,10 +330,7 @@ final class AppState {
     }
 
     func present(_ error: any Error) {
-        let alert = NSAlert()
-        alert.messageText = loc("İşlem tamamlanamadı")
-        alert.informativeText = error.localizedDescription
-        alert.runModal()
+        presentedError = AppError(error)
     }
 }
 

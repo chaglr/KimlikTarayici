@@ -1,6 +1,5 @@
 import Foundation
 import KimlikCore
-import SwiftUI
 
 /// Asks the scanner for its status every few seconds so the window always shows whether it can be reached.
 @MainActor
@@ -16,16 +15,6 @@ final class PrinterMonitor {
             case .busy: loc("Meşgul")
             case .unreachable: loc("Ulaşılamıyor")
             case .problem: loc("Sorun var")
-            }
-        }
-
-        var color: Color {
-            switch self {
-            case .searching: .gray
-            case .ready: .green
-            case .busy: .yellow
-            case .unreachable: .red
-            case .problem: .orange
             }
         }
 

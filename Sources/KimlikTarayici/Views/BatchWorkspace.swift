@@ -100,7 +100,7 @@ struct BatchWorkspace: View {
     private var doneActions: some View {
         if batch.layout == .separatePages {
             Button(batch.savedFolder == nil ? loc("Klasöre Kaydet…") : loc("Yeniden Kaydet…"), systemImage: "folder") {
-                Task { await state.exportSeparatePages() }
+                state.requestFolderExport()
             }
             .buttonStyle(.pill)
         } else {

@@ -122,7 +122,7 @@ struct SideTile: View {
             }
             .disabled(!state.canStartScan)
             .help(state.printer.health == .unreachable ? loc("Tarayıcıya ulaşılamıyor") : loc("Bu yüzü tara"))
-            Button("Dosyadan", systemImage: "folder") { Task { await state.importFile(side) } }
+            Button("Dosyadan", systemImage: "folder") { state.requestImport(side) }
                 .labelStyle(.iconOnly)
                 .help("Görüntü veya PDF dosyasından al")
             Button("Döndür", systemImage: "rotate.right") { Task { await state.rotate(side) } }

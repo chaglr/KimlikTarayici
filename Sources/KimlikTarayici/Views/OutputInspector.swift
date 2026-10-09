@@ -5,6 +5,7 @@ import SwiftUI
 /// The settings scroll; Save and Print stay pinned at the bottom so they are never cut off.
 struct OutputInspector: View {
     @Bindable var state: AppState
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         VStack(spacing: 0) {
@@ -44,7 +45,7 @@ struct OutputInspector: View {
             SettingRow(title: loc("Adres")) {
                 HStack(spacing: 4) {
                     Text(state.printer.host ?? "–").textSelection(.enabled).lineLimit(1)
-                    Button("Web sayfasını aç", systemImage: "safari") { state.openPrinterWebPage() }
+                    Button("Web sayfasını aç", systemImage: "safari") { state.printer.webPage.map { openURL($0) } }
                         .buttonStyle(.themeIcon)
                         .disabled(state.printer.webPage == nil)
                         .help("Yazıcının kendi web sayfasını tarayıcıda aç")

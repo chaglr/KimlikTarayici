@@ -1,4 +1,3 @@
-import AppKit
 import Foundation
 
 /// Scanner reachability: the status monitor, cancelling a scan and the watchdog for a silent scanner.
@@ -30,11 +29,6 @@ extension AppState {
 
     func cancelScan() {
         scanTask?.cancel()
-    }
-
-    func openPrinterWebPage() {
-        guard let url = printer.webPage else { return }
-        NSWorkspace.shared.open(url)
     }
 
     func watchConnection() {

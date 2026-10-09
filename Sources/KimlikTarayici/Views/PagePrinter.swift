@@ -2,7 +2,7 @@ import AppKit
 import KimlikCore
 import PDFKit
 
-/// Prints a finished PDF (every page) at exactly 100 %, so cards come out at their real size.
+/// View-side helper: prints a finished PDF (every page) at exactly 100 %, so cards come out at their real size.
 enum PagePrinter {
     @MainActor
     static func print(_ pdf: Data, jobTitle: String) throws {

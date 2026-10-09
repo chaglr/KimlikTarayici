@@ -1,0 +1,38 @@
+import Foundation
+import KimlikCore
+
+/// An error shown to the user in an alert: "İşlem tamamlanamadı" with the underlying reason.
+struct AppError: LocalizedError, Identifiable {
+    let id = UUID()
+    let reason: String
+
+    init(_ error: any Error) {
+        reason = error.localizedDescription
+    }
+
+    var errorDescription: String? { loc("İşlem tamamlanamadı") }
+    var failureReason: String? { reason }
+}
+
+/// A finished PDF waiting for the user to pick where it goes (the view shows the save panel).
+struct PDFExport: Identifiable {
+    let id = UUID()
+    let data: Data
+    /// Suggested file name without extension.
+    let fileName: String
+    /// Shown in the status line once saved, e.g. "A4 · 2 sayfa".
+    let summary: String
+}
+
+/// A finished PDF waiting to be printed at 100 % (the view runs the print panel).
+struct PrintJob: Identifiable {
+    let id = UUID()
+    let data: Data
+    let title: String
+}
+
+/// What the open panel is for: an image or PDF for one side, or the folder for one PDF per card.
+enum ImportRequest: Equatable {
+    case image(CardSide)
+    case folder
+}

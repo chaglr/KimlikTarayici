@@ -1,4 +1,4 @@
-import AppKit
+import Foundation
 import KimlikCore
 
 /// Saving a batch: all cards on one A4 page under a general name, or one named PDF per card.
@@ -15,11 +15,8 @@ extension AppState {
         let count = cards.filter { !$0.pageImages.isEmpty }.count
         status = loc("\(batch.items.count) kart tek A4 sayfaya yerleştirildi.")
             + (count > Self.realSizeCardLimit ? " " + loc("Kartlar A4'e sığmak için küçültüldü.") : "")
-        // Let the sheet close before the save panel opens.
-        Task {
-            try? await Task.sleep(for: .milliseconds(350))
-            await savePDF()
-        }
+        // The save panel opens once the sheet has closed, see `batchSheetDismissed`.
+        batch.afterSheet = .savePDF
     }
 
     func chooseSeparatePages() {
@@ -40,10 +37,7 @@ extension AppState {
         batch.showsChoice = false
         commitBatchCards()
         batch.phase = .done
-        Task {
-            try? await Task.sleep(for: .milliseconds(350))
-            await exportSeparatePages()
-        }
+        batch.afterSheet = .chooseFolder
     }
 
     func previousBatchCard() {
@@ -55,18 +49,32 @@ extension AppState {
         }
     }
 
-    /// One A4 PDF per card in a folder the user picks, named after each card's template.
-    func exportSeparatePages() async {
-        let panel = NSOpenPanel()
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.canCreateDirectories = true
-        panel.prompt = loc("Buraya Kaydet")
-        panel.message = loc("Her kart bu klasöre ayrı bir A4 PDF olarak kaydedilecek.")
-        guard panel.runModal() == .OK, let folder = panel.url else {
-            status = loc("Klasör seçilmedi. “Klasöre Kaydet…” ile yeniden deneyebilirsiniz.")
-            return
+    /// Runs what the batch sheet left to do once it has closed (a panel cannot open over a closing sheet).
+    func batchSheetDismissed() async {
+        let next = batch.afterSheet
+        batch.afterSheet = nil
+        switch next {
+        case .savePDF: await savePDF()
+        case .chooseFolder: requestFolderExport()
+        case nil: break
         }
+    }
+
+    /// Asks the window for the folder that receives one A4 PDF per card.
+    func requestFolderExport() {
+        importRequest = .folder
+    }
+
+    /// The folder panel was closed without a choice.
+    func folderNotChosen() {
+        status = loc("Klasör seçilmedi. “Klasöre Kaydet…” ile yeniden deneyebilirsiniz.")
+    }
+
+    /// One A4 PDF per card in `folder`, named after each card's template; returns the files written so the
+    /// window can reveal them in Finder.
+    func exportSeparatePages(to folder: URL) async -> [URL] {
+        let scoped = folder.startAccessingSecurityScopedResource()
+        defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
         let jobs = pageJobs(in: folder)
         let limit = fileSizeLimit
         do {
@@ -75,9 +83,10 @@ extension AppState {
             }
             batch.savedFolder = folder
             status = loc("Kaydedildi: \(jobs.map(\.url.lastPathComponent).joined(separator: ", "))")
-            NSWorkspace.shared.activateFileViewerSelecting(jobs.map(\.url))
+            return jobs.map(\.url)
         } catch {
             present(error)
+            return []
         }
     }
 
