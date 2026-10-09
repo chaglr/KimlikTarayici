@@ -33,7 +33,7 @@ swift Tools/check-strings.swift
    - Whether the scan button label in the `onAccent` colour is readable.
 3. Do a real printer test: a single scan and a multi-card scan.
 5. Decisions for the user:
-   - Scan stall timeout: it is 300 s now (URLSession). Change it to 90 s?
+   - Scan stall timeout: 90 s (`ESCLClient.stallTimeout`), the user decided.
    - `lastScannerURL`: add a check that the saved scanner's UUID matches its model.
 6. Optional: remove the old Turkish-named .app folder and the scratchpad git worktree (`git worktree prune`).
 

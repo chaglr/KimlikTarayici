@@ -174,13 +174,23 @@ public enum Deskew {
             .uprighted()
     }
 
-    /// True when a 4 px strip along any edge is darker than blank glass, i.e. the card reaches the border.
+    /// Width in pixels of the strip checked along each edge.
+    static let borderStrip = 4
+    /// Pixels left out at both ends of each strip, so the corners do not count.
+    static let borderCornerSkip = 40
+    /// Images this small or smaller (pixels per side) are not checked at all.
+    static let minimumBorderCheckSize = 100
+
+    /// True when a `borderStrip` px strip along any edge is darker than blank glass, i.e. the card reaches the border.
     static func touchesBorder(_ image: ScanImage) -> Bool {
         let width = image.cgImage.width, height = image.cgImage.height
-        guard width > 100, height > 100 else { return false }
+        guard width > minimumBorderCheckSize, height > minimumBorderCheckSize else { return false }
+        let (strip, skip) = (borderStrip, borderCornerSkip)
         let strips = [
-            CGRect(x: 0, y: 40, width: 4, height: height - 80), CGRect(x: width - 4, y: 40, width: 4, height: height - 80),
-            CGRect(x: 40, y: 0, width: width - 80, height: 4), CGRect(x: 40, y: height - 4, width: width - 80, height: 4)
+            CGRect(x: 0, y: skip, width: strip, height: height - 2 * skip),
+            CGRect(x: width - strip, y: skip, width: strip, height: height - 2 * skip),
+            CGRect(x: skip, y: 0, width: width - 2 * skip, height: strip),
+            CGRect(x: skip, y: height - strip, width: width - 2 * skip, height: strip)
         ]
         return strips.contains { strip in
             guard let part = image.cropped(to: strip) else { return false }

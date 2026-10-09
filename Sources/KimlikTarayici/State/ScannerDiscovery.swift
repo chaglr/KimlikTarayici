@@ -27,6 +27,8 @@ final class ScannerDiscovery {
 
     /// How long resolving may take before the scan reports the scanner as unreachable.
     static let resolveTimeout = Duration.seconds(6)
+    /// How long to wait for the numeric IPv4 address before falling back to the `.local` host name.
+    static let ipv4LookupTimeout = Duration.seconds(2)
 
     func start() {
         guard browser == nil else { return }
@@ -56,7 +58,7 @@ final class ScannerDiscovery {
             name: scanner.name, type: scanner.type, domain: scanner.domain, timeout: Self.resolveTimeout
         )
         let path = service.txt.isEmpty ? scanner.resourcePath : ScannerService.resourcePath(txt: service.txt)
-        let ipv4 = try? await DNSSD.ipv4Address(of: service.host, interface: service.interface, timeout: .seconds(2))
+        let ipv4 = try? await DNSSD.ipv4Address(of: service.host, interface: service.interface, timeout: Self.ipv4LookupTimeout)
         guard let url = ScannerService.baseURL(host: ipv4 ?? service.host, port: service.port, resourcePath: path)
         else { throw URLError(.badURL) }
         return url

@@ -12,6 +12,20 @@ public struct GlassAnalysis: Sendable, Equatable {
 }
 
 public enum AutoCrop {
+    /// Share of the image a Vision rectangle may cover: larger is the glass border, smaller is noise.
+    static let visionAreaShare = 0.005..<0.85
+    /// The working image's size divided by this gives the thin margin skipped along each side (0.4 %).
+    static let contentMarginDivisor = 250
+    /// A row needs more than width / this ink pixels to count as part of the card.
+    static let minimumRowInkDivisor = 100
+    /// A column needs more than (card rows) / this ink pixels to count as part of the card.
+    static let minimumColumnInkDivisor = 50
+    /// Blank runs up to the image size / this are bridged, so gaps inside the card do not split it.
+    static let maximumGapDivisor = 60
+    /// The lid check averages an edge band of the silhouette's width / this, but at least `minimumLidBand` pixels.
+    static let lidBandDivisor = 30
+    static let minimumLidBand = 3
+
     /// Finds the card on a flatbed scan. Returns a pixel rectangle with a top-left origin, or nil.
     /// The card's whole silhouette is used, pale borders included; printed ink alone sits millimetres
     /// inside the edge and would let a tilted card's corner fall outside the region that gets scanned.
@@ -61,7 +75,7 @@ public enum AutoCrop {
         }
         // Reject the glass border; prefer the whole card over small inner frames such as the photo box.
         let best = (request.results ?? [])
-            .filter { (0.005..<0.85).contains(area($0)) }
+            .filter { visionAreaShare.contains(area($0)) }
             .max { area($0) * Double($0.confidence) < area($1) * Double($1.confidence) }
         guard let box = best?.boundingBox else { return nil }
         let size = image.pixelSize
@@ -86,19 +100,22 @@ public enum AutoCrop {
         let pixels = buffer.bindMemory(to: UInt8.self, capacity: width * height)
 
         // Thin margin only: cards are usually pushed into the glass corner.
-        let marginX = width / 250, marginY = height / 250
+        let marginX = width / contentMarginDivisor, marginY = height / contentMarginDivisor
         let isInk = { (x: Int, y: Int) in pixels[y * width + x] < ScanTuning.inkThreshold }
         var rowCounts = [Int](repeating: 0, count: height)
         for y in marginY..<(height - marginY) {
             for x in marginX..<(width - marginX) where isInk(x, y) { rowCounts[y] += 1 }
         }
         // Bitmap memory is top-down, so row 0 is the top of the image.
-        guard let rows = densestRun(rowCounts, minimum: width / 100, maxGap: height / 60) else { return nil }
+        guard let rows = densestRun(rowCounts, minimum: width / minimumRowInkDivisor, maxGap: height / maximumGapDivisor)
+        else { return nil }
         var columnCounts = [Int](repeating: 0, count: width)
         for y in rows {
             for x in marginX..<(width - marginX) where isInk(x, y) { columnCounts[x] += 1 }
         }
-        guard let columns = densestRun(columnCounts, minimum: rows.count / 50, maxGap: width / 60) else { return nil }
+        guard let columns = densestRun(
+            columnCounts, minimum: rows.count / minimumColumnInkDivisor, maxGap: width / maximumGapDivisor
+        ) else { return nil }
         let (top, bottom, left, right) = (rows.lowerBound, rows.upperBound, columns.lowerBound, columns.upperBound)
         let rect = CGRect(
             x: Double(left) / scale, y: Double(top) / scale,
@@ -134,7 +151,7 @@ public enum AutoCrop {
     private static func warnings(in shape: Deskew.Silhouette) -> [GlassWarning] {
         var warnings: [GlassWarning] = []
         // A closed lid is white all round; an open one shows the dark room along the glass edges.
-        let band = max(3, shape.width / 30)
+        let band = max(minimumLidBand, shape.width / lidBandDivisor)
         var sum = 0, count = 0
         for y in 0..<shape.height {
             for x in 0..<shape.width where x < band || x >= shape.width - band || y < band || y >= shape.height - band {

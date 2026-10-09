@@ -28,6 +28,10 @@ final class ScannerConnection {
     static let manualScannerID = "manual"
     /// A remembered address is checked with a short request: the printer monitor asks every few seconds.
     private static let identityCheckTimeout: TimeInterval = 5
+    /// Resolutions offered in the app; other values a scanner reports are left out.
+    static let usableResolutions = 100...1200
+    /// Seconds a discovered scanner may stay unreachable before its address is looked up again.
+    static let reresolveDelay: TimeInterval = 8
 
     /// The selected scanner's capabilities and the address they were read from.
     private var capabilities: (url: URL, caps: ScannerCapabilities)?
@@ -95,7 +99,7 @@ final class ScannerConnection {
               started == generation else { return }
         capabilities = (client.baseURL, caps)
         rememberURL(client.baseURL, for: selectedScannerID, caps: caps)
-        let usable = caps.platenResolutions.filter { $0 >= 100 && $0 <= 1200 }
+        let usable = caps.platenResolutions.filter { Self.usableResolutions.contains($0) }
         resolutions = usable.isEmpty ? ScannerCapabilities.fallback.platenResolutions : usable
     }
 
@@ -212,6 +216,6 @@ final class ScannerConnection {
     private func watchConnection() {
         // A discovered scanner may have come back under a new address; look it up again.
         guard let since = printer.unreachableSince, !isManual else { return }
-        if Date.now.timeIntervalSince(since) > 8 { resolvedBaseURL = nil }
+        if Date.now.timeIntervalSince(since) > Self.reresolveDelay { resolvedBaseURL = nil }
     }
 }

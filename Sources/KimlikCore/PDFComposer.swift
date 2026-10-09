@@ -27,6 +27,14 @@ public enum PDFComposer {
     private static let pointsPerMillimetre = Units.pointsPerInch / Units.millimetresPerInch
     /// Room left for the PDF structure itself (objects, xref, metadata).
     private static let overheadBytes = 16_000
+    /// An image whose best-quality JPEG exceeds its budget this many times over is downscaled before the search.
+    private static let prescaleOverBudgetFactor = 4
+    /// Bisection steps when searching for the highest JPEG quality that fits.
+    private static let qualitySearchSteps = 6
+    /// Bisection steps when searching for the largest scale that fits.
+    private static let scaleSearchSteps = 7
+    /// JPEG quality used while searching for a scale that fits.
+    private static let scaleSearchQuality = 0.85
 
     /// Writes a single page with each image drawn into its frame (millimetres, top-left origin).
     public static func write(
@@ -85,13 +93,13 @@ public enum PDFComposer {
             return image.jpegData(quality: best)
         }
         // Far over budget: search on a downscaled copy instead of re-encoding the full-size image many times.
-        if !prescaled, top.count > budget * 4,
-           let small = image.scaled(by: (Double(budget * 4) / Double(top.count)).squareRoot()) {
+        if !prescaled, top.count > budget * prescaleOverBudgetFactor,
+           let small = image.scaled(by: (Double(budget * prescaleOverBudgetFactor) / Double(top.count)).squareRoot()) {
             return encode(small, budget: budget, prescaled: true)
         }
         if let low = image.jpegData(quality: floor), low.count <= budget {
             var (fits, fitsData, fails) = (floor, low, best)
-            for _ in 0..<6 {
+            for _ in 0..<qualitySearchSteps {
                 let mid = (fits + fails) / 2
                 guard let data = image.jpegData(quality: mid) else { break }
                 if data.count <= budget { (fits, fitsData) = (mid, data) } else { fails = mid }
@@ -100,9 +108,9 @@ public enum PDFComposer {
         }
         // Too large even at the quality floor: find the largest scale that fits at a good quality.
         var (fits, fitted, fails) = (0.0, ScanImage?.none, 1.0)
-        for _ in 0..<7 {
+        for _ in 0..<scaleSearchSteps {
             let factor = fits == 0 ? fails / 2 : (fits + fails) / 2
-            guard let scaled = image.scaled(by: factor), let data = scaled.jpegData(quality: 0.85) else { return nil }
+            guard let scaled = image.scaled(by: factor), let data = scaled.jpegData(quality: scaleSearchQuality) else { return nil }
             if data.count <= budget { (fits, fitted) = (factor, scaled) } else { fails = factor }
         }
         // Then spend what is left of the budget on quality.

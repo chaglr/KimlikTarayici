@@ -1,6 +1,4 @@
-import CoreGraphics
 import Foundation
-import ImageIO
 
 public enum ScanColor: String, CaseIterable, Identifiable, Sendable {
     case color = "RGB24"

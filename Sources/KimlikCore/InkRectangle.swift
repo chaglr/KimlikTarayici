@@ -2,6 +2,14 @@ import CoreGraphics
 import Foundation
 
 extension Deskew {
+    /// Fewest outline points from which a rotated rectangle is fitted; fewer is a speck, not a card.
+    private static let minimumOutlinePoints = 8
+    /// The coarse angle sweep covers ±this many degrees; beyond 45° the rectangle repeats rotated by 90°.
+    private static let sweepLimitDegrees = 45.0
+    /// Step of the coarse sweep; the fine sweep then covers ±one coarse step around the best angle.
+    private static let coarseStepDegrees = 0.5
+    private static let fineStepDegrees = 0.02
+
     /// The smallest rotated rectangle around the card's dark pixels, in Core Image space.
     /// It needs no edge detection, so busy card backs (tables, holograms) cannot mislead it.
     static func inkQuad(in image: ScanImage) -> Quad? {
@@ -11,7 +19,7 @@ extension Deskew {
     /// Same as `inkQuad(in:)` for an already computed silhouette of `image`.
     static func inkQuad(in image: ScanImage, shape: Silhouette) -> Quad? {
         let points = inkOutline(of: shape)
-        guard points.count >= 8 else { return nil }
+        guard points.count >= minimumOutlinePoints else { return nil }
 
         /// Extent of the points along the rotated axes `u` (along the card) and `v` (across it).
         struct Extent {
@@ -29,8 +37,9 @@ extension Deskew {
             return extent
         }
         // Coarse sweep, then refine around the best angle.
-        var best = stride(from: -45.0, through: 45.0, by: 0.5).min { box(at: $0).area < box(at: $1).area } ?? 0
-        best = stride(from: best - 0.5, through: best + 0.5, by: 0.02).min { box(at: $0).area < box(at: $1).area } ?? best
+        func tightest(_ angles: StrideThrough<Double>) -> Double? { angles.min { box(at: $0).area < box(at: $1).area } }
+        var best = tightest(stride(from: -sweepLimitDegrees, through: sweepLimitDegrees, by: coarseStepDegrees)) ?? 0
+        best = tightest(stride(from: best - coarseStepDegrees, through: best + coarseStepDegrees, by: fineStepDegrees)) ?? best
 
         let fit = box(at: best), angle = best * .pi / 180
         let axisU = CGVector(dx: cos(angle), dy: sin(angle)), axisV = CGVector(dx: -sin(angle), dy: cos(angle))
@@ -187,15 +196,23 @@ extension Deskew {
 }
 
 extension Deskew.Quad {
+    /// How much (fraction) opposite sides may differ in length for an outline to count as rectangular.
+    private static let sideLengthTolerance = 0.03
+    /// How far (degrees) a corner may be from a right angle for an outline to count as rectangular.
+    private static let rightAngleToleranceDegrees = 2.0
+    /// How far (degrees) two outlines' tilt may differ when they agree.
+    private static let agreementAngleDegrees = 1.5
+
     /// Right angles and equal opposite sides; a skewed or trapezoid outline is not a card lying flat.
     var isRectangular: Bool {
         let bottom = hypot(bottomRight.x - bottomLeft.x, bottomRight.y - bottomLeft.y)
         let right = hypot(topRight.x - bottomRight.x, topRight.y - bottomRight.y)
-        let sidesMatch = abs(topLength - bottom) / max(topLength, 1) < 0.03 && abs(sideLength - right) / max(sideLength, 1) < 0.03
+        let sidesMatch = abs(topLength - bottom) / max(topLength, 1) < Self.sideLengthTolerance
+            && abs(sideLength - right) / max(sideLength, 1) < Self.sideLengthTolerance
         let top = CGVector(dx: topRight.x - topLeft.x, dy: topRight.y - topLeft.y)
         let side = CGVector(dx: bottomLeft.x - topLeft.x, dy: bottomLeft.y - topLeft.y)
         let cosine = (top.dx * side.dx + top.dy * side.dy) / max(topLength * sideLength, 1)
-        return sidesMatch && abs(cosine) < sin(2 * Double.pi / 180)
+        return sidesMatch && abs(cosine) < sin(Self.rightAngleToleranceDegrees * Double.pi / 180)
     }
 
     /// Long × short side in millimetres.
@@ -239,10 +256,10 @@ extension Deskew.Quad {
         )
     }
 
-    /// Same position, size and tilt as `other`, within `tolerance` pixels and 1.5°.
+    /// Same position, size and tilt as `other`, within `tolerance` pixels and `agreementAngleDegrees`.
     func agrees(with other: Self, tolerance: Double) -> Bool {
         hypot(center.x - other.center.x, center.y - other.center.y) < tolerance
             && abs(topLength - other.topLength) < tolerance && abs(sideLength - other.sideLength) < tolerance
-            && abs(angle - other.angle) < 1.5
+            && abs(angle - other.angle) < Self.agreementAngleDegrees
     }
 }

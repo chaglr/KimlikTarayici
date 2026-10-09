@@ -20,7 +20,9 @@ final class ScanController {
     private let board: StatusBoard
     let processor: ImageProcessor
 
-    private var estimator = ScanProgressEstimator(dpi: 300)
+    /// How often the progress bar advances (about 15 times a second).
+    private static let progressTick = Duration.milliseconds(66)
+    private var estimator = ScanProgressEstimator(dpi: OutputSettings.defaultDPI)
     private let clock = ContinuousClock()
     private var phaseStart = ContinuousClock.now
     private var ticker: Task<Void, Never>?
@@ -206,7 +208,7 @@ final class ScanController {
         ticker?.cancel()
         ticker = Task { [weak self] in
             while !Task.isCancelled {
-                try? await Task.sleep(for: .milliseconds(66))
+                try? await Task.sleep(for: Self.progressTick)
                 self?.tick()
             }
         }

@@ -29,6 +29,8 @@ final class OutputSettings {
 
     /// A4 fits four ID cards (front and back) at real size.
     static let realSizeCardLimit = 4
+    /// Scan resolution used until the user picks one, and preferred when the scanner offers a different set.
+    static let defaultDPI = 300
     /// "%100" in Turkish, "100 %" in German: printing and saving always use real size.
     static var fullScale: String { 1.0.formatted(.percent) }
 
@@ -58,7 +60,7 @@ final class OutputSettings {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        dpi = defaults.object(for: .dpi) as? Int ?? 300
+        dpi = defaults.object(for: .dpi) as? Int ?? Self.defaultDPI
         color = ScanColor(rawValue: defaults.string(for: .color) ?? "") ?? .color
         arrangement = Arrangement(rawValue: defaults.string(for: .arrangement) ?? "") ?? .automatic
         sizeMode = SizeMode(rawValue: defaults.string(for: .sizeMode) ?? "") ?? .actual
@@ -69,6 +71,6 @@ final class OutputSettings {
     /// Keeps the resolution valid for the scanner: the supported value nearest 300 dpi otherwise.
     func adopt(resolutions: [Int]) {
         guard !resolutions.isEmpty, !resolutions.contains(dpi) else { return }
-        dpi = resolutions.min { abs($0 - 300) < abs($1 - 300) } ?? 300
+        dpi = resolutions.min { abs($0 - Self.defaultDPI) < abs($1 - Self.defaultDPI) } ?? Self.defaultDPI
     }
 }

@@ -53,6 +53,10 @@ final class PrinterMonitor {
     static let maxInterval = 60.0
     /// How long after a scan the quick interval stays.
     static let boostDuration = 30.0
+    /// Request timeout for a status check; a printer that answers at all does so within this.
+    static let statusTimeout: TimeInterval = 3
+    /// Slice of the wait between checks after which a wake-up or pause change is noticed.
+    static let wakeCheckSlice = Duration.milliseconds(500)
 
     /// Polling stops while a scan runs (the scan itself is the liveness check) or the app is in the background.
     var isPaused = false {
@@ -99,7 +103,7 @@ final class PrinterMonitor {
                 wakeRequested = false
                 // Short slices so a wake-up or a pause change takes effect quickly.
                 while Date.now < deadline, !wakeRequested, !Task.isCancelled {
-                    try? await Task.sleep(for: .milliseconds(500))
+                    try? await Task.sleep(for: Self.wakeCheckSlice)
                 }
             }
         }
@@ -127,7 +131,7 @@ final class PrinterMonitor {
             url = found
         }
         baseURL = url
-        let client = ESCLClient(baseURL: url, requestTimeout: 3)
+        let client = ESCLClient(baseURL: url, requestTimeout: Self.statusTimeout)
         do {
             let state = try await client.status()
             health = switch state {
