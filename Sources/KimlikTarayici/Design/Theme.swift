@@ -11,10 +11,10 @@ enum Theme {
     static let surface = Color.white.opacity(0.045)
     static let surfaceStroke = Color.white.opacity(0.09)
     static let textPrimary = Color.white
-    static let textSecondary = Color.white.opacity(0.55)
-    static let textTertiary = Color.white.opacity(0.32)
+    static let textSecondary = Color.white.opacity(0.62)
+    /// At least 4.5:1 on the black canvas, so it is safe for small body text.
+    static let textTertiary = Color.white.opacity(0.52)
     static let warning = Color(red: 1.0, green: 0.72, blue: 0.25)
-    static let danger = Color(red: 1.0, green: 0.38, blue: 0.35)
 
     static let cornerRadius: CGFloat = 18
 

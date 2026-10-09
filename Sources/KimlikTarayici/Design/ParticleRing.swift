@@ -6,11 +6,17 @@ struct ParticleRing: View {
     var progress: Double?
     var particleCount = 420
     var color = Theme.accent
+    /// Keeps the shimmer running while `progress` is nil. Off by default: an idle ring is a static frame,
+    /// so it costs no CPU/GPU. Reduce Motion always wins.
+    var animatesWhenIdle = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var isStatic: Bool { reduceMotion || (progress == nil && !animatesWhenIdle) }
 
     var body: some View {
-        TimelineView(.animation) { timeline in
+        TimelineView(.animation(paused: isStatic)) { timeline in
             Canvas { context, size in
-                let time = timeline.date.timeIntervalSinceReferenceDate
+                let time = isStatic ? 0 : timeline.date.timeIntervalSinceReferenceDate
                 let center = CGPoint(x: size.width / 2, y: size.height / 2)
                 let radiusX = size.width * 0.46, radiusY = size.height * 0.40
                 let tilt = -0.18
@@ -40,10 +46,12 @@ struct ParticleRing: View {
             }
         }
         .drawingGroup()
+        .accessibilityHidden(true)
     }
 }
 
-/// Faint scattered stars on the black canvas.
+/// Faint scattered stars on the black canvas. Drawn once as a static Canvas (no timeline), so it never
+/// animates or redraws unless its size changes.
 struct StarfieldBackground: View {
     var body: some View {
         Canvas { context, size in

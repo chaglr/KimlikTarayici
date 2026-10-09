@@ -1,6 +1,8 @@
 import SwiftUI
 
 /// Mint's small round icon buttons in the top bar; `isActive` tints the icon lime.
+/// Always pass a `Label(title, systemImage:)` (icon-only style hides the title visually but keeps it as the
+/// accessibility label).
 struct IconButtonStyle: ButtonStyle {
     var isActive = false
 
@@ -52,7 +54,8 @@ extension View {
     }
 }
 
-/// Capsule segmented control with a lime selection.
+/// Capsule segmented control with a lime selection. Behaves like a picker for VoiceOver: a container whose
+/// segments are buttons carrying the selected trait; segments are keyboard focusable.
 struct ThemeSegmented<Value: Hashable>: View {
     @Binding var selection: Value
     let options: [Value]
@@ -75,8 +78,11 @@ struct ThemeSegmented<Value: Hashable>: View {
                         .contentShape(.capsule)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(title(option))
+                .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
             }
         }
+        .accessibilityElement(children: .contain)
         .padding(3)
         .background(Theme.surface, in: .capsule)
         .overlay(Capsule().strokeBorder(Theme.surfaceStroke, lineWidth: 1))
