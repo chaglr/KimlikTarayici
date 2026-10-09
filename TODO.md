@@ -24,9 +24,9 @@ State: test hang fixed (see 1). Earlier: commits 9b8eb53, dfc5693, fb58a87, 795f
   - Watch whether a 1200 dpi whole-glass scan times out before the first byte arrives.
 
 ## 4. Apple Intelligence: done (merged)
-- `DocumentRecognition` runs Vision OCR on its own queue, then the MRZ (TD1, including extended document numbers, and TD3).
+- `DocumentRecognition` runs Vision OCR on its own queue, then the MRZ (TD1, TD2 and TD3, including extended document numbers).
 - When there is no MRZ, Foundation Models classifies the card. Only 1500 characters go to the model. If the model is unavailable, it falls back silently.
 - The suggested file name pre-fills the save panel. Each card in the rail and the batch list shows its document type.
 - The pairing warning is computed from the cards, so it clears when a card is fixed or removed.
 - Check in the app, which needs Apple Intelligence on: a German ID, a passport, a driving licence (no MRZ, so the model path), and a mismatched batch back.
-- Optional: TD2 (36-character MRZ) is not supported.
+- TD2 (2 × 36 characters, including extended document numbers) is supported too.

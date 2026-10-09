@@ -95,10 +95,20 @@ public enum MRZParser {
                 else { continue }
                 return result(first, type: type, expiry: String(row[21..<27]))
             }
+            if first.count == 36, second.count == 36 {
+                let row = correctedNumber(
+                    corrected(second, ranges: [9..<10, 13..<20, 21..<28, 35..<36]), field: 0..<9, digit: 9
+                )
+                guard validNumber(row, at: 0, optional: 28..<35), valid(row, field: 13..<19, digit: 19),
+                      valid(row, field: 21..<27, digit: 27),
+                      checkDigit(String(row[0..<10] + row[13..<20] + row[21..<35])) == row[35].wholeNumberValue
+                else { continue }
+                return result(first, type: type, expiry: String(row[21..<27]))
+            }
             if first.count == 30, second.count == 30, index + 2 < lines.count, lines[index + 2].count == 30 {
                 let top = correctedNumber(corrected(first, ranges: [14..<15]), field: 5..<14, digit: 14)
                 let row = corrected(second, ranges: [0..<7, 8..<15, 29..<30])
-                guard validTD1Number(top), valid(row, field: 0..<6, digit: 6),
+                guard validNumber(top, at: 5, optional: 15..<30), valid(row, field: 0..<6, digit: 6),
                       valid(row, field: 8..<14, digit: 14),
                       checkDigit(String(top[5..<30] + row[0..<7] + row[8..<15] + row[18..<29])) == row[29].wholeNumberValue
                 else { continue }
@@ -108,13 +118,15 @@ public enum MRZParser {
         return nil
     }
 
-    /// TD1 document number: nine characters with a check digit, or (ICAO 9303-5) a `<` in the check digit
-    /// position with the rest of the number and its check digit at the start of the optional data.
-    private static func validTD1Number(_ top: [Character]) -> Bool {
-        guard top[14] == "<" else { return valid(top, field: 5..<14, digit: 14) }
-        let rest = top[15..<30].prefix { $0 != "<" }
-        guard rest.count >= 2, let digit = rest.last?.wholeNumberValue else { return false }
-        return checkDigit(String(top[5..<14] + rest.dropLast())) == digit
+    /// TD1/TD2 document number starting at `start`: nine characters with a check digit, or (ICAO 9303-5/-6)
+    /// a `<` in the check digit position with the rest of the number and its check digit at the start of
+    /// the `optional` data.
+    private static func validNumber(_ row: [Character], at start: Int, optional: Range<Int>) -> Bool {
+        let digit = start + 9
+        guard row[digit] == "<" else { return valid(row, field: start..<digit, digit: digit) }
+        let rest = row[optional].prefix { $0 != "<" }
+        guard rest.count >= 2, let check = rest.last?.wholeNumberValue else { return false }
+        return checkDigit(String(row[start..<digit] + rest.dropLast())) == check
     }
 
     private static func validOptionalNumber(_ row: [Character]) -> Bool {

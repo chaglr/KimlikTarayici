@@ -39,6 +39,20 @@ struct DocumentRecognitionTests {
         #expect(MRZParser.parse(broken) == nil)
     }
 
+    @Test func td2() {
+        let lines = ["I<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<", "D231458907UTO7408122F1204159<<<<<<<6"]
+        let result = MRZParser.parse(lines)
+        #expect(result?.info.docType == .idCard)
+        #expect(result?.info.country == "UTO")
+        #expect(result?.expiry == "120415")
+    }
+
+    @Test func td2WithExtendedDocumentNumber() {
+        let lines = ["I<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<", "D23145890<UTO7408122F12041597349<<<2"]
+        #expect(MRZParser.parse(lines)?.info.docType == .idCard)
+        #expect(MRZParser.parse([lines[0], "D23145890<UTO7408122F12041597349<<<3"]) == nil)
+    }
+
     @Test func mrzWithPrintedTitle() async {
         let info = await DocumentRecognition.recognize(identity + ["Aufenthaltstitel"])
         #expect(info?.docType == .residencePermit)
