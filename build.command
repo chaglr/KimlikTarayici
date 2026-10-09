@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 if ! xcrun --find swift >/dev/null 2>&1; then
-  print 'Önce Terminal’de xcode-select --install çalıştırın, kurulum bitince tekrar deneyin.'
+  print 'Run xcode-select --install in Terminal first, then try again when the installation has finished.'
   exit 1
 fi
 SCRATCH="$PWD/.build"
@@ -14,10 +14,10 @@ else
 fi
 BINDIR="$(swift build "${FLAGS[@]}" --show-bin-path)"
 BIN="$BINDIR/KimlikTarayici"
-DEST="$PWD/Kimlik Tarayıcı.app"
-STAGING=$(mktemp -d /tmp/kimlik-build.XXXXXX)
+DEST="$PWD/KimlikTarayici.app"
+STAGING=$(mktemp -d /tmp/idscan-build.XXXXXX)
 trap 'rm -rf "$STAGING"' EXIT
-APP="$STAGING/Kimlik Tarayıcı.app"
+APP="$STAGING/KimlikTarayici.app"
 mkdir -p "$APP/Contents/MacOS"
 cp "$BIN" "$APP/Contents/MacOS/KimlikTarayici"
 cp Info.plist "$APP/Contents/Info.plist"
@@ -33,4 +33,4 @@ codesign --force --sign - "$APP"
 rm -rf "$DEST"
 ditto --norsrc "$APP" "$DEST"
 touch "$DEST"
-print "Hazır: $DEST"
+print "Done: $DEST"

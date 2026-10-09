@@ -31,7 +31,7 @@ struct ScanProgressOverlay: View {
                     }
                 }
                 .frame(maxWidth: 260, maxHeight: 180)
-                Button("İptal", action: onCancel)
+                Button("Cancel", action: onCancel)
                     .buttonStyle(.pill)
                     .controlSize(.small)
                     .keyboardShortcut(.cancelAction)

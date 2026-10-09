@@ -32,7 +32,7 @@ final class ZoomRouter {
     }
 }
 
-/// Menu bar: File (new card, save, print), Tarama (scan, cancel, mode) and View (panel, zoom).
+/// Menu bar: File (new card, save, print), Scan (scan, cancel, mode) and View (panel, zoom).
 struct AppCommands: Commands {
     @FocusedValue(\.appState) private var state
     @FocusedValue(\.inspectorVisible) private var inspectorVisible
@@ -42,49 +42,49 @@ struct AppCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
-            Button("Yeni Kart") { state?.deck.addCard() }
+            Button("New Card") { state?.deck.addCard() }
                 .keyboardShortcut("n")
                 .disabled(isScanning || state?.scanMode != .single)
         }
         CommandGroup(replacing: .saveItem) {
-            Button("PDF olarak Kaydet…") { Task { await state?.savePDF() } }
+            Button("Save as PDF…") { Task { await state?.savePDF() } }
                 .keyboardShortcut("s")
                 .disabled(state?.canSave != true)
         }
         CommandGroup(replacing: .printItem) {
-            Button("Yazdır…") { Task { await state?.printPage() } }
+            Button("Print…") { Task { await state?.printPage() } }
                 .keyboardShortcut("p")
                 .disabled(state?.canSave != true)
         }
-        CommandMenu(loc("Tarama")) {
+        CommandMenu(loc("Scan")) {
             Button(scanTitle) { Task { await runScanStep() } }
                 .keyboardShortcut("t")
                 .disabled(!canRunScanStep)
-            Button("İptal") { state?.scanner.cancel() }
+            Button("Cancel") { state?.scanner.cancel() }
                 .keyboardShortcut(".")
                 .disabled(!isScanning)
             Divider()
-            Button("Tekli") { state?.scanMode = .single }
+            Button("Single") { state?.scanMode = .single }
                 .keyboardShortcut("1")
                 .disabled(isScanning)
-            Button("Çoklu") { state?.scanMode = .multi }
+            Button("Batch") { state?.scanMode = .multi }
                 .keyboardShortcut("2")
                 .disabled(isScanning)
         }
         CommandGroup(before: .toolbar) {
-            Button("Paneli Göster/Gizle") {
+            Button("Show/Hide Panel") {
                 withAnimation(.easeInOut(duration: 0.25)) { inspectorVisible?.wrappedValue.toggle() }
             }
             .keyboardShortcut("i", modifiers: [.command, .option])
             .disabled(inspectorVisible == nil)
             Divider()
-            Button("Yakınlaştır") { zoomRouter?.target?.zoomIn() }
+            Button("Zoom In") { zoomRouter?.target?.zoomIn() }
                 .keyboardShortcut("+")
                 .disabled(zoomRouter?.target == nil)
-            Button("Uzaklaştır") { zoomRouter?.target?.zoomOut() }
+            Button("Zoom Out") { zoomRouter?.target?.zoomOut() }
                 .keyboardShortcut("-")
                 .disabled(zoomRouter?.target == nil)
-            Button("Gerçek Boyut / Sığdır") { zoomRouter?.target?.toggleActualSize() }
+            Button("Actual Size / Fit") { zoomRouter?.target?.toggleActualSize() }
                 .keyboardShortcut("0")
                 .disabled(zoomRouter?.target == nil)
             Divider()
@@ -92,8 +92,8 @@ struct AppCommands: Commands {
     }
 
     private var scanTitle: String {
-        guard let state else { return loc("Sıradakini Tara") }
-        return state.scanMode == .multi ? state.batch.stepTitle : loc("Sıradakini Tara")
+        guard let state else { return loc("Scan Next") }
+        return state.scanMode == .multi ? state.batch.stepTitle : loc("Scan Next")
     }
 
     private var canRunScanStep: Bool {

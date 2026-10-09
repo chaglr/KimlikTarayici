@@ -1,7 +1,7 @@
 import Foundation
 import KimlikCore
 
-/// An error shown to the user in an alert: "İşlem tamamlanamadı" with the underlying reason.
+/// An error shown to the user in an alert: "The operation could not be completed" with the underlying reason.
 struct AppError: LocalizedError, Identifiable {
     let id = UUID()
     let reason: String
@@ -10,7 +10,7 @@ struct AppError: LocalizedError, Identifiable {
         reason = error.localizedDescription
     }
 
-    var errorDescription: String? { loc("İşlem tamamlanamadı") }
+    var errorDescription: String? { loc("The operation could not be completed") }
     var failureReason: String? { reason }
 }
 
@@ -20,7 +20,7 @@ struct PDFExport: Identifiable {
     let data: Data
     /// Suggested file name without extension.
     let fileName: String
-    /// Shown in the status line once saved, e.g. "A4 · 2 sayfa".
+    /// Shown in the status line once saved, e.g. "A4 · 2 pages".
     let summary: String
 }
 

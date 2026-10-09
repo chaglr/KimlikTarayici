@@ -117,8 +117,11 @@ public enum AutoCrop {
         /// The warning in the user's language.
         public var message: String {
             switch self {
-            case .lidOpen: loc("Kapak açık görünüyor: zemin beyaz değil, kart sınırı yanlış bulunabilir. Kapağı kapatıp yeniden tarayın.")
-            case .severalObjects: loc("Camda birden fazla nesne var: yalnızca en büyüğü kullanıldı. Her seferinde tek kart koyun.")
+            case .lidOpen: loc("""
+                The lid seems to be open: the background is not white, so the card edge may be detected wrongly. \
+                Close the lid and scan again.
+                """)
+            case .severalObjects: loc("There is more than one object on the glass: only the largest was used. Place one card at a time.")
             }
         }
     }
@@ -152,13 +155,13 @@ public enum AutoCrop {
     public enum Edge: String, CaseIterable, Sendable {
         case left, top, right, bottom
 
-        /// Side name in the user's language, as listed in "(sol, üst)"; the raw value is a stable id.
+        /// Side name in the user's language, as listed in "(left, top)"; the raw value is a stable id.
         public var title: String {
             switch self {
-            case .left: loc("sol")
-            case .top: loc("üst")
-            case .right: loc("sağ")
-            case .bottom: loc("alt")
+            case .left: loc("left")
+            case .top: loc("top")
+            case .right: loc("right")
+            case .bottom: loc("bottom")
             }
         }
     }

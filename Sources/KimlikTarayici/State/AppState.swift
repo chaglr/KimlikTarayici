@@ -14,11 +14,11 @@ final class AppState {
     let export: ExportService
     let batch: BatchController
 
-    /// Tekli: one card at a time (guided). Çoklu: several cards per pass, see `BatchController`.
+    /// Single: one card at a time (guided). Batch: several cards per pass, see `BatchController`.
     var scanMode = ScanMode.single {
         didSet {
             guard scanMode == .multi, batch.session.phase == .fronts, !scanner.isScanning else { return }
-            board.status = loc("Kartları yerleştirip “Ön Yüzleri Tara”ya basın.")
+            board.status = loc("Place the cards and click “Scan Fronts”.")
         }
     }
 

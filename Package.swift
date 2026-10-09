@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "KimlikTarayici",
-    defaultLocalization: "tr",
+    defaultLocalization: "en",
     platforms: [.macOS(.v26)],
     targets: [
         .target(name: "KimlikCore"),

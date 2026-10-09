@@ -7,7 +7,7 @@ import KimlikCore
 final class CardDeck {
     var cards: [CardEntry]
     var selectedCardID: CardEntry.ID?
-    /// The card whose type is asked for ("Ne taradınız?") right after its first scan.
+    /// The card whose type is asked for ("What did you scan?") right after its first scan.
     var cardAwaitingTemplate: CardEntry.ID?
 
     private let board: StatusBoard
@@ -43,18 +43,18 @@ final class CardDeck {
     }
 
     var nextStepTitle: String {
-        guard let step = nextStep else { return loc("Yeni Kart Ekle ve Tara") }
-        return loc("Sıradakini Tara: \(step.card.name) – \(step.side.inlineTitle)")
+        guard let step = nextStep else { return loc("Add and Scan New Card") }
+        return loc("Scan Next: \(step.card.name) – \(step.side.inlineTitle)")
     }
 
     /// What the user should do next, shown after every scan.
     var guidance: String {
         guard let step = nextStep else {
-            return loc("Sayfa tamam: PDF kaydedin veya yazdırın. Başka kart için “Yeni Kart Ekle ve Tara”.")
+            return loc("Page complete: save or print the PDF. For another card, use “Add and Scan New Card”.")
         }
         return step.side == .back
-            ? loc("Şimdi kartı çevirin ve “Sıradakini Tara”ya basın (\(step.card.name) – arka yüz).")
-            : loc("Şimdi sıradaki kartı koyun: \(step.card.name) – ön yüz.")
+            ? loc("Now turn the card over and click “Scan Next” (\(step.card.name) – back).")
+            : loc("Now place the next card: \(step.card.name) – front.")
     }
 
     /// e.g. `Personalausweis_Fuehrerschein`, from the cards that are on the page. A page holding batch cards
@@ -68,8 +68,8 @@ final class CardDeck {
     }
 
     static func generalFileName(count: Int, date: Date = .now) -> String {
-        // A general word ("Kimlikler", "IDs", "Ausweise"…), kept ASCII like every other file name.
-        ASCIIName.fileName(for: [loc("Kimlikler")]) + "_\(count)_"
+        // A general word ("IDs", "IDs", "Ausweise"…), kept ASCII like every other file name.
+        ASCIIName.fileName(for: [loc("IDs")]) + "_\(count)_"
             + date.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
     }
 
@@ -78,10 +78,10 @@ final class CardDeck {
         cards.append(CardEntry(template: template))
         selectedCardID = cards.last?.id
         board.status = cards.count > OutputSettings.realSizeCardLimit
-            ? [loc("Kart \(cards.count) eklendi."),
-               loc("A4'e gerçek boyutta en fazla \(OutputSettings.realSizeCardLimit) kart sığar."),
+            ? [loc("Card \(cards.count) added."),
+               loc("At real size, an A4 page holds at most \(OutputSettings.realSizeCardLimit) cards."),
                OutputSettings.overflowNote(settings.overflow)].joined(separator: " ")
-            : loc("\(cards.last?.name ?? CardEntry.defaultName) eklendi. “Sıradakini Tara” ile ön yüzünü tarayın.")
+            : loc("\(cards.last?.name ?? CardEntry.defaultName) added. Scan its front with “Scan Next”.")
     }
 
     func removeCard(_ cardID: CardEntry.ID) {
@@ -94,7 +94,7 @@ final class CardDeck {
         guard let index = cards.firstIndex(where: { $0.id == cardID }) else { return }
         cards[index].template = template
         if cardAwaitingTemplate == cardID { cardAwaitingTemplate = nil }
-        board.status = loc("\(template.name) olarak kaydedildi.") + " " + guidance
+        board.status = loc("Set as \(template.name).") + " " + guidance
     }
 
     /// Adds batch cards to the list. Cards that were already scanned stay; empty placeholders are replaced.
@@ -117,19 +117,19 @@ final class CardDeck {
         let size = card.image.sizeInMillimeters
         let label = "\(cards[index].name) – \(side.inlineTitle)"
         guard card.foundEdges else {
-            board.status = loc("\(label): kart sınırı bulunamadı. Görüntüde kartın çevresini fareyle sürükleyerek kırpın.")
+            board.status = loc("\(label): card edge not found. Drag around the card in the image to crop it.")
             return
         }
-        var parts = [loc("\(label) kırpıldı (\(size.millimetresText)).")]
-        if abs(card.correctedAngle) >= 0.3 { parts.append(loc("\(abs(card.correctedAngle).degreesText()) eğiklik düzeltildi.")) }
+        var parts = [loc("\(label) cropped (\(size.millimetresText)).")]
+        if abs(card.correctedAngle) >= 0.3 { parts.append(loc("Corrected a \(abs(card.correctedAngle).degreesText()) tilt.")) }
         if card.quarterTurns != 0 {
             let turn = Double(card.quarterTurns * 90).degreesText(fractionLength: 0)
-            parts.append(loc("Yazıya göre \(turn) çevrildi."))
+            parts.append(loc("Rotated \(turn) to match the text."))
         }
         if card.sizeMismatch, let expected {
             parts.append(loc("""
-                Uyarı: diğer yüzle ölçü uyuşmuyor (beklenen \(expected.millimetresText)); \
-                kırpmayı kontrol edin.
+                Warning: the size does not match the other side (expected \(expected.millimetresText)); \
+                check the crop.
                 """))
         }
         board.status = parts.joined(separator: " ")
@@ -141,12 +141,12 @@ final class CardDeck {
 
     func reset(_ side: CardSide) async {
         guard await edit(side, { await $0.restored($1) }) else { return }
-        board.status = loc("Orijinal tarama geri geldi. Kartın çevresini fareyle sürükleyerek seçebilirsiniz.")
+        board.status = loc("Original scan restored. Drag around the card with the mouse to select it.")
     }
 
     func crop(_ side: CardSide, to pixelRect: CGRect) async {
         guard await edit(side, { await $0.cropped($1, to: pixelRect) }) else { return }
-        board.status = loc("Elle kırpıldı. PDF kaydetmeden önce iki yüzü kontrol edin.")
+        board.status = loc("Cropped by hand. Check both sides before saving the PDF.")
     }
 
     /// Replaces a side of the selected card with an edited copy made off the main actor.

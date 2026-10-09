@@ -247,7 +247,7 @@ struct PDFTests {
     @Test func pdfStaysWithinSizeLimitAndKeepsPhysicalSize() throws {
         let side = noiseImage(width: 2000, height: 1260, dpi: 600)
         let layout = PageLayout(sizes: [side.sizeInMillimeters, side.sizeInMillimeters], arrangement: .automatic, sizeMode: .actual)
-        let url = FileManager.default.temporaryDirectory.appending(path: "kimlik-size-\(UUID()).pdf")
+        let url = FileManager.default.temporaryDirectory.appending(path: "idscan-size-\(UUID()).pdf")
         defer { try? FileManager.default.removeItem(at: url) }
         try PDFComposer.write([side, side], layout: layout, to: url, limit: .oneMB)
         let bytes = try #require(try url.resourceValues(forKeys: [.fileSizeKey]).fileSize)
@@ -281,7 +281,7 @@ struct PDFTests {
     @Test func writesSingleA4Page() throws {
         let card = try #require(syntheticScan().cropped(to: CGRect(x: 0, y: 0, width: 337, height: 213)))
         let layout = PageLayout(sizes: [card.sizeInMillimeters, card.sizeInMillimeters], arrangement: .automatic, sizeMode: .actual)
-        let url = FileManager.default.temporaryDirectory.appending(path: "kimlik-test-\(UUID()).pdf")
+        let url = FileManager.default.temporaryDirectory.appending(path: "idscan-test-\(UUID()).pdf")
         defer { try? FileManager.default.removeItem(at: url) }
         try PDFComposer.write([card, card], layout: layout, to: url)
         let document = try #require(CGPDFDocument(url as CFURL))
@@ -293,7 +293,7 @@ struct PDFTests {
     @Test func rasterizedPDFKeepsPhysicalSize() throws {
         let card = syntheticScan()
         let layout = PageLayout(sizes: [card.sizeInMillimeters], arrangement: .stacked, sizeMode: .actual)
-        let url = FileManager.default.temporaryDirectory.appending(path: "kimlik-test-\(UUID()).pdf")
+        let url = FileManager.default.temporaryDirectory.appending(path: "idscan-test-\(UUID()).pdf")
         defer { try? FileManager.default.removeItem(at: url) }
         try PDFComposer.write([card], layout: layout, to: url)
         let loaded = try ImageLoader.load(Data(contentsOf: url), dpi: 100)

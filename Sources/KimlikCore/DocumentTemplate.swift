@@ -1,6 +1,6 @@
 import Foundation
 
-/// A kind of document the user can pick ("Kalıp"); names are German in plain ASCII so they are
+/// A kind of document the user can pick ("template"); names are German in plain ASCII so they are
 /// safe in file names everywhere.
 public struct DocumentTemplate: Codable, Hashable, Identifiable, Sendable {
     public let name: String

@@ -5,7 +5,7 @@ enum ScanMode: String, CaseIterable, Identifiable {
     case single, multi
 
     var id: Self { self }
-    var title: String { self == .single ? loc("Tekli") : loc("Çoklu") }
+    var title: String { self == .single ? loc("Single") : loc("Batch") }
 }
 
 /// One card of a batch: its front and, after the backs pass, its back (paired by position on the glass).
@@ -13,13 +13,13 @@ struct BatchItem: Identifiable {
     let id = UUID()
     var front: SideImage
     var back: SideImage?
-    /// Chosen one by one in the "Ayrı sayfalar" flow.
+    /// Chosen one by one in the "Separate pages" flow.
     var template: DocumentTemplate?
 
-    /// The card as it goes into the card list; without a template it is called "Kart <number>".
+    /// The card as it goes into the card list; without a template it is called "Card <number>".
     func cardEntry(number: Int) -> CardEntry {
         var entry = CardEntry(template: template)
-        entry.label = loc("Kart \(number)")
+        entry.label = loc("Card \(number)")
         entry.backless = back == nil
         entry.images[.front] = front
         entry.images[.back] = back
@@ -40,10 +40,10 @@ enum BatchPhase {
 
     var title: String {
         switch self {
-        case .fronts: loc("Ön yüzler")
-        case .backs: loc("Arka yüzler")
-        case .choosing, .naming: loc("Kaydet")
-        case .done: loc("Hazır")
+        case .fronts: loc("Fronts")
+        case .backs: loc("Backs")
+        case .choosing, .naming: loc("Save")
+        case .done: loc("Ready")
         }
     }
 
@@ -51,13 +51,13 @@ enum BatchPhase {
         switch self {
         case .fronts:
             loc("""
-                Kartları alt alta (ya da ikişer yan yana), aralarında en az 1 cm boşlukla, ön yüzleri cama dönük \
-                yerleştirin. Kenarlardan 3–5 mm içeride olsun.
+                Place the cards face down on the glass, one below the other (or two side by side), at least 1 cm apart \
+                and 3–5 mm in from the edges.
                 """)
-        case .backs: loc("Kartları aynı yerde, aynı sırayla çevirin.")
-        case .choosing: loc("Kartlar tek sayfada mı, ayrı sayfalarda mı kaydedilsin?")
-        case .naming: loc("Her kartın türünü seçin; dosya adları bu türlerden oluşur.")
-        case .done: loc("Kartlar soldaki listede: Tekli moda geçip tek tek kontrol edebilir, kırpabilir, yazdırabilirsiniz.")
+        case .backs: loc("Turn the cards over in the same place and order.")
+        case .choosing: loc("Save the cards on one page or on separate pages?")
+        case .naming: loc("Choose each card's type; the file names are made from these types.")
+        case .done: loc("The cards are in the list on the left: switch to Single to check, crop or print them one by one.")
         }
     }
 }
@@ -73,7 +73,7 @@ struct BatchSession {
     var items: [BatchItem] = []
     /// Cards found by the last backs pass when that differs from the number of fronts.
     var backCountMismatch: Int?
-    /// The "Nasıl kaydedilsin?" sheet (layout choice, then naming).
+    /// The "How should they be saved?" sheet (layout choice, then naming).
     var showsChoice = false
     var namingIndex = 0
     var layout: BatchLayout?

@@ -80,7 +80,7 @@ struct ZoomableCanvas<Content: View>: View {
             }
             .overlay(alignment: .topLeading) {
                 if state.isZoomed, onSelect != nil {
-                    Text("⌥ basılı tutarak sürükleyin: kırp")
+                    Text("Hold ⌥ and drag to crop")
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(Theme.textSecondary)
                         .padding(.horizontal, 10).padding(.vertical, 5)
@@ -205,15 +205,15 @@ struct ZoomableCanvas<Content: View>: View {
 
     private func controls(state: ZoomState, size: CGSize) -> some View {
         HStack(spacing: 2) {
-            controlButton("minus", help: loc("Uzaklaştır (⌘−)")) { step(1 / 1.5, size: size) }
+            controlButton("minus", help: loc("Zoom Out (⌘−)")) { step(1 / 1.5, size: size) }
                 .disabled(state.scale <= ZoomState.minScale)
             Text(Double(state.scale).formatted(.percent.precision(.fractionLength(0))))
                 .font(.system(size: 12, weight: .semibold).monospacedDigit())
                 .foregroundStyle(Theme.accent)
                 .frame(minWidth: 46)
-            controlButton("plus", help: loc("Yakınlaştır (⌘+)")) { step(1.5, size: size) }
+            controlButton("plus", help: loc("Zoom In (⌘+)")) { step(1.5, size: size) }
                 .disabled(state.scale >= ZoomState.maxScale)
-            controlButton("arrow.up.left.and.down.right.magnifyingglass", help: loc("Sığdır (⌘0)")) {
+            controlButton("arrow.up.left.and.down.right.magnifyingglass", help: loc("Zoom to Fit (⌘0)")) {
                 withAnimation(.easeOut(duration: 0.18)) { zoom = ZoomState() }
             }
             .disabled(!state.isZoomed)

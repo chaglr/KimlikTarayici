@@ -6,11 +6,11 @@ public enum ScanPhase: Int, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .connecting: loc("Bağlanılıyor")
-        case .preview: loc("Ön izleme")
-        case .locating: loc("Kart aranıyor")
-        case .scanning: loc("Taranıyor")
-        case .processing: loc("İşleniyor")
+        case .connecting: loc("Connecting")
+        case .preview: loc("Preview scan")
+        case .locating: loc("Finding card")
+        case .scanning: loc("Scanning")
+        case .processing: loc("Processing")
         }
     }
 

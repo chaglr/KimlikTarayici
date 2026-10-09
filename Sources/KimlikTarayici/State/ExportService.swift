@@ -59,8 +59,8 @@ final class ExportService {
     /// How the plan dealt with cards beyond one page: the page count, or that they were shrunk; nil otherwise.
     var overflowNote: String? {
         let plan = plan
-        if plan.pages.count > 1 { return loc("Sayfa sayısı: \(plan.pages.count)") }
-        if let scale = plan.pages.first?.scale, scale < 1 { return loc("Kartlar A4'e sığmak için küçültüldü.") }
+        if plan.pages.count > 1 { return loc("Pages: \(plan.pages.count)") }
+        if let scale = plan.pages.first?.scale, scale < 1 { return loc("The cards were scaled down to fit on A4.") }
         return nil
     }
 
@@ -75,7 +75,7 @@ final class ExportService {
         guard let first = pages.first else { return }
         do {
             let data = try await processor.pdfData(pages, limit: settings.fileSizeLimit)
-            let summary = ["A4", pages.count > 1 ? loc("Sayfa sayısı: \(pages.count)") : nil, first.layout.arrangement.title]
+            let summary = ["A4", pages.count > 1 ? loc("Pages: \(pages.count)") : nil, first.layout.arrangement.title]
             exportRequest = PDFExport(data: data, fileName: deck.fileBaseName, summary: summary.compactMap(\.self).joined(separator: " · "))
         } catch {
             board.present(error)
@@ -90,7 +90,7 @@ final class ExportService {
         case .success(let url):
             defaults.set(url.deletingLastPathComponent(), for: .lastExportFolder)
             let size = Int64(export?.data.count ?? 0).formatted(.byteCount(style: .file))
-            board.status = loc("Kaydedildi: \(url.lastPathComponent) — \(size) · \(export?.summary ?? "A4")")
+            board.status = loc("Saved: \(url.lastPathComponent) — \(size) · \(export?.summary ?? "A4")")
             return url
         case .failure(let error):
             board.present(error)
@@ -106,7 +106,7 @@ final class ExportService {
             // Full quality for paper.
             let data = try await processor.pdfData(pages)
             printRequest = PrintJob(data: data, title: deck.fileBaseName)
-            board.status = loc("Yazdırma işi gönderildi (A4, \(OutputSettings.fullScale) ölçek – kartlar gerçek boyutta).")
+            board.status = loc("Print job sent (A4, \(OutputSettings.fullScale) scale – cards at real size).")
         } catch {
             board.present(error)
         }
@@ -124,7 +124,7 @@ final class ExportService {
 
     /// The folder panel was closed without a choice.
     func folderNotChosen() {
-        board.status = loc("Klasör seçilmedi. “Klasöre Kaydet…” ile yeniden deneyebilirsiniz.")
+        board.status = loc("No folder chosen. You can try again with “Save to Folder…”.")
     }
 
     /// One A4 PDF per card in `folder`, named after each card's template; returns the files written so the
@@ -137,7 +137,7 @@ final class ExportService {
             for job in jobs {
                 try await processor.writePDF([job.page], to: job.url, limit: settings.fileSizeLimit)
             }
-            board.status = loc("Kaydedildi: \(jobs.map(\.url.lastPathComponent).formatted(.list(type: .and)))")
+            board.status = loc("Saved: \(jobs.map(\.url.lastPathComponent).formatted(.list(type: .and)))")
             return jobs.map(\.url)
         } catch {
             board.present(error)

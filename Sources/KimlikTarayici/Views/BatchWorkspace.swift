@@ -1,7 +1,7 @@
 import KimlikCore
 import SwiftUI
 
-/// Çoklu mode: the step header, one row per card found (front and back), and the actions of the step.
+/// Batch mode: the step header, one row per card found (front and back), and the actions of the step.
 struct BatchWorkspace: View {
     @Environment(AppState.self) private var state
 
@@ -47,7 +47,7 @@ struct BatchWorkspace: View {
             }
             Spacer(minLength: 12)
             if !batch.items.isEmpty {
-                StatColumn(value: "\(batch.items.count)", caption: loc("kart bulundu"), size: 30)
+                StatColumn(value: "\(batch.items.count)", caption: loc("cards found"), size: 30)
             }
         }
         .padding(.horizontal, 4)
@@ -57,22 +57,22 @@ struct BatchWorkspace: View {
         HStack(spacing: 8) {
             if batch.phase == .backs {
                 if batch.backCountMismatch != nil {
-                    Button("Yine de devam et") { state.batch.acceptMismatchedBacks() }
+                    Button("Continue Anyway") { state.batch.acceptMismatchedBacks() }
                         .buttonStyle(.pill)
                         .disabled(state.scanner.isScanning)
                 }
-                Button("Arka yüz yok") { state.batch.skipBacks() }
+                Button("No back") { state.batch.skipBacks() }
                     .buttonStyle(.pill)
                     .disabled(state.scanner.isScanning)
-                    .help("Kartların arka yüzü yok (ör. pasaport): yalnız ön yüzlerle devam et")
+                    .help("The cards have no back (e.g. a passport): continue with the fronts only")
             }
             if batch.phase == .done { doneActions }
             Spacer(minLength: 8)
             if batch.phase != .done, batch.phase != .fronts || !batch.items.isEmpty {
-                Button("Baştan başla", systemImage: "arrow.counterclockwise") { state.batch.restart() }
+                Button("Start Over", systemImage: "arrow.counterclockwise") { state.batch.restart() }
                     .buttonStyle(.pill)
                     .disabled(state.scanner.isScanning)
-                    .help("Bu çoklu taramayı bırakıp ön yüzlerden yeniden başla; listeye eklenen kartlar kalır")
+                    .help("Discard this batch scan and start again with the fronts; cards already added to the list stay")
             }
         }
     }
@@ -81,7 +81,7 @@ struct BatchWorkspace: View {
     @ViewBuilder
     private var doneActions: some View {
         if batch.layout == .separatePages {
-            Button(batch.savedFolder == nil ? loc("Klasöre Kaydet…") : loc("Yeniden Kaydet…"), systemImage: "folder") {
+            Button(batch.savedFolder == nil ? loc("Save to Folder…") : loc("Save Again…"), systemImage: "folder") {
                 state.export.requestFolderExport()
             }
             .buttonStyle(.pill)
@@ -132,7 +132,7 @@ private struct BatchCardList: View {
     private func backPlaceholder(hasFront: Bool) -> String {
         switch batch.phase {
         case .fronts, .backs: CardSide.back.title
-        case .choosing, .naming, .done: hasFront ? loc("Arka yüz yok") : CardSide.back.title
+        case .choosing, .naming, .done: hasFront ? loc("No back") : CardSide.back.title
         }
     }
 }

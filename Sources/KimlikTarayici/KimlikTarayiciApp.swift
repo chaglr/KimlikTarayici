@@ -7,7 +7,7 @@ struct KimlikTarayiciApp: App {
     @State private var state = AppState()
 
     var body: some Scene {
-        Window("Kimlik Tarayıcı", id: "main") {
+        Window("ID Scanner", id: "main") {
             ContentView()
                 .environment(state)
         }

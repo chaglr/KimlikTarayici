@@ -6,9 +6,9 @@ enum CardSide: Int, CaseIterable, Identifiable, Sendable {
     case front, back
 
     var id: Self { self }
-    var title: String { self == .front ? loc("Ön yüz") : loc("Arka yüz") }
-    /// The side inside a sentence or after a dash ("Personalausweis – ön yüz").
-    var inlineTitle: String { self == .front ? loc("ön yüz") : loc("arka yüz") }
+    var title: String { self == .front ? loc("Front") : loc("Back") }
+    /// The side inside a sentence or after a dash ("Personalausweis – front").
+    var inlineTitle: String { self == .front ? loc("front") : loc("back") }
 }
 
 /// One scanned side: the scan as it came in, the (cropped, rotated) image used for the page, and a small
@@ -28,9 +28,9 @@ struct CardEntry: Identifiable, Sendable {
     /// nil until the user says what was scanned.
     var template: DocumentTemplate?
     var images: [CardSide: SideImage] = [:]
-    /// Generic name ("Kart 2") for a batch card saved without a template.
+    /// Generic name ("Card 2") for a batch card saved without a template.
     var label: String?
-    /// A batch card whose backs were skipped ("Arka yüz yok").
+    /// A batch card whose backs were skipped ("No back").
     var backless = false
 
     init(template: DocumentTemplate? = nil) {
@@ -39,7 +39,7 @@ struct CardEntry: Identifiable, Sendable {
 
     var name: String { template?.name ?? label ?? Self.defaultName }
     /// Name of a card whose type has not been chosen yet; it also ends up in the PDF file name.
-    static var defaultName: String { loc("Belge") }
+    static var defaultName: String { loc("Document") }
     var hasBack: Bool { !backless && (template?.hasBack ?? true) }
     var sides: [CardSide] { hasBack ? CardSide.allCases : [.front] }
     var pageSides: [SideImage] { sides.compactMap { images[$0] } }

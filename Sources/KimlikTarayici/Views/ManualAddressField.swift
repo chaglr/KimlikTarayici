@@ -10,7 +10,7 @@ struct ManualAddressField: View {
     @FocusState private var isFocused: Bool
 
     var body: some View {
-        TextField("IP adresi", text: $text, prompt: Text(verbatim: "192.168.1.20"))
+        TextField("IP address", text: $text, prompt: Text(verbatim: "192.168.1.20"))
             .themeField()
             .focused($isFocused)
             .onAppear { text = connection.manualAddress }

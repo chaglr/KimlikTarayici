@@ -10,21 +10,21 @@ final class PrinterMonitor {
 
         var title: String {
             switch self {
-            case .searching: loc("Aranıyor")
-            case .ready: loc("Hazır")
-            case .busy: loc("Meşgul")
-            case .unreachable: loc("Ulaşılamıyor")
-            case .problem: loc("Sorun var")
+            case .searching: loc("Searching")
+            case .ready: loc("Ready")
+            case .busy: loc("Busy")
+            case .unreachable: loc("Unreachable")
+            case .problem: loc("Problem")
             }
         }
 
         var detail: String {
             switch self {
-            case .searching: loc("Ağda AirScan tarayıcı aranıyor.")
-            case .ready: loc("Tarayıcı ağda ve taramaya hazır.")
-            case .busy: loc("Tarayıcı şu an bir işle meşgul (tarama, kopya ya da baskı).")
-            case .unreachable: loc("Tarayıcı yanıt vermiyor. Uyku modunda olabilir ya da Wi-Fi bağlantısı kopmuş olabilir.")
-            case .problem: loc("Tarayıcı durdu ya da hata bildiriyor; yazıcının ekranına bakın.")
+            case .searching: loc("Searching the network for an AirScan scanner.")
+            case .ready: loc("The scanner is on the network and ready to scan.")
+            case .busy: loc("The scanner is busy with a job (scan, copy or print).")
+            case .unreachable: loc("The scanner is not responding. It may be asleep, or its Wi-Fi connection may have dropped.")
+            case .problem: loc("The scanner has stopped or reports an error; check the printer's display.")
             }
         }
     }

@@ -13,23 +13,23 @@ struct TopBar: View {
             ThemeSegmented(selection: Bindable(state).scanMode, options: ScanMode.allCases) { $0.title }
                 .frame(width: 130)
                 .disabled(state.scanner.isScanning)
-                .help("Tekli: kartları tek tek tarar. Çoklu: camdaki tüm kartları birlikte tarar.")
+                .help("Single: scans cards one at a time. Batch: scans all cards on the glass together.")
             Spacer(minLength: 12)
             mainAction
                 .buttonStyle(.pillProminent)
                 .layoutPriority(1)
             Spacer(minLength: 12)
-            Button("Önizleme", systemImage: "sidebar.right") {
+            Button("Preview", systemImage: "sidebar.right") {
                 withAnimation(.easeInOut(duration: 0.25)) { showsInspector.toggle() }
             }
             .buttonStyle(.themeIcon(active: showsInspector))
-            .help("A4 önizleme panelini göster/gizle (⌥⌘I)")
+            .help("Show/hide the A4 preview panel (⌥⌘I)")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
     }
 
-    /// ⌘T (Tarama menu): the next missing side in Tekli mode, the current batch step in Çoklu mode.
+    /// ⌘T (Scan menu): the next missing side in Single mode, the current batch step in Batch mode.
     @ViewBuilder
     private var mainAction: some View {
         if state.scanMode == .multi {
@@ -40,7 +40,7 @@ struct TopBar: View {
                     .lineLimit(1)
             }
             .disabled(!state.batch.canRunStep)
-            .help("⌘T – çoklu taramanın sıradaki adımı")
+            .help("⌘T – next step of the batch scan")
         } else {
             Button {
                 Task { await state.scanNext() }
@@ -50,7 +50,7 @@ struct TopBar: View {
                     .truncationMode(.middle)
             }
             .disabled(!state.scanner.canStart)
-            .help("⌘T – sıradaki eksik yüzü tarar")
+            .help("⌘T – scans the next missing side")
         }
     }
 }

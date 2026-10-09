@@ -6,8 +6,8 @@ public enum PDFComposerError: LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .cannotCreate: loc("PDF yazılamadı. Başka bir klasör seçin.")
-        case .cannotEncode: loc("Görüntü PDF için hazırlanamadı.")
+        case .cannotCreate: loc("The PDF could not be written. Choose another folder.")
+        case .cannotEncode: loc("The image could not be prepared for the PDF.")
         }
     }
 }
@@ -20,7 +20,7 @@ public enum FileSizeLimit: Int, CaseIterable, Identifiable, Sendable {
     case fiveMB = 5_000_000
 
     public var id: Self { self }
-    public var title: String { self == .none ? loc("Sınırsız (en yüksek kalite)") : loc("En fazla \(rawValue / 1_000_000) MB") }
+    public var title: String { self == .none ? loc("Unlimited (best quality)") : loc("Up to \(rawValue / 1_000_000) MB") }
 }
 
 public enum PDFComposer {

@@ -13,7 +13,7 @@ extension PrinterMonitor.Health {
     }
 }
 
-/// "● HP OfficeJet · Hazır" in an outline capsule; click for details and actions.
+/// "● HP OfficeJet · Ready" in an outline capsule; click for details and actions.
 struct ScannerStatusControl: View {
     let connection: ScannerConnection
     @State private var showsDetails = false
@@ -35,7 +35,7 @@ struct ScannerStatusControl: View {
         }
         .buttonStyle(.plain)
         .fixedSize()
-        .help(loc("Tarayıcının ağ durumu: \(connection.printer.health.title)"))
+        .help(loc("Scanner network status: \(connection.printer.health.title)"))
         .popover(isPresented: $showsDetails, arrowEdge: .bottom) {
             PrinterDetails(connection: connection) { showsDetails = false }
                 .padding(18)
@@ -66,12 +66,12 @@ private struct PrinterDetails: View {
 
     private var name: String {
         connection.discovery.scanner(matching: connection.selectedScannerID)?.name
-            ?? (connection.isManual ? loc("Elle girilen adres") : loc("Tarayıcı"))
+            ?? (connection.isManual ? loc("Manually entered address") : loc("Scanner"))
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Tarayıcı").themeLabel()
+            Text("Scanner").themeLabel()
             HStack(spacing: 8) {
                 StatusDot(health: connection.printer.health)
                 Text(connection.printer.health.title).font(.system(size: 22, weight: .light))
@@ -83,15 +83,15 @@ private struct PrinterDetails: View {
             }
             Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 5) {
                 GridRow {
-                    Text("Cihaz").foregroundStyle(Theme.textSecondary)
+                    Text("Device").foregroundStyle(Theme.textSecondary)
                     Text(name).lineLimit(1)
                 }
                 GridRow {
-                    Text("Adres").foregroundStyle(Theme.textSecondary)
+                    Text("Address").foregroundStyle(Theme.textSecondary)
                     Text(connection.printer.host ?? "–").textSelection(.enabled)
                 }
                 GridRow {
-                    Text("Son kontrol").foregroundStyle(Theme.textSecondary)
+                    Text("Last checked").foregroundStyle(Theme.textSecondary)
                     if let checked = connection.printer.lastChecked {
                         Text(checked, format: .relative(presentation: .named))
                     } else {
@@ -101,12 +101,12 @@ private struct PrinterDetails: View {
             }
             .font(.callout)
             HStack(spacing: 8) {
-                Button("Web sayfasını aç", systemImage: "safari") { connection.printer.webPage.map { openURL($0) } }
+                Button("Open Web Page", systemImage: "safari") { connection.printer.webPage.map { openURL($0) } }
                     .disabled(connection.printer.webPage == nil)
-                Button("Yeniden bağlan", systemImage: "arrow.clockwise") { Task { await state.reconnect() } }
+                Button("Reconnect", systemImage: "arrow.clockwise") { Task { await state.reconnect() } }
             }
             .buttonStyle(.pill)
-            Button("Cihazı değiştir…", systemImage: "gearshape") {
+            Button("Change Device…", systemImage: "gearshape") {
                 close()
                 openSettings()
             }

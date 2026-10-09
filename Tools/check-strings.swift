@@ -1,20 +1,24 @@
 // Checks the app's String Catalogs. Run from the package root:  swift Tools/check-strings.swift
 //
 // 1. Sources/KimlikTarayici/Resources/Localizable.xcstrings and InfoPlist.xcstrings are valid JSON catalogs
-//    with source language tr.
-// 2. Every key is translated (state "translated") into de, en, fr, es, it, nl and pl.
+//    with source language en (the keys are the English texts).
+// 2. Every key is translated (state "translated") into tr, de, fr, es, it, nl and pl. English plural
+//    variations, if any, are checked like the other languages.
 // 3. Every translation, including each plural variation, uses the key's format specifiers (%@, %lld…;
 //    positional %1$@ allowed; a plural form may leave out the count, as in "The first card").
 // 4. Every UI string in Sources (loc("…") and SwiftUI literals such as Text("…"), Button("…"), Label("…"),
 //    .help("…")) has a key in Localizable.xcstrings, so new strings are caught automatically.
+// 5. No Turkish-specific letters appear in code, scripts or docs (.swift, .sh, .command, .yml, .md, .plist)
+//    outside the String Catalogs. Turkish exists only as a translation. German test fixtures are allow-listed:
+//    there only the letters that German does not use are rejected.
 // Exits with status 1 on any problem.
 
 import Foundation
 
 let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
 let catalogs = root.appending(path: "Sources/KimlikTarayici/Resources")
-let sourceLanguage = "tr"
-let languages = ["de", "en", "fr", "es", "it", "nl", "pl"]
+let sourceLanguage = "en"
+let languages = ["tr", "de", "fr", "es", "it", "nl", "pl"]
 let infoPlistKeys: Set = ["CFBundleDisplayName", "CFBundleName", "NSLocalNetworkUsageDescription"]
 /// SwiftUI literals that are not text to translate (example input, placeholders).
 let verbatimLiterals: Set = ["192.168.1.20", "–"]
@@ -93,6 +97,15 @@ func loadCatalog(_ name: String) -> [String: [String: Any]] {
     for (key, entry) in strings {
         let localizations = entry["localizations"] as? [String: Any] ?? [:]
         let expected = specifiers(in: key)
+        if let english = localizations["en"] as? [String: Any] {
+            for (label, text, isPluralForm) in values(of: english, key: key, where: "\(name) [en]") {
+                let found = specifiers(in: text)
+                let matches = isPluralForm
+                    ? found.allSatisfy { expected[$0.key] == $0.value } && Set(expected.keys).subtracting(found.keys).count <= 1
+                    : found == expected
+                if !matches { fail("\(name) [en]: \"\(key)\" [\(describe(expected))] but \(label) \"\(text)\" [\(describe(found))]") }
+            }
+        }
         for language in languages {
             let place = "\(name) [\(language)]"
             guard let localization = localizations[language] as? [String: Any] else {
@@ -231,6 +244,34 @@ for string in sourceStrings {
 }
 let unused = Set(localizable.keys).subtracting(used).sorted()
 
+// MARK: - Turkish outside the catalogs
+
+/// Turkish-specific letters, as scalars so that this script itself stays free of them:
+/// c-cedilla, g-breve, dotless i, dotted I, o-umlaut, s-cedilla, u-umlaut and their capitals.
+let turkishScalars: [UInt32] = [0xE7, 0x11F, 0x131, 0x130, 0xF6, 0x15F, 0xFC, 0xC7, 0x11E, 0xD6, 0x15E, 0xDC]
+/// The letters of those that German also uses (o-umlaut, u-umlaut and capitals).
+let germanScalars: Set<UInt32> = [0xF6, 0xFC, 0xD6, 0xDC]
+/// Files with German test data (template names, ASCII folding): only the non-German Turkish letters count there.
+let germanFixtureFiles: Set = ["Sources/KimlikCore/DocumentTemplate.swift", "Tests/KimlikCoreTests/DocumentTests.swift"]
+let checkedExtensions: Set = ["swift", "sh", "command", "yml", "yaml", "md", "plist"]
+let skippedDirectories: Set = [".build", ".git", ".swiftpm"]
+
+let walker = FileManager.default.enumerator(at: root, includingPropertiesForKeys: [.isDirectoryKey])
+var checkedFiles = 0
+while let url = walker?.nextObject() as? URL {
+    if skippedDirectories.contains(url.lastPathComponent) || url.pathExtension == "app" {
+        walker?.skipDescendants()
+        continue
+    }
+    guard checkedExtensions.contains(url.pathExtension), let text = try? String(contentsOf: url, encoding: .utf8) else { continue }
+    checkedFiles += 1
+    let relative = url.path.replacingOccurrences(of: root.path + "/", with: "")
+    let forbidden = germanFixtureFiles.contains(relative) ? Set(turkishScalars).subtracting(germanScalars) : Set(turkishScalars)
+    for (number, line) in text.components(separatedBy: "\n").enumerated() where line.unicodeScalars.contains(where: { forbidden.contains($0.value) }) {
+        fail("\(relative):\(number + 1): Turkish text outside the String Catalogs")
+    }
+}
+
 // MARK: - Report
 
 print("Languages: \(sourceLanguage) (source), \(languages.joined(separator: ", "))")
@@ -238,7 +279,7 @@ let pluralCount = localizable.values.filter { entry in
     (entry["localizations"] as? [String: Any])?.values.contains { ($0 as? [String: Any])?["variations"] != nil } == true
 }.count
 print("Localizable keys: \(localizable.count) (plural: \(pluralCount)), InfoPlist keys: \(infoPlist.count)")
-print("UI strings found in Sources: \(sourceStrings.count)")
+print("UI strings found in Sources: \(sourceStrings.count); files checked for Turkish letters: \(checkedFiles)")
 if !unused.isEmpty {
     print("Note: keys not found in Sources (built elsewhere or obsolete):")
     for key in unused { print("  \"\(key)\"") }

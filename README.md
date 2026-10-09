@@ -1,62 +1,71 @@
-# Kimlik Tarayıcı
+# ID Scanner (Kimlik Tarayici)
 
-macOS 26+ (Apple Silicon) için yerel SwiftUI uygulaması; macOS 27 tasarım diliyle (Liquid Glass). Kimlik kartlarının ön ve arka yüzünü HP OfficeJet 5220'nin camından tarar, kartı bulur, dikleştirir, 2 mm payla kırpar ve tek A4 dikey PDF sayfasına yerleştirir. Dosyalar internete gönderilmez.
+A native SwiftUI app for macOS 26+ (Apple Silicon) using the macOS 27 design language (Liquid Glass). It scans the front and back of ID cards on the glass of an HP OfficeJet 5220, finds the card, straightens it, crops it with a 2 mm margin and places it on a single portrait A4 PDF page. Files are never sent to the internet.
 
-**Pencere düzeni**
-- **Kenar çubuğu:** sayfadaki kartlar (küçük resim, "Ön ✓ · Arka –" durumu). Altta **Kart Ekle** (kalıp menüsü) ve **Kalıplar**. Sağ tıkla tür değiştirme / kaldırma.
-- **Araç çubuğu:** ortada **Sıradakini Tara** (⌘T); solda tarayıcı menüsü; sağda PDF Kaydet (⌘S), Yazdır (⌘P), önizleme panelini aç/kapa. Başlığın altında tarayıcı · dpi · renk özeti.
-- **Orta alan:** seçili kartın ön ve arka yüzü; tara / dosyadan / döndür / sıfırla düğmeleri görüntünün altında. Uyarılar turuncu şeritte.
-- **Sağ panel:** A4 önizleme, Tarayıcı (durum, adres, cihaz, çözünürlük, renk) ve Sayfa (yerleşim, boyut, dosya sınırı).
+The source language of the app is English. Turkish, German, French, Spanish, Italian, Dutch and Polish are translations in the String Catalogs (`Sources/KimlikTarayici/Resources`).
 
-**Tarayıcının ağ durumu**
-- Araç çubuğundaki renkli nokta her 4 saniyede güncellenir: 🟢 Hazır · 🟡 Meşgul (tarama/kopya/baskı) · 🔴 Ulaşılamıyor (uyku modu ya da Wi-Fi kopuk) · 🟠 Sorun var · ⚪ Aranıyor.
-- Noktaya tıklayınca cihaz adı, IP adresi ve son kontrol zamanı görünür. **Web sayfasını aç** yazıcının kendi web sayfasını varsayılan tarayıcıda açar; **Yeniden bağlan** adresi yeniden arar (IP değiştiyse).
-- Tarayıcı ulaşılamazken tarama düğmeleri pasiftir. Son bilinen adres hatırlanır.
-- Tarama sırasında **İptal** (Esc) düğmesi vardır; yazıcıdaki iş de iptal edilir. Tarayıcı tarama sırasında 20 saniye yanıt vermezse tarama durdurulur ve uyarı gösterilir.
+**Window layout**
+- **Sidebar:** the cards on the page (thumbnail, "Front ✓ · Back –" status). At the bottom **Add Card** (template menu) and **Templates**. Right-click to change the type or remove a card.
+- **Toolbar:** **Scan Next** (⌘T) in the middle; the scanner menu on the left; Save PDF (⌘S), Print (⌘P) and the preview panel toggle on the right. A scanner · dpi · color summary sits under the title.
+- **Center:** the front and back of the selected card; scan / from file / rotate / reset buttons below the image. Warnings appear in an orange strip.
+- **Right panel:** A4 preview, Scanner (status, address, device, resolution, color) and Page (layout, size, file limit).
 
-## Nasıl tarar?
+**Scanner network status**
+- The colored dot in the toolbar refreshes every 4 seconds: green Ready, yellow Busy (scan/copy/print), red Unreachable (asleep or Wi-Fi lost), orange Problem, gray Searching.
+- Click the dot for the device name, IP address and the time of the last check. **Open Web Page** opens the printer's own web page; **Reconnect** looks for the address again (if the IP changed).
+- While the scanner is unreachable the scan buttons are disabled. The last known address is remembered.
+- **Cancel** (Esc) is available during a scan and also cancels the job on the printer. If the scanner does not respond for 20 seconds during a scan, the scan is stopped and a warning is shown.
 
-Uygulama yazıcıyla doğrudan **eSCL / AirScan** protokolü üzerinden (HTTP, yerel ağ) konuşur; sürücü, Image Capture veya HP Smart gerekmez.
+## How it scans
 
-1. Tarayıcı ağda Bonjour (`_uscan._tcp`) ile otomatik bulunur. Bulunamazsa listeden **IP adresi ile…** seçip adresi girin (ör. `192.168.1.20`; port verilmezse 8080).
-2. **Camdan Tara** önce 75 dpi hızlı ön izleme yapar ve kartın sınırını bulur.
-3. Ardından yalnızca kart bölgesini (3 mm payla) seçtiğiniz çözünürlükte tarar. 600 dpi bile birkaç saniye sürer.
-4. Son görüntü yeniden sıkı kırpılır. Çözünürlük bilgisi korunur, böylece kartın fiziksel boyutu (mm) bilinir.
+The app talks to the printer directly over **eSCL / AirScan** (HTTP on the local network); no driver, Image Capture or HP Smart is needed.
 
-## Kullanım
+1. The scanner is found automatically with Bonjour (`_uscan._tcp`). If it is not found, choose **By IP Address…** in the list and enter the address (e.g. `192.168.1.20`; port 8080 if none is given).
+2. A scan first makes a quick 75 dpi preview and finds the card edges.
+3. It then scans only the card area (with a 3 mm margin) at the chosen resolution. Even 600 dpi takes only a few seconds.
+4. The final image is cropped tightly again. The resolution is kept, so the physical size of the card (mm) is known.
 
-1. Kartı camın üzerine koyun; kenarlardan **3–5 mm** boşluk bırakın (tarayıcı camın en dış ~2 mm'sini göremez; kart kenara değerse uygulama uyarır). Eğik koymak sorun değil: kart dikleştirilir. Kapağı kapatın.
-2. **Çözünürlük** ve **Renk** seçin. 600 dpi + 2 MB sınırı en iyi kalite/boyut dengesini verir.
-3. **Sıradakini Tara** (⌘T): uygulama sırayı kendisi izler. Ön yüzden sonra "kartı çevirin", sonra "sıradaki kartı koyun" der.
-4. İlk taramadan sonra **"Ne taradınız?"** sorulur; kalıp listesinden seçin (Personalausweis, Reisepass, Fuehrerschein, Aufenthaltstitel, Gesundheitskarte, Schwerbehindertenausweis). Reisepass gibi kalıplarda arka yüz istenmez.
-5. **Birden fazla kart:** **Kart Ekle** menüsünden kalıp seçin. Her kart sayfada bir satır olur: ön yüz solda, arka yüz sağda, kartlar alt alta. Dört kimlik kartı gerçek boyutta sığar; fazlası orantılı küçültülür.
-6. **Kalıplar…** ile kendi kalıbınızı ekleyin veya silin (ad + "arka yüzü var"). Adlar düz ASCII saklanır (ü → ue, ß → ss) ve uygulama kapansa da kalır.
-7. Kırpma: kart, kenarlarından **2 mm pay** bırakılarak kesilir; yuvarlak köşeler görünür kalır. Hatalıysa **↺ Sıfırla**, sonra görüntüde kartın çevresini fareyle sürükleyin. **⟳** 90° döndürür.
-8. **A4 ÇIKTI** panelinde:
-   - **Yerleşim:** *Otomatik (boyuta göre)*: kartlar sığıyorsa her satırda ön | arka, sığmıyorsa tek sütunda alt alta. *Alt alta* veya *Yan yana (arka yüz sağda)* zorlanabilir.
-   - **Boyut:** *Gerçek boyut (taranan)* veya *Kimlik kartı (85,6 mm)*.
-   - **Dosya:** *En fazla 1 / 2 / 5 MB* veya *Sınırsız*. Sınırın altındaki en yüksek JPEG kalitesi seçilir; fiziksel boyut korunur.
-9. **A4 PDF Kaydet…** (⌘S): dosya adı kartlardan önerilir, ör. `Personalausweis_Fuehrerschein.pdf`. **Yazdır (%100)…** (⌘P): sayfa her zaman gerçek boyutta basılır.
+## Usage
 
-**Dosya…** ile JPG, PNG, TIFF, HEIC veya PDF (ilk sayfası, 300 dpi) de alınabilir.
+1. Put the card on the glass, 3–5 mm away from the edges (the scanner cannot see the outermost ~2 mm of the glass; the app warns if the card touches the edge). A skewed card is fine: it is straightened. Close the lid.
+2. Choose **Resolution** and **Color**. 600 dpi with a 2 MB limit gives the best quality/size balance.
+3. **Scan Next** (⌘T): the app follows the sequence itself. After the front it says "turn the card over", then "place the next card".
+4. After the first scan the app asks **What did you scan?**; pick a template (Personalausweis, Reisepass, Fuehrerschein, Aufenthaltstitel, Gesundheitskarte, Schwerbehindertenausweis). Templates such as Reisepass have no back side.
+5. **Several cards:** pick a template from the **Add Card** menu. Each card becomes one row of the page: front on the left, back on the right, cards one below the other. Four ID cards fit at real size; more are scaled down.
+6. **Templates…** lets you add or delete your own (name + "has a back"). Names are stored as plain ASCII (umlauts become ae/oe/ue, ß becomes ss) and persist between launches.
+7. Cropping: the card is cut with a **2 mm margin** and the rounded corners stay visible. If the result is wrong, press **Reset**, then drag around the card in the image. **Rotate** turns by 90°.
+8. In the **A4 Output** panel:
+   - **Layout:** *Automatic (by size)*: front | back per row if the cards fit, otherwise one column. *Stacked* or *Side by side (back on the right)* can be forced.
+   - **Size:** *Actual size (as scanned)* or *ID card (85.6 mm)*.
+   - **File:** *Up to 1 / 2 / 5 MB* or *Unlimited*. The highest JPEG quality below the limit is used; the physical size is kept.
+9. **Save A4 PDF…** (⌘S): the file name is suggested from the cards, e.g. `Personalausweis_Fuehrerschein.pdf`. **Print…** (⌘P): the page is always printed at real size.
 
-## Derleme
+**From File** also imports JPG, PNG, TIFF, HEIC or PDF (first page, 300 dpi).
+
+## Build
 
 ```sh
 ./build.command
 ```
 
-Swift paketini sürüm modunda derler (`xcbeautify` varsa çıktı ondan geçer), `Kimlik Tarayıcı.app` paketini oluşturur ve yerel ad hoc imzalar. Projeyi iCloud ile eşitlenen bir klasörde (ör. `~/Documents`) tutmayın: iCloud'un eklediği dosya öznitelikleri kod imzalamayı bozar.
+Builds the Swift package in release mode (output goes through `xcbeautify` if installed), creates `KimlikTarayici.app` and signs it ad hoc. Do not keep the project in a folder synced by iCloud (e.g. `~/Documents`): the file attributes iCloud adds break code signing.
 
-Testler (Swift Testing):
+Tests (Swift Testing):
 
 ```sh
 swift test
 ```
 
-## Kaynak yapısı
+Localization check (catalogs complete and consistent with the sources, no Turkish outside the catalogs):
 
-- `Sources/KimlikCore`: mantık katmanı. `ESCLClient` (eSCL tarama), `AutoCrop` (kart algılama), `Deskew` (dikleştirme, 2 mm pay), `PageLayout` (çok kartlı A4 yerleşim), `PDFComposer` (boyut sınırı), `DocumentTemplate` (kalıplar), `ScanImage`.
-- `Sources/KimlikTarayici/State`: `AppState` (`@MainActor @Observable`), `TemplateStore` (kendi kalıplarınız), `ScannerDiscovery` (Bonjour), `PagePrinter`, `ImageWork` (görüntü işini Swift iş parçacığı havuzu dışında çalıştırır).
-- `Sources/KimlikTarayici/Views`: SwiftUI görünümleri.
-- `Tests/KimlikCoreTests`: yerleşim, kırpma, PDF ve eSCL testleri.
+```sh
+swift Tools/check-strings.swift
+```
+
+## Source layout
+
+- `Sources/KimlikCore`: logic layer. `ESCLClient` (eSCL scanning), `AutoCrop` (card detection), `Deskew` (straightening, 2 mm margin), `PageLayout` (multi-card A4 layout), `PDFComposer` (size limit), `DocumentTemplate` (templates), `ScanImage`.
+- `Sources/KimlikTarayici/State`: `AppState` (`@MainActor @Observable`), `TemplateStore` (your own templates), `ScannerDiscovery` (Bonjour), `PagePrinter`, `ImageProcessor` (runs image work off the main actor).
+- `Sources/KimlikTarayici/Views`: SwiftUI views.
+- `Sources/KimlikTarayici/Resources`: String Catalogs (English keys; Turkish and other languages as translations).
+- `Tests/KimlikCoreTests`: layout, cropping, PDF and eSCL tests.

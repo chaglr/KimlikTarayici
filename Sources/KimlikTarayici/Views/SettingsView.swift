@@ -5,9 +5,9 @@ import SwiftUI
 struct SettingsView: View {
     var body: some View {
         TabView {
-            Tab(loc("Tarayıcı"), systemImage: "scanner") { ScannerSettingsTab() }
-            Tab(loc("Çıktı"), systemImage: "doc.text") { OutputSettingsTab() }
-            Tab(loc("Kalıplar"), systemImage: "line.3.horizontal") {
+            Tab(loc("Scanner"), systemImage: "scanner") { ScannerSettingsTab() }
+            Tab(loc("Output"), systemImage: "doc.text") { OutputSettingsTab() }
+            Tab(loc("Templates"), systemImage: "line.3.horizontal") {
                 ScrollView { TemplateManagerContent().padding(20) }
             }
         }
@@ -24,18 +24,18 @@ private struct ScannerSettingsTab: View {
         @Bindable var connection = state.connection
         @Bindable var settings = state.settings
         Form {
-            Picker("Cihaz", selection: $connection.selectedScannerID) {
+            Picker("Device", selection: $connection.selectedScannerID) {
                 ForEach(connection.discovery.scanners) { Text($0.name).tag(Optional($0.id)) }
-                Text("IP adresi ile…").tag(Optional(ScannerConnection.manualScannerID))
+                Text("By IP Address…").tag(Optional(ScannerConnection.manualScannerID))
             }
             if connection.isManual {
-                LabeledContent("IP adresi") { ManualAddressField(connection: connection) }
-                Text("Port yazılmazsa 8080 kullanılır.").font(.caption).foregroundStyle(.secondary)
+                LabeledContent("IP address") { ManualAddressField(connection: connection) }
+                Text("Without a port, 8080 is used.").font(.caption).foregroundStyle(.secondary)
             }
-            Picker("Çözünürlük", selection: $settings.dpi) {
+            Picker("Resolution", selection: $settings.dpi) {
                 ForEach(connection.resolutions, id: \.self) { Text(verbatim: "\($0) dpi").tag($0) }
             }
-            Picker("Renk", selection: $settings.color) {
+            Picker("Color", selection: $settings.color) {
                 ForEach(ScanColor.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
@@ -51,16 +51,16 @@ private struct OutputSettingsTab: View {
     var body: some View {
         @Bindable var settings = state.settings
         Form {
-            Picker("Yerleşim", selection: $settings.arrangement) {
+            Picker("Layout", selection: $settings.arrangement) {
                 ForEach(Arrangement.allCases) { Text($0.title).tag($0) }
             }
-            Picker("Boyut", selection: $settings.sizeMode) {
+            Picker("Size", selection: $settings.sizeMode) {
                 ForEach(SizeMode.allCases) { Text($0.title).tag($0) }
             }
-            Picker("Dosya", selection: $settings.fileSizeLimit) {
+            Picker("File", selection: $settings.fileSizeLimit) {
                 ForEach(FileSizeLimit.allCases) { Text($0.title).tag($0) }
             }
-            Picker("Fazlası için", selection: $settings.overflow) {
+            Picker("Extra cards", selection: $settings.overflow) {
                 ForEach(Overflow.allCases) { Text($0.title).tag($0) }
             }
         }

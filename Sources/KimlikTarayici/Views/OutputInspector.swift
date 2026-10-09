@@ -10,7 +10,7 @@ struct OutputInspector: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    PanelSection(title: loc("A4 sayfa")) {
+                    PanelSection(title: loc("A4 page")) {
                         PageSetPreview(pages: state.export.previewPages)
                             .frame(maxHeight: 170)
                             .frame(maxWidth: .infinity)
@@ -34,20 +34,20 @@ struct OutputInspector: View {
     }
 
     private var scannerSection: some View {
-        PanelSection(title: loc("Tarayıcı")) {
+        PanelSection(title: loc("Scanner")) {
             Group {
-                SettingRow(title: loc("Cihaz")) {
-                    Picker("Cihaz", selection: Bindable(state.connection).selectedScannerID) {
+                SettingRow(title: loc("Device")) {
+                    Picker("Device", selection: Bindable(state.connection).selectedScannerID) {
                         ForEach(state.connection.discovery.scanners) { Text($0.name).tag(Optional($0.id)) }
-                        Text("IP adresi ile…").tag(Optional(ScannerConnection.manualScannerID))
+                        Text("By IP Address…").tag(Optional(ScannerConnection.manualScannerID))
                     }
                     .frame(maxWidth: 150)
                 }
                 if state.connection.selectedScannerID == ScannerConnection.manualScannerID {
                     ManualAddressField(connection: state.connection)
                 }
-                SettingRow(title: loc("Çözünürlük")) {
-                    Picker("Çözünürlük", selection: Bindable(state.settings).dpi) {
+                SettingRow(title: loc("Resolution")) {
+                    Picker("Resolution", selection: Bindable(state.settings).dpi) {
                         ForEach(state.connection.resolutions, id: \.self) { Text(verbatim: "\($0) dpi").tag($0) }
                     }
                 }
@@ -58,24 +58,24 @@ struct OutputInspector: View {
     }
 
     private var pageSection: some View {
-        PanelSection(title: loc("Sayfa")) {
-            SettingRow(title: loc("Yerleşim")) {
-                Picker("Yerleşim", selection: Bindable(state.settings).arrangement) {
+        PanelSection(title: loc("Page")) {
+            SettingRow(title: loc("Layout")) {
+                Picker("Layout", selection: Bindable(state.settings).arrangement) {
                     ForEach(Arrangement.allCases) { Text($0.title).tag($0) }
                 }
             }
-            SettingRow(title: loc("Boyut")) {
-                Picker("Boyut", selection: Bindable(state.settings).sizeMode) {
+            SettingRow(title: loc("Size")) {
+                Picker("Size", selection: Bindable(state.settings).sizeMode) {
                     ForEach(SizeMode.allCases) { Text($0.title).tag($0) }
                 }
             }
-            SettingRow(title: loc("Fazlası için")) {
-                Picker("Fazlası için", selection: Bindable(state.settings).overflow) {
+            SettingRow(title: loc("Extra cards")) {
+                Picker("Extra cards", selection: Bindable(state.settings).overflow) {
                     ForEach(Overflow.allCases) { Text($0.title).tag($0) }
                 }
             }
-            SettingRow(title: loc("Dosya")) {
-                Picker("Dosya", selection: Bindable(state.settings).fileSizeLimit) {
+            SettingRow(title: loc("File")) {
+                Picker("File", selection: Bindable(state.settings).fileSizeLimit) {
                     ForEach(FileSizeLimit.allCases) { Text($0.title).tag($0) }
                 }
             }
@@ -87,14 +87,14 @@ struct OutputInspector: View {
             Button {
                 Task { await state.savePDF() }
             } label: {
-                Label("A4 PDF Kaydet…", systemImage: "square.and.arrow.down").frame(maxWidth: .infinity)
+                Label("Save A4 PDF…", systemImage: "square.and.arrow.down").frame(maxWidth: .infinity)
             }
             .buttonStyle(.pill)
             .disabled(!state.canSave)
             Button {
                 Task { await state.printPage() }
             } label: {
-                Label(loc("Yazdır (\(OutputSettings.fullScale))…"), systemImage: "printer").frame(maxWidth: .infinity)
+                Label(loc("Print (\(OutputSettings.fullScale))…"), systemImage: "printer").frame(maxWidth: .infinity)
             }
             .buttonStyle(.pill)
             .disabled(!state.canSave)

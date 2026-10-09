@@ -38,9 +38,9 @@ struct PageSetPreview: View {
                 .buttonStyle(.plain)
                 .onHover { isHovering = $0 }
                 .animation(.easeOut(duration: 0.15), value: isHovering)
-                .help("Büyütmek için tıklayın")
-                .accessibilityLabel("A4 önizlemeyi büyüt")
-                .accessibilityValue(loc("A4 sayfa, \(page.sides.count) kart"))
+                .help("Click to enlarge")
+                .accessibilityLabel("Enlarge A4 preview")
+                .accessibilityValue(loc("A4 page, \(page.sides.count) cards"))
                 .sheet(isPresented: $showsSheet) {
                     PageZoomSheet(layout: page.layout, images: page.sides.map(\.current.cgImage))
                 }
@@ -54,16 +54,16 @@ struct PageSetPreview: View {
     private var pager: some View {
         HStack(spacing: 6) {
             Button { index = max(current - 1, 0) } label: {
-                Label("Önceki sayfa", systemImage: "chevron.left")
+                Label("Previous page", systemImage: "chevron.left")
             }
             .buttonStyle(.themeIcon)
             .disabled(current == 0)
             Text(verbatim: "\(current + 1) / \(pages.count)")
                 .font(.system(size: 12, weight: .medium)).monospacedDigit()
                 .foregroundStyle(Theme.accent)
-                .accessibilityLabel(loc("Sayfa \(current + 1) / \(pages.count)"))
+                .accessibilityLabel(loc("Page \(current + 1) of \(pages.count)"))
             Button { index = min(current + 1, pages.count - 1) } label: {
-                Label("Sonraki sayfa", systemImage: "chevron.right")
+                Label("Next page", systemImage: "chevron.right")
             }
             .buttonStyle(.themeIcon)
             .disabled(current >= pages.count - 1)
@@ -103,7 +103,7 @@ struct PageSheetContent: View {
     }
 }
 
-/// Large "A4 Önizleme" sheet on a dark background with the same zoom/pan behaviour as the card previews.
+/// Large "A4 Preview" sheet on a dark background with the same zoom/pan behaviour as the card previews.
 struct PageZoomSheet: View {
     let layout: PageLayout?
     let images: [CGImage]
@@ -112,10 +112,10 @@ struct PageZoomSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("A4 Önizleme").themeLabel()
+                Text("A4 Preview").themeLabel()
                 Spacer()
-                Text("Çimdikle ya da ⌘ + kaydır  ·  Çift tık: yakınlaştır").themeLabel().opacity(0.6)
-                Button("Kapat") { dismiss() }
+                Text("Pinch or ⌘ + scroll  ·  Double-click: zoom").themeLabel().opacity(0.6)
+                Button("Close") { dismiss() }
                     .buttonStyle(.pill)
                     .keyboardShortcut(.cancelAction)
             }

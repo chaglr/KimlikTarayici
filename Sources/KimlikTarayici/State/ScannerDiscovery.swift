@@ -72,7 +72,7 @@ final class ScannerDiscovery {
     }
 
     nonisolated static var permissionMessage: String {
-        loc("Yerel ağ izni yok: Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ'dan Kimlik Tarayıcı'ya izin verin.")
+        loc("No Local Network access: allow ID Scanner in System Settings › Privacy & Security › Local Network.")
     }
 
     private func browserChanged(_ state: NWBrowser.State) {

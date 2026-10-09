@@ -31,7 +31,7 @@ private struct FilePanels: ViewModifier {
     func body(content: Content) -> some View {
         content
             .alert(isPresented: present(state.board, \.presentedError), error: state.board.presentedError) { _ in
-                Button("Tamam") { state.board.presentedError = nil }
+                Button("OK") { state.board.presentedError = nil }
             } message: { error in
                 Text(error.failureReason ?? "")
             }
@@ -50,8 +50,8 @@ private struct FilePanels: ViewModifier {
             ) { result in
                 handleImport(result)
             }
-            .fileDialogConfirmationLabel(choosesFolder ? Text("Buraya Kaydet") : nil)
-            .fileDialogMessage(choosesFolder ? Text("Her kart bu klasöre ayrı bir A4 PDF olarak kaydedilecek.") : nil)
+            .fileDialogConfirmationLabel(choosesFolder ? Text("Save Here") : nil)
+            .fileDialogMessage(choosesFolder ? Text("Each card will be saved to this folder as its own A4 PDF.") : nil)
             .onChange(of: state.export.printRequest?.id) {
                 guard let job = state.export.printRequest else { return }
                 state.export.printRequest = nil

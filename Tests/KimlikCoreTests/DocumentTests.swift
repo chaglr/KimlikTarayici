@@ -211,6 +211,7 @@ struct DocumentTemplateTests {
         #expect(DocumentTemplate.builtIn.first { $0.name == "Reisepass" }?.hasBack == false)
     }
 
+    // The German umlauts and sharp s below are intentional test data for the ASCII folding.
     @Test func userTemplatesAreStoredInASCII() throws {
         let template = DocumentTemplate(name: "  Führungszeugnis ", hasBack: false)
         #expect(template.name == "Fuehrungszeugnis")

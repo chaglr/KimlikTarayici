@@ -7,9 +7,9 @@ public enum Arrangement: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .automatic: loc("Otomatik (boyuta göre)")
-        case .stacked: loc("Alt alta (iki sütun)")
-        case .sideBySide: loc("Yan yana (arka yüz sağda)")
+        case .automatic: loc("Automatic (by size)")
+        case .stacked: loc("Stacked (two columns)")
+        case .sideBySide: loc("Side by side (back on the right)")
         }
     }
 }
@@ -21,8 +21,8 @@ public enum SizeMode: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .actual: loc("Gerçek boyut (taranan)")
-        case .idCard: loc("Kimlik kartı (85,6 mm)")
+        case .actual: loc("Actual size (as scanned)")
+        case .idCard: loc("ID card (85.6 mm)")
         }
     }
 }
@@ -35,8 +35,8 @@ public enum Overflow: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .newPage: loc("Sonraki sayfaya geç")
-        case .shrink: loc("Küçült (tek sayfa)")
+        case .newPage: loc("Continue on next page")
+        case .shrink: loc("Shrink (one page)")
         }
     }
 }

@@ -36,7 +36,7 @@ final class OutputSettings {
 
     /// What happens to the cards beyond `realSizeCardLimit`.
     static func overflowNote(_ overflow: Overflow) -> String {
-        overflow == .newPage ? loc("Fazlası sonraki sayfaya geçer.") : loc("Fazlası küçültülerek yerleşir.")
+        overflow == .newPage ? loc("The rest go on the next page.") : loc("Any more are scaled down to fit.")
     }
 
     init(defaults: UserDefaults = .standard) {

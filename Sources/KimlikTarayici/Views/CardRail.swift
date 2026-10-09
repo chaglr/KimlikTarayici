@@ -1,7 +1,7 @@
 import KimlikCore
 import SwiftUI
 
-/// Mint-style navigation rail: one item per document on the page, "Kart Ekle" at the bottom in Tekli mode.
+/// Mint-style navigation rail: one item per document on the page, "Add Card" at the bottom in Single mode.
 struct CardRail: View {
     @Environment(AppState.self) private var state
     @State private var showsAddMenu = false
@@ -23,13 +23,13 @@ struct CardRail: View {
                 Button {
                     showsAddMenu = true
                 } label: {
-                    RailItem(title: loc("Kart Ekle")) {
+                    RailItem(title: loc("Add Card")) {
                         Image(systemName: "plus").font(.system(size: 18, weight: .light))
                     }
                 }
                 .buttonStyle(.railItem(selected: false))
                 .disabled(state.scanner.isScanning)
-                .help("Sayfaya kart ekle")
+                .help("Add a card to the page")
                 .popover(isPresented: $showsAddMenu, arrowEdge: .trailing) {
                     AddCardMenu { showsAddMenu = false }
                 }
@@ -58,12 +58,12 @@ struct CardRail: View {
         .buttonStyle(.railItem(selected: isSelected))
         .help(Text(verbatim: "\(card.name) – \(progress(of: card))"))
         .contextMenu {
-            Menu("Tür") {
+            Menu("Type") {
                 ForEach(state.templates.all) { template in
                     Button(template.name) { state.deck.setTemplate(template, for: card.id) }
                 }
             }
-            Button("Kaldır", role: .destructive) {
+            Button("Remove", role: .destructive) {
                 state.deck.removeCard(card.id)
             }
             .disabled(state.deck.cards.count < 2)
@@ -72,9 +72,9 @@ struct CardRail: View {
 
     private func progress(of card: CardEntry) -> String {
         let front = card.images[.front] == nil ? "–" : "✓"
-        guard card.hasBack else { return loc("Ön \(front)") }
+        guard card.hasBack else { return loc("Front \(front)") }
         let back = card.images[.back] == nil ? "–" : "✓"
-        return loc("Ön \(front) · Arka \(back)")
+        return loc("Front \(front) · Back \(back)")
     }
 }
 
@@ -138,15 +138,15 @@ private struct AddCardMenu: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Kart Ekle").themeLabel().padding(.horizontal, 10).padding(.bottom, 6)
+            Text("Add Card").themeLabel().padding(.horizontal, 10).padding(.bottom, 6)
             ForEach(state.templates.all) { template in
-                AddCardRow(title: template.name, detail: template.hasBack ? loc("ön + arka") : loc("yalnız ön")) {
+                AddCardRow(title: template.name, detail: template.hasBack ? loc("front + back") : loc("front only")) {
                     state.deck.addCard(template)
                     close()
                 }
             }
             Rectangle().fill(Theme.surfaceStroke).frame(height: 1).padding(.vertical, 6)
-            AddCardRow(title: loc("Türü taradıktan sonra seç"), detail: nil) {
+            AddCardRow(title: loc("Choose type after scanning"), detail: nil) {
                 state.deck.addCard()
                 close()
             }

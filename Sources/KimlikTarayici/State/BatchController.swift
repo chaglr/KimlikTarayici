@@ -1,7 +1,7 @@
 import Foundation
 import KimlikCore
 
-/// Çoklu tarama: every card on the glass in one pass, fronts first, then the backs in the same order; then
+/// Batch scan: every card on the glass in one pass, fronts first, then the backs in the same order; then
 /// saved on one page or as one PDF per card.
 @MainActor
 @Observable
@@ -29,12 +29,12 @@ final class BatchController {
 
     var stepTitle: String {
         switch session.phase {
-        case .fronts: loc("Ön Yüzleri Tara")
-        case .backs where session.backCountMismatch != nil: loc("Arka Yüzleri Yeniden Tara")
-        case .backs: loc("Arka Yüzleri Tara")
-        case .choosing: loc("Nasıl Kaydedilsin?")
-        case .naming: loc("Kartları Adlandır")
-        case .done: loc("Yeni Çoklu Tarama")
+        case .fronts: loc("Scan Fronts")
+        case .backs where session.backCountMismatch != nil: loc("Rescan Backs")
+        case .backs: loc("Scan Backs")
+        case .choosing: loc("How to Save?")
+        case .naming: loc("Name Cards")
+        case .done: loc("New Batch Scan")
         }
     }
 
@@ -45,7 +45,7 @@ final class BatchController {
         }
     }
 
-    /// The primary action of the current step (⌘T in Çoklu mode).
+    /// The primary action of the current step (⌘T in Batch mode).
     func runStep() async {
         switch session.phase {
         case .fronts: await scanPass(.front)
@@ -59,16 +59,16 @@ final class BatchController {
         guard !scanner.isScanning else { return }
         session = BatchSession()
         board.warning = nil
-        board.status = BatchPhase.fronts.instruction + " " + loc("Sonra “Ön Yüzleri Tara”ya basın.")
+        board.status = BatchPhase.fronts.instruction + " " + loc("Then click “Scan Fronts”.")
     }
 
-    /// "Arka yüz yok": the cards have no back worth scanning (passport data pages, for example).
+    /// "No back": the cards have no back worth scanning (passport data pages, for example).
     func skipBacks() {
         guard session.phase == .backs, !scanner.isScanning else { return }
         for index in session.items.indices { session.items[index].back = nil }
         session.backCountMismatch = nil
         board.warning = nil
-        board.status = loc("Arka yüzler atlandı; kartlar yalnız ön yüzle kaydedilecek.")
+        board.status = loc("Backs skipped; the cards will be saved with their fronts only.")
         askForLayout()
     }
 
@@ -89,8 +89,8 @@ final class BatchController {
         commitCards()
         session.phase = .done
         let placed = settings.overflow == .newPage
-            ? loc("\(session.items.count) kart tek PDF'e yerleştirildi.")
-            : loc("\(session.items.count) kart tek A4 sayfaya yerleştirildi.")
+            ? loc("\(session.items.count) cards placed in one PDF.")
+            : loc("\(session.items.count) cards placed on one A4 page.")
         board.status = ([placed] + [export.overflowNote].compactMap(\.self)).joined(separator: " ")
         // The save panel opens once the sheet has closed, see `sheetDismissed`.
         session.afterSheet = .savePDF
@@ -158,10 +158,10 @@ final class BatchController {
 
     private func scanPass(_ side: CardSide) async {
         let dpi = settings.dpi
-        let pass = side == .front ? loc("Ön yüzler") : loc("Arka yüzler")
+        let pass = side == .front ? loc("Fronts") : loc("Backs")
         let message = side == .front
-            ? loc("Ön yüzler taranıyor (\(dpi) dpi)… Kapağı açmayın.")
-            : loc("Arka yüzler taranıyor (\(dpi) dpi)… Kapağı açmayın.")
+            ? loc("Scanning fronts (\(dpi) dpi)… Do not open the lid.")
+            : loc("Scanning backs (\(dpi) dpi)… Do not open the lid.")
         await scanner.run(side, status: message) {
             try await self.performScan(side, pass: pass)
         }
@@ -173,7 +173,7 @@ final class BatchController {
         let client = try await connection.client()
         let caps = try await connection.resolvedCapabilities(client)
         scanner.enter(.preview)
-        board.status = loc("\(pass): hızlı ön izleme taranıyor…")
+        board.status = loc("\(pass): scanning a quick preview…")
         let preview = try await scanner.previewImage(client, caps: caps)
         scanner.enter(.locating)
         let analysis = try await processor.analyse(preview)
@@ -181,15 +181,15 @@ final class BatchController {
         // Several objects on the glass are the point here; only the open lid is worth a warning.
         let glassNotes = analysis.warnings.filter { $0 != .severalObjects }.map(\.message)
         guard let first = rects.first, let region = MultiCard.scanRegion(for: rects, previewDPI: preview.dpi) else {
-            board.status = loc("\(pass): camda kart bulunamadı.")
+            board.status = loc("\(pass): no card found on the glass.")
             let hint = loc("""
-                Camda kart bulunamadı. Kartları kenarlardan 3–5 mm içeride, aralarında en az 1 cm boşlukla \
-                yerleştirin, kapağı kapatıp yeniden tarayın.
+                No card found on the glass. Place the cards 3–5 mm in from the edges with at least 1 cm between them, \
+                close the lid and scan again.
                 """)
             board.warning = ([hint] + glassNotes).joined(separator: "\n")
             return
         }
-        board.status = loc("\(rects.count) kart bulundu.") + " " + loc("Yalnızca kartların bölgesi \(dpi) dpi taranıyor…")
+        board.status = loc("\(rects.count) cards found.") + " " + loc("Scanning only the cards' area at \(dpi) dpi…")
         scanner.expectScan(of: rects.dropFirst().reduce(first) { $0.union($1) }, in: preview)
         scanner.enter(.scanning)
         let data = try await client.scanPlaten(dpi: dpi, color: settings.color, capabilities: caps, region: region)
@@ -203,9 +203,9 @@ final class BatchController {
         var notes = glassNotes + Self.edgeNotes(rects, in: preview)
         for (index, card) in cut.map(\.card).enumerated() {
             if !card.foundEdges {
-                notes.append(loc("Kart \(index + 1): sınırı bulunamadı; Tekli modda kartı seçip elle kırpabilirsiniz."))
+                notes.append(loc("Card \(index + 1): edge not found; in Single mode you can select the card and crop it by hand."))
             } else if card.sizeMismatch, side == .back {
-                notes.append(loc("Kart \(index + 1): arka yüz ön yüzle aynı ölçüde değil, sıra karışmış olabilir."))
+                notes.append(loc("Card \(index + 1): the back is not the same size as the front; the order may be mixed up."))
             }
         }
         let sides = cut.map(\.side)
@@ -217,8 +217,8 @@ final class BatchController {
         session.items = sides.map { BatchItem(front: $0) }
         session.backCountMismatch = nil
         session.phase = .backs
-        board.status = loc("\(sides.count) kart bulundu.") + " "
-            + loc("Şimdi kartları aynı yerde, aynı sırayla çevirin ve “Arka Yüzleri Tara”ya basın. Arka yüzleri yoksa “Arka yüz yok”.")
+        board.status = loc("\(sides.count) cards found.") + " "
+            + loc("Now turn the cards over in the same place and order and click “Scan Backs”. If they have no backs, click “No back”.")
     }
 
     /// Pairs backs with fronts by order; returns a warning when the counts differ.
@@ -228,18 +228,18 @@ final class BatchController {
         for (index, back) in pairing.backs.enumerated() { session.items[index].back = back }
         guard pairing.mismatch != nil else {
             session.backCountMismatch = nil
-            board.status = loc("\(fronts) kartın arka yüzü eşleşti.")
+            board.status = loc("Backs matched for \(fronts) cards.")
             askForLayout()
             return []
         }
         session.backCountMismatch = sides.count
         let paired = pairing.pairedCount
-        board.status = loc("Arka yüz sayısı ön yüzlerle uyuşmuyor.")
+        board.status = loc("The number of backs does not match the fronts.")
         return [[
-            loc("Kart sayısı: ön yüzler \(fronts), arka yüzler \(sides.count)."),
-            loc("Sıraya göre ilk \(paired) kart eşleştirildi."),
-            sides.count < fronts ? loc("Kalanların arka yüzü boş kaldı.") : loc("Fazla arka yüzler kullanılmadı."),
-            loc("Kartları aynı yerde, aynı sırayla çevirip arka yüzleri yeniden tarayın ya da “Yine de devam et”e basın.")
+            loc("Cards found – fronts: \(fronts), backs: \(sides.count)."),
+            loc("The first \(paired) cards were paired by order."),
+            sides.count < fronts ? loc("The remaining cards have no back.") : loc("The extra backs were not used."),
+            loc("Turn the cards over in the same place and order and scan the backs again, or click “Continue Anyway”.")
         ].joined(separator: " ")]
     }
 
@@ -247,7 +247,7 @@ final class BatchController {
         rects.enumerated().compactMap { index, rect in
             let edges = AutoCrop.touchedEdges(rect, of: preview).map(\.title)
             guard !edges.isEmpty else { return nil }
-            return loc("Kart \(index + 1) camın kenarına dayalı (\(edges.formatted(.list(type: .and)))).") + " "
+            return loc("Card \(index + 1) touches the edge of the glass (\(edges.formatted(.list(type: .and)))).") + " "
                 + ScanController.edgeAdvice
         }
     }

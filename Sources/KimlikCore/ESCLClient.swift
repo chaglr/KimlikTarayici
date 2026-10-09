@@ -7,7 +7,7 @@ public enum ScanColor: String, CaseIterable, Identifiable, Sendable {
     case gray = "Grayscale8"
 
     public var id: Self { self }
-    public var title: String { self == .color ? loc("Renkli") : loc("Gri") }
+    public var title: String { self == .color ? loc("Full Color") : loc("Gray") }
 }
 
 public struct ScannerCapabilities: Sendable, Equatable {
@@ -99,13 +99,15 @@ public enum ESCLError: LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .unreachable(let detail): loc("Tarayıcıya bağlanılamadı. Yazıcı açık ve Mac ile aynı ağda mı? (\(detail))")
-        case .busy: loc("Tarayıcı meşgul. Yazıcı ekranında başka bir işlem varsa bitmesini bekleyin.")
-        case .rejected(let code): loc("Tarayıcı isteği reddetti (HTTP \(code)).")
-        case .missingJob: loc("Tarayıcı tarama işini başlatmadı.")
-        case .invalidResponse, .incompleteDocument: loc("Tarayıcıdan geçersiz yanıt alındı.")
-        case .noDocument: loc("Tarayıcı görüntü göndermedi. Kapağın kapalı ve camın boş olmadığını kontrol edin.")
-        case .timedOut: loc("Tarama zaman aşımına uğradı.")
+        case .unreachable(let detail): loc("""
+            Could not connect to the scanner. Is the printer on and on the same network as the Mac? (\(detail))
+            """)
+        case .busy: loc("The scanner is busy. If another job is running on the printer, wait for it to finish.")
+        case .rejected(let code): loc("The scanner rejected the request (HTTP \(code)).")
+        case .missingJob: loc("The scanner did not start the scan job.")
+        case .invalidResponse, .incompleteDocument: loc("The scanner sent an invalid response.")
+        case .noDocument: loc("The scanner sent no image. Check that the lid is closed and the glass is not empty.")
+        case .timedOut: loc("The scan timed out.")
         }
     }
 }

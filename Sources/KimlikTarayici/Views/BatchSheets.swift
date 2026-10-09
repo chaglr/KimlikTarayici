@@ -1,7 +1,7 @@
 import KimlikCore
 import SwiftUI
 
-/// After a batch: "Nasıl kaydedilsin?", then for separate pages "Kart k / N – Ne taradınız?" one card at a time.
+/// After a batch: "How should they be saved?", then for separate pages "Card k of N – What did you scan?" one card at a time.
 struct BatchSaveSheet: View {
     @Environment(AppState.self) private var state
 
@@ -30,23 +30,23 @@ private struct BatchLayoutChoiceView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(verbatim: loc("Çoklu tarama") + " · " + loc("\(count) kart")).themeLabel()
-            Text("Nasıl kaydedilsin?").font(Theme.display(34))
+            Text(verbatim: loc("Batch scan") + " · " + loc("\(count) cards")).themeLabel()
+            Text("How should they be saved?").font(Theme.display(34))
             HStack(alignment: .top, spacing: 12) {
                 ChoiceTile(
-                    title: loc("Tek PDF"), systemImage: "doc.text",
-                    detail: onePageDetail + " " + loc("Dosya adı: \(CardDeck.generalFileName(count: onPage)).pdf"),
+                    title: loc("One PDF"), systemImage: "doc.text",
+                    detail: onePageDetail + " " + loc("File name: \(CardDeck.generalFileName(count: onPage)).pdf"),
                     note: onePageNote
                 ) { state.batch.chooseOnePage() }
                 ChoiceTile(
-                    title: loc("Ayrı sayfalar"), systemImage: "doc.on.doc",
-                    detail: loc("Her kart kendi A4 PDF'inde. Kartların türünü sırayla soracağım; her dosya o türün adını alır."),
+                    title: loc("Separate pages"), systemImage: "doc.on.doc",
+                    detail: loc("Each card in its own A4 PDF. I'll ask for each card's type in turn; every file is named after its type."),
                     note: nil
                 ) { state.batch.chooseSeparatePages() }
             }
             HStack {
                 Spacer()
-                Button("Sonra") { dismiss() }
+                Button("Later") { dismiss() }
                     .buttonStyle(.pill)
                     .keyboardShortcut(.cancelAction)
             }
@@ -55,15 +55,20 @@ private struct BatchLayoutChoiceView: View {
 
     private var onePageDetail: String {
         state.settings.overflow == .newPage
-            ? loc("Tüm kartlar tek PDF'te: ön yüz solda, arka yüz sağda, alt alta; A4'e sığmayanlar sonraki sayfaya geçer.")
-            : loc("Tüm kartlar tek A4'te: ön yüz solda, arka yüz sağda, alt alta.")
+            ? loc("""
+                All cards in one PDF: front on the left, back on the right, one below the other; \
+                cards that do not fit on A4 go on the next page.
+                """)
+            : loc("All cards on one A4 page: front on the left, back on the right, one below the other.")
     }
 
     private var onePageNote: String? {
         var parts: [String] = []
-        if state.deck.scannedCardCount > 0 { parts.append(loc("Listedeki \(state.deck.scannedCardCount) kartın yanına eklenir.")) }
+        if state.deck.scannedCardCount > 0 {
+            parts.append(loc("Added next to the \(state.deck.scannedCardCount) cards already in the list."))
+        }
         if onPage > OutputSettings.realSizeCardLimit {
-            parts.append(loc("A4'e gerçek boyutta en fazla \(OutputSettings.realSizeCardLimit) kart sığar."))
+            parts.append(loc("At real size, an A4 page holds at most \(OutputSettings.realSizeCardLimit) cards."))
             parts.append(OutputSettings.overflowNote(state.settings.overflow))
         }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
@@ -111,7 +116,7 @@ private struct ChoiceTileLabel: View {
     }
 }
 
-/// "Kart k / N – Ne taradınız?" with that card's sides and the template tiles.
+/// "Card k of N – What did you scan?" with that card's sides and the template tiles.
 private struct BatchNamingView: View {
     @Environment(AppState.self) private var state
     @Environment(\.dismiss) private var dismiss
@@ -121,11 +126,11 @@ private struct BatchNamingView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(verbatim: loc("Kart \(index + 1) / \(state.batch.session.items.count)")).themeLabel()
-            Text("Ne taradınız?").font(Theme.display(34))
+            Text(verbatim: loc("Card \(index + 1) of \(state.batch.session.items.count)")).themeLabel()
+            Text("What did you scan?").font(Theme.display(34))
             HStack(spacing: 10) {
                 CardThumbnail(image: item?.front.thumbnail, placeholder: CardSide.front.title, maxWidth: 200)
-                CardThumbnail(image: item?.back?.thumbnail, placeholder: loc("Arka yüz yok"), maxWidth: 200)
+                CardThumbnail(image: item?.back?.thumbnail, placeholder: loc("No back"), maxWidth: 200)
             }
             .id(index)
             .transition(.opacity)
@@ -137,10 +142,10 @@ private struct BatchNamingView: View {
             SheetDivider()
             NewTemplateForm { state.batch.nameCard($0) }
             HStack {
-                Button(index == 0 ? loc("Geri") : loc("Önceki kart")) { state.batch.previousCard() }
+                Button(index == 0 ? loc("Go Back") : loc("Previous Card")) { state.batch.previousCard() }
                     .buttonStyle(.pill)
                 Spacer()
-                Button("Sonra") { dismiss() }
+                Button("Later") { dismiss() }
                     .buttonStyle(.pill)
                     .keyboardShortcut(.cancelAction)
             }

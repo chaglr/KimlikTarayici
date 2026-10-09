@@ -1,7 +1,7 @@
 import KimlikCore
 import SwiftUI
 
-/// "Ne taradınız?" – asked once after the first scan of a card whose type is not known yet.
+/// "What did you scan?" – asked once after the first scan of a card whose type is not known yet.
 struct TemplatePickerSheet: View {
     let cardID: CardEntry.ID
     @Environment(AppState.self) private var state
@@ -9,9 +9,9 @@ struct TemplatePickerSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Belge türü").themeLabel()
-            Text("Ne taradınız?").font(Theme.display(34))
-            Text("Belge türünü seçin; PDF ve dosya adı bu adı kullanır.").foregroundStyle(Theme.textSecondary)
+            Text("Document type").themeLabel()
+            Text("What did you scan?").font(Theme.display(34))
+            Text("Choose the document type; the PDF and its file name use this name.").foregroundStyle(Theme.textSecondary)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 10)], spacing: 10) {
                 ForEach(state.templates.all) { template in
                     TemplateTile(template: template) {
@@ -27,7 +27,7 @@ struct TemplatePickerSheet: View {
             }
             HStack {
                 Spacer()
-                Button("Sonra seç") { dismiss() }
+                Button("Choose Later") { dismiss() }
                     .buttonStyle(.pill)
                     .keyboardShortcut(.cancelAction)
             }
@@ -63,7 +63,7 @@ private struct TemplateTileLabel: View {
                 .frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
                 Text(template.name).font(.system(size: 14, weight: .medium)).lineLimit(1)
-                Text(template.hasBack ? loc("Ön + arka yüz") : loc("Yalnız ön yüz"))
+                Text(template.hasBack ? loc("Front + back") : loc("Front only"))
                     .font(.caption).foregroundStyle(Theme.textSecondary)
             }
             Spacer(minLength: 0)
@@ -71,30 +71,30 @@ private struct TemplateTileLabel: View {
     }
 }
 
-/// The user's own templates with delete, plus a form to add more (Settings › Kalıplar).
+/// The user's own templates with delete, plus a form to add more (Settings › Templates).
 struct TemplateManagerContent: View {
     @Environment(AppState.self) private var state
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Belge türleri").themeLabel()
-            Text(loc("Hazır kalıplar: \(DocumentTemplate.builtIn.map(\.name).formatted(.list(type: .and)))"))
+            Text("Document types").themeLabel()
+            Text(loc("Built-in templates: \(DocumentTemplate.builtIn.map(\.name).formatted(.list(type: .and)))"))
                 .font(.callout).foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             if state.templates.custom.isEmpty {
-                Text("Henüz kendi kalıbınız yok.").foregroundStyle(Theme.textTertiary)
+                Text("You have no templates of your own yet.").foregroundStyle(Theme.textTertiary)
             } else {
                 VStack(spacing: 0) {
                     ForEach(state.templates.custom) { template in
                         HStack {
                             Text(template.name).font(.system(size: 14, weight: .medium))
-                            Text(template.hasBack ? loc("ön + arka") : loc("yalnız ön")).foregroundStyle(Theme.textSecondary)
+                            Text(template.hasBack ? loc("front + back") : loc("front only")).foregroundStyle(Theme.textSecondary)
                             Spacer()
-                            Button("Kalıbı sil", systemImage: "trash", role: .destructive) {
+                            Button("Delete Template", systemImage: "trash", role: .destructive) {
                                 state.templates.remove(template)
                             }
                             .buttonStyle(.themeIcon)
-                            .help("Kalıbı sil")
+                            .help("Delete Template")
                         }
                         .padding(.horizontal, 12)
                         .padding(.vertical, 4)
@@ -109,7 +109,7 @@ struct TemplateManagerContent: View {
     }
 }
 
-/// Adds a German template; names are stored in plain ASCII (ü → ue, ß → ss).
+/// Adds a German template; names are stored in plain ASCII (umlauts become ae/oe/ue, ß becomes ss).
 struct NewTemplateForm: View {
     @Environment(AppState.self) private var state
     let onAdd: (DocumentTemplate) -> Void
@@ -119,17 +119,17 @@ struct NewTemplateForm: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Yeni kalıp").themeLabel()
+            Text("New template").themeLabel()
             HStack(spacing: 10) {
-                TextField("örn. Fuehrungszeugnis", text: $name)
+                TextField("e.g. Fuehrungszeugnis", text: $name)
                     .themeField()
                     .onSubmit(add)
-                Toggle("Arka yüzü var", isOn: $hasBack)
+                Toggle("Has a back", isOn: $hasBack)
                     .toggleStyle(.switch)
                     .controlSize(.small)
                     .tint(Theme.accent)
                     .fixedSize()
-                Button("Ekle", action: add)
+                Button("Add", action: add)
                     .buttonStyle(.pill)
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
             }
@@ -141,10 +141,10 @@ struct NewTemplateForm: View {
 
     private func add() {
         guard let template = state.templates.add(name: name, hasBack: hasBack) else {
-            message = loc("Bu adla bir kalıp zaten var veya ad boş.")
+            message = loc("A template with this name already exists, or the name is empty.")
             return
         }
-        message = loc("\(template.name) eklendi.")
+        message = loc("\(template.name) added.")
         name = ""
         onAdd(template)
     }

@@ -50,9 +50,9 @@ final class ScannerConnection {
 
     /// Short device name ("HP OfficeJet"), the typed address, or what is missing.
     var scannerName: String {
-        if isManual { return manualAddress.isEmpty ? loc("IP adresi girilmedi") : manualAddress }
+        if isManual { return manualAddress.isEmpty ? loc("No IP address entered") : manualAddress }
         return discovery.scanner(matching: selectedScannerID).map { ScannerService.baseName($0.name) }
-            ?? loc("Tarayıcı aranıyor…")
+            ?? loc("Searching for scanner…")
     }
 
     func commitManualAddress(_ text: String) {
@@ -105,7 +105,7 @@ final class ScannerConnection {
         let url: URL
         if isManual {
             guard let manual = ScannerDiscovery.manualURL(manualAddress) else {
-                throw ESCLError.unreachable(loc("Tarayıcı adresi girilmedi"))
+                throw ESCLError.unreachable(loc("No scanner address entered"))
             }
             url = manual
         } else {
@@ -113,7 +113,8 @@ final class ScannerConnection {
             guard let scanner = discovery.scanner(matching: selectedScannerID) ?? discovery.scanners.first else {
                 // Not announced on the network (yet): try where it answered last time.
                 if let lastKnown { return lastKnown }
-                throw ESCLError.unreachable(discovery.problem ?? loc("Ağda AirScan tarayıcı bulunamadı; IP adresini elle girin"))
+                let message = loc("No AirScan scanner found on the network; enter its IP address manually")
+                throw ESCLError.unreachable(discovery.problem ?? message)
             }
             do {
                 url = try await discovery.resolve(scanner)

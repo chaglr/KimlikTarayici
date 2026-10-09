@@ -31,7 +31,7 @@ struct ContentView: View {
         .tint(Theme.accent)
         .background { StarfieldBackground() }
         .preferredColorScheme(.dark)
-        .navigationTitle("Kimlik Tarayıcı")
+        .navigationTitle("ID Scanner")
         .navigationSubtitle(ScannerSummary.text(for: state))
         .frame(minWidth: 900, minHeight: 560)
         .environment(\.zoomRouter, zoomRouter)
@@ -59,7 +59,7 @@ struct ContentView: View {
         .filePanels()
     }
 
-    /// Tekli mode: the two sides of the selected card and the stats row.
+    /// Single mode: the two sides of the selected card and the stats row.
     @ViewBuilder
     private var singleWorkspace: some View {
         ZStack {
@@ -89,8 +89,8 @@ private struct StatsRow: View {
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 36) {
-            StatColumn(value: "\(deck.cards.count)", caption: loc("kart sayfada"))
-            StatColumn(value: "\(deck.pageImages.count)/\(neededSides)", caption: loc("yüz tarandı"))
+            StatColumn(value: "\(deck.cards.count)", caption: loc("cards on page"))
+            StatColumn(value: "\(deck.pageImages.count)/\(neededSides)", caption: loc("sides scanned"))
             StatColumn(value: "\(settings.dpi)", caption: "dpi")
             Spacer(minLength: 12)
         }

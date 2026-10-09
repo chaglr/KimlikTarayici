@@ -80,12 +80,12 @@ struct SideTile: View {
     @ViewBuilder
     private var content: some View {
         if !isUsed {
-            emptyState(title: loc("Arka yüz yok"), detail: loc("Bu belge türü tek yüzlü."), ring: false)
+            emptyState(title: loc("No back"), detail: loc("This document type is single-sided."), ring: false)
         } else if let image {
             CropImageView(image: image) { rect in Task { await state.deck.crop(side, to: rect) } }
                 .padding(EdgeInsets(top: 12, leading: 12, bottom: 56, trailing: 12))
         } else {
-            emptyState(title: loc("Henüz taranmadı"), detail: loc("Kartı cama koyup “Sıradakini Tara”ya basın."), ring: true)
+            emptyState(title: loc("Not scanned yet"), detail: loc("Place the card on the glass and click “Scan Next”."), ring: true)
         }
     }
 
@@ -100,26 +100,26 @@ struct SideTile: View {
         }
     }
 
-    /// A scanned side gets "Yeniden tara", rotate and reset; an empty side only "Dosyadan" (the top bar scans).
+    /// A scanned side gets "Rescan", rotate and reset; an empty side only "From File" (the top bar scans).
     private var controls: some View {
         HStack(spacing: 14) {
             if image != nil {
-                Button("Yeniden tara", systemImage: "scanner") {
+                Button("Rescan", systemImage: "scanner") {
                     Task { await state.scanner.scan(side) }
                 }
                 .disabled(!state.scanner.canStart)
-                .help(state.connection.printer.health == .unreachable ? loc("Tarayıcıya ulaşılamıyor") : loc("Bu yüzü tara"))
+                .help(state.connection.printer.health == .unreachable ? loc("Scanner unreachable") : loc("Scan this side"))
             }
-            Button("Dosyadan", systemImage: "folder") { state.export.requestImport(side) }
+            Button("From File", systemImage: "folder") { state.export.requestImport(side) }
                 .labelStyle(.iconOnly)
-                .help("Görüntü veya PDF dosyasından al")
+                .help("Import from an image or PDF file")
             if image != nil {
-                Button("Döndür", systemImage: "rotate.right") { Task { await state.deck.rotate(side) } }
+                Button("Rotate", systemImage: "rotate.right") { Task { await state.deck.rotate(side) } }
                     .labelStyle(.iconOnly)
-                    .help("90° döndür")
-                Button("Sıfırla", systemImage: "arrow.uturn.backward") { Task { await state.deck.reset(side) } }
+                    .help("Rotate 90°")
+                Button("Reset", systemImage: "arrow.uturn.backward") { Task { await state.deck.reset(side) } }
                     .labelStyle(.iconOnly)
-                    .help("Kırpmayı sıfırla; sonra kartın çevresini sürükleyerek elle seçebilirsiniz")
+                    .help("Reset the crop; then drag around the card to select it by hand")
             }
         }
         .buttonStyle(.plain)

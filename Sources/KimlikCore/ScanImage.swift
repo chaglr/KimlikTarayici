@@ -74,7 +74,7 @@ public enum ImageLoadError: LocalizedError {
     case unreadable
 
     public var errorDescription: String? {
-        loc("Dosya okunamadı. JPG, PNG, TIFF, HEIC veya PDF deneyin.")
+        loc("The file could not be read. Try JPG, PNG, TIFF, HEIC or PDF.")
     }
 }
 

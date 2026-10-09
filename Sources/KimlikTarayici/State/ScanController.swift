@@ -48,8 +48,8 @@ final class ScanController {
         let cardID = deck.selectedCard.id
         let dpi = settings.dpi
         let message = side == .front
-            ? loc("Ön yüz taranıyor (\(dpi) dpi)… Kapağı açmayın.")
-            : loc("Arka yüz taranıyor (\(dpi) dpi)… Kapağı açmayın.")
+            ? loc("Scanning the front (\(dpi) dpi)… Do not open the lid.")
+            : loc("Scanning the back (\(dpi) dpi)… Do not open the lid.")
         await run(side, status: message) {
             try await self.performScan(side, cardID: cardID)
         }
@@ -70,15 +70,15 @@ final class ScanController {
             try await work.value
         } catch is CancellationError {
             if stalled {
-                board.status = loc("Tarama durduruldu.")
+                board.status = loc("Scan stopped.")
                 let silence = ScannerConnection.stallLimit.formatted(.units(allowed: [.seconds], width: .wide))
-                board.warning = loc("Tarayıcıyla bağlantı koptu: \(silence) boyunca yanıt gelmedi.") + " "
-                    + loc("Yazıcı uykuda olabilir ya da Wi-Fi bağlantısı kopmuş olabilir. Yazıcıyı uyandırıp yeniden tarayın.")
+                board.warning = loc("Lost connection to the scanner: no response for \(silence).") + " "
+                    + loc("The printer may be asleep, or its Wi-Fi connection may have dropped. Wake the printer and scan again.")
             } else {
-                board.status = loc("Tarama iptal edildi.")
+                board.status = loc("Scan canceled.")
             }
         } catch {
-            board.status = loc("Tarama başarısız.")
+            board.status = loc("Scan failed.")
             board.present(error)
         }
     }
@@ -115,7 +115,10 @@ final class ScanController {
 
     /// Why a card at the edge of the glass is a problem, after the sentence naming the edges.
     static var edgeAdvice: String {
-        loc("Tarayıcı camın en dış ~2 mm'sini göremez, kartın o tarafı kesik çıkar. Kartı kenardan 3–5 mm içeri alıp yeniden tarayın.")
+        loc("""
+            The scanner cannot see the outermost ~2 mm of the glass, so that side of the card is cut off. \
+            Move the card 3–5 mm in from the edge and scan again.
+            """)
     }
 
     // MARK: - Private
@@ -125,15 +128,15 @@ final class ScanController {
         let client = try await connection.client()
         let caps = try await connection.resolvedCapabilities(client)
         enter(.preview)
-        board.status = loc("\(side.title): hızlı ön izleme taranıyor…")
+        board.status = loc("\(side.title): scanning a quick preview…")
         let preview = try await previewImage(client, caps: caps)
         enter(.locating)
         let analysis = try await processor.analyse(preview)
         let cardRect = analysis.cardRect
         let region = cardRect.map { ESCLClient.region(forPixelRect: $0, dpi: preview.dpi) }
         board.status = region == nil
-            ? loc("\(side.title): kart bulunamadı, tüm cam \(dpi) dpi taranıyor…")
-            : loc("\(side.title): kart bulundu, yalnızca kart bölgesi \(dpi) dpi taranıyor…")
+            ? loc("\(side.title): no card found, scanning the whole glass at \(dpi) dpi…")
+            : loc("\(side.title): card found, scanning only its area at \(dpi) dpi…")
         expectScan(of: cardRect, in: preview)
         enter(.scanning)
         let data = try await client.scanPlaten(dpi: dpi, color: settings.color, capabilities: caps, region: region)
@@ -145,7 +148,7 @@ final class ScanController {
         if let cardRect {
             let edges = AutoCrop.touchedEdges(cardRect, of: preview).map(\.title)
             if !edges.isEmpty {
-                notes.append(loc("Kart camın kenarına dayalı (\(edges.formatted(.list(type: .and)))).") + " " + Self.edgeAdvice)
+                notes.append(loc("The card touches the edge of the glass (\(edges.formatted(.list(type: .and)))).") + " " + Self.edgeAdvice)
             }
         }
         board.warning = notes.isEmpty ? nil : notes.joined(separator: "\n")

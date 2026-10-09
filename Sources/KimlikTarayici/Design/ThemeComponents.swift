@@ -103,7 +103,7 @@ struct WarningBanner: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let onDismiss {
                 Button(action: onDismiss) {
-                    Label("Uyarıyı kapat", systemImage: "xmark")
+                    Label("Dismiss warning", systemImage: "xmark")
                         .labelStyle(.iconOnly)
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(Theme.warning)
