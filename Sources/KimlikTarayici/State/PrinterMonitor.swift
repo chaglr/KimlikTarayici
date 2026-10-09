@@ -33,7 +33,7 @@ final class PrinterMonitor {
     }
 
     private(set) var health = Health.searching
-    private(set) var deviceInfo: HPPrinterStatus?
+    private(set) var deviceInfo: PrinterDetails?
     private(set) var lastChecked: Date?
     /// Since when the scanner has stopped answering; nil while it answers.
     private(set) var unreachableSince: Date?
@@ -197,7 +197,8 @@ final class PrinterMonitor {
         detailsChecked = .now
         let generation = detailsGeneration
         detailsTask = Task { [weak self] in
-            let info = await HPDeviceInfoClient(baseURL: url).fetch()
+            // HP LEDM first, IPP for other brands.
+            let info = await PrinterDetails.fetch(scannerURL: url)
             guard let self, !Task.isCancelled, detailsGeneration == generation, baseURL == url else { return }
             if health != .unreachable, health != .searching { deviceInfo = info }
             detailsTask = nil

@@ -40,7 +40,7 @@ struct ScannerStatusControl: View {
         .fixedSize()
         .help(loc("Scanner network status: \(connection.printer.health.title)"))
         .popover(isPresented: $showsDetails, arrowEdge: .bottom) {
-            PrinterDetails(connection: connection) { showsDetails = false }
+            PrinterDetailsPopover(connection: connection) { showsDetails = false }
                 .padding(18)
                 .frame(width: 340)
         }
@@ -59,7 +59,7 @@ struct StatusDot: View {
 }
 
 /// Name, address, state and last check, plus "open web page", "reconnect" and "change device".
-private struct PrinterDetails: View {
+private struct PrinterDetailsPopover: View {
     let connection: ScannerConnection
     let close: () -> Void
     @Environment(AppState.self) private var state
@@ -108,7 +108,7 @@ private struct PrinterDetails: View {
             }
             .font(.callout)
             if let info = connection.printer.deviceInfo {
-                HPPrinterDetails(info: info)
+                DeviceDetailsSection(info: info)
             }
             HStack(spacing: 8) {
                 Button("Open Web Page", systemImage: "safari") { connection.printer.webPage.map { openURL($0) } }
@@ -125,24 +125,39 @@ private struct PrinterDetails: View {
     }
 }
 
-/// Optional management details; the existing web-page button opens the printer's settings.
-private struct HPPrinterDetails: View {
-    let info: HPPrinterStatus
+/// Optional management details (HP LEDM or IPP); the existing web-page button opens the printer's settings.
+private struct DeviceDetailsSection: View {
+    let info: KimlikCore.PrinterDetails
 
     private var attention: [String] {
-        info.categories.compactMap { category in
-            switch category {
-            case .cartridgeLow: loc("Ink is low")
-            case .cartridgeVeryLow: loc("Ink is very low")
+        let items = info.attention.map { item in
+            switch item {
+            case .inkLow: loc("Ink is low")
+            case .inkVeryLow: loc("Ink is very low")
+            case .inkEmpty: loc("Ink or toner is empty")
             case .cartridgeMissing: loc("Cartridge missing")
-            case .scannerAdfJam: loc("Document feeder jam")
-            case .scannerAdfDoorOpen: loc("Document feeder door open")
-            case .trayEmptyOrOpen: loc("Paper tray empty or open")
-            case .jamInPrinter: loc("Paper jam")
-            case .closeDoorOrCover: loc("Close the door or cover")
-            default: nil
+            case .documentFeederJam: loc("Document feeder jam")
+            case .documentFeederDoorOpen: loc("Document feeder door open")
+            case .paperTrayEmptyOrOpen: loc("Paper tray empty or open")
+            case .paperJam: loc("Paper jam")
+            case .doorOrCoverOpen: loc("Close the door or cover")
             }
         }
+        return info.state == .stopped ? [loc("Printer stopped")] + items : items
+    }
+
+    /// Marker name, or a name for its color; HP reports label codes such as "K" and "CMY".
+    private func label(_ ink: KimlikCore.PrinterDetails.InkLevel) -> String {
+        switch ink.name {
+        case "CMY": return loc("Color")
+        case "K": return loc("Black")
+        case "": break
+        default: return ink.name
+        }
+        let colors = ink.colors
+        if colors.count > 1 { return loc("Color") }
+        if let color = colors.first, color.red + color.green + color.blue < 0.3 { return loc("Black") }
+        return loc("Ink")
     }
 
     var body: some View {
@@ -150,16 +165,29 @@ private struct HPPrinterDetails: View {
             if !info.inkLevels.isEmpty {
                 Text("Ink").sectionHeader()
                 ForEach(Array(info.inkLevels.enumerated()), id: \.offset) { _, ink in
-                    let label = ink.label == "CMY" ? loc("Color") : ink.label == "K" ? loc("Black") : ink.label
+                    let label = label(ink)
                     VStack(alignment: .leading, spacing: 4) {
-                        HStack {
-                            Text(label)
+                        HStack(spacing: 4) {
+                            ForEach(Array(ink.colors.prefix(3).enumerated()), id: \.offset) { _, color in
+                                Circle()
+                                    .fill(Color(red: color.red, green: color.green, blue: color.blue))
+                                    .stroke(Theme.textSecondary.opacity(0.5), lineWidth: 0.5)
+                                    .frame(width: 8, height: 8)
+                                    .accessibilityHidden(true)
+                            }
+                            Text(verbatim: label)
                             Spacer()
-                            Text(ink.percent, format: .percent.scale(1))
+                            if let percent = ink.percent {
+                                Text(percent, format: .percent.scale(1))
+                            } else {
+                                Text("–")
+                            }
                         }
-                        ProgressView(value: Double(ink.percent), total: 100)
-                            .accessibilityLabel(Text(label))
-                            .accessibilityValue(Text(ink.percent, format: .percent.scale(1)))
+                        if let percent = ink.percent {
+                            ProgressView(value: Double(percent), total: 100)
+                                .accessibilityLabel(Text(verbatim: label))
+                                .accessibilityValue(Text(percent, format: .percent.scale(1)))
+                        }
                     }
                     .font(.callout)
                 }
