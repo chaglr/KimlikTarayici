@@ -93,9 +93,24 @@ final class CardDeck {
 
     func removeCard(_ cardID: CardEntry.ID) {
         guard cards.count > 1, let index = cards.firstIndex(where: { $0.id == cardID }) else { return }
-        recognition.cancel(cardID)
+        stopRecognition(of: [cardID])
         cards.remove(at: index)
         selectedCardID = cards.first?.id
+    }
+
+    /// Puts a removed card back at `index` (undo). Sides still without a recognition, because their
+    /// recognition was cancelled when the card was removed, are recognized again.
+    func restore(_ card: CardEntry, at index: Int) {
+        cards.insert(card, at: min(index, cards.count))
+        for side in card.images.keys where card.recognition[side] == nil { recognize(side, of: card.id) }
+    }
+
+    /// Every removal path goes through here: stops the card's recognition and drops its activity trace.
+    private func stopRecognition(of cardIDs: [CardEntry.ID]) {
+        for cardID in cardIDs {
+            recognition.cancel(cardID)
+            IntelligenceActivity.shared.forget(cardID)
+        }
     }
 
     func setTemplate(_ template: DocumentTemplate, for cardID: CardEntry.ID) {
@@ -122,7 +137,7 @@ final class CardDeck {
 
     /// Removes cards added earlier by `append`; the deck never stays empty.
     func remove(_ cardIDs: [CardEntry.ID]) {
-        for cardID in cardIDs { recognition.cancel(cardID) }
+        stopRecognition(of: cardIDs)
         cards.removeAll { cardIDs.contains($0.id) }
         if cards.isEmpty { cards = [CardEntry()] }
         selectedCardID = cards.first?.id
