@@ -88,15 +88,27 @@ public struct ScanImage: @unchecked Sendable {
             kCGImagePropertyDPIWidth: dpi,
             kCGImagePropertyDPIHeight: dpi
         ]
-        CGImageDestinationAddImage(destination, cgImage, options as CFDictionary)
+        // JPEG has no alpha: transparent corners are flattened onto paper white, as they print.
+        CGImageDestinationAddImage(destination, Self.flattenedOnWhite(cgImage), options as CFDictionary)
         return CGImageDestinationFinalize(destination) ? data as Data : nil
+    }
+
+    /// The image drawn over opaque white (paper). Returns the input unchanged when it has no alpha channel.
+    static func flattenedOnWhite(_ image: CGImage) -> CGImage {
+        guard image.alphaInfo != .none, image.alphaInfo != .noneSkipFirst, image.alphaInfo != .noneSkipLast else { return image }
+        guard let context = makeContext(width: image.width, height: image.height) else { return image }
+        context.setFillColor(gray: 1, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        return context.makeImage() ?? image
     }
 
     static func makeContext(width: Int, height: Int) -> CGContext? {
         CGContext(
             data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
             space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
-            bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+            // Alpha is kept: a cut card has transparent rounded corners, and every redraw must preserve them.
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
         )
     }
 }

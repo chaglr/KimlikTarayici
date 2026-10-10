@@ -33,6 +33,8 @@ extension Int {
 /// Dimensions of the ID-1 card (ISO/IEC 7810) and tolerances for recognising one.
 public enum CardGeometry {
     /// Long side in millimetres.
+    /// Corner radius of an ID-1 card (ISO/IEC 7810), millimetres.
+    public static let id1CornerRadius = 3.18
     public static let id1LongSide = 85.6
     /// Short side in millimetres.
     public static let id1ShortSide = 53.98

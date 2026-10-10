@@ -27,6 +27,8 @@ struct TopBar: View {
                 .help("Show/hide the card list (⌃⌘S)")
             }
             ScannerStatusControl(connection: state.connection)
+            ModePicker(mode: Bindable(state).scanMode)
+                .disabled(state.scanner.isScanning)
             Spacer(minLength: 12)
             mainAction
                 .buttonStyle(.glassProminent)
@@ -134,5 +136,43 @@ struct TopBar: View {
             .disabled(!state.scanner.canStart)
             .help(state.deck.nextStepTitle + " (⌘T)")
         }
+    }
+}
+
+/// The scan mode switch, as wide as the window allows: text segments, then symbol segments, then a menu.
+private struct ModePicker: View {
+    @Binding var mode: ScanMode
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            Picker("Mode", selection: $mode) {
+                ForEach(ScanMode.allCases) { mode in
+                    Label { Text(verbatim: mode.title) } icon: { Image(systemName: mode.symbol) }
+                        .fixedSize()
+                        .tag(mode)
+                }
+            }
+            .pickerStyle(.segmented)
+            .fixedSize()
+            Picker("Mode", selection: $mode) {
+                ForEach(ScanMode.allCases) { mode in
+                    Image(systemName: mode.symbol).accessibilityLabel(mode.title).help(mode.title).tag(mode)
+                }
+            }
+            .pickerStyle(.segmented)
+            .fixedSize()
+            Picker("Mode", selection: $mode) {
+                ForEach(ScanMode.allCases) { mode in
+                    Label { Text(verbatim: mode.title) } icon: { Image(systemName: mode.symbol) }.tag(mode)
+                }
+            }
+            .pickerStyle(.menu)
+            .fixedSize()
+        }
+        .labelsHidden()
+        .help("""
+            Single: one card at a time. Batch: all cards on the glass. \
+            Photos: old photos at the highest resolution. Documents: pages from the feeder.
+            """)
     }
 }

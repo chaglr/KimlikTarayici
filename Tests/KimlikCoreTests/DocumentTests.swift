@@ -229,3 +229,38 @@ struct DocumentTemplateTests {
         #expect(ASCIIName.from("\u{D6}\u{11F}renci Kart\u{131}") == "Ogrenci Karti")
     }
 }
+
+@Suite("Rounded card corners")
+struct RoundedCornerTests {
+    /// Alpha of one pixel, read from a premultiplied RGBA copy of the image.
+    private func alpha(_ image: CGImage, x: Int, y: Int) -> UInt8 {
+        let width = image.width, height = image.height
+        var bytes = [UInt8](repeating: 0, count: width * height * 4)
+        bytes.withUnsafeMutableBytes { raw in
+            let context = CGContext(
+                data: raw.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            )
+            context?.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        }
+        return bytes[(y * width + x) * 4 + 3]
+    }
+
+    @Test func redrawingKeepsTransparentCorners() throws {
+        let card = Deskew.extractCard(from: tiltedCardScan(degrees: 0)).image
+        let rotated = try #require(card.rotatedClockwise())
+        let width = rotated.cgImage.width, height = rotated.cgImage.height
+        // After a quarter turn the rounded corners sit at the other corners; all four must stay transparent.
+        for (x, y) in [(1, 1), (width - 2, 1), (1, height - 2), (width - 2, height - 2)] {
+            #expect(alpha(rotated.cgImage, x: x, y: y) == 0)
+        }
+    }
+
+    @Test func cutCardHasTransparentRoundedCorners() {
+        let card = Deskew.extractCard(from: tiltedCardScan(degrees: 0)).image
+        let width = card.cgImage.width, height = card.cgImage.height
+        // The very corner lies outside the 3.18 mm arc: transparent. The middle of the card is opaque.
+        #expect(alpha(card.cgImage, x: 1, y: 1) == 0)
+        #expect(alpha(card.cgImage, x: width / 2, y: height / 2) == 255)
+    }
+}

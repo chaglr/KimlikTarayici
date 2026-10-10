@@ -79,7 +79,8 @@ struct SideTile: View {
                 }
                 if isUsed && image != nil && !isScanningThis { controls.padding(10) }
             }
-            .aspectRatio(1.5, contentMode: .fit)
+            // The tile has the ID-1 proportion, so a scanned card fills it exactly.
+            .aspectRatio(CardGeometry.id1LongSide / CardGeometry.id1ShortSide, contentMode: .fit)
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(
                 isScanningThis || flashing ? Theme.accent : Theme.separator, lineWidth: 1
             ))
@@ -105,7 +106,7 @@ struct SideTile: View {
         } else if let image {
             CropImageView(image: image) { rect in Task { await state.deck.crop(side, to: rect) } }
                 .allowsHitTesting(!state.scanner.isScanning)
-                .padding(EdgeInsets(top: 12, leading: 12, bottom: 56, trailing: 12))
+                .padding(8)
         } else {
             emptyState(
                 title: loc("Not scanned yet"), detail: loc("Place the card on the glass and click “Scan Next”."), illustrated: true
