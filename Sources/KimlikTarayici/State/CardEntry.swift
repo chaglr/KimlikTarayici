@@ -38,6 +38,8 @@ struct CardEntry: Identifiable, Sendable {
 
     var cardInfo: CardInfo? { recognition[.front] ?? recognition[.back] }
     var suggestedFileName: String? { cardInfo?.fileName(scanDate: scanDate) }
+    /// No type was chosen and the model gave no title, so the user has to name the card.
+    var needsName: Bool { template == nil && cardInfo?.localName == nil }
 
     init(template: DocumentTemplate? = nil) {
         self.template = template

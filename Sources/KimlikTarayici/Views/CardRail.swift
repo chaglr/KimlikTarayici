@@ -65,6 +65,10 @@ struct CardRail: View {
                 if state.intelligence.policy.recognizeDocuments, let info = card.cardInfo {
                     Text(info.docType.title).font(.caption).foregroundStyle(Theme.textSecondary)
                 }
+                if isEditable, state.intelligence.policy.suggestFileNames, card.needsName,
+                   !IntelligenceActivity.shared.isRecognizing(card.id) {
+                    CardNameField(cardID: card.id)
+                }
                 Text(verbatim: progress(of: card))
                     .font(.caption)
                     .foregroundStyle(Theme.textSecondary)
@@ -90,6 +94,24 @@ struct CardRail: View {
                 }
 
             }
+        }
+    }
+
+    /// Asks for a name when neither the model nor a template gave one; Return stores it.
+    private struct CardNameField: View {
+        @Environment(AppState.self) private var state
+        let cardID: CardEntry.ID
+        @State private var text = ""
+
+        var body: some View {
+            TextField("Name this card", text: $text)
+                .textFieldStyle(.roundedBorder)
+                .controlSize(.small)
+                .font(.caption)
+                .onSubmit {
+                    state.deck.setName(text, for: cardID)
+                    text = ""
+                }
         }
     }
 

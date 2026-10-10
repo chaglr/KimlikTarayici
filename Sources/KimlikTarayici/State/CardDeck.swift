@@ -120,6 +120,16 @@ final class CardDeck {
         board.status = loc("Set as \(template.name).") + " " + guidance
     }
 
+    /// Stores a name the user typed for a card the model could not name; it becomes the suggested file name.
+    func setName(_ name: String, for cardID: CardEntry.ID) {
+        let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty, let index = cards.firstIndex(where: { $0.id == cardID }) else { return }
+        let old = cards[index].recognition[.front]
+        cards[index].recognition[.front] = CardInfo(
+            docType: old?.docType ?? .other, country: old?.country, localName: clean, expiry: old?.expiry
+        )
+    }
+
     var hasPairingMismatch: Bool {
         IntelligenceSettings.shared.policy.recognizeDocuments && cards.contains { $0.isBatchCard && $0.recognition.sidesDisagree }
     }
