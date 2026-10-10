@@ -223,6 +223,35 @@ extension Deskew.Quad {
         CGSize(width: max(topLength, sideLength) / millimetre, height: min(topLength, sideLength) / millimetre)
     }
 
+    /// The same centre and tilt, resized to an exact card size (millimetres, long side first). A card's
+    /// measured outline is only an estimate; its centre and tilt are the reliable part, so the size is fixed.
+    func snapped(toMillimetres size: CGSize, millimetre: Double) -> Deskew.Quad {
+        let centre = CGPoint(
+            x: (topLeft.x + topRight.x + bottomLeft.x + bottomRight.x) / 4,
+            y: (topLeft.y + topRight.y + bottomLeft.y + bottomRight.y) / 4
+        )
+        // Along the longer measured edge, the long side of the card; across it, the short side.
+        let along = topLength >= sideLength
+        let across = unit(from: topLeft, to: topRight), upward = unit(from: bottomLeft, to: topLeft)
+        let halfAcross = (along ? size.width : size.height) * millimetre / 2
+        let halfUpward = (along ? size.height : size.width) * millimetre / 2
+        func corner(_ x: Double, _ y: Double) -> CGPoint {
+            CGPoint(
+                x: centre.x + across.dx * x + upward.dx * y,
+                y: centre.y + across.dy * x + upward.dy * y
+            )
+        }
+        return Deskew.Quad(
+            topLeft: corner(-halfAcross, halfUpward), topRight: corner(halfAcross, halfUpward),
+            bottomLeft: corner(-halfAcross, -halfUpward), bottomRight: corner(halfAcross, -halfUpward)
+        )
+    }
+
+    private func unit(from start: CGPoint, to end: CGPoint) -> CGVector {
+        let length = max(hypot(end.x - start.x, end.y - start.y), 1)
+        return CGVector(dx: (end.x - start.x) / length, dy: (end.y - start.y) / length)
+    }
+
     /// Largest difference, in millimetres, between this outline and `size` (long side first).
     func sizeError(to size: CGSize, millimetre: Double) -> Double {
         let own = sizeInMillimetres(millimetre)

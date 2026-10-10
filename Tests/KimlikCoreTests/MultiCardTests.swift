@@ -274,3 +274,20 @@ struct A4PageDetectionTests {
         #expect(MultiCard.cardSides(in: page).first?.back != nil)
     }
 }
+
+@Suite("Cut-out card size")
+struct CardCutOutSizeTests {
+    @Test func tiltedCardIsCutAtItsIDSize() throws {
+        // A tilted card on a 300 dpi A4 page: the cut-out must be ID-1 size within half a millimetre.
+        let page = render(
+            cards: [Placement(x: 105, y: 148, degrees: 4)], dpi: 300, size: CGSize(width: 2481, height: 3508)
+        )
+        let rect = try #require(MultiCard.detectCards(in: page).first)
+        let crop = try #require(page.cropped(to: rect))
+        let card = Deskew.extractCard(from: crop)
+        let widthMillimetres = Double(card.image.pixelSize.width) / card.image.dpi * 25.4
+        let heightMillimetres = Double(card.image.pixelSize.height) / card.image.dpi * 25.4
+        #expect(abs(widthMillimetres - CardGeometry.id1LongSide) < 0.5)
+        #expect(abs(heightMillimetres - CardGeometry.id1ShortSide) < 0.5)
+    }
+}

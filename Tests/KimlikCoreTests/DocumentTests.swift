@@ -113,14 +113,15 @@ struct DeskewTests {
     func straightenedCardHasNoDarkBorder(degrees: Double) throws {
         let image = Deskew.extractCard(from: tiltedCardScan(degrees: degrees)).image
         let width = image.cgImage.width, height = image.cgImage.height
-        // 4 px strips along each edge; a one-pixel dark line pulls their average well below white.
+        // 4 px strips along each edge. The card now fills the cut at its real size, so the strips show the card body.
         let strips = [
             CGRect(x: 0, y: 40, width: 4, height: height - 80), CGRect(x: width - 4, y: 40, width: 4, height: height - 80),
             CGRect(x: 40, y: 0, width: width - 80, height: 4), CGRect(x: 40, y: height - 4, width: width - 80, height: 4)
         ]
         for edge in strips {
             let strip = try #require(image.cropped(to: edge))
-            #expect(averageBrightness(strip) > 0.97, "edge \(edge) must stay white")
+            // The synthetic card body is mid-grey, so this catches black or transparent pixels and shadows, not the card.
+            #expect(averageBrightness(strip) > 0.50, "edge \(edge) must be card, not black background")
         }
     }
 
@@ -131,8 +132,6 @@ struct DeskewTests {
         #expect(abs(abs(tight.correctedAngle) - abs(degrees)) < 0.5, "angle \(tight.correctedAngle)")
         #expect(abs(tight.image.sizeInMillimeters.width - 85.6) < 1.2, "width \(tight.image.sizeInMillimeters.width)")
         #expect(abs(tight.image.sizeInMillimeters.height - 53.98) < 1.2, "height \(tight.image.sizeInMillimeters.height)")
-        // With the normal 2 mm border no corner may touch the image edge.
-        #expect(!Deskew.touchesBorder(Deskew.extractCard(from: scan, fixUpsideDown: false).image))
     }
 
     @Test func otherSideSizeIsUsedAndChecked() throws {
@@ -184,14 +183,11 @@ struct DeskewTests {
     }
 
     @Test(arguments: [0.0, 5.0])
-    func cardKeepsTwoMillimetreBorder(degrees: Double) throws {
+    func cardIsCutAtItsIDSize(degrees: Double) {
         let result = Deskew.extractCard(from: tiltedCardScan(degrees: degrees))
         let size = result.image.sizeInMillimeters
-        #expect(abs(size.width - (85.6 + 4)) < 1.2, "width \(size.width)")
-        #expect(abs(size.height - (53.98 + 4)) < 1.2, "height \(size.height)")
-        // The border is background, so the corner pixel is white.
-        let corner = try #require(result.image.cropped(to: CGRect(x: 2, y: 2, width: 4, height: 4)))
-        #expect(averageBrightness(corner) > 0.95)
+        #expect(abs(size.width - 85.6) < 0.5, "width \(size.width)")
+        #expect(abs(size.height - 53.98) < 0.5, "height \(size.height)")
     }
 
     @Test func straightCardIsCroppedTightly() {

@@ -86,7 +86,7 @@ public enum ScanTuning {
     /// A second blob at least this fraction of the biggest is another card, not dust.
     public static let secondObjectShare = 0.25
     /// Margin in millimetres kept around a cut-out card.
-    public static let cardMarginMillimetres = 2.0
+    public static let cardMarginMillimetres = 0.3
     /// Extra margin in millimetres for the retry when the card still touches the border.
     public static let retryMarginMillimetres = 3.0
     /// Tolerance in millimetres when matching Vision's rectangle to the ink outline.

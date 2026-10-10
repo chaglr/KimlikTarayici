@@ -62,6 +62,15 @@ public enum Deskew {
             mismatch = chosen.map { error($0) > CardGeometry.sizeMismatchMillimetres } ?? true
         }
         if let quad = chosen {
+            // The card is cut at its real ID-1 size, centred on the measured outline, so the margin is not added.
+            let snapped = quad.snapped(toMillimetres: CardGeometry.id1, millimetre: millimetre)
+            // Only a card-shaped outline is forced to ID-1 size; other documents keep their own size.
+            if quad.isCardShaped, let straight = straighten(image, quad: snapped) {
+                var card = ExtractedCard(image: straight, correctedAngle: quad.angle, foundEdges: true)
+                card.cardSize = CardGeometry.id1
+                card.sizeMismatch = mismatch
+                return card
+            }
             // If the card still touches the border, the outline was off: retry once with a wider margin.
             for extra in [0.0, ScanTuning.retryMarginMillimetres] {
                 guard let straight = straighten(image, quad: quad.expanded(by: (margin + extra) * millimetre)) else { break }
