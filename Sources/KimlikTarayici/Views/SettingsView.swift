@@ -52,7 +52,7 @@ private struct GeneralSettingsTab: View {
                     } label: {
                         Text("Restart Beam Scan to apply the language.")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.textSecondary)
                     }
                     .transition(.opacity)
                 }
@@ -79,7 +79,7 @@ private struct ScannerSettingsTab: View {
             }
             if connection.isManual {
                 LabeledContent("IP address") { ManualAddressField(connection: connection) }
-                Text("Without a port, 8080 is used.").font(.caption).foregroundStyle(.secondary)
+                Text("Without a port, 8080 is used.").font(.caption).foregroundStyle(Theme.textSecondary)
             }
             Picker("Resolution", selection: $settings.dpi) {
                 ForEach(connection.resolutions, id: \.self) { Text(verbatim: "\($0) dpi").tag($0) }
@@ -93,7 +93,7 @@ private struct ScannerSettingsTab: View {
             }
             ScannerAdjustmentControls()
             Text("Photo keeps the card's portrait and colors closest to the original. Not every scanner offers every mode.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(Theme.textSecondary)
         }
         .formStyle(.grouped)
         .disabled(state.scanner.isScanning)

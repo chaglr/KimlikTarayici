@@ -35,13 +35,13 @@ struct IntelligenceSettingsTab: View {
                 caption(loc("Checks the MRZ expiry date using on-device rules."))
             }
             Text("Everything stays on this Mac. Recognized text is never saved.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(Theme.textSecondary)
         }
         .formStyle(.grouped)
     }
 
     private func caption(_ text: String) -> some View {
-        Text(text).font(.caption).foregroundStyle(.secondary)
+        Text(text).font(.caption).foregroundStyle(Theme.textSecondary)
     }
 
     private var availability: String {

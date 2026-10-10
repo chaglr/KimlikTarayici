@@ -24,7 +24,7 @@ struct TopBar: View {
                 Button {
                     showsCardList.toggle()
                 } label: {
-                    Image(systemName: "sidebar.left").foregroundStyle(Theme.textPrimary)
+                    Image(systemName: "sidebar.left").font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.textPrimary)
                         .frame(width: 28, height: Self.controlHeight)
                 }
                 .accessibilityLabel("Card list")
@@ -34,8 +34,18 @@ struct TopBar: View {
                 .help("Show/hide the card list (⌃⌘S)")
                 .opacity(state.scanMode.usesCards ? 1 : 0)
                 .disabled(!state.scanMode.usesCards)
-                ScannerStatusControl(connection: state.connection)
-                    .frame(height: Self.controlHeight)
+                Button {
+                    state.deck.addCard()
+                } label: {
+                    Image(systemName: "plus").font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.textPrimary)
+                        .frame(width: 28, height: Self.controlHeight)
+                }
+                .accessibilityLabel(loc("New Card"))
+                .buttonStyle(.glass)
+                .tint(nil)
+                .help(loc("New Card") + " (⌘N)")
+                .opacity(state.scanMode.usesCards ? 1 : 0)
+                .disabled(!state.scanMode.usesCards || state.scanner.isScanning)
             }
             Spacer(minLength: Self.betweenGroups)
             // Group 2: what we are doing. The mode, then the one action that does it.
@@ -55,6 +65,8 @@ struct TopBar: View {
             Spacer(minLength: Self.betweenGroups)
             // Group 3: the output tools.
             HStack(spacing: Self.groupSpacing) {
+                ScannerStatusControl(connection: state.connection)
+                    .frame(height: Self.controlHeight)
                 IntelligenceIndicator()
                     .frame(height: Self.controlHeight)
                 Button("From File", systemImage: "square.and.arrow.down") {
@@ -81,6 +93,7 @@ struct TopBar: View {
                 // Colour on the icon only: a style set on the button itself would also override the system's
                 // dimmed look and leave the glass looking blank.
                 Image(systemName: "sidebar.right")
+                    .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(Theme.textPrimary)
                     .frame(width: 28, height: Self.controlHeight)
             }

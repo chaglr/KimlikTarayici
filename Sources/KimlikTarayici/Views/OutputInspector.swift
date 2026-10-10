@@ -128,37 +128,52 @@ struct OutputInspector: View {
         .animation(.easeInOut(duration: 0.2), value: options)
     }
 
-    /// A complete single-card page is the point of the app: saving is its primary action then.
-    private var savesFirst: Bool {
-        state.scanMode == .single && state.deck.nextStep == nil
+    /// Save is always the primary action; print is the secondary glass beside it. Both share one glass group,
+    /// stacked when the panel is narrow.
+    private var actions: some View {
+        GlassEffectContainer(spacing: 8) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { saveButton; printButton }
+                VStack(spacing: 8) { saveButton; printButton }
+            }
+        }
+        .controlSize(.large)
+        .buttonBorderShape(.capsule)
+        .padding(16)
     }
 
     private var saveButton: some View {
         Button {
             Task { await state.savePDF() }
         } label: {
-            Label("Save A4 PDF…", systemImage: "square.and.arrow.down").frame(maxWidth: .infinity)
+            Label {
+                Text("Save A4 PDF…")
+            } icon: {
+                Image(systemName: "square.and.arrow.down").font(.system(size: 15, weight: .medium))
+            }
+            .frame(maxWidth: .infinity, minHeight: 28)
         }
+        .buttonStyle(.glassProminent)
+        .tint(Theme.primaryGlass)
+        .foregroundStyle(Theme.onPrimaryGlass)
         .disabled(!state.canSave)
+        .help(state.canSave ? "" : loc("Scan a card first"))
     }
 
-    private var actions: some View {
-        VStack(spacing: 8) {
-            if savesFirst {
-                saveButton.buttonStyle(.glassProminent).tint(Theme.primaryGlass)
-            } else {
-                saveButton.buttonStyle(.glass).tint(nil)
+    private var printButton: some View {
+        Button {
+            Task { await state.printPage() }
+        } label: {
+            Label {
+                Text(loc("Print (\(OutputSettings.fullScale))…"))
+            } icon: {
+                Image(systemName: "printer").font(.system(size: 15, weight: .medium))
             }
-            Button {
-                Task { await state.printPage() }
-            } label: {
-                Label(loc("Print (\(OutputSettings.fullScale))…"), systemImage: "printer").frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.glass)
-            .disabled(!state.canSave)
+            .frame(maxWidth: .infinity, minHeight: 28)
         }
-        .controlSize(.large)
-        .padding(16)
+        .buttonStyle(.glass)
+        .foregroundStyle(Theme.textPrimary)
+        .disabled(!state.canSave)
     }
 }
 

@@ -61,7 +61,7 @@ struct IntelligenceIndicator: View {
         VStack(alignment: .leading, spacing: 14) {
             Text("On-device · Apple silicon").font(.headline)
             Text(verbatim: state.intelligence.policy.useAppleIntelligence ? reason : loc("Off"))
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(Theme.textSecondary)
             pipelineRow(.visionOCR, name: loc("Text recognition"), compute: loc("Vision · Neural Engine"), icon: "text.viewfinder")
             pipelineRow(.mrzParse, name: loc("MRZ check"), compute: loc("CPU"), icon: "checkmark.shield")
             pipelineRow(.modelClassify, name: loc("Document type"),
@@ -89,13 +89,13 @@ struct IntelligenceIndicator: View {
             Image(systemName: icon).frame(width: 22)
             VStack(alignment: .leading) {
                 Text(verbatim: name)
-                Text(verbatim: compute).font(.caption).foregroundStyle(.secondary)
+                Text(verbatim: compute).font(.caption).foregroundStyle(Theme.textSecondary)
             }
             Spacer()
             VStack(alignment: .trailing) {
                 Text(verbatim: label)
                 Text(verbatim: milliseconds.formatted(.number.precision(.fractionLength(0))) + " ms")
-                    .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.textSecondary)
             }
         }
         .accessibilityElement(children: .combine)

@@ -53,6 +53,11 @@ struct SideTile: View {
     private var isUsed: Bool { state.deck.selectedCard.sides.contains(side) }
     private var image: ScanImage? { state.deck.image(for: side) }
     private var isScanningThis: Bool { state.scanner.scanningSide == side }
+    /// The scanned image's own proportion; an ID-1 card while the side is still empty.
+    private var cardRatio: CGFloat {
+        guard let size = image?.pixelSize, size.height > 0 else { return CardGeometry.id1LongSide / CardGeometry.id1ShortSide }
+        return size.width / size.height
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -69,7 +74,10 @@ struct SideTile: View {
                 // Card-shaped tiles (3:2) keep the layout compact instead of tall empty panels.
                 RoundedRectangle(cornerRadius: 16).fill(Theme.surface)
                 content
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .frame(maxWidth: .infinity)
+                    // The card keeps its own proportion and sits in an equal 12 pt inset on all four sides.
+                    .aspectRatio(cardRatio, contentMode: .fit)
+                    .padding(12)
                     .scaleEffect(flashing ? 0.97 : 1)
                     .opacity(flashing ? 0.6 : 1)
                 if isScanningThis {
@@ -79,8 +87,8 @@ struct SideTile: View {
                 }
                 if isUsed && image != nil && !isScanningThis { controls.padding(10) }
             }
-            // The tile has the ID-1 proportion, so a scanned card fills it exactly.
-            .aspectRatio(CardGeometry.id1LongSide / CardGeometry.id1ShortSide, contentMode: .fit)
+            // The height follows the card's proportion; without this the tile stretched to fill the whole column.
+            .fixedSize(horizontal: false, vertical: true)
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(
                 isScanningThis || flashing ? Theme.accent : Theme.separator, lineWidth: 1
             ))
@@ -106,7 +114,6 @@ struct SideTile: View {
         } else if let image {
             CropImageView(image: image) { rect in Task { await state.deck.crop(side, to: rect) } }
                 .allowsHitTesting(!state.scanner.isScanning)
-                .padding(8)
         } else {
             emptyState(
                 title: loc("Not scanned yet"), detail: loc("Place the card on the glass and click “Scan Next”."), illustrated: true

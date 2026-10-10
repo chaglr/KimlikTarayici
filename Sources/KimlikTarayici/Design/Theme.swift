@@ -12,7 +12,7 @@ enum Theme {
     /// dark appearance and the buttons read as glass rather than a bright solid fill.
     static let primaryGlass = dynamic(light: 0x0A6F58, dark: 0x1F6F5C)
     /// Label on the primary glass.
-    static let onPrimaryGlass = Color.white
+    static let onPrimaryGlass = dynamic(light: 0xFFFFFF, dark: 0xEDEFEE)
     /// Text and symbols placed on a solid `accent` fill.
     static let onAccent = dynamic(light: 0xFFFFFF, dark: 0x062A21)
     /// Tinted background of a selected or hovered element.
@@ -27,10 +27,10 @@ enum Theme {
     /// Hairline borders and dividers.
     static let separator = Color(nsColor: .separatorColor)
 
-    static let textPrimary = Color(nsColor: .labelColor)
-    static let textSecondary = Color(nsColor: .secondaryLabelColor)
+    static let textPrimary = dynamic(light: 0x1D1D1F, dark: 0xDFDFE0)
+    static let textSecondary = dynamic(light: 0x5E5E63, dark: 0xA0A1A3)
     /// Quieter than secondary but still 4.5:1 on `surface` (the system tertiary label colour is not).
-    static let textTertiary = dynamic(light: 0x5E5E63, dark: 0x98989D)
+    static let textTertiary = dynamic(light: 0x8E8E93, dark: 0x7C7C82)
     static let warning = dynamic(light: 0x8A5000, dark: 0xFFB340)
 
     static let cornerRadius: CGFloat = 14

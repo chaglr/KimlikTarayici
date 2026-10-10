@@ -19,8 +19,6 @@ struct ContentView: View {
     @State private var zoomRouter = ZoomRouter()
     /// Drives the window's opening motion: the content settles in from slightly small and transparent.
     @State private var hasAppeared = false
-    /// Direction of the last mode change: a later segment slides in from the right, an earlier one from the left.
-    @State private var modeMovesForward = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Below this width the A4 panel no longer fits as a column next to the card rail and the workspace.
@@ -59,12 +57,6 @@ struct ContentView: View {
             }
         }
         // Both side panels slide with the same spring, so opening or closing either one reads the same.
-        .onChange(of: state.scanMode) { old, new in
-            let modes = ScanMode.pickerModes
-            let oldIndex = modes.firstIndex(of: old == .multi ? .single : old) ?? 0
-            let newIndex = modes.firstIndex(of: new == .multi ? .single : new) ?? 0
-            modeMovesForward = newIndex >= oldIndex
-        }
         .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: state.scanMode)
         // Columns open and close with the same spring, and the whole window content moves with them.
         .animation(.smooth(duration: 0.3), value: showsCardList)
@@ -84,6 +76,8 @@ struct ContentView: View {
         }
         // Measure the space the window offers, not the content: a too-wide row must not keep the panel open.
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // Default text is the opaque token, not the system's translucent label colour, so every line reads the same.
+        .foregroundStyle(Theme.textPrimary)
         .background {
             GeometryReader { proxy in
                 Color.clear.onChange(of: proxy.size.width, initial: true) { _, width in windowWidth = width }
@@ -158,8 +152,8 @@ struct ContentView: View {
     @ViewBuilder
     /// Slides the outgoing mode out and the incoming one in, from the side its segment is on.
     private var modeTransition: AnyTransition {
-        let inEdge: Edge = modeMovesForward ? .trailing : .leading
-        let outEdge: Edge = modeMovesForward ? .leading : .trailing
+        let inEdge: Edge = state.modeMovesForward ? .trailing : .leading
+        let outEdge: Edge = state.modeMovesForward ? .leading : .trailing
         return .asymmetric(
             insertion: .move(edge: inEdge).combined(with: .opacity),
             removal: .move(edge: outEdge).combined(with: .opacity)

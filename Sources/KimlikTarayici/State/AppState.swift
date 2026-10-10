@@ -23,8 +23,12 @@ final class AppState {
 
     /// Single: one card at a time (guided). Batch: several cards per pass, see `BatchController`.
     /// Photos: photographs at the highest resolution, see `PhotosController`.
+    /// True when the last mode change moved to a later segment (the content slides in from the right).
+    var modeMovesForward = true
     var scanMode = ScanMode.single {
         didSet {
+            // Set before the view is rebuilt, so the slide follows the segments: later means from the right.
+            modeMovesForward = scanMode.pickerPosition >= oldValue.pickerPosition
             guard !scanner.isScanning else { return }
             if scanMode == .multi, batch.session.phase == .fronts {
                 board.status = loc("Place the cards and click “Scan Fronts”.")

@@ -9,6 +9,11 @@ enum ScanMode: String, CaseIterable, Identifiable, Sendable {
     var usesCards: Bool { self == .single || self == .multi }
     /// The modes shown in the switch. Batch is part of ID Cards: several cards on the glass switch to it.
     static let pickerModes: [ScanMode] = [.single, .photos, .documents]
+    /// Where the mode sits in the switch; Batch shares the ID Cards segment.
+    var pickerPosition: Int {
+        let mode: ScanMode = self == .multi ? .single : self
+        return Self.pickerModes.firstIndex(of: mode) ?? 0
+    }
     /// SF Symbol for the compact mode switch.
     var symbol: String {
         switch self {
