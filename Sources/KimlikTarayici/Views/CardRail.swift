@@ -5,19 +5,8 @@ import SwiftUI
 struct CardRail: View {
     @Environment(AppState.self) private var state
     @Environment(\.undoManager) private var undoManager
-    /// Hides the list; the column's own button, like the A4 panel's.
-    var onHide: () -> Void = {}
-
     var body: some View {
         list
-        .safeAreaInset(edge: .top) {
-            HStack {
-                Spacer()
-                ColumnToggle(symbol: "sidebar.left", help: loc("Show/hide the card list (⌃⌘S)"), action: onHide)
-            }
-            .padding(.horizontal, 10)
-            .padding(.top, 6)
-        }
         .onDeleteCommand { state.deleteSelection(undoManager: undoManager) }
         .onKeyPress(.deleteForward) {
             guard state.canDeleteSelection else { return .ignored }

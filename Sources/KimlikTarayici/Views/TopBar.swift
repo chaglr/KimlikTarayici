@@ -12,20 +12,20 @@ struct TopBar: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            if state.scanMode.usesCards, !showsCardList {
-                // Only while the list is hidden: the list's own header hides it again.
-                Button {
-                    showsCardList = true
-                } label: {
-                    Image(systemName: "sidebar.left").foregroundStyle(Theme.textPrimary)
-                }
-                .accessibilityLabel("Card list")
-                .buttonStyle(.glass)
-                .tint(nil)
-                .controlSize(.regular)
-                .keyboardShortcut("s", modifiers: [.command, .control])
-                .help("Show/hide the card list (⌃⌘S)")
+            // Always laid out, so the position never moves; dimmed where the mode has no column.
+            Button {
+                showsCardList.toggle()
+            } label: {
+                Image(systemName: "sidebar.left").foregroundStyle(Theme.textPrimary)
             }
+            .accessibilityLabel("Card list")
+            .buttonStyle(.glass)
+            .tint(nil)
+            .controlSize(.regular)
+            .keyboardShortcut("s", modifiers: [.command, .control])
+            .help("Show/hide the card list (⌃⌘S)")
+            .opacity(state.scanMode.usesCards ? 1 : 0)
+            .disabled(!state.scanMode.usesCards)
             ScannerStatusControl(connection: state.connection)
             ModePicker(mode: Binding(
                 get: { state.scanMode == .multi ? .single : state.scanMode },
@@ -55,26 +55,25 @@ struct TopBar: View {
             .labelStyle(.iconOnly)
             .buttonStyle(.glass)
             .disabled(!state.canShare)
-            if !showsInspector {
-                // Only while the panel is hidden: the panel's own header hides it again.
-                Button {
-                    showsInspector.toggle()
-                } label: {
-                    // Colour on the icon only: a style set on the button itself would also override the system's
-                    // dimmed look and leave the glass looking blank.
-                    // The window tint colours this glass in the accent, so the icon stays in the primary colour.
-                    Image(systemName: "sidebar.right")
-                        .foregroundStyle(Theme.textPrimary)
-                }
-                .accessibilityLabel("Preview")
-                .accessibilityAddTraits(showsInspector ? .isSelected : [])
-                .buttonStyle(.glass)
-                .tint(nil)
-                .controlSize(.large)
-                .help("Show/hide the A4 preview panel (⌥⌘I)")
+            Button {
+                showsInspector.toggle()
+            } label: {
+                // Colour on the icon only: a style set on the button itself would also override the system's
+                // dimmed look and leave the glass looking blank.
+                // The window tint colours this glass in the accent, so the icon stays in the primary colour.
+                Image(systemName: "sidebar.right")
+                    .foregroundStyle(Theme.textPrimary)
             }
+            .accessibilityLabel("Preview")
+            .accessibilityAddTraits(showsInspector ? .isSelected : [])
+            .buttonStyle(.glass)
+            .tint(nil)
+            .controlSize(.large)
+            .help("Show/hide the A4 preview panel (⌥⌘I)")
+            .opacity(state.scanMode.usesCards ? 1 : 0)
+            .disabled(!state.scanMode.usesCards)
         }
-        .padding(.leading, showsCardList || !state.scanMode.usesCards ? 16 : Self.trafficLightInset)
+        .padding(.leading, Self.trafficLightInset)
         .padding(.trailing, 16)
         .padding(.vertical, 10)
     }

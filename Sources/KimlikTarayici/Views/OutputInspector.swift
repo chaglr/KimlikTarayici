@@ -5,17 +5,9 @@ import SwiftUI
 /// The settings scroll; Save and Print stay pinned at the bottom so they are never cut off.
 struct OutputInspector: View {
     @Environment(AppState.self) private var state
-    /// Hides the panel; the button lives in the panel's own header.
-    var onHide: () -> Void = {}
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Spacer()
-                ColumnToggle(symbol: "sidebar.right", help: loc("Show/hide the A4 preview panel (⌥⌘I)"), action: onHide)
-            }
-            .padding(.horizontal, 12)
-            .padding(.top, 8)
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if !(state.scanMode == .multi && state.batch.session.layout == .separatePages) {

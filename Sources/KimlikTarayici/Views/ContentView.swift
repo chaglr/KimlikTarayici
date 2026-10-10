@@ -32,22 +32,23 @@ struct ContentView: View {
     }
 
     var body: some View {
-        HStack(spacing: 0) {
-            if state.scanMode.usesCards, showsCardList {
-                CardRail(onHide: { showsCardList = false })
-                    .transition(.move(edge: .leading).combined(with: .opacity))
-            }
-            VStack(spacing: 0) {
-                TopBar(showsInspector: inspectorToggle, showsCardList: $showsCardList)
+        VStack(spacing: 0) {
+            // One header across the window: both column toggles stay at the same place whatever is open.
+            TopBar(showsInspector: inspectorToggle, showsCardList: $showsCardList)
+            HStack(spacing: 0) {
+                if state.scanMode.usesCards, showsCardList {
+                    CardRail()
+                        .transition(.move(edge: .leading).combined(with: .opacity))
+                }
                 modeWorkspace
                     .id(state.scanMode)
                     .transition(.identity)
-            }
-            .frame(minWidth: 0, maxWidth: .infinity)
-            .animation(nil, value: state.scanMode)
-            if showsInspector, hasRoomForInspector, state.scanMode.usesCards {
-                OutputInspector(onHide: { showsInspector = false })
-                    .transition(.move(edge: .trailing).combined(with: .opacity))
+                    .frame(minWidth: 0, maxWidth: .infinity)
+                    .animation(nil, value: state.scanMode)
+                if showsInspector, hasRoomForInspector, state.scanMode.usesCards {
+                    OutputInspector()
+                        .transition(.move(edge: .trailing).combined(with: .opacity))
+                }
             }
         }
         // Both side panels slide with the same spring, so opening or closing either one reads the same.
@@ -55,7 +56,7 @@ struct ContentView: View {
         .animation(.smooth(duration: 0.3), value: showsInspector)
         .overlay(alignment: .trailing) {
             if showsInspectorOverlay, !hasRoomForInspector, state.scanMode.usesCards {
-                OutputInspector(onHide: { showsInspectorOverlay = false })
+                OutputInspector()
                     .background(Theme.background)
                     .shadow(radius: 12)
                     .padding(.top, Self.overlayTopInset)
