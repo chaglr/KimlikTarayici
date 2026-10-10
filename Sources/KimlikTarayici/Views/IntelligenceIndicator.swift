@@ -84,6 +84,7 @@ struct IntelligenceIndicator: View {
         case .running: loc("Running")
         case .done: loc("Done")
         case .failed: loc("Failed")
+        case .timedOut: loc("Timed out")
         }
         return HStack {
             Image(systemName: icon).frame(width: 22)

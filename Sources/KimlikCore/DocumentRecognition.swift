@@ -268,10 +268,22 @@ public enum DocumentRecognition {
                 race.add([model, timer])
             }
         } onCancel: { race.finish(nil) }
-        trace.record(.modelClassify, state: result == nil ? .failed : .done,
-                     duration: modelStart.duration(to: clock.now))
+        let elapsed = modelStart.duration(to: clock.now)
+        let outcome: RecognitionTrace.State = result != nil ? .done : elapsed >= modelTimeout ? .timedOut : .failed
+        trace.record(.modelClassify, state: outcome, duration: elapsed)
         report(trace)
         return result
+    }
+
+    /// A title the model read from the card. Known titles win; other text is kept only when it looks like a
+    /// title (short, no digits, no MRZ filler), so a model guess can still name the file.
+    public static func modelTitle(_ text: String?) -> String? {
+        guard let text else { return nil }
+        let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty, clean.count <= 60, !clean.contains(where: \.isNumber), !clean.contains("<") else {
+            return nil
+        }
+        return heuristic([clean])?.localName ?? clean
     }
 
     public static func heuristic(_ lines: [String]) -> CardInfo? {

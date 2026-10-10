@@ -3,7 +3,7 @@ import Foundation
 /// Actual pipeline activity, without inferring hardware utilization.
 public struct RecognitionTrace: Sendable, Equatable {
     public enum Step: String, Sendable, CaseIterable { case visionOCR, mrzParse, modelClassify }
-    public enum State: String, Sendable { case skipped, running, done, failed }
+    public enum State: String, Sendable { case skipped, running, done, failed, timedOut }
     public struct Entry: Sendable, Equatable {
         public var state: State = .skipped
         public var duration: Duration = .zero

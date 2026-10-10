@@ -53,9 +53,12 @@ public actor ModelWarmer {
             let country = candidate.country.map { $0.uppercased() }.flatMap { value -> String? in
                 (value.count == 2 || value.count == 3) && value.allSatisfy { $0.isASCII && $0.isUppercase } ? value : nil
             }
-            let title = candidate.localName.flatMap { DocumentRecognition.heuristic([$0])?.localName }
+            let title = DocumentRecognition.modelTitle(candidate.localName)
             return CardInfo(docType: candidate.docType, country: country, localName: title)
-        } catch { return nil }
+        } catch {
+            Log.vision.debug("Model classification failed: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
     }
 }
 
