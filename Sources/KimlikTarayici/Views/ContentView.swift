@@ -17,6 +17,11 @@ struct ContentView: View {
     @State private var showsInspectorOverlay = false
     @State private var windowWidth: CGFloat = 0
     @State private var zoomRouter = ZoomRouter()
+    /// Drives the window's opening motion: the content settles in from slightly small and transparent.
+    @State private var hasAppeared = false
+    /// Direction of the last mode change: a later segment slides in from the right, an earlier one from the left.
+    @State private var modeMovesForward = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Below this width the A4 panel no longer fits as a column next to the card rail and the workspace.
     private static let inspectorBreakpoint: CGFloat = 1120
@@ -39,21 +44,35 @@ struct ContentView: View {
                 if state.scanMode.usesCards, showsCardList {
                     CardRail()
                         .transition(.move(edge: .leading).combined(with: .opacity))
+                    Divider()
                 }
                 modeWorkspace
                     .id(state.scanMode)
-                    .transition(.identity)
+                    .transition(modeTransition)
                     .frame(minWidth: 0, maxWidth: .infinity)
-                    .animation(nil, value: state.scanMode)
+                    .clipped()
                 if showsInspector, hasRoomForInspector, state.scanMode.usesCards {
+                    Divider()
                     OutputInspector()
                         .transition(.move(edge: .trailing).combined(with: .opacity))
                 }
             }
         }
         // Both side panels slide with the same spring, so opening or closing either one reads the same.
+        .onChange(of: state.scanMode) { old, new in
+            let modes = ScanMode.pickerModes
+            let oldIndex = modes.firstIndex(of: old == .multi ? .single : old) ?? 0
+            let newIndex = modes.firstIndex(of: new == .multi ? .single : new) ?? 0
+            modeMovesForward = newIndex >= oldIndex
+        }
+        .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: state.scanMode)
+        // Columns open and close with the same spring, and the whole window content moves with them.
         .animation(.smooth(duration: 0.3), value: showsCardList)
         .animation(.smooth(duration: 0.3), value: showsInspector)
+        .scaleEffect(hasAppeared || reduceMotion ? 1 : 0.97)
+        .opacity(hasAppeared || reduceMotion ? 1 : 0)
+        .animation(reduceMotion ? nil : .smooth(duration: 0.5), value: hasAppeared)
+        .onAppear { hasAppeared = true }
         .overlay(alignment: .trailing) {
             if showsInspectorOverlay, !hasRoomForInspector, state.scanMode.usesCards {
                 OutputInspector()
@@ -137,6 +156,16 @@ struct ContentView: View {
 
     /// One keyed container replaces the entire workspace without overlapping outgoing content.
     @ViewBuilder
+    /// Slides the outgoing mode out and the incoming one in, from the side its segment is on.
+    private var modeTransition: AnyTransition {
+        let inEdge: Edge = modeMovesForward ? .trailing : .leading
+        let outEdge: Edge = modeMovesForward ? .leading : .trailing
+        return .asymmetric(
+            insertion: .move(edge: inEdge).combined(with: .opacity),
+            removal: .move(edge: outEdge).combined(with: .opacity)
+        )
+    }
+
     private var modeWorkspace: some View {
         VStack(spacing: 0) {
             switch state.scanMode {

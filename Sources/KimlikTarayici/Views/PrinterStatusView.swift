@@ -26,7 +26,7 @@ struct ScannerStatusControl: View {
         } label: {
             HStack(spacing: 7) {
                 StatusDot(health: connection.printer.health)
-                Text(verbatim: connection.scannerName)
+                Text(verbatim: connection.scannerName.replacingOccurrences(of: " series", with: ""))
                     .font(.callout.weight(.medium))
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)

@@ -18,9 +18,6 @@ struct CardRail: View {
         .disabled(state.scanner.isScanning)
         .frame(width: 190)
         .frame(maxHeight: .infinity)
-        .overlay(alignment: .trailing) {
-            Rectangle().fill(Theme.separator).frame(width: 1)
-        }
     }
 
     /// Batch mode shows the batch's own cards until they are saved into the list; Single mode and a saved

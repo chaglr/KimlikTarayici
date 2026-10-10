@@ -32,15 +32,7 @@ struct IntelligenceIndicator: View {
 
     var body: some View {
         Button { showsPopover.toggle() } label: {
-            ViewThatFits(in: .horizontal) {
-                Label {
-                    Text(verbatim: "Apple Intelligence")
-                } icon: {
-                    intelligenceIcon
-                }
-                .fixedSize()
-                intelligenceIcon
-            }
+            intelligenceIcon
         }
         .buttonStyle(.glass)
         // Neutral glass: the status pill is information, not an action, so it must not take the window accent.

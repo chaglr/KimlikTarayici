@@ -25,16 +25,16 @@ struct OutputInspector: View {
             }
             .scrollIndicators(.automatic)
             if state.showsPageActions {
-                Divider()
                 actions
             }
         }
         .frame(width: 280)
         .frame(maxHeight: .infinity)
         .overlay(alignment: .leading) {
-            Rectangle().fill(Theme.separator).frame(width: 1)
         }
     }
+
+    @State private var showsAdvanced = false
 
     private var scannerSection: some View {
         PanelSection(title: loc("Scanner")) {
@@ -49,7 +49,33 @@ struct OutputInspector: View {
                 if state.connection.selectedScannerID == ScannerConnection.manualScannerID {
                     ManualAddressField(connection: state.connection)
                 }
-                DisclosureGroup(loc("Advanced")) {
+                // The whole row toggles, not just the chevron; the body slides in like the columns do.
+                Button {
+                    withAnimation(.smooth(duration: 0.3)) { showsAdvanced.toggle() }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .rotationEffect(.degrees(showsAdvanced ? 90 : 0))
+                        Text(loc("Advanced"))
+                        Spacer(minLength: 0)
+                    }
+                    .contentShape(.rect)
+                    .foregroundStyle(Theme.textPrimary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(showsAdvanced ? .isSelected : [])
+                if showsAdvanced {
+                    advancedSettings
+                        .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+            }
+            .disabled(state.scanner.isScanning)
+        }
+    }
+
+    private var advancedSettings: some View {
+        VStack(alignment: .leading, spacing: 14) {
                     SettingRow(title: loc("Resolution")) {
                         Picker("Resolution", selection: Bindable(state.settings).dpi) {
                             ForEach(state.connection.resolutions, id: \.self) { Text(verbatim: "\($0) dpi").tag($0) }
@@ -65,9 +91,6 @@ struct OutputInspector: View {
                             ForEach(FileSizeLimit.allCases) { Text($0.title).tag($0) }
                         }
                     }
-                }
-            }
-            .disabled(state.scanner.isScanning)
         }
     }
 
@@ -87,9 +110,11 @@ struct OutputInspector: View {
                 .transition(.opacity)
             }
             SettingRow(title: loc("Size")) {
+                // Few options: they show inline in the panel instead of a separate popup.
                 Picker("Size", selection: Bindable(state.settings).sizeMode) {
                     ForEach(SizeMode.allCases) { Text($0.title).tag($0) }
                 }
+                .pickerStyle(.radioGroup)
             }
             if options.showsOverflow {
                 SettingRow(title: loc("Extra cards")) {

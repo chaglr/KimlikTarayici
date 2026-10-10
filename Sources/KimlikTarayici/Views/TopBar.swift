@@ -10,65 +10,85 @@ struct TopBar: View {
     /// Clears the traffic lights, which sit over the top-left corner while the card list is hidden.
     private static let trafficLightInset: CGFloat = 78
 
+    /// One control height for the whole bar, so the glass capsules share a baseline.
+    private static let controlHeight: CGFloat = 28
+    /// Space between items inside a group, and between the groups.
+    private static let groupSpacing: CGFloat = 8
+    private static let betweenGroups: CGFloat = 20
+
     var body: some View {
-        HStack(spacing: 10) {
-            // Always laid out, so the position never moves; dimmed where the mode has no column.
-            Button {
-                showsCardList.toggle()
-            } label: {
-                Image(systemName: "sidebar.left").foregroundStyle(Theme.textPrimary)
+        HStack(spacing: 0) {
+            // Group 1: where and with what. The list toggle and the scanner status.
+            HStack(spacing: Self.groupSpacing) {
+                // Always laid out, so the position never moves; dimmed where the mode has no column.
+                Button {
+                    showsCardList.toggle()
+                } label: {
+                    Image(systemName: "sidebar.left").foregroundStyle(Theme.textPrimary)
+                        .frame(width: 28, height: Self.controlHeight)
+                }
+                .accessibilityLabel("Card list")
+                .buttonStyle(.glass)
+                .tint(nil)
+                .keyboardShortcut("s", modifiers: [.command, .control])
+                .help("Show/hide the card list (⌃⌘S)")
+                .opacity(state.scanMode.usesCards ? 1 : 0)
+                .disabled(!state.scanMode.usesCards)
+                ScannerStatusControl(connection: state.connection)
+                    .frame(height: Self.controlHeight)
             }
-            .accessibilityLabel("Card list")
-            .buttonStyle(.glass)
-            .tint(nil)
-            .controlSize(.regular)
-            .keyboardShortcut("s", modifiers: [.command, .control])
-            .help("Show/hide the card list (⌃⌘S)")
-            .opacity(state.scanMode.usesCards ? 1 : 0)
-            .disabled(!state.scanMode.usesCards)
-            ScannerStatusControl(connection: state.connection)
-            ModePicker(mode: Binding(
-                get: { state.scanMode == .multi ? .single : state.scanMode },
-                set: { state.scanMode = $0 }
-            ))
+            Spacer(minLength: Self.betweenGroups)
+            // Group 2: what we are doing. The mode, then the one action that does it.
+            HStack(spacing: Self.groupSpacing) {
+                ModePicker(mode: Binding(
+                    get: { state.scanMode == .multi ? .single : state.scanMode },
+                    set: { state.scanMode = $0 }
+                ))
+                .frame(height: Self.controlHeight)
                 .disabled(state.scanner.isScanning)
-            Spacer(minLength: 12)
-            mainAction
-                .buttonStyle(.glassProminent)
-                .tint(Theme.primaryGlass)
-                .controlSize(.regular)
-                .layoutPriority(2)
-            Spacer(minLength: 12)
-            IntelligenceIndicator()
-            Button("From File", systemImage: "square.and.arrow.down") {
-                state.export.requestFiles()
+                mainAction
+                    .buttonStyle(.glassProminent)
+                    .tint(Theme.primaryGlass)
+                    .frame(height: Self.controlHeight)
+                    .layoutPriority(2)
             }
-            .labelStyle(.iconOnly)
-            .buttonStyle(.glass)
-            .tint(nil)
-            .controlSize(.large)
-            .disabled(state.scanner.isScanning || state.isImporting)
-            .help("Import from an image or PDF file")
-            Button("Share…", systemImage: "square.and.arrow.up") {
-                Task { await state.prepareShare() }
+            Spacer(minLength: Self.betweenGroups)
+            // Group 3: the output tools.
+            HStack(spacing: Self.groupSpacing) {
+                IntelligenceIndicator()
+                    .frame(height: Self.controlHeight)
+                Button("From File", systemImage: "square.and.arrow.down") {
+                    state.export.requestFiles()
+                }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.glass)
+                .tint(nil)
+                .frame(width: 28, height: Self.controlHeight)
+                .disabled(state.scanner.isScanning || state.isImporting)
+                .help("Import from an image or PDF file")
+                Button("Share…", systemImage: "square.and.arrow.up") {
+                    Task { await state.prepareShare() }
+                }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.glass)
+                .frame(width: 28, height: Self.controlHeight)
+                .disabled(!state.canShare)
             }
-            .labelStyle(.iconOnly)
-            .buttonStyle(.glass)
-            .disabled(!state.canShare)
+            // Edge: the A4 panel toggle, set apart from the output tools.
             Button {
                 showsInspector.toggle()
             } label: {
                 // Colour on the icon only: a style set on the button itself would also override the system's
                 // dimmed look and leave the glass looking blank.
-                // The window tint colours this glass in the accent, so the icon stays in the primary colour.
                 Image(systemName: "sidebar.right")
                     .foregroundStyle(Theme.textPrimary)
+                    .frame(width: 28, height: Self.controlHeight)
             }
             .accessibilityLabel("Preview")
             .accessibilityAddTraits(showsInspector ? .isSelected : [])
             .buttonStyle(.glass)
             .tint(nil)
-            .controlSize(.large)
+            .padding(.leading, Self.betweenGroups)
             .help("Show/hide the A4 preview panel (⌥⌘I)")
             .opacity(state.scanMode.usesCards ? 1 : 0)
             .disabled(!state.scanMode.usesCards)
