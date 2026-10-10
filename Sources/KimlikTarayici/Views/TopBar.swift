@@ -6,44 +6,73 @@ import SwiftUI
 struct TopBar: View {
     @Environment(AppState.self) private var state
     @Binding var showsInspector: Bool
+    @Binding var showsCardList: Bool
+    /// Clears the traffic lights, which sit over the top-left corner while the card list is hidden.
+    private static let trafficLightInset: CGFloat = 78
 
     var body: some View {
         HStack(spacing: 10) {
+            if state.scanMode.usesCards, !showsCardList {
+                // Only while the list is hidden: the list's own header hides it again.
+                Button {
+                    showsCardList = true
+                } label: {
+                    Image(systemName: "sidebar.left").foregroundStyle(Theme.textPrimary)
+                }
+                .accessibilityLabel("Card list")
+                .buttonStyle(.glass)
+                .tint(nil)
+                .controlSize(.regular)
+                .keyboardShortcut("s", modifiers: [.command, .control])
+                .help("Show/hide the card list (⌃⌘S)")
+            }
             ScannerStatusControl(connection: state.connection)
             ModePicker(mode: Bindable(state).scanMode)
-                .layoutPriority(2)
                 .disabled(state.scanner.isScanning)
             Spacer(minLength: 12)
             mainAction
                 .buttonStyle(.glassProminent)
-                .tint(Theme.accent)
-                .controlSize(.large)
-                .layoutPriority(1)
+                .tint(Theme.primaryGlass)
+                .controlSize(.regular)
+                .layoutPriority(2)
             Spacer(minLength: 12)
             IntelligenceIndicator()
+            Button("From File", systemImage: "square.and.arrow.down") {
+                state.export.requestFiles()
+            }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.glass)
+            .tint(nil)
+            .controlSize(.large)
+            .disabled(state.scanner.isScanning || state.isImporting)
+            .help("Import from an image or PDF file")
             Button("Share…", systemImage: "square.and.arrow.up") {
                 Task { await state.prepareShare() }
             }
             .labelStyle(.iconOnly)
             .buttonStyle(.glass)
             .disabled(!state.canShare)
-            Button {
-                withAnimation(.easeInOut(duration: 0.25)) { showsInspector.toggle() }
-            } label: {
-                // Colour on the icon only: a style set on the button itself would also override the system's
-                // dimmed look and leave the glass looking blank.
-                // The window tint colours this glass in the accent, so the icon stays in the primary colour.
-                Image(systemName: "sidebar.right")
-                    .foregroundStyle(Theme.textPrimary)
+            if !showsInspector {
+                // Only while the panel is hidden: the panel's own header hides it again.
+                Button {
+                    showsInspector.toggle()
+                } label: {
+                    // Colour on the icon only: a style set on the button itself would also override the system's
+                    // dimmed look and leave the glass looking blank.
+                    // The window tint colours this glass in the accent, so the icon stays in the primary colour.
+                    Image(systemName: "sidebar.right")
+                        .foregroundStyle(Theme.textPrimary)
+                }
+                .accessibilityLabel("Preview")
+                .accessibilityAddTraits(showsInspector ? .isSelected : [])
+                .buttonStyle(.glass)
+                .tint(nil)
+                .controlSize(.large)
+                .help("Show/hide the A4 preview panel (⌥⌘I)")
             }
-            .accessibilityLabel("Preview")
-            .accessibilityAddTraits(showsInspector ? .isSelected : [])
-            .buttonStyle(.glass)
-            .tint(nil)
-            .controlSize(.large)
-            .help("Show/hide the A4 preview panel (⌥⌘I)")
         }
-        .padding(.horizontal, 16)
+        .padding(.leading, showsCardList || !state.scanMode.usesCards ? 16 : Self.trafficLightInset)
+        .padding(.trailing, 16)
         .padding(.vertical, 10)
     }
 
@@ -55,7 +84,7 @@ struct TopBar: View {
         case .photos: state.photos.canScan
         case .documents: state.documents.canEdit
         }
-        return enabled ? Theme.onAccent : Theme.textSecondary
+        return enabled ? Theme.onPrimaryGlass : Theme.textSecondary
     }
 
     /// ⌘T (Scan menu): the next missing side in Single mode, the current batch step in Batch mode.
@@ -65,7 +94,7 @@ struct TopBar: View {
             Button {
                 Task { await state.documents.scan() }
             } label: {
-                Label(loc("Scan Documents"), systemImage: "doc.on.doc")
+                Label(loc("Scan"), systemImage: "doc.on.doc")
                     .foregroundStyle(mainActionStyle)
             }
             .disabled(!state.documents.canEdit)
@@ -83,7 +112,7 @@ struct TopBar: View {
             Button {
                 Task { await state.photos.scanPhotos() }
             } label: {
-                Label("Scan Photos", systemImage: state.scanner.isScanning ? "hourglass" : "photo.on.rectangle.angled")
+                Label(loc("Scan"), systemImage: state.scanner.isScanning ? "hourglass" : "photo.on.rectangle.angled")
                     .lineLimit(1)
                     .foregroundStyle(mainActionStyle)
             }
@@ -93,13 +122,19 @@ struct TopBar: View {
             Button {
                 Task { await state.scanNext() }
             } label: {
-                Label(state.deck.nextStepTitle, systemImage: state.scanner.isScanning ? "hourglass" : "scanner")
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .foregroundStyle(mainActionStyle)
+                // A complete page starts a new card: the label must say so, not "Scan".
+                if state.deck.nextStep == nil {
+                    Label(loc("New Card"), systemImage: "plus")
+                        .lineLimit(1)
+                        .foregroundStyle(mainActionStyle)
+                } else {
+                    Label(loc("Scan"), systemImage: state.scanner.isScanning ? "hourglass" : "scanner")
+                        .lineLimit(1)
+                        .foregroundStyle(mainActionStyle)
+                }
             }
             .disabled(!state.scanner.canStart)
-            .help("⌘T – scans the next missing side")
+            .help(state.deck.nextStepTitle + " (⌘T)")
         }
     }
 }

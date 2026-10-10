@@ -67,12 +67,28 @@ extension AppState {
                 case .photos: try await photos.importImages(images)
                 case .documents: try await documents.importImages(images)
                 case .single, .multi:
-                    for image in images {
-                        if !deck.selectedCard.images.isEmpty { deck.addCard() }
-                        try await deck.accept(image, for: .front, cardID: deck.selectedCard.id)
-                    }
+                    for (image, detection) in zip(images, result.detectionPages) { try await acceptCardPage(image, detection: detection) }
                 }
             } catch { board.present(error) }
+        }
+    }
+
+    /// Every card on a page becomes a card in the deck. Two cards on one page are one ID card: front and back.
+    private func acceptCardPage(_ image: ScanImage, detection: ScanImage) async throws {
+        let sides = try await scanner.processor.run { MultiCard.cardSides(in: image, detection: detection) }
+        if sides.isEmpty {
+            if !deck.selectedCard.images.isEmpty { deck.addCard() }
+            try await deck.accept(image, for: .front, cardID: deck.selectedCard.id)
+            return
+        }
+        for side in sides {
+            guard let front = image.cropped(to: side.front) else { continue }
+            if !deck.selectedCard.images.isEmpty { deck.addCard() }
+            let cardID = deck.selectedCard.id
+            try await deck.accept(front, for: .front, cardID: cardID)
+            if let rect = side.back, let back = image.cropped(to: rect) {
+                try await deck.accept(back, for: .back, cardID: cardID)
+            }
         }
     }
 

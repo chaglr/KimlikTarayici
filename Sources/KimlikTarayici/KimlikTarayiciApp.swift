@@ -13,11 +13,11 @@ struct KimlikTarayiciApp: App {
                 .environment(state)
                 .environment(guide)
         }
-        .defaultSize(width: 1100, height: 660)
+        .defaultSize(width: 1240, height: 700)
         // Opens at the default size every time instead of restoring a stale, smaller frame from last quit.
         .restorationBehavior(.disabled)
         .defaultWindowPlacement { _, _ in
-            WindowPlacement(size: CGSize(width: 1100, height: 660))
+            WindowPlacement(size: CGSize(width: 1240, height: 700))
         }
         .windowResizability(.contentMinSize)
         // No title bar chrome: the top bar's glass controls sit next to the traffic lights.

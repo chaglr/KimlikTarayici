@@ -77,7 +77,7 @@ struct SideTile: View {
                         .clipShape(.rect(cornerRadius: 16))
                         .transition(.opacity)
                 }
-                if isUsed && !isScanningThis { controls.padding(10) }
+                if isUsed && image != nil && !isScanningThis { controls.padding(10) }
             }
             .aspectRatio(1.5, contentMode: .fit)
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(
@@ -126,7 +126,7 @@ struct SideTile: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// A scanned side gets "Rescan", rotate and reset; an empty side only "From File" (the top bar scans).
+    /// A scanned side gets "Rescan", rotate and reset. Files are added from the top bar, not per side.
     private var controls: some View {
         HStack(spacing: 14) {
             if image != nil {
@@ -136,9 +136,6 @@ struct SideTile: View {
                 .disabled(!state.scanner.canStart)
                 .help("Scan this side")
             }
-            Button("From File", systemImage: "folder") { state.export.requestImport(side) }
-                .labelStyle(.iconOnly)
-                .help("Import from an image or PDF file")
             if image != nil {
                 Button("Rotate", systemImage: "rotate.right") { Task { await state.deck.rotate(side) } }
                     .labelStyle(.iconOnly)

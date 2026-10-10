@@ -129,9 +129,12 @@ public enum ImageLoadError: LocalizedError {
     }
 }
 
-/// Imported images and the number of PDF pages omitted by the import limit.
+/// Imported images and the number of PDF pages omitted by the import limit. `detectionPages` holds the same
+/// pages at `CardGeometry.detectionDPI`, rasterized from the source: card detection reads these, because
+/// a page scaled down from 300 dpi loses the pale print that detection needs.
 public struct ImageLoadResult: Sendable {
     public let images: [ScanImage]
+    public let detectionPages: [ScanImage]
     public let skippedPages: Int
 }
 
@@ -165,16 +168,19 @@ public enum ImageLoader {
     /// Decodes up to the PDF page limit, or the first frame of an image file.
     public static func loadPages(_ data: Data) throws -> ImageLoadResult {
         guard data.starts(with: Array("%PDF".utf8)) else {
-            return ImageLoadResult(images: [try load(data)], skippedPages: 0)
+            let image = try load(data)
+            return ImageLoadResult(images: [image], detectionPages: [image], skippedPages: 0)
         }
         guard let provider = CGDataProvider(data: data as CFData), let document = CGPDFDocument(provider),
               document.numberOfPages > 0 else { throw ImageLoadError.unreadable }
         let count = min(document.numberOfPages, InputLimits.maxPDFPages)
-        let images = try (1...count).map { pageNumber in
+        var images: [ScanImage] = [], detectionPages: [ScanImage] = []
+        for pageNumber in 1...count {
             guard let page = document.page(at: pageNumber) else { throw ImageLoadError.unreadable }
-            return try rasterizePDFPage(page, dpi: defaultDPI)
+            images.append(try rasterizePDFPage(page, dpi: defaultDPI))
+            detectionPages.append(try rasterizePDFPage(page, dpi: CardGeometry.detectionDPI))
         }
-        return ImageLoadResult(images: images, skippedPages: document.numberOfPages - count)
+        return ImageLoadResult(images: images, detectionPages: detectionPages, skippedPages: document.numberOfPages - count)
     }
 
     static func rasterizeFirstPDFPage(_ data: Data, dpi: Double, pageNumber: Int = 1) throws -> ScanImage {
@@ -197,10 +203,15 @@ public enum ImageLoader {
         guard let context = ScanImage.makeContext(width: width, height: height) else { throw ImageLoadError.unreadable }
         context.setFillColor(gray: 1, alpha: 1)
         context.fill(CGRect(x: 0, y: 0, width: width, height: height))
-        // Maps the crop box (with the page's own /Rotate) onto the bitmap.
-        let target = CGRect(x: 0, y: 0, width: width, height: height)
-        context.concatenate(page.getDrawingTransform(.cropBox, rect: target, rotate: 0, preserveAspectRatio: true))
-        context.clip(to: box)
+        // Maps the crop box onto the bitmap. An upright page is scaled directly: the drawing transform from
+        // `getDrawingTransform` rendered the page at about a quarter of its size. Rotated pages keep it.
+        if page.rotationAngle == 0 {
+            context.scaleBy(x: CGFloat(width) / box.width, y: CGFloat(height) / box.height)
+            context.translateBy(x: -box.minX, y: -box.minY)
+        } else {
+            let target = CGRect(x: 0, y: 0, width: width, height: height)
+            context.concatenate(page.getDrawingTransform(.cropBox, rect: target, rotate: 0, preserveAspectRatio: true))
+        }
         context.drawPDFPage(page)
         guard let image = context.makeImage() else { throw ImageLoadError.unreadable }
         return ScanImage(cgImage: image, dpi: scale < wanted ? Units.pointsPerInch * scale : dpi)

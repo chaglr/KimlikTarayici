@@ -9,12 +9,13 @@ private struct MainScreenPreview: View {
     let mode: ScanMode
     @State private var state = AppState()
     @State private var showsInspector = true
+    @State private var showsCardList = true
 
     var body: some View {
         HStack(spacing: 0) {
             CardRail()
             VStack(spacing: 0) {
-                TopBar(showsInspector: $showsInspector)
+                TopBar(showsInspector: $showsInspector, showsCardList: $showsCardList)
                 if state.scanMode == .multi { BatchWorkspace() } else { ScanWorkspace() }
             }
             OutputInspector()

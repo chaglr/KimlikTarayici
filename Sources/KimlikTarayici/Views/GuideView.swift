@@ -7,7 +7,7 @@ struct GuideView: View {
     @FocusState private var hasKeyboardFocus: Bool
     @State private var navigation = GuideNavigation()
 
-    private let titles: [String.LocalizationValue] = ["Welcome to Beam Scan", "Three scanning modes", "Apple Intelligence", "Tips"]
+    private let titles: [String.LocalizationValue] = ["Welcome to Beam Scan", "Four scanning modes", "Apple Intelligence", "Tips"]
     private let descriptions: [String.LocalizationValue] = [
         """
         Beam Scan finds scanners on your local network. When macOS asks for Local Network permission, \
@@ -51,6 +51,7 @@ struct GuideView: View {
                     Text(verbatim: navigation.isLastPage ? loc("Finish") : loc("Next"))
                 }
                     .buttonStyle(.glassProminent)
+                    .tint(Theme.primaryGlass)
                     .keyboardShortcut(.defaultAction)
             }
         }

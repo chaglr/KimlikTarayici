@@ -89,6 +89,7 @@ struct PhotosWorkspace: View {
                 photos.requestSave()
             }
             .buttonStyle(.glassProminent)
+            .tint(Theme.primaryGlass)
             .disabled(!photos.canSave)
             Spacer(minLength: 8)
         }

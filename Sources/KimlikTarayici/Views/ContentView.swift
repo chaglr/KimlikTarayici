@@ -11,6 +11,8 @@ struct ContentView: View {
     @Environment(\.undoManager) private var undoManager
     @State private var isDropTargeted = false
     @State private var showsInspector = true
+    /// The card list on the left; remembered between launches, and hidden for more room.
+    @AppStorage("showsCardList") private var showsCardList = true
     /// The A4 panel over the content, used when the window is too narrow for it as a column.
     @State private var showsInspectorOverlay = false
     @State private var windowWidth: CGFloat = 0
@@ -31,9 +33,12 @@ struct ContentView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            if state.scanMode.usesCards { CardRail() }
+            if state.scanMode.usesCards, showsCardList {
+                CardRail(onHide: { showsCardList = false })
+                    .transition(.move(edge: .leading).combined(with: .opacity))
+            }
             VStack(spacing: 0) {
-                TopBar(showsInspector: inspectorToggle)
+                TopBar(showsInspector: inspectorToggle, showsCardList: $showsCardList)
                 modeWorkspace
                     .id(state.scanMode)
                     .transition(.identity)
@@ -41,13 +46,16 @@ struct ContentView: View {
             .frame(minWidth: 0, maxWidth: .infinity)
             .animation(nil, value: state.scanMode)
             if showsInspector, hasRoomForInspector, state.scanMode.usesCards {
-                OutputInspector()
+                OutputInspector(onHide: { showsInspector = false })
                     .transition(.move(edge: .trailing).combined(with: .opacity))
             }
         }
+        // Both side panels slide with the same spring, so opening or closing either one reads the same.
+        .animation(.smooth(duration: 0.3), value: showsCardList)
+        .animation(.smooth(duration: 0.3), value: showsInspector)
         .overlay(alignment: .trailing) {
             if showsInspectorOverlay, !hasRoomForInspector, state.scanMode.usesCards {
-                OutputInspector()
+                OutputInspector(onHide: { showsInspectorOverlay = false })
                     .background(Theme.background)
                     .shadow(radius: 12)
                     .padding(.top, Self.overlayTopInset)

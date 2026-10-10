@@ -59,6 +59,9 @@ struct AppCommands: Commands {
                 .disabled(state?.canSave != true)
         }
         CommandGroup(after: .saveItem) {
+            Button("From File") { state?.export.requestFiles() }
+                .keyboardShortcut("i")
+                .disabled(state?.scanner.isScanning != false || state?.isImporting != false)
             Button("Share…") { Task { await state?.prepareShare() } }
                 .disabled(state?.canShare != true)
         }

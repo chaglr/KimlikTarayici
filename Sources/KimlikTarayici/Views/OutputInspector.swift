@@ -5,9 +5,17 @@ import SwiftUI
 /// The settings scroll; Save and Print stay pinned at the bottom so they are never cut off.
 struct OutputInspector: View {
     @Environment(AppState.self) private var state
+    /// Hides the panel; the button lives in the panel's own header.
+    var onHide: () -> Void = {}
 
     var body: some View {
         VStack(spacing: 0) {
+            HStack {
+                Spacer()
+                ColumnToggle(symbol: "sidebar.right", help: loc("Show/hide the A4 preview panel (⌥⌘I)"), action: onHide)
+            }
+            .padding(.horizontal, 12)
+            .padding(.top, 8)
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if !(state.scanMode == .multi && state.batch.session.layout == .separatePages) {
@@ -101,15 +109,27 @@ struct OutputInspector: View {
         .animation(.easeInOut(duration: 0.2), value: options)
     }
 
+    /// A complete single-card page is the point of the app: saving is its primary action then.
+    private var savesFirst: Bool {
+        state.scanMode == .single && state.deck.nextStep == nil
+    }
+
+    private var saveButton: some View {
+        Button {
+            Task { await state.savePDF() }
+        } label: {
+            Label("Save A4 PDF…", systemImage: "square.and.arrow.down").frame(maxWidth: .infinity)
+        }
+        .disabled(!state.canSave)
+    }
+
     private var actions: some View {
         VStack(spacing: 8) {
-            Button {
-                Task { await state.savePDF() }
-            } label: {
-                Label("Save A4 PDF…", systemImage: "square.and.arrow.down").frame(maxWidth: .infinity)
+            if savesFirst {
+                saveButton.buttonStyle(.glassProminent).tint(Theme.primaryGlass)
+            } else {
+                saveButton.buttonStyle(.glass).tint(nil)
             }
-            .buttonStyle(.glass)
-            .disabled(!state.canSave)
             Button {
                 Task { await state.printPage() }
             } label: {

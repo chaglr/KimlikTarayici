@@ -5,8 +5,14 @@ import SwiftUI
 /// the app icon's scanner lamp. Every colour adapts to light and dark appearance; colours used for text keep a
 /// contrast of at least 4.5:1 against the window background and `surface` in both appearances.
 enum Theme {
-    /// Phosphor teal: #2EE6B8 in dark appearance, #0A6F58 in light (5.2:1 on the window background).
-    static let accent = dynamic(light: 0x0A6F58, dark: 0x2EE6B8)
+    /// Phosphor teal: #4FA892 in dark appearance (matte, so buttons do not glare at night; 5.8:1 on the window
+    /// background and 5.4:1 for the dark label on it), #0A6F58 in light (5.2:1 on the window background).
+    static let accent = dynamic(light: 0x0A6F58, dark: 0x4FA892)
+    /// Tint of the primary glass buttons: a deep teal, so white text on the translucent glass stays at 6:1 in
+    /// dark appearance and the buttons read as glass rather than a bright solid fill.
+    static let primaryGlass = dynamic(light: 0x0A6F58, dark: 0x1F6F5C)
+    /// Label on the primary glass.
+    static let onPrimaryGlass = Color.white
     /// Text and symbols placed on a solid `accent` fill.
     static let onAccent = dynamic(light: 0xFFFFFF, dark: 0x062A21)
     /// Tinted background of a selected or hovered element.

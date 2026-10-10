@@ -6,19 +6,106 @@ public enum MultiCard {
     /// Every card-sized object in a whole-glass preview, as pixel rectangles (top-left origin) in reading
     /// order: top to bottom, and left to right within a row. Dust and small marks are ignored.
     public static func detectCards(in preview: ScanImage) -> [CGRect] {
-        guard let shape = Deskew.silhouette(of: preview) else { return [] }
-        return cards(in: shape, preview: preview)
+        // The detection is tuned for glass previews near 75 dpi. A 300 dpi page is measured at a lower
+        // resolution and the rectangles are scaled back to the original pixels.
+        let factor = min(1, CardGeometry.detectionDPI / preview.dpi)
+        let working = factor < 1 ? darkestDownscale(preview, factor: factor) : preview
+        guard let working, let shape = Deskew.silhouette(of: working) else { return [] }
+        let rects = cards(in: shape, preview: working)
+        guard factor < 1 else { return rects }
+        return rects.map { CGRect(x: $0.minX / factor, y: $0.minY / factor, width: $0.width / factor, height: $0.height / factor) }
+    }
+
+    /// The cards on a page as (front, back) pairs, in reading order. Cards are taken in reading order and grouped
+    /// in twos: the first is the front, the second its back. A page with an odd card out keeps it as a front.
+    /// Detections that cover the same area as an earlier one are dropped, so one card is never added twice.
+    /// `detection` is the same page at a lower resolution (see `ImageLoadResult.detectionPages`); the
+    /// rectangles are returned in the page's own pixels.
+    public static func cardSides(
+        in page: ScanImage, detection: ScanImage? = nil
+    ) -> [(front: CGRect, back: CGRect?)] {
+        let source = detection ?? page
+        let scale = Double(page.cgImage.width) / Double(source.cgImage.width)
+        func toPage(_ rect: CGRect) -> CGRect {
+            CGRect(x: rect.minX * scale, y: rect.minY * scale, width: rect.width * scale, height: rect.height * scale)
+        }
+        return pairSides(distinct(detectCards(in: source))).map { side in
+            (front: toPage(side.front), back: side.back.map(toPage))
+        }
+    }
+
+    /// Groups rectangles (already in reading order) into front and back pairs.
+    static func pairSides(_ rects: [CGRect]) -> [(front: CGRect, back: CGRect?)] {
+        stride(from: 0, to: rects.count, by: 2).map { index in
+            (front: rects[index], back: index + 1 < rects.count ? rects[index + 1] : nil)
+        }
+    }
+
+    /// Keeps the first of every group of rectangles that overlap heavily (same card detected twice).
+    static func distinct(_ rects: [CGRect]) -> [CGRect] {
+        var kept: [CGRect] = []
+        for rect in rects where !kept.contains(where: { overlapShare($0, rect) > 0.5 }) {
+            kept.append(rect)
+        }
+        return kept
+    }
+
+    /// Intersection over union of two rectangles, 0 when they do not touch.
+    static func overlapShare(_ first: CGRect, _ second: CGRect) -> Double {
+        let intersection = first.intersection(second)
+        guard !intersection.isNull else { return 0 }
+        let union = first.union(second)
+        let unionArea = union.width * union.height
+        guard unionArea > 0 else { return 0 }
+        return Double(intersection.width * intersection.height / unionArea)
+    }
+
+    /// Shrinks a page for detection by keeping the darkest pixel of every block. Averaging would wash out the
+    /// thin, pale print of an ID card; the darkest pixel keeps it.
+    static func darkestDownscale(_ image: ScanImage, factor: Double) -> ScanImage? {
+        let width = image.cgImage.width, height = image.cgImage.height
+        let gray = CGColorSpaceCreateDeviceGray()
+        guard let context = CGContext(
+            data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
+            space: gray, bitmapInfo: CGImageAlphaInfo.none.rawValue
+        ), let source = context.data?.bindMemory(to: UInt8.self, capacity: width * height) else { return nil }
+        context.draw(image.cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+        let outWidth = max(1, Int(Double(width) * factor)), outHeight = max(1, Int(Double(height) * factor))
+        let stepX = Double(width) / Double(outWidth), stepY = Double(height) / Double(outHeight)
+        var out = [UInt8](repeating: 255, count: outWidth * outHeight)
+        for row in 0..<outHeight {
+            let top = Int(Double(row) * stepY), bottom = max(top + 1, min(height, Int(Double(row + 1) * stepY)))
+            for column in 0..<outWidth {
+                let left = Int(Double(column) * stepX), right = max(left + 1, min(width, Int(Double(column + 1) * stepX)))
+                var darkest: UInt8 = 255
+                for y in top..<bottom {
+                    for x in left..<right { darkest = min(darkest, source[y * width + x]) }
+                }
+                out[row * outWidth + column] = darkest
+            }
+        }
+        guard let provider = CGDataProvider(data: Data(out) as CFData),
+              let cgImage = CGImage(
+                  width: outWidth, height: outHeight, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: outWidth,
+                  space: gray, bitmapInfo: CGBitmapInfo(), provider: provider, decode: nil,
+                  shouldInterpolate: false, intent: .defaultIntent
+              ) else { return nil }
+        return ScanImage(cgImage: cgImage, dpi: image.dpi * Double(outWidth) / Double(width))
     }
 
     /// `detectCards` for an already computed silhouette of `preview`.
+    /// A card on white paper is often only print and a photo, so its ink can cover little of the card. A blob
+    /// therefore counts by the area its box covers (a quarter of a card), and only needs a trace of ink to
+    /// tell it from a bare outline; dust has neither.
     static func cards(in shape: Deskew.Silhouette, preview: ScanImage) -> [CGRect] {
-        let pixelsPerMillimetre = Units.pixelsPerMillimetre(dpi: preview.dpi) * shape.scale
-        // A quarter of an ID-1 card: smaller than any document, far larger than dust or a hair.
-        let minimum = Int(
-            saturating: CardGeometry.id1LongSide * CardGeometry.id1ShortSide * pixelsPerMillimetre * pixelsPerMillimetre
-                * CardGeometry.minimumAreaShare
-        )
-        return readingOrder(blobBounds(in: shape, preview: preview, minimumWeight: minimum))
+        let cardArea = CardGeometry.id1LongSide * CardGeometry.id1ShortSide
+        let pixelsPerMillimetre = Units.pixelsPerMillimetre(dpi: preview.dpi)
+        let previewCardArea = cardArea * pixelsPerMillimetre * pixelsPerMillimetre
+        let minimumInk = Int(saturating: cardArea * pixelsPerMillimetre * pixelsPerMillimetre * shape.scale * shape.scale
+            * CardGeometry.minimumInkShare)
+        let boxes = blobBounds(in: shape, preview: preview, minimumWeight: minimumInk)
+            .filter { Double($0.width * $0.height) >= previewCardArea * CardGeometry.minimumAreaShare }
+        return readingOrder(boxes)
     }
 
     /// Bounding boxes (preview pixels, top-left origin, padded by `ScanTuning.detectionPaddingMillimetres`) of

@@ -13461,7 +13461,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tarama"
+            "value" : "Tara"
           }
         },
         "de" : {
@@ -15195,6 +15195,111 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pokaż/ukryj panel podglądu A4 (⌥⌘I)"
+          }
+        }
+      }
+    },
+    "Show/hide the card list (⌃⌘S)" : {
+      "generatesSymbol" : false,
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show/hide the card list (⌃⌘S)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartenliste ein-/ausblenden (⌃⌘S)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kart listesini göster/gizle (⌃⌘S)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher/masquer la liste des cartes (⌃⌘S)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar/ocultar la lista de tarjetas (⌃⌘S)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra/nascondi l'elenco delle carte (⌃⌘S)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaartenlijst tonen/verbergen (⌃⌘S)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż/ukryj listę kart (⌃⌘S)"
+          }
+        }
+      }
+    },
+    "Card list" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card list"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartenliste"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kart listesi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste des cartes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista de tarjetas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elenco delle carte"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaartenlijst"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista kart"
           }
         }
       }
@@ -17897,56 +18002,56 @@
         }
       }
     },
-    "Three scanning modes" : {
+    "Four scanning modes" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Üç tarama modu"
+            "value" : "Dört tarama modu"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Three scanning modes"
+            "value" : "Four scanning modes"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drei Scanmodi"
+            "value" : "Vier Scanmodi"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trois modes de numérisation"
+            "value" : "Quatre modes de numérisation"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tres modos de escaneo"
+            "value" : "Cuatro modos de escaneo"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tre modalità di scansione"
+            "value" : "Quattro modalità di scansione"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drie scanmodi"
+            "value" : "Vier scanmodi"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trzy tryby skanowania"
+            "value" : "Cztery tryby skanowania"
           }
         }
       }

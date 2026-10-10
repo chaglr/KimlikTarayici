@@ -46,6 +46,10 @@ public enum CardGeometry {
     public static let minimumCardRatio = 1.45
     /// A blob must cover this share of an ID-1 card's area to count as a card, not dust.
     public static let minimumAreaShare = 0.25
+    /// Ink a blob needs (as a share of an ID-1 card's area) to be more than an empty outline or a speck of dust.
+    public static let minimumInkShare = 0.002
+    /// Resolution at which card detection runs; pages scanned at a higher dpi are scaled down to it first.
+    public static let detectionDPI = 150.0
     /// Size difference in millimetres beyond which a card no longer matches the other side's size.
     public static let sizeMismatchMillimetres = 2.5
 }

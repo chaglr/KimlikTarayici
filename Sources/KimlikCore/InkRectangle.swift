@@ -71,7 +71,10 @@ extension Deskew {
 
     /// Blank lid scans at ~252; anything below 244 counts, so a pale card is one solid blob and dust
     /// a few millimetres away stays a blob of its own. A 2 px frame at the image border is skipped.
-    static func silhouette(of image: ScanImage) -> Silhouette? {
+    static func silhouette(
+        of image: ScanImage, threshold: UInt8 = ScanTuning.silhouetteThreshold,
+        dilationMillimetres: Double = ScanTuning.dilationMillimetres
+    ) -> Silhouette? {
         let source = image.cgImage
         // About 8 px per millimetre on a card-sized region scan: precise enough, and quick.
         let scale = min(1, ScanTuning.silhouetteWorkingSize / Double(max(source.width, source.height)))
@@ -90,12 +93,12 @@ extension Deskew {
         var mask = [UInt8](repeating: 0, count: width * height)
         let skip = ScanTuning.silhouetteBorderSkip
         for y in skip..<max(skip, height - skip) {
-            for x in skip..<max(skip, width - skip) where gray[y * width + x] < ScanTuning.silhouetteThreshold {
+            for x in skip..<max(skip, width - skip) where gray[y * width + x] < threshold {
                 mask[y * width + x] = 1
             }
         }
         // An absurd dpi must not overflow the window arithmetic: a window wider than the image is already everything.
-        let wanted = image.dpi * scale * ScanTuning.dilationMillimetres / Units.millimetresPerInch
+        let wanted = image.dpi * scale * dilationMillimetres / Units.millimetresPerInch
         let radius = min(max(width, height), max(1, Int(saturating: wanted.rounded())))
         let grown = dilate(mask, width: width, height: height, radius: radius)
         let (labels, sizes) = label(grown, weights: mask, width: width)

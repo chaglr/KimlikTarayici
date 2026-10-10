@@ -52,6 +52,7 @@ struct DocumentsWorkspace: View {
                     .buttonStyle(.glass)
                 Button("Save PDF") { Task { await state.documents.savePDF() } }
                     .buttonStyle(.glassProminent)
+                    .tint(Theme.primaryGlass)
                     .disabled(!state.documents.canSave)
                 Spacer(minLength: 8)
             }

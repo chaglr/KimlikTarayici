@@ -43,6 +43,8 @@ struct IntelligenceIndicator: View {
             }
         }
         .buttonStyle(.glass)
+        // Neutral glass: the status pill is information, not an action, so it must not take the window accent.
+        .tint(nil)
         .modifier(IntelligenceGlow(active: activity.isWorking, cornerRadius: 20, staticUnderReduceMotion: true))
         .accessibilityLabel(Text(verbatim: "Apple Intelligence, \(status)"))
         .accessibilityValue(Text(verbatim: status == loc("Unavailable") ? reason : status))

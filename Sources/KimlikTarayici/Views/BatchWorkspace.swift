@@ -82,6 +82,7 @@ struct BatchWorkspace: View {
             if batch.phase == .naming {
                 Button("Name Cards", systemImage: "list.bullet.clipboard") { Task { await state.batch.runStep() } }
                     .buttonStyle(.glassProminent)
+                    .tint(Theme.primaryGlass)
                     .disabled(state.scanner.isScanning)
             }
             if batch.phase == .done { doneActions }
@@ -99,6 +100,7 @@ struct BatchWorkspace: View {
     private var layoutChoice: some View {
         Button("One PDF", systemImage: "doc.text") { state.batch.chooseOnePage() }
             .buttonStyle(.glassProminent)
+            .tint(Theme.primaryGlass)
         Button("Separate pages", systemImage: "doc.on.doc") { state.batch.chooseSeparatePages() }
             .buttonStyle(.glass)
     }
@@ -112,6 +114,7 @@ struct BatchWorkspace: View {
                 state.export.requestFolderExport()
             }
             .buttonStyle(.glassProminent)
+            .tint(Theme.primaryGlass)
         }
         Button("How to Save?") { state.batch.changeLayout() }
             .buttonStyle(.glass)

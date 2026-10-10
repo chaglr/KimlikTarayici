@@ -211,3 +211,66 @@ struct MultiCardTests {
         #expect((smallest ?? 99) <= 10)
     }
 }
+
+@Suite("Front and back on one page")
+struct FrontAndBackTests {
+    @Test func twoCardsOnOnePageAreFrontAndBackInReadingOrder() {
+        // Front on the left, back on the right, as a scanner places them side by side.
+        let page = render(
+            cards: [Placement(x: 60, y: 105, degrees: 0), Placement(x: 150, y: 105, degrees: 0)],
+            dpi: 150, size: CGSize(width: 1240, height: 1754)
+        )
+        let pairs = MultiCard.cardSides(in: page)
+        #expect(pairs.count == 1)
+        let pair = pairs[0]
+        #expect(pair.back != nil)
+        #expect(pair.back.map { pair.front.midX < $0.midX } == true)
+    }
+
+    @Test func oneCardIsAFrontWithoutBack() {
+        let page = render(cards: [Placement(x: 105, y: 150, degrees: 0)], dpi: 150, size: CGSize(width: 1240, height: 1754))
+        let pairs = MultiCard.cardSides(in: page)
+        #expect(pairs.count == 1)
+        #expect(pairs[0].back == nil)
+    }
+
+    @Test func fourCardsMakeTwoIDs() {
+        let page = render(
+            cards: [
+                Placement(x: 60, y: 60, degrees: 0), Placement(x: 150, y: 60, degrees: 0),
+                Placement(x: 60, y: 160, degrees: 0), Placement(x: 150, y: 160, degrees: 0)
+            ],
+            dpi: 150, size: CGSize(width: 1240, height: 1754)
+        )
+        #expect(MultiCard.cardSides(in: page).count == 2)
+    }
+
+    @Test func overlappingDetectionsCountOnce() {
+        let card = CGRect(x: 100, y: 100, width: 400, height: 250)
+        let shifted = card.offsetBy(dx: 6, dy: 4)
+        let other = CGRect(x: 600, y: 100, width: 400, height: 250)
+        let rects = MultiCard.distinct([card, shifted, other])
+        #expect(rects == [card, other])
+        #expect(MultiCard.pairSides(rects).count == 1)
+    }
+}
+
+@Suite("Real A4 page at 300 dpi")
+struct A4PageDetectionTests {
+    @Test func oneCardOnA4At300DPIIsFound() {
+        let page = render(
+            cards: [Placement(x: 105, y: 148, degrees: 0)], dpi: 300, size: CGSize(width: 2481, height: 3508)
+        )
+        let rects = MultiCard.detectCards(in: page)
+        #expect(rects.count == 1)
+    }
+
+    @Test func twoCardsOnA4At300DPIArePaired() {
+        let page = render(
+            cards: [Placement(x: 60, y: 148, degrees: 0), Placement(x: 150, y: 148, degrees: 0)],
+            dpi: 300, size: CGSize(width: 2481, height: 3508)
+        )
+        #expect(MultiCard.cardSides(in: page).count == 1)
+        #expect(MultiCard.cardSides(in: page).first?.back != nil)
+    }
+}

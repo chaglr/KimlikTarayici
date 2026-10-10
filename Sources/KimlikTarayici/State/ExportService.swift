@@ -131,9 +131,9 @@ final class ExportService {
         }
     }
 
-    /// Asks the window for an image or PDF file for `side` of the selected card.
-    func requestImport(_ side: CardSide) {
-        importRequest = .image(side)
+    /// Asks the window for images or PDFs; each file is added the way a drop adds it.
+    func requestFiles() {
+        importRequest = .files
     }
 
     /// Asks the window for the folder that receives one A4 PDF per card.

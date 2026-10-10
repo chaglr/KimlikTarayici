@@ -136,17 +136,4 @@ final class AppState {
         await export.printPage()
     }
 
-    /// Loads a picked image or PDF into `side` of the selected card.
-    func importFile(_ url: URL, for side: CardSide) async {
-        guard !scanner.isScanning else { return }
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        do {
-            let cardID = deck.selectedCard.id
-            let image = try await scanner.processor.load(contentsOf: url)
-            try await deck.accept(image, for: side, cardID: cardID)
-        } catch {
-            board.present(error)
-        }
-    }
 }

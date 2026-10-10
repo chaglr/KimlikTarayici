@@ -45,10 +45,17 @@ private struct FilePanels: ViewModifier {
             }
             .fileDialogDefaultDirectory(state.export.exportFolder)
             .fileImporter(
-                isPresented: present(state.export, \.importRequest),
-                allowedContentTypes: choosesFolder ? [.folder] : Self.imageTypes
+                isPresented: isRequest(.folder, .photosFolder),
+                allowedContentTypes: [.folder]
             ) { result in
-                handleImport(result)
+                handleFolderImport(result)
+            }
+            .fileImporter(
+                isPresented: isRequest(.files),
+                allowedContentTypes: Self.imageTypes,
+                allowsMultipleSelection: true
+            ) { result in
+                handleFileImport(result)
             }
             .fileDialogConfirmationLabel(choosesFolder ? Text("Save Here") : nil)
             .fileDialogMessage(folderMessage)
@@ -70,16 +77,22 @@ private struct FilePanels: ViewModifier {
         switch state.export.importRequest {
         case .folder: Text("Each card will be saved to this folder as its own A4 PDF.")
         case .photosFolder: Text("Each photo will be saved to this folder as its own file.")
-        case .image, nil: nil
+        case .files, nil: nil
         }
     }
 
-    private func handleImport(_ result: Result<URL, any Error>) {
+    private func handleFileImport(_ result: Result<[URL], any Error>) {
+        state.export.importRequest = nil
+        switch result {
+        case .success(let urls): Task { await state.importDroppedFiles(urls) }
+        case .failure(let error): state.board.present(error)
+        }
+    }
+
+    private func handleFolderImport(_ result: Result<URL, any Error>) {
         let request = state.export.pendingImport
         state.export.importRequest = nil
         switch (request, result) {
-        case (.image(let side), .success(let url)):
-            Task { await state.importFile(url, for: side) }
         case (.folder, .success(let folder)):
             Task {
                 let files = await state.batch.exportSeparatePages(to: folder)
@@ -96,9 +109,17 @@ private struct FilePanels: ViewModifier {
             state.photos.folderNotChosen()
         case (_, .failure(let error)):
             state.board.present(error)
-        case (nil, _):
+        default:
             break
         }
+    }
+
+    /// True while the current request is one of `kinds`; closing the panel clears it.
+    private func isRequest(_ kinds: ImportRequest...) -> Binding<Bool> {
+        Binding(
+            get: { state.export.importRequest.map { kinds.contains($0) } ?? false },
+            set: { if !$0 { state.export.importRequest = nil } }
+        )
     }
 
     /// A Bool binding that is true while the optional request is set; closing the panel clears it.
