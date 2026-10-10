@@ -78,16 +78,16 @@ extension AppState {
         let sides = try await scanner.processor.run { MultiCard.cardSides(in: image, detection: detection) }
         if sides.isEmpty {
             if !deck.selectedCard.images.isEmpty { deck.addCard() }
-            try await deck.accept(image, for: .front, cardID: deck.selectedCard.id)
+            try await deck.accept(image, for: .front, cardID: deck.selectedCard.id, asksType: false)
             return
         }
         for side in sides {
             guard let front = image.cropped(to: side.front) else { continue }
             if !deck.selectedCard.images.isEmpty { deck.addCard() }
             let cardID = deck.selectedCard.id
-            try await deck.accept(front, for: .front, cardID: cardID)
+            try await deck.accept(front, for: .front, cardID: cardID, asksType: false)
             if let rect = side.back, let back = image.cropped(to: rect) {
-                try await deck.accept(back, for: .back, cardID: cardID)
+                try await deck.accept(back, for: .back, cardID: cardID, asksType: false)
             }
         }
     }

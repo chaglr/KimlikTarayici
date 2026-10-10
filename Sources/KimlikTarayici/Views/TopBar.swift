@@ -162,39 +162,39 @@ struct TopBar: View {
 }
 
 /// The scan mode switch, as wide as the window allows: text segments, then symbol segments, then a menu.
+/// The mode switch: a glass track with one capsule that slides to the chosen segment, like a native slider.
 private struct ModePicker: View {
     @Binding var mode: ScanMode
+    @Namespace private var indicator
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            Picker("Mode", selection: $mode) {
-                ForEach(ScanMode.pickerModes) { mode in
-                    Label { Text(verbatim: mode.title) } icon: { Image(systemName: mode.symbol) }
-                        .fixedSize()
-                        .tag(mode)
+        HStack(spacing: 0) {
+            ForEach(ScanMode.pickerModes) { item in
+                let selected = item == mode
+                Button {
+                    withAnimation(reduceMotion ? nil : .smooth(duration: 0.35)) { mode = item }
+                } label: {
+                    Text(verbatim: item.title)
+                        .font(.callout.weight(selected ? .semibold : .regular))
+                        .foregroundStyle(selected ? Theme.textPrimary : Theme.textSecondary)
+                        .padding(.horizontal, 14)
+                        .frame(height: 22)
+                        .background {
+                            if selected {
+                                Capsule()
+                                    .fill(Color.primary.opacity(0.14))
+                                    .matchedGeometryEffect(id: "modeIndicator", in: indicator)
+                            }
+                        }
+                        .contentShape(.capsule)
                 }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? .isSelected : [])
             }
-            .pickerStyle(.segmented)
-            .fixedSize()
-            Picker("Mode", selection: $mode) {
-                ForEach(ScanMode.pickerModes) { mode in
-                    Image(systemName: mode.symbol).accessibilityLabel(mode.title).help(mode.title).tag(mode)
-                }
-            }
-            .pickerStyle(.segmented)
-            .fixedSize()
-            Picker("Mode", selection: $mode) {
-                ForEach(ScanMode.pickerModes) { mode in
-                    Label { Text(verbatim: mode.title) } icon: { Image(systemName: mode.symbol) }.tag(mode)
-                }
-            }
-            .pickerStyle(.menu)
-            .fixedSize()
         }
-        .labelsHidden()
-        .help("""
-            Single: one card at a time. Batch: all cards on the glass. \
-            Photos: old photos at the highest resolution. Documents: pages from the feeder.
-            """)
+        .padding(3)
+        .background(Capsule().fill(Color.primary.opacity(0.06)))
+        .fixedSize()
     }
 }

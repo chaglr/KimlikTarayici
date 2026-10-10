@@ -144,7 +144,8 @@ final class CardDeck {
     }
 
     /// Cuts the card out of a scan or file and stores it as `side` of the card `cardID`; reports the result.
-    func accept(_ image: ScanImage, for side: CardSide, cardID: CardEntry.ID) async throws {
+    /// `asksType` is false for files the user imported: they keep the default name and get no type question.
+    func accept(_ image: ScanImage, for side: CardSide, cardID: CardEntry.ID, asksType: Bool = true) async throws {
         // Front and back are the same card, so the side already scanned tells the size to expect.
         let otherSide: CardSide = side == .front ? .back : .front
         let expected = cards.first { $0.id == cardID }?.images[otherSide]?.cardSize
@@ -153,7 +154,7 @@ final class CardDeck {
         cards[index].images[side] = sideImage
         if side == .front { cards[index].scanDate = .now }
         recognize(side, of: cardID)
-        if cards[index].template == nil { cardAwaitingTemplate = cardID }
+        if asksType, cards[index].template == nil { cardAwaitingTemplate = cardID }
         let size = card.image.sizeInMillimeters
         let label = "\(cards[index].name) – \(side.inlineTitle)"
         guard card.foundEdges else {
