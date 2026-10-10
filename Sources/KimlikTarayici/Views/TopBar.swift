@@ -27,7 +27,10 @@ struct TopBar: View {
                 .help("Show/hide the card list (⌃⌘S)")
             }
             ScannerStatusControl(connection: state.connection)
-            ModePicker(mode: Bindable(state).scanMode)
+            ModePicker(mode: Binding(
+                get: { state.scanMode == .multi ? .single : state.scanMode },
+                set: { state.scanMode = $0 }
+            ))
                 .disabled(state.scanner.isScanning)
             Spacer(minLength: 12)
             mainAction
@@ -146,7 +149,7 @@ private struct ModePicker: View {
     var body: some View {
         ViewThatFits(in: .horizontal) {
             Picker("Mode", selection: $mode) {
-                ForEach(ScanMode.allCases) { mode in
+                ForEach(ScanMode.pickerModes) { mode in
                     Label { Text(verbatim: mode.title) } icon: { Image(systemName: mode.symbol) }
                         .fixedSize()
                         .tag(mode)
@@ -155,14 +158,14 @@ private struct ModePicker: View {
             .pickerStyle(.segmented)
             .fixedSize()
             Picker("Mode", selection: $mode) {
-                ForEach(ScanMode.allCases) { mode in
+                ForEach(ScanMode.pickerModes) { mode in
                     Image(systemName: mode.symbol).accessibilityLabel(mode.title).help(mode.title).tag(mode)
                 }
             }
             .pickerStyle(.segmented)
             .fixedSize()
             Picker("Mode", selection: $mode) {
-                ForEach(ScanMode.allCases) { mode in
+                ForEach(ScanMode.pickerModes) { mode in
                     Label { Text(verbatim: mode.title) } icon: { Image(systemName: mode.symbol) }.tag(mode)
                 }
             }

@@ -148,8 +148,6 @@ struct EmptyPagePreview: View {
             let ratio = PageLayout.a4.width / PageLayout.a4.height
             let width = min(proxy.size.width, proxy.size.height * ratio, 280)
             ZStack {
-                Rectangle().fill(Theme.background)
-                Rectangle().strokeBorder(Theme.separator, style: StrokeStyle(lineWidth: 1, dash: [6, 4]))
                 VStack(spacing: 10) {
                     Image(systemName: "doc").font(.title2).accessibilityHidden(true)
                     if width >= Self.minimumHintWidth {
@@ -166,6 +164,7 @@ struct EmptyPagePreview: View {
             .frame(width: width, height: width / ratio)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        // No drawn paper: a dashed outline on a darker fill read as a box spilling out of its panel.
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: hint))
     }

@@ -7,6 +7,8 @@ enum ScanMode: String, CaseIterable, Identifiable, Sendable {
     var id: Self { self }
     /// Single and Batch work on ID cards (card rail, A4 page preview); Photos and Documents have their own output.
     var usesCards: Bool { self == .single || self == .multi }
+    /// The modes shown in the switch. Batch is part of ID Cards: several cards on the glass switch to it.
+    static let pickerModes: [ScanMode] = [.single, .photos, .documents]
     /// SF Symbol for the compact mode switch.
     var symbol: String {
         switch self {
@@ -18,7 +20,7 @@ enum ScanMode: String, CaseIterable, Identifiable, Sendable {
     }
     var title: String {
         switch self {
-        case .single: loc("Single")
+        case .single: loc("ID Cards")
         case .multi: loc("Batch")
         case .photos: loc("Photos")
         case .documents: loc("Documents")

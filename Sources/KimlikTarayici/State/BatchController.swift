@@ -198,6 +198,12 @@ final class BatchController {
 
     // MARK: - Private
 
+    /// Clean up a batch into one PDF by default. The layout sheet opens only when the user asks ("How to Save?").
+    private func applyDefaultLayout() {
+        session.phase = .choosing
+        chooseOnePage()
+    }
+
     private func askForLayout() {
         session.phase = .choosing
         session.showsChoice = true

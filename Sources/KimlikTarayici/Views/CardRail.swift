@@ -5,7 +5,6 @@ import SwiftUI
 struct CardRail: View {
     @Environment(AppState.self) private var state
     @Environment(\.undoManager) private var undoManager
-    @State private var showsAddMenu = false
     /// Hides the list; the column's own button, like the A4 panel's.
     var onHide: () -> Void = {}
 
@@ -28,19 +27,6 @@ struct CardRail: View {
         .listStyle(.sidebar)
         .scrollContentBackground(.hidden)
         .disabled(state.scanner.isScanning)
-        .safeAreaInset(edge: .bottom) {
-            if state.scanMode == .single {
-                Button("Add Card", systemImage: "plus") { showsAddMenu = true }
-                    .buttonStyle(.glass)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(10)
-                    .disabled(state.scanner.isScanning)
-                    .help("Add a card to the page")
-                    .popover(isPresented: $showsAddMenu, arrowEdge: .trailing) {
-                        AddCardMenu { showsAddMenu = false }
-                    }
-            }
-        }
         .frame(width: 190)
         .frame(maxHeight: .infinity)
         .overlay(alignment: .trailing) {
@@ -178,53 +164,5 @@ private struct CardRailIcon: View {
             }
         }
         .accessibilityHidden(true)
-    }
-}
-
-/// Popover listing the templates to add a card with, plus "decide after scanning".
-private struct AddCardMenu: View {
-    @Environment(AppState.self) private var state
-    let close: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("Add Card").sectionHeader().padding(.horizontal, 10).padding(.bottom, 6)
-            ForEach(state.templates.all) { template in
-                AddCardRow(title: template.name, detail: template.hasBack ? loc("front + back") : loc("front only")) {
-                    state.deck.addCard(template)
-                    close()
-                }
-            }
-            Divider().padding(.vertical, 6)
-            AddCardRow(title: loc("Choose type after scanning"), detail: nil) {
-                state.deck.addCard()
-                close()
-            }
-        }
-        .padding(12)
-        .frame(width: 260)
-    }
-}
-
-private struct AddCardRow: View {
-    let title: String
-    let detail: String?
-    let action: () -> Void
-    @State private var isHovered = false
-
-    var body: some View {
-        Button(action: action) {
-            HStack {
-                Text(title).foregroundStyle(isHovered ? Theme.accent : Theme.textPrimary)
-                Spacer(minLength: 8)
-                if let detail { Text(detail).font(.caption).foregroundStyle(Theme.textTertiary) }
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 7)
-            .background(isHovered ? Theme.accentFill : .clear, in: .rect(cornerRadius: 8))
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .onHover { isHovered = $0 }
     }
 }

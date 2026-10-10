@@ -83,17 +83,14 @@ struct AppCommands: Commands {
                 .keyboardShortcut(".")
                 .disabled(!isScanning)
             Divider()
-            Button("Single") { state?.scanMode = .single }
+            Button("ID Cards") { state?.scanMode = .single }
                 .keyboardShortcut("1")
                 .disabled(isScanning)
-            Button("Batch") { state?.scanMode = .multi }
+            Button("Photos") { state?.scanMode = .photos }
                 .keyboardShortcut("2")
                 .disabled(isScanning)
-            Button("Photos") { state?.scanMode = .photos }
-                .keyboardShortcut("3")
-                .disabled(isScanning)
             Button("Documents") { state?.scanMode = .documents }
-                .keyboardShortcut("4")
+                .keyboardShortcut("3")
                 .disabled(isScanning)
         }
         CommandGroup(before: .toolbar) {
