@@ -73,7 +73,6 @@ struct ContentView: View {
         .tint(Theme.accent)
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle("Beam Scan")
-        .navigationSubtitle(ScannerSummary.text(for: state))
         .frame(minWidth: Self.minimumWidth, minHeight: 560)
         .environment(\.zoomRouter, zoomRouter)
         .focusedSceneValue(\.appState, state)
@@ -197,13 +196,5 @@ private struct SummaryRow: View {
         .padding(.horizontal, 18)
         .padding(.bottom, 12)
         .animation(.default, value: deck.pageImages.count)
-    }
-}
-
-/// "HP OfficeJet · 300 dpi · Renkli" – the scanner choice in one line.
-enum ScannerSummary {
-    @MainActor
-    static func text(for state: AppState) -> String {
-        "\(state.connection.scannerName) · \(state.settings.dpi) dpi · \(state.settings.color.title)"
     }
 }

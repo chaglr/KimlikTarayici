@@ -57,16 +57,23 @@ struct OutputInspector: View {
                 if state.connection.selectedScannerID == ScannerConnection.manualScannerID {
                     ManualAddressField(connection: state.connection)
                 }
-                SettingRow(title: loc("Resolution")) {
-                    Picker("Resolution", selection: Bindable(state.settings).dpi) {
-                        ForEach(state.connection.resolutions, id: \.self) { Text(verbatim: "\($0) dpi").tag($0) }
+                DisclosureGroup(loc("Advanced")) {
+                    SettingRow(title: loc("Resolution")) {
+                        Picker("Resolution", selection: Bindable(state.settings).dpi) {
+                            ForEach(state.connection.resolutions, id: \.self) { Text(verbatim: "\($0) dpi").tag($0) }
+                        }
+                    }
+                    Picker("Color", selection: Bindable(state.settings).color) {
+                        ForEach(ScanColor.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    SettingRow(title: loc("File")) {
+                        Picker("File", selection: Bindable(state.settings).fileSizeLimit) {
+                            ForEach(FileSizeLimit.allCases) { Text($0.title).tag($0) }
+                        }
                     }
                 }
-                Picker("Color", selection: Bindable(state.settings).color) {
-                    ForEach(ScanColor.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
             }
             .disabled(state.scanner.isScanning)
         }
@@ -99,11 +106,6 @@ struct OutputInspector: View {
                     }
                 }
                 .transition(.opacity)
-            }
-            SettingRow(title: loc("File")) {
-                Picker("File", selection: Bindable(state.settings).fileSizeLimit) {
-                    ForEach(FileSizeLimit.allCases) { Text($0.title).tag($0) }
-                }
             }
         }
         .animation(.easeInOut(duration: 0.2), value: options)
