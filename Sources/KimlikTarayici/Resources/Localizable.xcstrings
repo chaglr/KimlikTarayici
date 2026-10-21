@@ -145,6 +145,54 @@
         }
       }
     },
+    "Only the first 200 pages were kept." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca ilk 200 sayfa tutuldu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur die ersten 200 Seiten wurden behalten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seules les 200 premières pages ont été conservées."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo se conservaron las primeras 200 páginas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono state conservate solo le prime 200 pagine."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen de eerste 200 pagina's zijn bewaard."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowano tylko pierwsze 200 stron."
+          }
+        }
+      }
+    },
     "Only the first 50 pages were imported." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,

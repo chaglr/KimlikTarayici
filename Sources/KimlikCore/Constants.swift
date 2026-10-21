@@ -111,6 +111,9 @@ public enum ScanTuning {
 public enum InputLimits {
     /// Maximum number of pages rasterized from one PDF to bound import memory use.
     public static let maxPDFPages = 50
+    /// Files taken from one drop or open, and the largest file size in bytes.
+    public static let maxFiles = 20
+    public static let maxFileBytes = 100_000_000
 }
 
 /// Glass of an A4 flatbed scanner, in eSCL units (1/300 inch).

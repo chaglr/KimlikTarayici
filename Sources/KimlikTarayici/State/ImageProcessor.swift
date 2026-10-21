@@ -104,6 +104,9 @@ final class ImageProcessor: Sendable {
     }
     private let recognitionCache = Mutex<[ObjectIdentifier: RecognitionCacheEntry]>([:])
 
+    /// Entries still held: recognitions in flight, plus finished ones not yet released (tests check this).
+    var cachedRecognitionCount: Int { recognitionCache.withLock { $0.count } }
+
     func cancelRecognition() {
         recognitionCache.withLock { cache in
             for entry in cache.values { entry.task.cancel() }
@@ -125,7 +128,13 @@ final class ImageProcessor: Sendable {
             let updates = RecognitionUpdates()
             updates.subscribe(report)
             let task = Task.detached(priority: .background) { [self] in
-                defer { updates.finish() }
+                defer {
+                    updates.finish()
+                    // Done: release the image. Only this task's own entry, never one a newer request stored.
+                    recognitionCache.withLock { cache in
+                        if cache[key]?.updates === updates { cache[key] = nil }
+                    }
+                }
                 do {
                     let lines = try await run(on: recognitionQueue) {
                         try DocumentRecognition.readText(image, report: updates.send)

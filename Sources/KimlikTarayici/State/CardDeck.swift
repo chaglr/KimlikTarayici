@@ -66,12 +66,21 @@ final class CardDeck {
     var fileBaseName: String {
         let onPage = cardsOnPage
         if IntelligenceSettings.shared.policy.suggestFileNames, onPage.contains(where: { $0.cardInfo != nil }) {
-            return onPage.map { $0.suggestedFileName ?? ASCIIName.fileName(for: [$0.name]) }.joined(separator: "_")
+            // Joining every card's name on a page can exceed what a file system accepts: then a general name.
+            let joined = onPage.map { $0.suggestedFileName ?? ASCIIName.fileName(for: [$0.name]) }.joined(separator: "_")
+            return Self.limitedFileBaseName(onPage.count > 3 ? Self.generalFileName(count: onPage.count) : joined)
         }
         if onPage.contains(where: { $0.template == nil && $0.label != nil }) {
-            return Self.generalFileName(count: onPage.count)
+            return Self.limitedFileBaseName(Self.generalFileName(count: onPage.count))
         }
-        return ASCIIName.fileName(for: onPage.map(\.name))
+        return Self.limitedFileBaseName(ASCIIName.fileName(for: onPage.map(\.name)))
+    }
+
+    /// Longest file base name kept; file systems allow 255 bytes per name, and the date and extension follow.
+    nonisolated static let maxFileBaseLength = 120
+
+    nonisolated static func limitedFileBaseName(_ name: String) -> String {
+        String(name.prefix(maxFileBaseLength))
     }
 
     static func generalFileName(count: Int, date: Date = .now) -> String {

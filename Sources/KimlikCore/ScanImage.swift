@@ -167,7 +167,8 @@ public enum ImageLoader {
         let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
         let width = (properties?[kCGImagePropertyPixelWidth] as? NSNumber)?.doubleValue ?? 0
         let height = (properties?[kCGImagePropertyPixelHeight] as? NSNumber)?.doubleValue ?? 0
-        guard width * height <= Double(maxPixelCount) else { throw ImageLoadError.unreadable }
+        // A file whose size is unknown cannot be checked against the limit: refuse it rather than decode it.
+        guard width > 0, height > 0, width * height <= Double(maxPixelCount) else { throw ImageLoadError.unreadable }
         guard let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { throw ImageLoadError.unreadable }
         let fileDPI = (properties?[kCGImagePropertyDPIWidth] as? NSNumber)?.doubleValue.nonZero.flatMap {
             $0 >= minimumTrustedDPI ? $0 : nil

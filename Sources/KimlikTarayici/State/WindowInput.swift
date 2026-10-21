@@ -56,7 +56,7 @@ extension AppState {
         }
         let mode = scanMode
         if mode == .multi, batch.session.phase != .done { scanMode = .single }
-        for url in urls where InputFileTypes.accepts(url) {
+        for url in InputFileTypes.admitted(urls) {
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             do {

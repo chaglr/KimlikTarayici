@@ -38,8 +38,14 @@ final class DocumentsController {
         selectedID = entry.id
     }
 
+    /// Most pages one documents session keeps; memory use grows with every page (about 35 MB each at 300 dpi).
+    static let maxPages = 200
+
+    /// Imports as many of `images` as the session has room for; the rest are not imported, and the user is told.
     func importImages(_ images: [ScanImage]) async throws {
-        for image in images {
+        let room = max(0, Self.maxPages - pages.count)
+        if images.count > room { board.warning = loc("Only the first 200 pages were kept.") }
+        for image in images.prefix(room) {
             let thumbnail = try await scanner.processor.documentThumbnail(image)
             pages.append(DocumentPage(image: image, thumbnail: thumbnail))
         }
