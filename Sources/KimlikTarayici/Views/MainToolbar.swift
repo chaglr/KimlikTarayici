@@ -55,9 +55,7 @@ struct MainToolbar: ToolbarContent {
         if state.scanMode.usesCards {
             ToolbarSpacer(.fixed, placement: .primaryAction)
             ToolbarItem(placement: .primaryAction) {
-                Button("Preview", systemImage: "sidebar.right") { showsInspector.toggle() }
-                    .accessibilityAddTraits(showsInspector ? .isSelected : [])
-                    .help("Show/hide the A4 preview panel (⌥⌘I)")
+                InspectorToggleButton(isOn: $showsInspector)
             }
         }
     }
@@ -95,5 +93,17 @@ struct MainToolbar: ToolbarContent {
             .disabled(!state.scanner.canStart)
             .help(state.deck.nextStepTitle + " (⌘T)")
         }
+    }
+}
+
+/// The panel toggle reads the panel state in its own body. Read in `MainToolbar`, a change of state made the
+/// whole toolbar rebuild, and every item blurred and relaid out each time the panel opened or closed.
+private struct InspectorToggleButton: View {
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Button("Preview", systemImage: "sidebar.right") { isOn.toggle() }
+            .accessibilityAddTraits(isOn ? .isSelected : [])
+            .help("Show/hide the A4 preview panel (⌥⌘I)")
     }
 }

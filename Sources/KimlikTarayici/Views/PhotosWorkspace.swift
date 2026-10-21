@@ -25,7 +25,6 @@ struct PhotosWorkspace: View {
                     ScanProgressOverlay(
                         phase: state.scanner.phase, progress: state.scanner.progress, detail: state.scanner.itemLabel
                     ) { state.scanner.cancel() }
-                    .transition(.opacity)
                 }
             }
             .clipShape(.rect(cornerRadius: 16))
@@ -38,7 +37,10 @@ struct PhotosWorkspace: View {
                 WarningBanner(text: warning) { state.board.warning = nil }
             }
             actions
-            StatusLine(text: state.board.status)
+            // The idle status repeats the header instruction; show the status line only once it says something else.
+            if !state.board.status.hasPrefix(PhotosController.instruction) {
+                StatusLine(text: state.board.status)
+            }
         }
         .focusable()
         .focused($hasFocus)
@@ -50,7 +52,6 @@ struct PhotosWorkspace: View {
             return .handled
         }
         .padding(14)
-        .animation(.easeInOut(duration: 0.3), value: state.scanner.isScanning)
     }
 
     private var header: some View {
@@ -154,7 +155,10 @@ private struct PhotoGrid: View {
         .onTapGesture { selection = photo.id }
         .padding(8)
         .background(Theme.background, in: .rect(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(selection == photo.id ? Theme.accent : Theme.separator, lineWidth: 2))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .strokeBorder(selection == photo.id ? Theme.accent : Theme.separator, lineWidth: selection == photo.id ? 2 : 1)
+        )
         .accessibilityAddTraits(selection == photo.id ? .isSelected : [])
         .accessibilityElement(children: .contain)
     }

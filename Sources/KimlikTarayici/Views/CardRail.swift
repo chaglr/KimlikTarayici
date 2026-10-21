@@ -15,6 +15,7 @@ struct CardRail: View {
         }
         .listStyle(.sidebar)
         .scrollContentBackground(.hidden)
+        .tint(Theme.accent) // selection highlight follows the app accent, not the system blue
         .disabled(state.scanner.isScanning)
         .frame(width: 190)
         .frame(maxHeight: .infinity)
@@ -76,7 +77,7 @@ struct CardRail: View {
                     .accessibilityHidden(true)
             }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(verbatim: card.name))
         .accessibilityValue(Text(verbatim: accessibilityProgress(of: card)))
@@ -105,9 +106,11 @@ struct CardRail: View {
 
         var body: some View {
             TextField("Name this card", text: $text)
-                .textFieldStyle(.roundedBorder)
-                .controlSize(.small)
+                .textFieldStyle(.plain)
                 .font(.caption)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 3)
+                .background(.quaternary, in: .rect(cornerRadius: 5))
                 .onSubmit {
                     state.deck.setName(text, for: cardID)
                     text = ""

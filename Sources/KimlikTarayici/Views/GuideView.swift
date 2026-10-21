@@ -61,6 +61,7 @@ struct GuideView: View {
         .background(Theme.background)
         .focusable()
         .focused($hasKeyboardFocus)
+        .focusEffectDisabled()
         .onAppear { hasKeyboardFocus = true }
         .onKeyPress(.leftArrow) { changePage(forward: false); return .handled }
         .onKeyPress(.rightArrow) { changePage(forward: true); return .handled }

@@ -22,26 +22,45 @@ struct IntelligenceSettingsTab: View {
                 }
             }
             Section {
-                Toggle("Recognize documents", isOn: $settings.recognizeDocuments)
-                caption(loc("Recognizes document types and checks paired sides using on-device OCR and rules."))
-                Toggle("Use Apple Intelligence", isOn: $settings.useAppleIntelligence)
-                    .disabled(!settings.recognizeDocuments)
-                caption(loc("Uses the on-device model only when document rules cannot identify the type."))
-                Toggle("Suggest file names", isOn: $settings.suggestFileNames)
-                caption(loc("Suggests names from the recognized type using on-device rules."))
-                Toggle("Select templates automatically", isOn: $settings.autoSelectTemplate)
-                caption(loc("Sets a matching template using on-device rules until you choose one yourself."))
-                Toggle("Warn about expired documents", isOn: $settings.warnExpired)
-                caption(loc("Checks the MRZ expiry date using on-device rules."))
+                option(
+                    "Recognize documents",
+                    loc("Recognizes document types and checks paired sides using on-device OCR and rules."),
+                    $settings.recognizeDocuments
+                )
+                option(
+                    "Use Apple Intelligence",
+                    loc("Uses the on-device model only when document rules cannot identify the type."),
+                    $settings.useAppleIntelligence
+                )
+                .disabled(!settings.recognizeDocuments)
+                option(
+                    "Suggest file names",
+                    loc("Suggests names from the recognized type using on-device rules."),
+                    $settings.suggestFileNames
+                )
+                option(
+                    "Select templates automatically",
+                    loc("Sets a matching template using on-device rules until you choose one yourself."),
+                    $settings.autoSelectTemplate
+                )
+                option(
+                    "Warn about expired documents",
+                    loc("Checks the MRZ expiry date using on-device rules."),
+                    $settings.warnExpired
+                )
+            } footer: {
+                Text("Everything stays on this Mac. Recognized text is never saved.")
             }
-            Text("Everything stays on this Mac. Recognized text is never saved.")
-                .font(.caption).foregroundStyle(Theme.textSecondary)
         }
         .formStyle(.grouped)
     }
 
-    private func caption(_ text: String) -> some View {
-        Text(text).font(.caption).foregroundStyle(Theme.textSecondary)
+    /// A toggle with its explanation in the same row, so the caption stays with its switch.
+    private func option(_ title: LocalizedStringKey, _ detail: String, _ isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) {
+            Text(title)
+            Text(detail).font(.caption).foregroundStyle(.secondary)
+        }
     }
 
     private var availability: String {

@@ -32,20 +32,20 @@ struct CardOutlineIllustration: View {
             let height = width / 1.58
             ZStack(alignment: .topLeading) {
                 RoundedRectangle(cornerRadius: width * 0.06)
-                    .strokeBorder(Theme.textTertiary.opacity(0.45), lineWidth: 1.2)
+                    .strokeBorder(Theme.textTertiary.opacity(0.8), lineWidth: 1.5)
                 Circle()
-                    .strokeBorder(Theme.textTertiary.opacity(0.35), lineWidth: 1)
+                    .strokeBorder(Theme.textTertiary.opacity(0.6), lineWidth: 1.5)
                     .frame(width: height * 0.36, height: height * 0.36)
                     .offset(x: width * 0.1, y: height * 0.22)
                 VStack(alignment: .leading, spacing: height * 0.08) {
                     ForEach([0.42, 0.32, 0.36], id: \.self) { fraction in
                         Capsule()
-                            .fill(Theme.textTertiary.opacity(0.25))
+                            .fill(Theme.textTertiary.opacity(0.45))
                             .frame(width: width * fraction, height: max(2, height * 0.05))
                     }
                 }
                 .offset(x: width * 0.42, y: height * 0.26)
-                ScanBeam(intensity: 0.35)
+                ScanBeam(intensity: 0.7)
                     .frame(width: width * 1.08)
                     .offset(x: -width * 0.04, y: height * 0.62 - 9)
             }

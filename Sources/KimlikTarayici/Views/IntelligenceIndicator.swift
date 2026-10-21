@@ -64,7 +64,7 @@ struct IntelligenceIndicator: View {
             pipelineRow(.modelClassify, name: loc("Document type"),
                         compute: loc("Foundation Models · on-device"), icon: "sparkles")
             Divider()
-            Text("Processed on this Mac. Nothing leaves the device.").font(.caption)
+            Text("Processed on this Mac. Nothing leaves the device.").font(.caption).foregroundStyle(Theme.textSecondary)
             SettingsLink { Text("Intelligence Settings…") }
                 .simultaneousGesture(TapGesture().onEnded { IntelligenceSettingsNavigation.shared.selectIntelligence = true })
         }
@@ -84,7 +84,7 @@ struct IntelligenceIndicator: View {
         case .timedOut: loc("Timed out")
         }
         return HStack {
-            Image(systemName: icon).frame(width: 22)
+            Image(systemName: icon).foregroundStyle(Theme.textSecondary).frame(width: 22)
             VStack(alignment: .leading) {
                 Text(verbatim: name)
                 Text(verbatim: compute).font(.caption).foregroundStyle(Theme.textSecondary)
@@ -112,11 +112,11 @@ struct IntelligenceGlow: ViewModifier {
     func body(content: Content) -> some View {
         content.overlay {
             if active && (!reduceMotion || staticUnderReduceMotion) {
-                TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { timeline in
-                    let angle = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 6) * 60
+                // 15 fps and no blurred shadow: a thin ring needs neither, and both cost CPU/GPU every frame.
+                TimelineView(.animation(minimumInterval: 1 / 15, paused: reduceMotion)) { timeline in
+                    let angle = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 8) * 45
                     RoundedRectangle(cornerRadius: cornerRadius)
-                        .strokeBorder(AngularGradient(colors: colors, center: .center, angle: .degrees(angle)), lineWidth: 2)
-                        .shadow(color: .purple.opacity(0.25), radius: 4)
+                        .strokeBorder(AngularGradient(colors: colors, center: .center, angle: .degrees(angle)), lineWidth: 1.5)
                 }
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)

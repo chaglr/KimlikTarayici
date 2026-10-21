@@ -5,7 +5,9 @@ import KimlikCore
 @MainActor
 @Observable
 final class StatusBoard {
-    var status = loc("Place the card on the glass 3–5 mm away from the edges and click “Scan Next”.")
+    /// What Single mode says before the first scan; shown again when the user comes back from another mode.
+    static var singleHint: String { loc("Place the card on the glass 3–5 mm away from the edges and click “Scan Next”.") }
+    var status = StatusBoard.singleHint
     /// Shown in its own banner until the next scan, so later status messages cannot hide it.
     var warning: String? {
         didSet { if warning == nil { expiredDocuments.removeAll() } }

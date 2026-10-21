@@ -3,7 +3,7 @@
 State: see `git log` (main). Green at last run: build, swiftlint (0 violations), `Tools/check-strings.swift`, and 270 tests (`Tools/verify.sh`).
 
 ## Project
-- Swift 6.2 SwiftPM app for macOS 26+, using SwiftUI and Liquid Glass. It scans ID cards from an HP OfficeJet 5200 over eSCL/AirScan (Bonjour `_uscan._tcp`).
+- Swift 6.2 SwiftPM app for macOS 27+, using SwiftUI and Liquid Glass. It scans ID cards from an HP OfficeJet 5200 over eSCL/AirScan (Bonjour `_uscan._tcp`).
 - Code layout:
   - `Sources/KimlikCore` holds the logic: eSCL client, deskew/crop, PageLayout/PagePlan, PDFComposer, MultiCard.
   - `Sources/KimlikTarayici` holds the app: `State/` for the models and `Views/` for SwiftUI.
@@ -40,3 +40,12 @@ swift Tools/check-strings.swift
 ## Known pitfalls
 - Never use `isolated deinit` on an NSView subclass. It crashed the app; see ZoomableCanvas.
 - Running Vision on the cooperative pool deadlocks. Use the `ImageProcessor` actor, which has a custom serial executor.
+
+## UI refresh (committed; screens still to review)
+Status as of the last session.
+- Done and checked in the running app: native unified toolbar (`MainToolbar`), system colours in `Theme`, ID Cards screen as one window per card (front above back, ID-1 tiles, numbered in scan order), A4 sheet placeholder.
+- A4 panel (`a4Panel` in `ContentView`) stays in the view tree and only its width animates (0 or 281 pt). Inserting/removing it made every toolbar item blink; the system `.inspector` broke the safe area under the toolbar (content slid under it, Photos lost its header). Measured: toolbar change during a toggle is 0.6 or less, was 14.
+- Mode change is a short cross-fade; sliding plus fading left two screens overlapped.
+- Status line is restored when returning to Single mode (`AppState.scanMode` didSet).
+- Four parallel polish passes (Photos/Documents, rail/inspector, settings/sheets, effects) were done and merged; they were started on disjoint files (Photos/Documents, CardRail/OutputInspector, Settings/Help/Guide/sheets/Batch, effects/popovers/Theme). Merged and verified (lint, build, 275 tests, strings). Looked at in the running app: ID Cards and Photos. Still to look at: Documents, Settings, Help, Guide, sheets, popovers (the app window may be on another Space; click by coordinate and use `screencapture -l <windowID>`).
+- Method that works for flicker: record with `screencapture -v -V <s>`, cut frames with AVAssetImageGenerator, diff the toolbar strip per frame.

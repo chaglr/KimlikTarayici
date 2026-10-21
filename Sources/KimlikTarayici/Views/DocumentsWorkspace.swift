@@ -81,9 +81,12 @@ struct DocumentsWorkspace: View {
         VStack(spacing: 8) {
             if let thumbnail = page.thumbnail {
                 Image(decorative: thumbnail.cgImage, scale: 1)
-                    .resizable().scaledToFit().frame(height: 210)
+                    .resizable().scaledToFit().frame(maxWidth: .infinity, minHeight: 140, maxHeight: 210)
             }
             Text(loc("Page \(index + 1)"))
+                .font(.caption.weight(.medium))
+                .monospacedDigit()
+                .foregroundStyle(Theme.textSecondary)
             HStack {
                 Button { state.documents.move(page.id, by: -1) } label: { Image(systemName: "arrow.left") }
                     .accessibilityLabel("Move Page Earlier")
@@ -108,10 +111,11 @@ struct DocumentsWorkspace: View {
             hasFocus = true
         }
         .accessibilityAddTraits(state.documents.selectedID == page.id ? .isSelected : [])
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(
-            state.documents.selectedID == page.id ? Theme.accent : .clear, lineWidth: 2
+        .padding(8)
+        .background(Theme.background, in: .rect(cornerRadius: 10))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(
+            state.documents.selectedID == page.id ? Theme.accent : Theme.separator,
+            lineWidth: state.documents.selectedID == page.id ? 2 : 1
         ))
-        .padding(10)
-        .background(.quaternary, in: .rect(cornerRadius: 12))
     }
 }

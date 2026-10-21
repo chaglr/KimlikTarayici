@@ -170,7 +170,7 @@ private struct BatchCardList: View {
             Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
-        .transition(.opacity.combined(with: .move(edge: .top)))
+        .transition(.opacity)
     }
 
     private func backPlaceholder(hasFront: Bool) -> String {

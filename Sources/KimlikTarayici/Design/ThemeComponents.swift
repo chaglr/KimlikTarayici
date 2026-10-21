@@ -28,7 +28,8 @@ private struct HoverTileBody: View {
     @State private var isHovered = false
     @Environment(\.isEnabled) private var isEnabled
 
-    private var highlighted: Bool { isHovered || configuration.isPressed || isSelected }
+    // A disabled tile never takes the hover or press tint.
+    private var highlighted: Bool { (isEnabled && (isHovered || configuration.isPressed)) || isSelected }
 
     var body: some View {
         configuration.label

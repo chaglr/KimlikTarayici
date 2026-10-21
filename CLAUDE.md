@@ -1,6 +1,6 @@
 # Beam Scan (repo: KimlikTarayici)
 
-Swift 6.2 SwiftPM app for macOS 26+ (SwiftUI, Liquid Glass). Scans ID cards from an HP OfficeJet 5200 over eSCL/AirScan (Bonjour `_uscan._tcp`) and lays them out on one A4 PDF.
+Swift 6.2 SwiftPM app for macOS 27+ (SwiftUI, Liquid Glass). Scans ID cards from an HP OfficeJet 5200 over eSCL/AirScan (Bonjour `_uscan._tcp`) and lays them out on one A4 PDF.
 
 ## Layout
 - `Sources/KimlikCore`: logic only (eSCL client, deskew/crop, PageLayout/PagePlan, PDFComposer, MultiCard).

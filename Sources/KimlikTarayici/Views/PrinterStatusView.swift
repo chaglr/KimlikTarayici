@@ -109,8 +109,10 @@ private struct PrinterDetailsPopover: View {
             }
             .font(.callout)
             if let info = connection.printer.deviceInfo {
+                Divider()
                 DeviceDetailsSection(info: info)
             }
+            Divider()
             HStack(spacing: 8) {
                 Button("Open Web Page", systemImage: "safari") { connection.printer.webPage.map { openURL($0) } }
                     .disabled(connection.printer.webPage == nil)
@@ -186,6 +188,8 @@ private struct DeviceDetailsSection: View {
                         }
                         if let percent = ink.percent {
                             ProgressView(value: Double(percent), total: 100)
+                                .tint(percent <= 15 ? Theme.warning : Theme.accent)
+                                .controlSize(.small)
                                 .accessibilityLabel(Text(verbatim: label))
                                 .accessibilityValue(Text(percent, format: .percent.scale(1)))
                         }
@@ -212,7 +216,7 @@ private struct DeviceDetailsSection: View {
                 Text("Attention").sectionHeader()
                 ForEach(attention, id: \.self) { text in
                     Label(text, systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(Theme.textSecondary)
+                        .foregroundStyle(Theme.warning)
                 }
             }
         }

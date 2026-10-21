@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
     name: "KimlikTarayici",
     defaultLocalization: "en",
-    platforms: [.macOS(.v26)],
+    platforms: [.macOS("27.0")],
     targets: [
         .target(name: "KimlikCore"),
         .executableTarget(

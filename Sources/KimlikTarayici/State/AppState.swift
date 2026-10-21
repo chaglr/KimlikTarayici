@@ -36,6 +36,9 @@ final class AppState {
                 board.status = loc("Place the cards and click “Scan Fronts”.")
             } else if scanMode == .photos, photos.photos.isEmpty {
                 board.status = PhotosController.instruction + " " + loc("Then click “Scan Photos”.")
+            } else if scanMode == .single {
+                // Without this the Photos or Batch hint stayed under the cards after the user came back.
+                board.status = deck.pageImages.isEmpty ? StatusBoard.singleHint : deck.guidance
             }
         }
     }

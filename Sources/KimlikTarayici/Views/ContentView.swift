@@ -13,69 +13,41 @@ struct ContentView: View {
     @State private var showsInspector = true
     /// The card list on the left; remembered between launches, and hidden for more room.
     @AppStorage("showsCardList") private var showsCardList = true
-    /// The A4 panel over the content, used when the window is too narrow for it as a column.
-    @State private var showsInspectorOverlay = false
-    @State private var windowWidth: CGFloat = 0
     @State private var zoomRouter = ZoomRouter()
     /// Drives the window's opening motion: the content settles in from slightly small and transparent.
     @State private var hasAppeared = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Below this width the A4 panel no longer fits as a column next to the card rail and the workspace.
-    private static let inspectorBreakpoint: CGFloat = 1120
     private static let minimumWidth: CGFloat = 760
-
-    private var hasRoomForInspector: Bool { windowWidth == 0 || windowWidth >= Self.inspectorBreakpoint }
-
-    /// The panel button shows and hides the column, or in a narrow window the overlay.
-    private var inspectorToggle: Binding<Bool> {
-        hasRoomForInspector ? $showsInspector : $showsInspectorOverlay
-    }
 
     var body: some View {
         HStack(spacing: 0) {
+            // The divider travels with its panel; on its own it popped in and out of place.
             if state.scanMode.usesCards, showsCardList {
-                CardRail()
-                    .transition(.move(edge: .leading).combined(with: .opacity))
-                Divider()
+                HStack(spacing: 0) {
+                    CardRail()
+                    Divider()
+                }
+                .transition(.move(edge: .leading))
             }
             modeWorkspace
                 .id(state.scanMode)
                 .transition(modeTransition)
-                .frame(minWidth: 0, maxWidth: .infinity)
+                .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity)
                 .clipped()
-            if showsInspector, hasRoomForInspector, state.scanMode.usesCards {
-                Divider()
-                OutputInspector()
-                    .transition(.move(edge: .trailing).combined(with: .opacity))
-            }
+            if state.scanMode.usesCards { a4Panel }
         }
-        .toolbar { MainToolbar(showsInspector: inspectorToggle, showsCardList: $showsCardList) }
-        .toolbar(removing: .title)
-        // Both side panels slide with the same spring, so opening or closing either one reads the same.
-        .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: state.scanMode)
-        // Columns open and close with the same spring, and the whole window content moves with them.
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: state.scanMode)
+        // The card list slides with the same spring as the mode change.
         .animation(.smooth(duration: 0.3), value: showsCardList)
-        .animation(.smooth(duration: 0.3), value: showsInspector)
         .scaleEffect(hasAppeared || reduceMotion ? 1 : 0.97)
         .opacity(hasAppeared || reduceMotion ? 1 : 0)
         .animation(reduceMotion ? nil : .smooth(duration: 0.5), value: hasAppeared)
         .onAppear { hasAppeared = true }
-        .overlay(alignment: .trailing) {
-            if showsInspectorOverlay, !hasRoomForInspector, state.scanMode.usesCards {
-                OutputInspector()
-                    .background(Theme.background)
-                    .shadow(radius: 12)
-                    .transition(.move(edge: .trailing).combined(with: .opacity))
-            }
-        }
-        // Measure the space the window offers, not the content: a too-wide row must not keep the panel open.
+        // After the animations above: the toolbar must not animate when a panel opens or closes.
+        .toolbar { MainToolbar(showsInspector: $showsInspector, showsCardList: $showsCardList) }
+        .toolbar(removing: .title)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background {
-            GeometryReader { proxy in
-                Color.clear.onChange(of: proxy.size.width, initial: true) { _, width in windowWidth = width }
-            }
-        }
         .tint(Theme.accent)
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle("Beam Scan")
@@ -140,17 +112,8 @@ struct ContentView: View {
         .background(SharingPresenter(urls: Bindable(state).shareURLs))
     }
 
-    /// One keyed container replaces the entire workspace without overlapping outgoing content.
-    @ViewBuilder
-    /// Slides the outgoing mode out and the incoming one in, from the side its segment is on.
-    private var modeTransition: AnyTransition {
-        let inEdge: Edge = state.modeMovesForward ? .trailing : .leading
-        let outEdge: Edge = state.modeMovesForward ? .leading : .trailing
-        return .asymmetric(
-            insertion: .move(edge: inEdge).combined(with: .opacity),
-            removal: .move(edge: outEdge).combined(with: .opacity)
-        )
-    }
+    /// A short cross-fade. Sliding both modes at once left two half-transparent screens on top of each other.
+    private var modeTransition: AnyTransition { .opacity }
 
     private var modeWorkspace: some View {
         VStack(spacing: 0) {
@@ -161,6 +124,20 @@ struct ContentView: View {
             case .single: singleWorkspace
             }
         }
+    }
+
+    /// The A4 panel. It stays in the view tree and only its width animates: inserting and removing it rebuilt
+    /// the toolbar (every item blinked), and the system `.inspector` broke the safe area under the toolbar.
+    private var a4Panel: some View {
+        HStack(spacing: 0) {
+            Divider()
+            OutputInspector().frame(width: 280)
+        }
+        .frame(width: showsInspector ? 281 : 0, alignment: .leading)
+        .clipped()
+        .allowsHitTesting(showsInspector)
+        .accessibilityHidden(!showsInspector)
+        .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: showsInspector)
     }
 
     /// Quitting during a scan: cancel it and give the scanner up to a second to delete the job.

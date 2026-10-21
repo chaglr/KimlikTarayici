@@ -9,13 +9,12 @@ struct OutputInspector: View {
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 18) {
                     if !(state.scanMode == .multi && state.batch.session.layout == .separatePages) {
                         PanelSection(title: loc("A4 page")) {
                             PageSetPreview(pages: state.outputPreviewPages)
-                                .frame(maxHeight: 230)
+                                .frame(maxHeight: 300)
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 4)
                         }
                     }
                     scannerSection
@@ -28,10 +27,7 @@ struct OutputInspector: View {
                 actions
             }
         }
-        .frame(width: 280)
         .frame(maxHeight: .infinity)
-        .overlay(alignment: .leading) {
-        }
     }
 
     @State private var showsAdvanced = false
@@ -76,21 +72,21 @@ struct OutputInspector: View {
 
     private var advancedSettings: some View {
         VStack(alignment: .leading, spacing: 14) {
-                    SettingRow(title: loc("Resolution")) {
-                        Picker("Resolution", selection: Bindable(state.settings).dpi) {
-                            ForEach(state.connection.resolutions, id: \.self) { Text(verbatim: "\($0) dpi").tag($0) }
-                        }
-                    }
-                    Picker("Color", selection: Bindable(state.settings).color) {
-                        ForEach(ScanColor.allCases) { Text($0.title).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    SettingRow(title: loc("File")) {
-                        Picker("File", selection: Bindable(state.settings).fileSizeLimit) {
-                            ForEach(FileSizeLimit.allCases) { Text($0.title).tag($0) }
-                        }
-                    }
+            SettingRow(title: loc("Resolution")) {
+                Picker("Resolution", selection: Bindable(state.settings).dpi) {
+                    ForEach(state.connection.resolutions, id: \.self) { Text(verbatim: "\($0) dpi").tag($0) }
+                }
+            }
+            Picker("Color", selection: Bindable(state.settings).color) {
+                ForEach(ScanColor.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            SettingRow(title: loc("File")) {
+                Picker("File", selection: Bindable(state.settings).fileSizeLimit) {
+                    ForEach(FileSizeLimit.allCases) { Text($0.title).tag($0) }
+                }
+            }
         }
     }
 
@@ -139,7 +135,8 @@ struct OutputInspector: View {
         }
         .controlSize(.large)
         .buttonBorderShape(.capsule)
-        .padding(16)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
     }
 
     private var saveButton: some View {
@@ -155,7 +152,8 @@ struct OutputInspector: View {
         }
         .buttonStyle(.glassProminent)
         .tint(Theme.primaryGlass)
-        .foregroundStyle(Theme.onPrimaryGlass)
+        // A fixed light label vanished on the pale disabled glass.
+        .foregroundStyle(state.canSave ? Theme.onPrimaryGlass : Theme.textSecondary)
         .disabled(!state.canSave)
         .help(state.canSave ? "" : loc("Scan a card first"))
     }
@@ -172,7 +170,6 @@ struct OutputInspector: View {
             .frame(maxWidth: .infinity, minHeight: 28)
         }
         .buttonStyle(.glass)
-        .foregroundStyle(Theme.textPrimary)
         .disabled(!state.canSave)
     }
 }

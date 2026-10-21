@@ -32,6 +32,7 @@ struct ScanProgressOverlay: View {
                         .monospacedDigit()
                         .foregroundStyle(Theme.textPrimary)
                         .contentTransition(.numericText())
+                        .animation(reduceMotion ? nil : .smooth(duration: 0.2), value: percent)
                     if let detail {
                         Text(verbatim: detail)
                             .font(.subheadline.weight(.medium))

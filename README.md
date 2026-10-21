@@ -1,6 +1,6 @@
 # ID Scanner (Kimlik Tarayici)
 
-A native SwiftUI app for macOS 26+ (Apple Silicon) using the macOS 27 design language (Liquid Glass). It scans the front and back of ID cards on the glass of an HP OfficeJet 5220, finds the card, straightens it, crops it with a 2 mm margin and places it on a single portrait A4 PDF page. Files are never sent to the internet.
+A native SwiftUI app for macOS 27+ (Apple Silicon) using the macOS 27 design language (Liquid Glass). It scans the front and back of ID cards on the glass of an HP OfficeJet 5220, finds the card, straightens it, crops it with a 2 mm margin and places it on a single portrait A4 PDF page. Files are never sent to the internet.
 
 The source language of the app is English. Turkish, German, French, Spanish, Italian, Dutch and Polish are translations in the String Catalogs (`Sources/KimlikTarayici/Resources`).
 
