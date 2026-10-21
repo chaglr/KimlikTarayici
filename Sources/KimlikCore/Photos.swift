@@ -21,6 +21,15 @@ public struct PhotoSizeLimits: Sendable, Equatable {
     /// About 3 × 3 cm up to A4.
     public static let standard = Self(minimumSide: 25, maximumLongSide: 305, maximumShortSide: 218)
 
+    /// Detection test for a blob's bounding box. A photo tilted up to about 5 degrees has a box up to 12 % larger
+    /// than the photo, so the largest sizes get that allowance; the smallest size is exact. `extractPhoto` checks the
+    /// photo's own outline afterwards.
+    public func admitsBoundingBox(_ size: CGSize) -> Bool {
+        let long = max(size.width, size.height), short = min(size.width, size.height)
+        let tilt = 1.12
+        return short >= minimumSide && long <= maximumLongSide * tilt && short <= maximumShortSide * tilt
+    }
+
     /// Whether a rectangle of `size` millimetres (either orientation) fits.
     public func admits(_ size: CGSize) -> Bool {
         let long = max(size.width, size.height), short = min(size.width, size.height)
@@ -78,8 +87,7 @@ public enum PhotoScan {
         let workingPixels = pixelsPerMillimetre * shape.scale
         let minimum = Int(saturating: limits.minimumSide * limits.minimumSide * workingPixels * workingPixels * minimumAreaShare)
         let rects = MultiCard.blobBounds(in: shape, preview: preview, minimumWeight: minimum).filter { rect in
-            // A tilted photo's box is larger than the photo; never smaller, so the minimum holds either way.
-            limits.admits(CGSize(width: rect.width / pixelsPerMillimetre, height: rect.height / pixelsPerMillimetre))
+            limits.admitsBoundingBox(CGSize(width: rect.width / pixelsPerMillimetre, height: rect.height / pixelsPerMillimetre))
         }
         return MultiCard.readingOrder(rects)
     }
