@@ -195,6 +195,16 @@ final class CardDeck {
         board.status = parts.joined(separator: " ")
     }
 
+    /// Starts recognition again for every scanned side without a result, e.g. after a settings change cancelled it.
+    func restartMissingRecognition() {
+        guard IntelligenceSettings.shared.policy.recognizeDocuments else { return }
+        for card in cards {
+            for side in card.sides where card.images[side] != nil && card.recognition[side] == nil {
+                recognize(side, of: card.id)
+            }
+        }
+    }
+
     private func recognize(_ side: CardSide, of cardID: CardEntry.ID) {
         guard let index = cards.firstIndex(where: { $0.id == cardID }),
               let image = cards[index].images[side]?.current else { return }

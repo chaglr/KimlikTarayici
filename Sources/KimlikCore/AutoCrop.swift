@@ -120,9 +120,11 @@ public enum AutoCrop {
             columnCounts, minimum: rows.count / minimumColumnInkDivisor, maxGap: width / maximumGapDivisor
         ) else { return nil }
         let (top, bottom, left, right) = (rows.lowerBound, rows.upperBound, columns.lowerBound, columns.upperBound)
+        // Per-axis inverse of the rounded working size, so the box maps back to the whole source.
+        let inverseX = Double(source.width) / Double(width), inverseY = Double(source.height) / Double(height)
         let rect = CGRect(
-            x: Double(left) / scale, y: Double(top) / scale,
-            width: Double(right - left + 1) / scale, height: Double(bottom - top + 1) / scale
+            x: Double(left) * inverseX, y: Double(top) * inverseY,
+            width: Double(right - left + 1) * inverseX, height: Double(bottom - top + 1) * inverseY
         )
         let fraction = rect.width * rect.height / (image.pixelSize.width * image.pixelSize.height)
         // Region scans are cut close around the card, so it may fill almost the whole image.

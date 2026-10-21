@@ -37,9 +37,13 @@ final class IntelligenceSettings {
         updateModelGate()
     }
 
+    /// Called after a settings change cancelled the running recognitions, so the owner can start the missing ones again.
+    var onRecognitionCancelled: (@MainActor () -> Void)?
+
     private func updateModelGate() {
         IntelligenceActivity.shared.reset()
         ImageProcessor.shared.cancelRecognition()
+        onRecognitionCancelled?()
         ModelWarmer.shared.setEnabled(policy.useAppleIntelligence)
         if !policy.useAppleIntelligence { Task { await ModelWarmer.shared.clear() } }
     }

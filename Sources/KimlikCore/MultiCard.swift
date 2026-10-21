@@ -133,8 +133,8 @@ public enum MultiCard {
         let bounds = CGRect(origin: .zero, size: preview.pixelSize)
         return boxes.values.map { box in
             CGRect(
-                x: Double(box.minX) / shape.scale, y: Double(box.minY) / shape.scale,
-                width: Double(box.maxX - box.minX + 1) / shape.scale, height: Double(box.maxY - box.minY + 1) / shape.scale
+                x: Double(box.minX) * shape.inverseX, y: Double(box.minY) * shape.inverseY,
+                width: Double(box.maxX - box.minX + 1) * shape.inverseX, height: Double(box.maxY - box.minY + 1) * shape.inverseY
             )
             .insetBy(dx: -pad, dy: -pad).intersection(bounds)
         }

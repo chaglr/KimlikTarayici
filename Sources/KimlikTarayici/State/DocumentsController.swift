@@ -90,6 +90,12 @@ final class DocumentsController {
     }
 
     private func append(_ data: Data, dpi: Int) async throws {
+        // The feeder stops at the limit: the page is not kept, the job is cancelled, and the user is told.
+        guard pages.count < Self.maxPages else {
+            board.warning = loc("Only the first 200 pages were kept.")
+            scanner.cancel()
+            throw CancellationError()
+        }
         let image = try await scanner.processor.load(data, dpi: Double(dpi))
         let thumbnail = try await scanner.processor.documentThumbnail(image)
         try Task.checkCancellation()

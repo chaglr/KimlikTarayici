@@ -57,6 +57,9 @@ extension Deskew {
     /// Pixels clearly darker than the white lid (card body, print, dust), grouped into blobs.
     struct Silhouette {
         let width: Int, height: Int, scale: Double
+        /// Source pixels per working pixel on each axis: the exact inverse of the rounded working size, so the
+        /// working image maps back to the whole source (a single `scale` drifts by up to a few pixels).
+        let inverseX: Double, inverseY: Double
         let gray: [UInt8]
         /// 1 where the pixel is darker than the lid.
         let mask: [UInt8]
@@ -102,7 +105,11 @@ extension Deskew {
         let radius = min(max(width, height), max(1, Int(saturating: wanted.rounded())))
         let grown = dilate(mask, width: width, height: height, radius: radius)
         let (labels, sizes) = label(grown, weights: mask, width: width)
-        return Silhouette(width: width, height: height, scale: scale, gray: gray, mask: mask, labels: labels, blobSizes: sizes)
+        return Silhouette(
+            width: width, height: height, scale: scale,
+            inverseX: Double(source.width) / Double(width), inverseY: Double(source.height) / Double(height),
+            gray: gray, mask: mask, labels: labels, blobSizes: sizes
+        )
     }
 
     /// Outermost pixel of the largest blob in every row and column, in full-resolution pixels (y down).
@@ -110,7 +117,7 @@ extension Deskew {
         guard let card = shape.largestLabel else { return [] }
         let kept = zip(shape.mask, shape.labels).map { $0 == 1 && $1 == card ? UInt8(1) : 0 }
         return outline(of: kept, width: shape.width, height: shape.height).map {
-            CGPoint(x: ($0.x + 0.5) / shape.scale, y: ($0.y + 0.5) / shape.scale)
+            CGPoint(x: ($0.x + 0.5) * shape.inverseX, y: ($0.y + 0.5) * shape.inverseY)
         }
     }
 

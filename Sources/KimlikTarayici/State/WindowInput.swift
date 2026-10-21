@@ -23,6 +23,8 @@ extension AppState {
             deck.remove([selection])
             let placeholderID = needsPlaceholder ? deck.cards.first?.id : nil
             deck.cardAwaitingTemplate = nil
+            // Each delete keeps a snapshot of a whole card; a bounded history keeps memory in check.
+            undoManager?.levelsOfUndo = 20
             undoManager?.registerUndo(withTarget: deck) { target in
                 if let placeholderID { target.cards.removeAll { $0.id == placeholderID && $0.images.isEmpty } }
                 target.restore(card, at: index)
@@ -46,10 +48,21 @@ extension AppState {
         undoManager?.setActionName(loc("Delete"))
     }
 
+    /// Runs one import in its own task, so the Cancel command can stop it.
+    func startImport(_ urls: [URL]) {
+        importTask = Task { await importDroppedFiles(urls) }
+    }
+
+    func cancelImport() {
+        importTask?.cancel()
+    }
+
     func importDroppedFiles(_ urls: [URL]) async {
         guard !scanner.isScanning, !isImporting, documents.canEdit else { return }
         isImporting = true
         var skippedPages = false
+        // Pages kept across one import: a drop of many large PDFs must not fill memory.
+        var pagesLeft = DocumentsController.maxPages
         defer {
             isImporting = false
             presentImportWarning(pagesSkipped: skippedPages)
@@ -57,20 +70,28 @@ extension AppState {
         let mode = scanMode
         if mode == .multi, batch.session.phase != .done { scanMode = .single }
         for url in InputFileTypes.admitted(urls) {
+            guard !Task.isCancelled, pagesLeft > 0 else { break }
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             do {
                 let result = try await scanner.processor.run { try ImageLoader.loadPages(Data(contentsOf: url)) }
                 skippedPages = skippedPages || result.skippedPages > 0
-                let images = result.images
-                switch mode {
-                case .photos: try await photos.importImages(images)
-                case .documents: try await documents.importImages(images)
-                case .single, .multi:
-                    for (image, detection) in zip(images, result.detectionPages) { try await acceptCardPage(image, detection: detection) }
-                }
+                if result.images.count > pagesLeft { board.warning = loc("Only the first 200 pages were kept.") }
+                pagesLeft -= try await add(result, mode: mode, limit: pagesLeft)
             } catch { board.present(error) }
         }
+    }
+
+    /// Adds the first `limit` pages of one file in the given mode; returns how many were added.
+    private func add(_ result: ImageLoadResult, mode: ScanMode, limit: Int) async throws -> Int {
+        let images = Array(result.images.prefix(limit))
+        switch mode {
+        case .photos: try await photos.importImages(images)
+        case .documents: try await documents.importImages(images)
+        case .single, .multi:
+            for (image, detection) in zip(images, result.detectionPages) { try await acceptCardPage(image, detection: detection) }
+        }
+        return images.count
     }
 
     /// Every card on a page becomes a card in the deck. Two cards on one page are one ID card: front and back.

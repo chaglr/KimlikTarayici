@@ -84,7 +84,7 @@ private struct FilePanels: ViewModifier {
     private func handleFileImport(_ result: Result<[URL], any Error>) {
         state.export.importRequest = nil
         switch result {
-        case .success(let urls): Task { await state.importDroppedFiles(urls) }
+        case .success(let urls): state.startImport(urls)
         case .failure(let error): state.board.present(error)
         }
     }

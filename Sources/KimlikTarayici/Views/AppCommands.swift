@@ -79,7 +79,7 @@ struct AppCommands: Commands {
             Button(scanTitle) { Task { await runScanStep() } }
                 .keyboardShortcut("t")
                 .disabled(!canRunScanStep)
-            Button("Cancel") { state?.scanner.cancel() }
+            Button("Cancel") { state?.scanner.cancel(); state?.cancelImport() }
                 .keyboardShortcut(".")
                 .disabled(!isScanning)
             Divider()

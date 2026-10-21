@@ -132,7 +132,7 @@ struct ContentView: View {
         .dropDestination(for: URL.self) { urls, _ in
             let accepted = urls.filter(InputFileTypes.accepts)
             guard !accepted.isEmpty, !state.scanner.isScanning, !state.isImporting else { return false }
-            Task { await state.importDroppedFiles(accepted) }
+            state.startImport(accepted)
             return true
         } isTargeted: { isDropTargeted = $0 }
         .overlay {

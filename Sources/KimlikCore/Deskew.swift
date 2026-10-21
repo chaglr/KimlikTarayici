@@ -208,6 +208,9 @@ public enum Deskew {
                 space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue
             )
             context?.interpolationQuality = .medium
+            // Transparent pixels read as paper white, not as ink.
+            context?.setFillColor(gray: 1, alpha: 1)
+            context?.fill(CGRect(x: 0, y: 0, width: 1, height: 1))
             context?.draw(part.cgImage, in: CGRect(x: 0, y: 0, width: 1, height: 1))
             return (context?.data?.load(as: UInt8.self) ?? 255) < ScanTuning.borderThreshold
         }

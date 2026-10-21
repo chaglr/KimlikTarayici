@@ -7,6 +7,8 @@ import KimlikCore
 final class AppState {
     var isImporting = false
     var isPreparingShare = false
+    /// The running import, so Cancel can stop it (see `startImport`).
+    var importTask: Task<Void, Never>?
     var shareURLs: [URL] = []
     let intelligence = IntelligenceSettings.shared
     let board = StatusBoard()
@@ -48,6 +50,8 @@ final class AppState {
         documents = DocumentsController(scanner: scanner, connection: connection, settings: settings, board: board)
         photos = PhotosController(scanner: scanner, connection: connection, board: board, export: export)
         readyNotifier = ScannerReadyNotifier(board: board)
+        // A settings change cancels running recognitions; the scanned cards without a result are recognised again.
+        intelligence.onRecognitionCancelled = { [weak self] in self?.deck.restartMissingRecognition() }
         connection.printer.onUnreachable = { [readyNotifier] in readyNotifier.prepare() }
         connection.printer.onBackOnline = { [weak self] in
             guard let self, !scanner.isScanning else { return }
