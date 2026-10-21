@@ -3,6 +3,8 @@ import Foundation
 public enum ESCLError: LocalizedError {
     case unreachable(String)
     case certificateChanged
+    /// The secure (HTTPS) connection could not be set up at all; the caller may fall back to plain HTTP.
+    case tlsUnavailable
     case busy
     case rejected(Int)
     case missingJob
@@ -28,6 +30,7 @@ public enum ESCLError: LocalizedError {
             The scanner’s certificate has changed. The connection was blocked. \
             Verify the scanner before resetting its saved certificate.
             """)
+        case .tlsUnavailable: loc("The scanner's secure (HTTPS) connection could not be set up.")
         case .busy: loc("The scanner is busy. If another job is running on the printer, wait for it to finish.")
         case .rejected(let code): loc("The scanner rejected the request (HTTP \(code)).")
         case .missingJob: loc("The scanner did not start the scan job.")

@@ -37,7 +37,7 @@ struct RememberedScannerTests {
         let scanner = RememberedScanner(id: uuid, url: url, capabilities: caps(uuid: uuid, model: "HP Scanner"))
         #expect(!scanner.matches(caps(uuid: "550e8400-e29b-41d4-a716-446655440001", model: "HP Scanner")))
         #expect(!scanner.matches(caps(uuid: uuid, model: "Other Scanner")))
-        #expect(scanner.matches(caps(model: "HP Scanner")))  // no UUID reported: the model alone decides
+        #expect(!scanner.matches(caps(model: "HP Scanner")))  // a saved UUID must be reported again
         #expect(!scanner.matches(.fallback))
         let modelOnly = RememberedScanner(id: "Office", url: url, capabilities: caps(model: "HP Scanner"))
         #expect(modelOnly.matches(caps(model: "HP Scanner")))

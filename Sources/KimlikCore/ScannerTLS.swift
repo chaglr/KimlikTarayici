@@ -39,11 +39,18 @@ public enum ScannerTLS {
     }
 
     private static let pinLock = Mutex(())
+    private static let pinKeyPrefix = "scannerCertificateSHA256."
+
+    /// Forgets the saved fingerprint so the next certificate is trusted on first use again. Only for a scanner
+    /// the user has verified: a changed certificate is otherwise a reason to refuse the connection.
+    public static func forgetPin(scannerID: String, defaults: UserDefaults = .standard) {
+        pinLock.withLock { _ in defaults.removeObject(forKey: pinKeyPrefix + scannerID) }
+    }
 
     /// Atomically stores the first SHA-256 fingerprint; subsequent certificates must match it.
     public static func accept(certificate: Data, scannerID: String, defaults: UserDefaults = .standard) -> Bool {
         let digest = SHA256.hash(data: certificate).map { String(format: "%02x", $0) }.joined()
-        let key = "scannerCertificateSHA256." + scannerID
+        let key = pinKeyPrefix + scannerID
         return pinLock.withLock { _ in
             if let stored = defaults.string(forKey: key) { return stored == digest }
             defaults.set(digest, forKey: key)

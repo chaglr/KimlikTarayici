@@ -165,17 +165,33 @@ final class ScannerConnection {
         if let current = discovery.scanner(matching: scanner.id), current.type != scanner.type {
             return try await baseURL()
         }
-        resolvedBaseURL = url
-        return url
+        let reachable = try await reachableURL(url, for: scanner)
+        resolvedBaseURL = reachable
+        return reachable
     }
 
     // MARK: - Private
 
+    /// An HTTPS announcement is used while its secure connection works. If that cannot be set up, the same
+    /// printer's plain HTTP address is used. Other errors keep the HTTPS address: the status check reports them.
+    private func reachableURL(_ url: URL, for scanner: ScannerDiscovery.Scanner) async throws -> URL {
+        guard scanner.type.hasPrefix("_uscans."), let plain = discovery.plainTwin(of: scanner) else { return url }
+        do {
+            _ = try await ESCLClient(baseURL: url, requestTimeout: Self.identityCheckTimeout, scannerID: scanner.id).capabilities()
+            return url
+        } catch ESCLError.tlsUnavailable {
+            return try await discovery.resolve(plain)
+        } catch {
+            return url
+        }
+    }
+
     private func cachedBaseURL() -> URL? {
         if let resolvedBaseURL {
             let scanner = discovery.scanner(matching: selectedScannerID)
-            let expectedScheme = scanner?.type.hasPrefix("_uscans.") == true ? "https" : "http"
-            if !isManual, scanner != nil, resolvedBaseURL.scheme != expectedScheme {
+            // A secure announcement may have fallen back to plain HTTP (see reachableURL); both are valid for it.
+            let schemes = scanner?.type.hasPrefix("_uscans.") == true ? ["https", "http"] : ["http"]
+            if !isManual, scanner != nil, !schemes.contains(resolvedBaseURL.scheme ?? "") {
                 forgetScanner()
             } else {
                 return resolvedBaseURL
@@ -187,6 +203,8 @@ final class ScannerConnection {
     private func forgetScanner() {
         generation += 1
         capabilities = nil
+        // The previous scanner's resolution list must not stay offered for the next one.
+        resolutions = ScannerCapabilities.fallback.platenResolutions
         resolvedBaseURL = nil
         printer.reset()
     }

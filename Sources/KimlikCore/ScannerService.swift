@@ -25,8 +25,11 @@ public enum ScannerService {
     /// The eSCL resource path from the TXT record (`rs`), without slashes; `eSCL` when missing.
     public static func resourcePath(txt: [String: String]) -> String {
         let value = txt.first { $0.key.lowercased() == "rs" }?.value ?? ""
-        let trimmed = value.trimmingCharacters(in: CharacterSet(charactersIn: "/ "))
-        return trimmed.isEmpty ? "eSCL" : trimmed
+        // The device sends this text: keep plain path segments only, no query, fragment or parent references.
+        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._/"))
+        let cleaned = String(String.UnicodeScalarView(value.unicodeScalars.filter { allowed.contains($0) }))
+        let segments = cleaned.split(separator: "/").filter { $0 != "." && $0 != ".." }
+        return segments.isEmpty ? "eSCL" : segments.joined(separator: "/")
     }
 
     /// A stable id for the scanner: the TXT `UUID` (lowercased) when announced, otherwise the service name.
@@ -76,11 +79,13 @@ public enum ScannerService {
     }
 
     /// The candidate that a remembered selection (an id, or an older name-based id) refers to: same id,
-    /// then same name, then same name without the bracketed suffix.
+    /// then same name, then same name without the bracketed suffix, but only when that names exactly one
+    /// printer: two of the same model must not be swapped for each other.
     public static func match(stored: String, in candidates: [(id: String, name: String)]) -> String? {
         if let exact = candidates.first(where: { $0.id == stored || $0.id == stored.lowercased() }) { return exact.id }
         if let named = candidates.first(where: { $0.name == stored }) { return named.id }
         let base = baseName(stored)
-        return candidates.first { baseName($0.name) == base }?.id
+        let sameModel = candidates.filter { baseName($0.name) == base }
+        return sameModel.count == 1 ? sameModel[0].id : nil
     }
 }

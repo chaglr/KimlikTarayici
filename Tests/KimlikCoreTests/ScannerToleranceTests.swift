@@ -38,6 +38,18 @@ struct ScannerToleranceTests {
         #expect(defaults.string(forKey: "scannerCertificateSHA256.scanner-a") == hash)
     }
 
+    @Test func forgettingAPinLetsTheNewCertificateIn() throws {
+        let name = "ScannerTLS-forget-" + UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        #expect(ScannerTLS.accept(certificate: Data("old".utf8), scannerID: "a", defaults: defaults))
+        #expect(ScannerTLS.accept(certificate: Data("other".utf8), scannerID: "b", defaults: defaults))
+        #expect(!ScannerTLS.accept(certificate: Data("new".utf8), scannerID: "a", defaults: defaults))
+        ScannerTLS.forgetPin(scannerID: "a", defaults: defaults)
+        #expect(ScannerTLS.accept(certificate: Data("new".utf8), scannerID: "a", defaults: defaults))
+        #expect(!ScannerTLS.accept(certificate: Data("changed".utf8), scannerID: "b", defaults: defaults))
+    }
+
     @Test func platenPrefersJPEGThenPDF() {
         var caps = ScannerCapabilities.fallback
         caps.documentFormats = ["application/pdf"]

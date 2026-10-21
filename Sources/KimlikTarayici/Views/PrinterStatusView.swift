@@ -9,6 +9,7 @@ extension PrinterMonitor.Health {
         case .busy: .yellow
         case .unreachable: .red
         case .problem: .orange
+        case .untrusted: .red
         }
     }
 }

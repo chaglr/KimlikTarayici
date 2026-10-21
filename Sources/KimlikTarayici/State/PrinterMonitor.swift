@@ -6,7 +6,7 @@ import KimlikCore
 @Observable
 final class PrinterMonitor {
     enum Health: Equatable {
-        case searching, ready, busy, unreachable, problem
+        case searching, ready, busy, unreachable, problem, untrusted
 
         var title: String {
             switch self {
@@ -15,6 +15,7 @@ final class PrinterMonitor {
             case .busy: loc("Busy")
             case .unreachable: loc("Unreachable")
             case .problem: loc("Problem")
+            case .untrusted: loc("Certificate Changed")
             }
         }
 
@@ -28,6 +29,10 @@ final class PrinterMonitor {
                 or its Wi-Fi connection may have dropped.
                 """)
             case .problem: loc("The scanner has stopped or reports an error; check the printer's display.")
+            case .untrusted: loc("""
+                The scanner's certificate has changed, so the connection was blocked. \
+                If you trust the scanner, forget its saved certificate in Settings.
+                """)
             }
         }
     }
@@ -79,6 +84,8 @@ final class PrinterMonitor {
     private var boostUntil = Date.distantPast
     private var failures = 0
     private var wakeRequested = false
+    /// Bumped by `reset`: a check that started before it must not change the state of the new scanner.
+    private var epoch = 0
     private var task: Task<Void, Never>?
     private var detailsTask: Task<Void, Never>?
     private var detailsChecked: Date?
@@ -108,13 +115,14 @@ final class PrinterMonitor {
         task = Task { [weak self] in
             while !Task.isCancelled {
                 guard let self else { return }
+                // Cleared before the check, so a wake-up requested during it still shortens the wait.
+                wakeRequested = false
                 if !isPaused, !isInactive {
                     await check(resolve: resolve)
                     onTick()
                 }
                 let wait = Self.interval(boosted: Date.now < boostUntil, failures: failures)
                 let deadline = Date.now.addingTimeInterval(wait)
-                wakeRequested = false
                 // Short slices so a wake-up or a pause change takes effect quickly.
                 while Date.now < deadline, !wakeRequested, !Task.isCancelled {
                     try? await Task.sleep(for: Self.wakeCheckSlice)
@@ -125,6 +133,7 @@ final class PrinterMonitor {
 
     /// Forget the current answer, e.g. after the user picked another scanner.
     func reset() {
+        epoch += 1
         clearDetails()
         health = .searching
         unreachableSince = nil
@@ -134,32 +143,32 @@ final class PrinterMonitor {
     }
 
     private func check(resolve: @MainActor () async -> Lookup) async {
-        let url: URL
-        let scannerID: String
-        switch await resolve() {
+        let epoch = self.epoch
+        let lookup = await resolve()
+        // Another scanner was picked while the lookup ran: its answer is about the old one.
+        guard epoch == self.epoch else { return }
+        switch lookup {
         case .noScanner:
             clearDetails()
             baseURL = nil
             health = .searching
-            return
         case .offline:
             markUnreachable()
-            return
-        case .found(let found, let identity):
-            url = found
-            scannerID = identity
+        case .found(let url, let scannerID):
+            selectDetailsDevice(url)
+            baseURL = url
+            await query(url, scannerID: scannerID, epoch: epoch)
         }
-        selectDetailsDevice(url)
-        baseURL = url
+    }
+
+    /// Asks the scanner for its status and records the answer, unless another scanner was picked meanwhile.
+    private func query(_ url: URL, scannerID: String, epoch: Int) async {
         let wasNotAnswering = health == .unreachable || health == .searching
         let client = ESCLClient(baseURL: url, requestTimeout: Self.statusTimeout, scannerID: scannerID)
         do {
             let state = try await client.status()
-            health = switch state {
-            case .idle: .ready
-            case .processing, .testing: .busy
-            case .stopped, .down: .problem
-            }
+            guard epoch == self.epoch else { return }
+            health = Self.health(of: state)
             if health == .ready, let since = unreachableSince, Date.now.timeIntervalSince(since) >= Self.backOnlineThreshold {
                 onBackOnline?()
             }
@@ -167,17 +176,33 @@ final class PrinterMonitor {
             failures = 0
         } catch is CancellationError {
             return
+        } catch ESCLError.certificateChanged {
+            // Not an outage: the scanner answers, but with a certificate we must not trust.
+            guard epoch == self.epoch else { return }
+            health = .untrusted
+            unreachableSince = nil
+            failures = 0
         } catch ESCLError.busy, ESCLError.rejected(409), ESCLError.rejected(503) {
             // The printer answers but is occupied with a job (or warming up): busy, not unreachable.
+            guard epoch == self.epoch else { return }
             health = .busy
             unreachableSince = nil
             failures = 0
         } catch {
+            guard epoch == self.epoch else { return }
             markUnreachable()
             return
         }
         lastChecked = .now
         fetchDetails(for: url, recovered: wasNotAnswering)
+    }
+
+    private static func health(of state: ScannerState) -> Health {
+        switch state {
+        case .idle: .ready
+        case .processing, .testing: .busy
+        case .stopped, .down: .problem
+        }
     }
 
     private func selectDetailsDevice(_ url: URL) {

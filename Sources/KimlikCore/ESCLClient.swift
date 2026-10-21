@@ -81,7 +81,7 @@ public struct ESCLClient: Sendable {
     public func capabilities() async throws -> ScannerCapabilities {
         let (data, response) = try await send(URLRequest(url: baseURL.appending(path: "ScannerCapabilities")), limit: Self.maxXMLBytes)
         guard response.statusCode == 200 else { throw ESCLError.rejected(response.statusCode) }
-        return ScannerCapabilities(xml: String(bytes: data, encoding: .utf8) ?? "")
+        return try Self.capabilities(xml: String(bytes: data, encoding: .utf8) ?? "")
     }
 
     /// Scans the glass and returns JPEG or PDF data. `region` is in 1/300 inch from the top-left corner;
@@ -266,6 +266,8 @@ public struct ESCLClient: Sendable {
             } catch let error as URLError where error.code == .cancelled {
                 throw CancellationError()
             } catch let error as URLError {
+                // A certificate or handshake problem is not a dropped connection: never retried, reported as such.
+                if Self.tlsFailureCodes.contains(error.code) { throw ESCLError.tlsUnavailable }
                 let transient = !isPost && (error.code == .networkConnectionLost || error.code == .timedOut)
                 guard transient, !retried else { throw ESCLError.unreachable(error.localizedDescription) }
                 retried = true

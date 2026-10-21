@@ -63,9 +63,10 @@ final class ScannerDiscovery {
         )
         let path = service.txt.isEmpty ? scanner.resourcePath : ScannerService.resourcePath(txt: service.txt)
         let ipv4 = try? await DNSSD.ipv4Address(of: service.host, interface: service.interface, timeout: Self.ipv4LookupTimeout)
-        guard let url = ScannerService.baseURL(
-            host: ipv4 ?? service.host, port: service.port, resourcePath: path, serviceType: scanner.type
-        )
+        let host = ipv4 ?? service.host
+        // The device announces this address: scan data goes only to a local-network host.
+        guard ScannerTLS.isPrivateHost(host) else { throw URLError(.cannotConnectToHost) }
+        guard let url = ScannerService.baseURL(host: host, port: service.port, resourcePath: path, serviceType: scanner.type)
         else { throw URLError(.badURL) }
         return url
     }
@@ -79,14 +80,24 @@ final class ScannerDiscovery {
         loc("No Local Network access: allow Beam Scan in System Settings › Privacy & Security › Local Network.")
     }
 
-    private func updateScanners() {
+    /// One entry per printer. An HTTPS announcement wins over the plain HTTP one with the same id.
+    nonisolated static func preferred(_ byType: [String: [Scanner]]) -> [Scanner] {
         var unique: [String: Scanner] = [:]
-        for serviceType in ["_uscan._tcp", "_uscans._tcp"] {
-            for scanner in self.resultsByType[serviceType] ?? [] where unique[scanner.id] == nil {
+        for serviceType in ["_uscans._tcp", "_uscan._tcp"] {
+            for scanner in byType[serviceType] ?? [] where unique[scanner.id] == nil {
                 unique[scanner.id] = scanner
             }
         }
-        self.scanners = unique.values.sorted { $0.name < $1.name }
+        return unique.values.sorted { $0.name < $1.name }
+    }
+
+    /// The plain HTTP announcement of the same printer, the fallback when its HTTPS connection cannot be set up.
+    func plainTwin(of scanner: Scanner) -> Scanner? {
+        resultsByType["_uscan._tcp"]?.first { $0.id == scanner.id }
+    }
+
+    private func updateScanners() {
+        scanners = Self.preferred(resultsByType)
     }
 
     private func browserChanged(_ state: NWBrowser.State, type: String) {

@@ -59,4 +59,18 @@ struct ScannerServiceTests {
         #expect(try #require(ScannerService.match(stored: "Canon", in: candidates)) == "Canon")
         #expect(ScannerService.match(stored: "Epson", in: candidates) == nil)
     }
+
+    @Test func devicePathCannotCarryQueryFragmentOrParentSegments() {
+        // The path comes from the device's TXT record; it must not add a query, a fragment or ".." segments.
+        #expect(ScannerService.resourcePath(txt: ["rs": "eSCL?admin=1#x"]) == "eSCLadmin1x")
+        #expect(ScannerService.resourcePath(txt: ["rs": "eSCL/../../admin"]) == "eSCL/admin")
+        #expect(ScannerService.resourcePath(txt: ["rs": "/eSCL/"]) == "eSCL")
+    }
+
+    @Test func ambiguousBaseNameMatchesNoPrinter() throws {
+        // Two printers of the same model: a plain model name must not pick one of them silently.
+        let twins = [(id: "uuid-a", name: "HP OfficeJet Pro 8020 [7F5AB4]"), (id: "uuid-b", name: "HP OfficeJet Pro 8020 [4A1E8B]")]
+        #expect(ScannerService.match(stored: "HP OfficeJet Pro 8020", in: twins) == nil)
+        #expect(try #require(ScannerService.match(stored: "HP OfficeJet Pro 8020 [4A1E8B]", in: twins)) == "uuid-b")
+    }
 }

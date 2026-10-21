@@ -31,14 +31,14 @@ public struct RememberedScanner: Codable, Equatable, Sendable {
         (try? JSONEncoder().encode(self)).flatMap { String(data: $0, encoding: .utf8) }
     }
 
-    /// Every identity field both sides report must match, and at least one must be comparable;
-    /// otherwise the address cannot be trusted.
+    /// Every identity field saved for this scanner must be reported again and equal; at least one must be saved.
+    /// A saved UUID that the scanner stops reporting is a mismatch, not a reason to fall back to the model alone.
     public func matches(_ capabilities: ScannerCapabilities) -> Bool {
-        let pairs = [
+        let saved = [
             (uuid, Self.normalizedUUID(capabilities.uuid)),
             (makeAndModel, Self.normalizedModel(capabilities.makeAndModel))
-        ].compactMap { saved, reported in saved.flatMap { saved in reported.map { (saved, $0) } } }
-        return !pairs.isEmpty && pairs.allSatisfy { $0 == $1 }
+        ].compactMap { saved, reported in saved.map { ($0, reported) } }
+        return !saved.isEmpty && saved.allSatisfy { $0 == $1 && $1 != nil }
     }
 
     private static func normalizedUUID(_ text: String?) -> String? {

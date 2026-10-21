@@ -48,6 +48,19 @@ extension ESCLClient {
 }
 
 extension ESCLClient {
+    /// Parses a capabilities reply. No platen section means it is not an eSCL scanner (a web page, an empty body),
+    /// so no capabilities are invented for it.
+    static func capabilities(xml: String) throws -> ScannerCapabilities {
+        guard ESCLXMLNode.parse(xml).firstDescendant("Platen") != nil else { throw ESCLError.invalidResponse }
+        return ScannerCapabilities(xml: xml)
+    }
+
+    /// Errors that mean the secure connection itself failed (certificate or handshake), not a dropped connection.
+    static let tlsFailureCodes: Set<URLError.Code> = [
+        .secureConnectionFailed, .serverCertificateHasBadDate, .serverCertificateUntrusted,
+        .serverCertificateNotYetValid, .clientCertificateRejected, .clientCertificateRequired
+    ]
+
     /// Timeout for each request of a multi-page feeder job.
     public static let multiPageTimeout: TimeInterval = 300
 

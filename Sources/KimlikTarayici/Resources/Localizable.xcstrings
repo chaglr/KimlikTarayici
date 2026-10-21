@@ -1,6 +1,102 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Certificate Changed" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sertifika Değişti"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zertifikat geändert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificat modifié"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificado modificado"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificato cambiato"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificaat gewijzigd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certyfikat zmieniony"
+          }
+        }
+      }
+    },
+    "Forget Saved Certificate" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayıtlı Sertifikayı Unut"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespeichertes Zertifikat vergessen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oublier le certificat enregistré"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olvidar certificado guardado"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dimentica il certificato salvato"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opgeslagen certificaat vergeten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapomnij zapisany certyfikat"
+          }
+        }
+      }
+    },
     "Name this card" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -17698,6 +17794,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skaner nie przesłał obrazu. Sprawdź, czy pokrywa jest zamknięta, a szyba nie jest pusta."
+          }
+        }
+      }
+    },
+    "The scanner's certificate has changed, so the connection was blocked. If you trust the scanner, forget its saved certificate in Settings." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarayıcının sertifikası değişti, bu yüzden bağlantı engellendi. Tarayıcıya güveniyorsanız Ayarlar'da kayıtlı sertifikayı unutun."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Zertifikat des Scanners hat sich geändert, daher wurde die Verbindung blockiert. Wenn Sie dem Scanner vertrauen, vergessen Sie das gespeicherte Zertifikat in den Einstellungen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le certificat du scanner a changé, la connexion a donc été bloquée. Si vous faites confiance au scanner, oubliez son certificat enregistré dans les Réglages."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El certificado del escáner ha cambiado, así que se bloqueó la conexión. Si confía en el escáner, olvide su certificado guardado en Ajustes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il certificato dello scanner è cambiato, quindi la connessione è stata bloccata. Se ti fidi dello scanner, dimentica il certificato salvato nelle Impostazioni."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het certificaat van de scanner is gewijzigd, dus de verbinding is geblokkeerd. Als u de scanner vertrouwt, vergeet dan het opgeslagen certificaat in Instellingen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certyfikat skanera się zmienił, więc połączenie zostało zablokowane. Jeśli ufasz skanerowi, zapomnij zapisany certyfikat w Ustawieniach."
+          }
+        }
+      }
+    },
+    "The scanner's secure (HTTPS) connection could not be set up." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarayıcının güvenli (HTTPS) bağlantısı kurulamadı."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die sichere (HTTPS-)Verbindung zum Scanner konnte nicht aufgebaut werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion sécurisée (HTTPS) au scanner n'a pas pu être établie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo establecer la conexión segura (HTTPS) con el escáner."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile stabilire la connessione sicura (HTTPS) con lo scanner."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De beveiligde (HTTPS-)verbinding met de scanner kon niet worden opgezet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się nawiązać bezpiecznego połączenia (HTTPS) ze skanerem."
           }
         }
       }
