@@ -96,6 +96,9 @@ public enum AutoCrop {
             space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue
         ), let buffer = context.data else { return nil }
         context.interpolationQuality = .medium
+        // Transparent pixels read as paper white, as in MultiCard.darkestDownscale.
+        context.setFillColor(gray: 1, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
         context.draw(source, in: CGRect(x: 0, y: 0, width: width, height: height))
         let pixels = buffer.bindMemory(to: UInt8.self, capacity: width * height)
 

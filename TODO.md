@@ -1,8 +1,8 @@
 # TODO (continue from here in a fresh session)
 
-State (2026-10-10): last commit f365fac. Uncommitted UI work is in the tree (see below).
-Last full check: `Tools/verify.sh` = lint 0, build 0, 246 tests pass (0 failed), strings OK.
-Git is local only; do not add a remote (the user's choice).
+State (2026-10-21): branch main, last commit see `git log`. Earlier UI work described below is committed.
+Last full check: `Tools/verify.sh` = lint 0, build 0, 270 tests pass (0 failed), strings OK.
+Git remote: origin = private GitHub repo chaglr/KimlikTarayici (SSH). Push only when asked.
 
 ## Done this session (committed)
 - Card cut at the real ID-1 size (85.6 x 53.98 mm), transparent rounded corners (3.18 mm), alpha kept through redraws.

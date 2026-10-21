@@ -69,6 +69,9 @@ public enum MultiCard {
             data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
             space: gray, bitmapInfo: CGImageAlphaInfo.none.rawValue
         ), let source = context.data?.bindMemory(to: UInt8.self, capacity: width * height) else { return nil }
+        // Transparent pixels (a PNG background) read as paper white, not as black ink.
+        context.setFillColor(gray: 1, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
         context.draw(image.cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
         let outWidth = max(1, Int(Double(width) * factor)), outHeight = max(1, Int(Double(height) * factor))
         let stepX = Double(width) / Double(outWidth), stepY = Double(height) / Double(outHeight)
