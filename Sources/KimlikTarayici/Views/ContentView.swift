@@ -2,7 +2,7 @@ import AppKit
 import KimlikCore
 import SwiftUI
 
-/// Main window: card sidebar on the left, top bar, the two sides of the selected card with a summary
+/// Main window: card sidebar on the left, the window toolbar, the two sides of the selected card with a summary
 /// underneath, and the A4 output panel on the right, on the system window background.
 struct ContentView: View {
     @Environment(AppState.self) private var state
@@ -24,8 +24,6 @@ struct ContentView: View {
     /// Below this width the A4 panel no longer fits as a column next to the card rail and the workspace.
     private static let inspectorBreakpoint: CGFloat = 1120
     private static let minimumWidth: CGFloat = 760
-    /// Keeps the overlaid panel below the top bar.
-    private static let overlayTopInset: CGFloat = 56
 
     private var hasRoomForInspector: Bool { windowWidth == 0 || windowWidth >= Self.inspectorBreakpoint }
 
@@ -35,27 +33,25 @@ struct ContentView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            // One header across the window: both column toggles stay at the same place whatever is open.
-            TopBar(showsInspector: inspectorToggle, showsCardList: $showsCardList)
-            HStack(spacing: 0) {
-                if state.scanMode.usesCards, showsCardList {
-                    CardRail()
-                        .transition(.move(edge: .leading).combined(with: .opacity))
-                    Divider()
-                }
-                modeWorkspace
-                    .id(state.scanMode)
-                    .transition(modeTransition)
-                    .frame(minWidth: 0, maxWidth: .infinity)
-                    .clipped()
-                if showsInspector, hasRoomForInspector, state.scanMode.usesCards {
-                    Divider()
-                    OutputInspector()
-                        .transition(.move(edge: .trailing).combined(with: .opacity))
-                }
+        HStack(spacing: 0) {
+            if state.scanMode.usesCards, showsCardList {
+                CardRail()
+                    .transition(.move(edge: .leading).combined(with: .opacity))
+                Divider()
+            }
+            modeWorkspace
+                .id(state.scanMode)
+                .transition(modeTransition)
+                .frame(minWidth: 0, maxWidth: .infinity)
+                .clipped()
+            if showsInspector, hasRoomForInspector, state.scanMode.usesCards {
+                Divider()
+                OutputInspector()
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
             }
         }
+        .toolbar { MainToolbar(showsInspector: inspectorToggle, showsCardList: $showsCardList) }
+        .toolbar(removing: .title)
         // Both side panels slide with the same spring, so opening or closing either one reads the same.
         .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: state.scanMode)
         // Columns open and close with the same spring, and the whole window content moves with them.
@@ -70,20 +66,16 @@ struct ContentView: View {
                 OutputInspector()
                     .background(Theme.background)
                     .shadow(radius: 12)
-                    .padding(.top, Self.overlayTopInset)
                     .transition(.move(edge: .trailing).combined(with: .opacity))
             }
         }
         // Measure the space the window offers, not the content: a too-wide row must not keep the panel open.
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        // Default text is the opaque token, not the system's translucent label colour, so every line reads the same.
-        .foregroundStyle(Theme.textPrimary)
         .background {
             GeometryReader { proxy in
                 Color.clear.onChange(of: proxy.size.width, initial: true) { _, width in windowWidth = width }
             }
         }
-        .foregroundStyle(Theme.textPrimary)
         .tint(Theme.accent)
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle("Beam Scan")

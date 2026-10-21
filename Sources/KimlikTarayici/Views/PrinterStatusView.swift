@@ -34,13 +34,8 @@ struct ScannerStatusControl: View {
                     .truncationMode(.tail)
             }
             .frame(minWidth: Self.minimumWidth, maxWidth: 260, alignment: .leading)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 7)
-            .themeGlass(in: .capsule)
-            .contentShape(.capsule)
         }
-        .buttonStyle(.plain)
-        // Only the height is fixed: in a narrow window the name is shortened instead of pushing the bar wider.
+        // The toolbar draws the glass; only the height is fixed so a narrow window shortens the name.
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityLabel(Text(verbatim: connection.scannerName))
         .accessibilityValue(Text(verbatim: connection.printer.health.title))

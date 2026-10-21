@@ -4,20 +4,15 @@ import SwiftUI
 // Xcode previews of the main screens in light and dark appearance. They compose the window's parts without
 // `ContentView`'s start-up tasks, so a preview never browses the network or contacts a scanner.
 
-/// The main window layout (sidebar, top bar, workspace, inspector) for previews.
+/// The main window layout (sidebar, workspace, inspector) for previews; the toolbar belongs to the window.
 private struct MainScreenPreview: View {
     let mode: ScanMode
     @State private var state = AppState()
-    @State private var showsInspector = true
-    @State private var showsCardList = true
 
     var body: some View {
         HStack(spacing: 0) {
             CardRail()
-            VStack(spacing: 0) {
-                TopBar(showsInspector: $showsInspector, showsCardList: $showsCardList)
-                if state.scanMode == .multi { BatchWorkspace() } else { ScanWorkspace() }
-            }
+            if state.scanMode == .multi { BatchWorkspace() } else { ScanWorkspace() }
             OutputInspector()
         }
         .tint(Theme.accent)

@@ -20,8 +20,7 @@ struct KimlikTarayiciApp: App {
             WindowPlacement(size: CGSize(width: 1240, height: 700))
         }
         .windowResizability(.contentMinSize)
-        // No title bar chrome: the top bar's glass controls sit next to the traffic lights.
-        .windowStyle(.hiddenTitleBar)
+        .windowToolbarStyle(.unified)
         .commands {
             AppCommands()
             HelpCommands(guide: guide)

@@ -20,6 +20,8 @@ struct PageSetPreview: View {
         VStack(spacing: 8) {
             if pages.isEmpty || pages.allSatisfy({ $0.sides.isEmpty }) {
                 EmptyPagePreview(hint: loc("Not scanned yet"))
+                    .aspectRatio(PageLayout.a4.width / PageLayout.a4.height, contentMode: .fit)
+                    .frame(maxWidth: 160)
             } else if let page = pages[safe: current] {
                 Button { showsSheet = true } label: {
                     PageSheetContent(layout: page.layout, images: page.sides.map(\.thumbnail))
@@ -162,9 +164,11 @@ struct EmptyPagePreview: View {
                 .padding(18)
             }
             .frame(width: width, height: width / ratio)
+            .background(Theme.surface, in: .rect(cornerRadius: 6))
+            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.separator, lineWidth: 1))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        // No drawn paper: a dashed outline on a darker fill read as a box spilling out of its panel.
+        // A solid sheet, never dashed; callers give it an A4 shape so it stays inside its panel.
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: hint))
     }

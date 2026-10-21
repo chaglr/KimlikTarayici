@@ -23,14 +23,14 @@ enum Theme {
     /// Window canvas: the system window background (paper-white in light, graphite in dark).
     static let background = Color(nsColor: .windowBackgroundColor)
     /// Raised surfaces (tiles, panels): white paper in light, lifted graphite in dark.
-    static let surface = dynamic(light: 0xFFFFFF, dark: 0x2A2D30)
+    static let surface = Color(nsColor: .controlBackgroundColor)
     /// Hairline borders and dividers.
     static let separator = Color(nsColor: .separatorColor)
 
-    static let textPrimary = dynamic(light: 0x1D1D1F, dark: 0xDFDFE0)
-    static let textSecondary = dynamic(light: 0x5E5E63, dark: 0xA0A1A3)
-    /// Quieter than secondary but still 4.5:1 on `surface` (the system tertiary label colour is not).
-    static let textTertiary = dynamic(light: 0x8E8E93, dark: 0x7C7C82)
+    static let textPrimary = Color(nsColor: .labelColor)
+    static let textSecondary = Color(nsColor: .secondaryLabelColor)
+    /// The system tertiary label colour is below 4.5:1 on `surface`, so this stays on the secondary one.
+    static let textTertiary = Color(nsColor: .secondaryLabelColor)
     static let warning = dynamic(light: 0x8A5000, dark: 0xFFB340)
 
     static let cornerRadius: CGFloat = 14

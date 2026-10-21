@@ -7,12 +7,12 @@ struct ScanWorkspace: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            Spacer(minLength: 0)
+            // The tiles take all the height the window gives, and the card inside scales up to fill it.
             HStack(alignment: .top, spacing: 12) {
                 SideTile(side: .front)
                 SideTile(side: .back)
             }
-            Spacer(minLength: 0)
+            .frame(maxHeight: .infinity)
             if let warning = state.board.recognitionWarning {
                 WarningBanner(text: warning) { state.board.warning = nil }
             }
@@ -71,13 +71,13 @@ struct SideTile: View {
             }
             .padding(.horizontal, 4)
             ZStack(alignment: .bottom) {
-                // Card-shaped tiles (3:2) keep the layout compact instead of tall empty panels.
                 RoundedRectangle(cornerRadius: 16).fill(Theme.surface)
                 content
                     .frame(maxWidth: .infinity)
                     // The card keeps its own proportion and sits in an equal 12 pt inset on all four sides.
                     .aspectRatio(cardRatio, contentMode: .fit)
                     .padding(12)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .scaleEffect(flashing ? 0.97 : 1)
                     .opacity(flashing ? 0.6 : 1)
                 if isScanningThis {
@@ -87,8 +87,7 @@ struct SideTile: View {
                 }
                 if isUsed && image != nil && !isScanningThis { controls.padding(10) }
             }
-            // The height follows the card's proportion; without this the tile stretched to fill the whole column.
-            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxHeight: .infinity)
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(
                 isScanningThis || flashing ? Theme.accent : Theme.separator, lineWidth: 1
             ))

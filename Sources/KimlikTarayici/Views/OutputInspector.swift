@@ -13,7 +13,7 @@ struct OutputInspector: View {
                     if !(state.scanMode == .multi && state.batch.session.layout == .separatePages) {
                         PanelSection(title: loc("A4 page")) {
                             PageSetPreview(pages: state.outputPreviewPages)
-                                .frame(maxHeight: 170)
+                                .frame(maxHeight: 230)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 4)
                         }
