@@ -82,7 +82,9 @@ public struct PagePlan: Sendable, Equatable {
         var start = 0
         return cardCounts.map { count in
             defer { start += count }
-            return cards[start..<min(start + count, cards.count)].flatMap { $0 }
+            // Fewer items than planned: the pages past the end get nothing, instead of an invalid range.
+            let upper = min(start + count, cards.count)
+            return start <= upper ? cards[start..<upper].flatMap { $0 } : []
         }
     }
 }

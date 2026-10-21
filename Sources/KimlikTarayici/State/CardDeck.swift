@@ -204,7 +204,7 @@ final class CardDeck {
                   cards[index].images[side]?.current.cgImage === image.cgImage else { return }
             cards[index].recognition[side] = info
             let policy = IntelligenceSettings.shared.policy
-            let template = info.flatMap { RecognitionPolicy.template(for: $0.docType) }
+            let template = info.flatMap { cards[index].autoTemplate(for: $0) }
             let templateSet = policy.autoSelectTemplate && cards[index].template == nil && template != nil
             if templateSet {
                 cards[index].template = template

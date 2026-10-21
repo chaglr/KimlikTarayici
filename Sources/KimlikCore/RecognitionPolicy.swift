@@ -16,6 +16,13 @@ public struct RecognitionPolicy: Sendable, Hashable {
         self.warnExpired = recognizeDocuments && warnExpired
     }
 
+    /// The template a recognised type suggests. Not one without a back when a back was scanned: the back would
+    /// then be left out of the PDF.
+    public static func suggestedTemplate(for info: CardInfo, hasScannedBack: Bool) -> DocumentTemplate? {
+        guard let template = template(for: info.docType) else { return nil }
+        return template.hasBack || !hasScannedBack ? template : nil
+    }
+
     public static func template(for type: DocumentType) -> DocumentTemplate? {
         let index: Int
         switch type {

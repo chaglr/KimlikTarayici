@@ -53,6 +53,12 @@ struct CardEntry: Identifiable, Sendable {
     var pageSides: [SideImage] { sides.compactMap { images[$0] } }
     var pageImages: [ScanImage] { pageSides.map(\.current) }
     var isComplete: Bool { sides.allSatisfy { images[$0] != nil } }
+
+    /// The template a recognised type suggests for this card, when it has none yet.
+    func autoTemplate(for info: CardInfo) -> DocumentTemplate? {
+        guard template == nil else { return nil }
+        return RecognitionPolicy.suggestedTemplate(for: info, hasScannedBack: images[.back] != nil)
+    }
 }
 
 extension Dictionary where Key == CardSide, Value == CardInfo {
