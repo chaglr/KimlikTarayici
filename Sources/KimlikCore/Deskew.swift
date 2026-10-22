@@ -62,6 +62,13 @@ public enum Deskew {
             mismatch = chosen.map { error($0) > CardGeometry.sizeMismatchMillimetres } ?? true
         }
         if let quad = chosen {
+            // Raw measurement before any snapping: the data for calibrating scale and edge loss
+            // (`log stream --level debug --predicate 'subsystem == "local.kimliktarayici.app"'`).
+            let measured = quad.sizeInMillimetres(millimetre)
+            let outline = String(
+                format: "%.2f × %.2f mm, tilt %.2f°, %.0f dpi", measured.width, measured.height, quad.angle, image.dpi
+            )
+            Log.imaging.debug("Card outline \(outline, privacy: .public)")
             // The card is cut at its real ID-1 size, centred on the measured outline, so the margin is not added.
             let snapped = quad.snapped(toMillimetres: CardGeometry.id1, millimetre: millimetre)
             // Only a card-shaped outline is forced to ID-1 size; other documents keep their own size.

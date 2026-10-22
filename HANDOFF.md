@@ -49,3 +49,12 @@ Status as of the last session.
 - Status line is restored when returning to Single mode (`AppState.scanMode` didSet).
 - Four parallel polish passes (Photos/Documents, rail/inspector, settings/sheets, effects) were done and merged; they were started on disjoint files (Photos/Documents, CardRail/OutputInspector, Settings/Help/Guide/sheets/Batch, effects/popovers/Theme). Merged and verified (lint, build, 275 tests, strings). Looked at in the running app: ID Cards and Photos. Still to look at: Documents, Settings, Help, Guide, sheets, popovers (the app window may be on another Space; click by coordinate and use `screencapture -l <windowID>`).
 - Method that works for flicker: record with `screencapture -v -V <s>`, cut frames with AVAssetImageGenerator, diff the toolbar strip per frame.
+
+## Shelved: scanner calibration (resume when the user has time)
+Idea: replace the guessed edge and scale constants (`ScanTuning.edgeToleranceMillimetres` 1.2 mm, the "~2 mm" note) with measured values per scanner.
+- The scanner cannot detect cards. Its capabilities (eSCL 2.63, OfficeJet 5200) list `EdgeAutoDetection` only for the feeder (BottomEdge), nothing on the glass. It reports risky margins (left 16, right 0, top 35, bottom 35 units of 1/300 in, about 1.4 / 0 / 3.0 / 3.0 mm) that the app does not read yet.
+- A printed sheet measures scale X/Y and skew, but not edge loss (the printer cannot print within about 3 mm of the page edge). Edge loss is measured with a real ID card pressed into the glass corners; its ISO size (85.60 x 53.98 mm) also anchors the absolute scale.
+- Step 0 is in the working tree, uncommitted: `Deskew.cutOut` logs the raw outline before snapping. Read it with
+  `log stream --level debug --predicate 'subsystem == "local.kimliktarayici.app"'`
+  and scan one card in the top-left corner (A), in the middle (B) and in the bottom-right corner (C). B gives the scale error, A and C the lost millimetres per edge.
+- Then, only if the numbers are large: a calibration wizard (Settings > Scanner > Calibrate: print sheet, scan sheet, card top-left, card bottom-right), a per-scanner profile, used for pixel-to-mm, the "card touches the edge" warning and region padding.
