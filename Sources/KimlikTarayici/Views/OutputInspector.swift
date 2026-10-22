@@ -23,6 +23,8 @@ struct OutputInspector: View {
                 .padding(16)
             }
             .scrollIndicators(.automatic)
+            // The soft edge under the toolbar made the toolbar items flash when the panel closed.
+            .scrollEdgeEffectHidden(true, for: .top)
             if state.showsPageActions {
                 actions
             }

@@ -47,7 +47,7 @@ struct CardEntry: Identifiable, Sendable {
 
     var name: String { template?.name ?? label ?? Self.defaultName }
     /// Name of a card whose type has not been chosen yet; it also ends up in the PDF file name.
-    static var defaultName: String { loc("Document") }
+    static var defaultName: String { loc("ID Card") }
     var hasBack: Bool { !backless && (template?.hasBack ?? true) }
     var sides: [CardSide] { hasBack ? CardSide.allCases : [.front] }
     var pageSides: [SideImage] { sides.compactMap { images[$0] } }

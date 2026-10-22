@@ -37,6 +37,8 @@ struct ScanWorkspace: View {
                             }
                         }
                         .padding(.bottom, 8)
+                        // Centred while the groups fit; they scroll sideways once they do not.
+                        .frame(minWidth: proxy.size.width, alignment: .center)
                     }
                     .scrollIndicators(.automatic)
                     .onChange(of: state.deck.selectedCardID) { _, id in
@@ -82,8 +84,14 @@ private struct CardGroup: View {
     let firstNumber: Int
     let tileWidth: CGFloat
     @Environment(AppState.self) private var state
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var isSelected: Bool { state.deck.selectedCardID == card.id }
+    /// A card nothing was scanned for shows one call to action instead of two empty tiles; the tiles open
+    /// with the first image, and stay while a scan runs so its progress has a place.
+    private var showsPrompt: Bool {
+        card.sides.allSatisfy { card.images[$0] == nil } && !(isSelected && state.scanner.isScanning)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -100,16 +108,26 @@ private struct CardGroup: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            ForEach(Array(card.sides.enumerated()), id: \.element) { offset, side in
-                SideTile(card: card, side: side, number: firstNumber + offset, width: tileWidth)
+            VStack(spacing: 10) {
+                if showsPrompt, let side = card.sides.first {
+                    ScanPrompt(side: side, width: tileWidth, isSelected: isSelected, onSelect: select)
+                        .transition(.blurReplace)
+                } else {
+                    ForEach(Array(card.sides.enumerated()), id: \.element) { offset, side in
+                        SideTile(card: card, side: side, number: firstNumber + offset, width: tileWidth)
+                    }
+                    .transition(.blurReplace)
+                }
             }
+            .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: showsPrompt)
         }
         .padding(12)
         .frame(width: tileWidth + 24)
-        .background(Theme.surface, in: .rect(cornerRadius: 18))
+        // Concentric with the tiles: group radius = tile radius + padding.
+        .background(Theme.surface, in: .rect(cornerRadius: 24))
         .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .strokeBorder(isSelected ? Theme.accent : Theme.separator, lineWidth: isSelected ? 2 : 1)
+            RoundedRectangle(cornerRadius: 24)
+                .strokeBorder(isSelected ? Theme.accent.opacity(0.6) : Theme.separator, lineWidth: isSelected ? 1.5 : 1)
         )
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -119,6 +137,43 @@ private struct CardGroup: View {
         // A running scan writes to the selected card: it must not change under it.
         guard !state.scanner.isScanning else { return }
         state.deck.selectedCardID = card.id
+    }
+}
+
+/// Stands in for the two empty tiles of a card that has no scan yet: one call to action, as tall as the pair.
+private struct ScanPrompt: View {
+    let side: CardSide
+    let width: CGFloat
+    let isSelected: Bool
+    let onSelect: () -> Void
+    @Environment(AppState.self) private var state
+
+    private static let cornerRadius: CGFloat = 12
+    private var height: CGFloat { 2 * width * CardGeometry.id1ShortSide / CardGeometry.id1LongSide + 10 }
+
+    var body: some View {
+        VStack(spacing: 14) {
+            CardOutlineIllustration().frame(maxWidth: 120, maxHeight: 76)
+            Text(verbatim: loc("Next: \(side.title)")).font(.title3.weight(.semibold))
+            if isSelected {
+                Button { Task { await state.scanNext() } } label: {
+                    Label(loc("Scan"), systemImage: "scanner")
+                }
+                .buttonStyle(.glassProminent)
+                .tint(Theme.primaryGlass)
+                .controlSize(.large)
+                .disabled(!state.scanner.canStart)
+            }
+        }
+        .frame(width: width, height: height)
+        .background(Color.primary.opacity(0.05), in: .rect(cornerRadius: Self.cornerRadius))
+        .overlay(RoundedRectangle(cornerRadius: Self.cornerRadius).strokeBorder(
+            isSelected ? Theme.accent : Theme.separator,
+            style: StrokeStyle(lineWidth: isSelected ? 1.5 : 1, dash: isSelected ? [6, 4] : [])
+        ))
+        .contentShape(.rect)
+        .onTapGesture(perform: onSelect)
+        .accessibilityElement(children: .contain)
     }
 }
 
@@ -167,9 +222,11 @@ struct SideTile: View {
         }
         .frame(width: width, height: width * CardGeometry.id1ShortSide / CardGeometry.id1LongSide)
         .overlay(alignment: .topLeading) { caption.padding(6) }
+        // The side scanned next gets a dashed accent outline (an open slot); a solid one would double the
+        // selected group's border.
         .overlay(RoundedRectangle(cornerRadius: Self.cornerRadius).strokeBorder(
             isScanningThis || flashing || isNext ? Theme.accent : Theme.separator,
-            lineWidth: isNext ? 2 : 1
+            style: StrokeStyle(lineWidth: isNext ? 1.5 : 1, dash: isNext && !isScanningThis && !flashing ? [6, 4] : [])
         ))
         .onChange(of: state.scanner.scanningSide) { old, new in
             guard isSelectedCard, old == side, new == nil, image != nil else { return }

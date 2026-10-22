@@ -15,6 +15,8 @@ struct CardRail: View {
         }
         .listStyle(.sidebar)
         .scrollContentBackground(.hidden)
+        // The soft edge under the toolbar made the toolbar items flash when the list opened or closed.
+        .scrollEdgeEffectHidden(true, for: .top)
         .tint(Theme.accent) // selection highlight follows the app accent, not the system blue
         .disabled(state.scanner.isScanning)
         .frame(width: 190)

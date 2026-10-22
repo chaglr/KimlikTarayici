@@ -10,15 +10,16 @@ struct MainToolbar: ToolbarContent {
     @Binding var showsCardList: Bool
 
     var body: some ToolbarContent {
-        if state.scanMode.usesCards {
-            ToolbarItemGroup(placement: .navigation) {
-                Button("Card list", systemImage: "sidebar.left") { showsCardList.toggle() }
-                    .keyboardShortcut("s", modifiers: [.command, .control])
-                    .help("Show/hide the card list (⌃⌘S)")
-                Button("New Card", systemImage: "plus") { state.deck.addCard() }
-                    .help(loc("New Card") + " (⌘N)")
-                    .disabled(state.scanner.isScanning)
-            }
+        // The same items in every mode, so the bar does not change shape when the mode does; the ones that
+        // only mean something with cards are disabled elsewhere.
+        ToolbarItemGroup(placement: .navigation) {
+            Button("Card list", systemImage: "sidebar.left") { showsCardList.toggle() }
+                .keyboardShortcut("s", modifiers: [.command, .control])
+                .help("Show/hide the card list (⌃⌘S)")
+                .disabled(!state.scanMode.usesCards)
+            Button("New Card", systemImage: "plus") { state.deck.addCard() }
+                .help(loc("New Card") + " (⌘N)")
+                .disabled(state.scanner.isScanning || !state.scanMode.usesCards)
         }
         ToolbarItem(placement: .principal) {
             Picker("Mode", selection: Binding(
@@ -52,11 +53,9 @@ struct MainToolbar: ToolbarContent {
             }
             .disabled(!state.canShare)
         }
-        if state.scanMode.usesCards {
-            ToolbarSpacer(.fixed, placement: .primaryAction)
-            ToolbarItem(placement: .primaryAction) {
-                InspectorToggleButton(isOn: $showsInspector)
-            }
+        ToolbarSpacer(.fixed, placement: .primaryAction)
+        ToolbarItem(placement: .primaryAction) {
+            InspectorToggleButton(isOn: $showsInspector, isAvailable: state.scanMode.usesCards)
         }
     }
 
@@ -100,9 +99,11 @@ struct MainToolbar: ToolbarContent {
 /// whole toolbar rebuild, and every item blurred and relaid out each time the panel opened or closed.
 private struct InspectorToggleButton: View {
     @Binding var isOn: Bool
+    let isAvailable: Bool
 
     var body: some View {
         Button("Preview", systemImage: "sidebar.right") { isOn.toggle() }
+            .disabled(!isAvailable)
             .accessibilityAddTraits(isOn ? .isSelected : [])
             .help("Show/hide the A4 preview panel (⌥⌘I)")
     }

@@ -12,7 +12,9 @@ struct ContentView: View {
     @State private var isDropTargeted = false
     @State private var showsInspector = true
     /// The card list on the left; remembered between launches, and hidden for more room.
-    @AppStorage("showsCardList") private var showsCardList = true
+    /// Kept in `@State` and written to the defaults by hand: as `@AppStorage` every change posted a defaults
+    /// notification, and the toolbar flashed each time the list was shown or hidden.
+    @State private var showsCardList = UserDefaults.standard.object(forKey: "showsCardList") as? Bool ?? true
     @State private var zoomRouter = ZoomRouter()
     /// Drives the window's opening motion: the content settles in from slightly small and transparent.
     @State private var hasAppeared = false
@@ -22,24 +24,16 @@ struct ContentView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            // The divider travels with its panel; on its own it popped in and out of place.
-            if state.scanMode.usesCards, showsCardList {
-                HStack(spacing: 0) {
-                    CardRail()
-                    Divider()
-                }
-                .transition(.move(edge: .leading))
-            }
+            cardListPanel
             modeWorkspace
                 .id(state.scanMode)
-                .transition(modeTransition)
+                .transition(.blurReplace)
                 .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity)
                 .clipped()
-            if state.scanMode.usesCards { a4Panel }
+            a4Panel
         }
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: state.scanMode)
-        // The card list slides with the same spring as the mode change.
-        .animation(.smooth(duration: 0.3), value: showsCardList)
+        // One motion for the whole switch: the workspace blurs across while the side panels open or close.
+        .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: state.scanMode)
         .scaleEffect(hasAppeared || reduceMotion ? 1 : 0.97)
         .opacity(hasAppeared || reduceMotion ? 1 : 0)
         .animation(reduceMotion ? nil : .smooth(duration: 0.5), value: hasAppeared)
@@ -47,6 +41,8 @@ struct ContentView: View {
         // After the animations above: the toolbar must not animate when a panel opens or closes.
         .toolbar { MainToolbar(showsInspector: $showsInspector, showsCardList: $showsCardList) }
         .toolbar(removing: .title)
+        // No separator line under the toolbar: the glass panels and the glass items define the edge.
+        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .tint(Theme.accent)
         .background(Theme.background.ignoresSafeArea())
@@ -59,8 +55,11 @@ struct ContentView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
             cancelScanBeforeQuit()
             PrivateTemp.removeAll()
+            UserDefaults.standard.set(showsCardList, forKey: "showsCardList")
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
+            // Saved here, not when toggled: a defaults write while the toolbar is on screen made it flash.
+            UserDefaults.standard.set(showsCardList, forKey: "showsCardList")
             state.connection.printer.isInactive = true
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
@@ -112,9 +111,6 @@ struct ContentView: View {
         .background(SharingPresenter(urls: Bindable(state).shareURLs))
     }
 
-    /// A short cross-fade. Sliding both modes at once left two half-transparent screens on top of each other.
-    private var modeTransition: AnyTransition { .opacity }
-
     private var modeWorkspace: some View {
         VStack(spacing: 0) {
             switch state.scanMode {
@@ -126,18 +122,14 @@ struct ContentView: View {
         }
     }
 
-    /// The A4 panel. It stays in the view tree and only its width animates: inserting and removing it rebuilt
-    /// the toolbar (every item blinked), and the system `.inspector` broke the safe area under the toolbar.
+    // The panels read their flag in their own body. Read here, a toggle re-ran `ContentView.body`, rebuilt
+    // the toolbar, and every toolbar item faded and came back.
+    private var cardListPanel: some View {
+        CardListPanel(isShown: $showsCardList, isAvailable: state.scanMode.usesCards)
+    }
+
     private var a4Panel: some View {
-        HStack(spacing: 0) {
-            Divider()
-            OutputInspector().frame(width: 280)
-        }
-        .frame(width: showsInspector ? 281 : 0, alignment: .leading)
-        .clipped()
-        .allowsHitTesting(showsInspector)
-        .accessibilityHidden(!showsInspector)
-        .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: showsInspector)
+        A4Panel(isShown: $showsInspector, isAvailable: state.scanMode.usesCards)
     }
 
     /// Quitting during a scan: cancel it and give the scanner up to a second to delete the job.
@@ -189,5 +181,84 @@ private struct SummaryRow: View {
         .padding(.horizontal, 18)
         .padding(.bottom, 12)
         .animation(.default, value: deck.pageImages.count)
+    }
+}
+
+private enum SidePanel {
+    static let cornerRadius: CGFloat = 22
+    /// Gap between a panel and the window edge, the toolbar and the workspace.
+    static let inset: CGFloat = 8
+}
+
+/// The card list. It stays in the tree and only its width animates: inserting and removing it rebuilt the
+/// toolbar, so every toolbar item blinked when the list was shown or hidden.
+private struct CardListPanel: View {
+    @Binding var isShown: Bool
+    /// Only the card modes have a list; in the others it stays closed whatever the toggle says.
+    let isAvailable: Bool
+
+    var body: some View {
+        // A floating glass panel instead of a hairline: no line meets the toolbar.
+        CardRail()
+            .clipShape(.rect(cornerRadius: SidePanel.cornerRadius))
+            .themeGlass(in: .rect(cornerRadius: SidePanel.cornerRadius))
+            .padding(SidePanel.inset)
+            .collapsible(isShown: isShown && isAvailable, width: 190 + 2 * SidePanel.inset, alignment: .trailing)
+    }
+}
+
+/// The A4 panel. It stays in the tree and only its width animates: inserting and removing it rebuilt the
+/// toolbar (every item blinked), and the system `.inspector` broke the safe area under the toolbar.
+private struct A4Panel: View {
+    @Binding var isShown: Bool
+    let isAvailable: Bool
+
+    var body: some View {
+        OutputInspector()
+            .frame(width: 280)
+            .clipShape(.rect(cornerRadius: SidePanel.cornerRadius))
+            .themeGlass(in: .rect(cornerRadius: SidePanel.cornerRadius))
+            .padding(SidePanel.inset)
+            .collapsible(isShown: isShown && isAvailable, width: 280 + 2 * SidePanel.inset, alignment: .leading)
+    }
+}
+
+/// Animates a panel to zero width. Hit testing and accessibility switch off only after the close animation:
+/// switched in its first frame, they made the toolbar flash when a panel closed.
+private struct Collapsible: ViewModifier {
+    let isShown: Bool
+    let width: CGFloat
+    let alignment: Alignment
+    @State private var isLive: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(isShown: Bool, width: CGFloat, alignment: Alignment) {
+        self.isShown = isShown
+        self.width = width
+        self.alignment = alignment
+        _isLive = State(initialValue: isShown)
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .frame(width: isShown ? width : 0, alignment: alignment)
+            .clipped()
+            .allowsHitTesting(isLive)
+            .accessibilityHidden(!isLive)
+            .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: isShown)
+            .task(id: isShown) {
+                if isShown {
+                    isLive = true
+                } else {
+                    try? await Task.sleep(for: .milliseconds(350))
+                    if !Task.isCancelled { isLive = false }
+                }
+            }
+    }
+}
+
+private extension View {
+    func collapsible(isShown: Bool, width: CGFloat, alignment: Alignment) -> some View {
+        modifier(Collapsible(isShown: isShown, width: width, alignment: alignment))
     }
 }
