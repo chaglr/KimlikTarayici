@@ -1,6 +1,12 @@
-import AppKit
 import SwiftUI
 
+#if canImport(AppKit)
+import AppKit
+#else
+import UIKit
+#endif
+
+#if canImport(AppKit)
 /// Anchors the system sharing menu in the window. Each share's files sit in their own folder under `PrivateTemp`.
 /// The folder is removed when the chosen service finishes or fails, when the next share starts, or at quit.
 struct SharingPresenter: NSViewRepresentable {
@@ -72,3 +78,36 @@ struct SharingPresenter: NSViewRepresentable {
         }
     }
 }
+#else
+/// Presents the system share sheet. Each share's files sit in their own folder under `PrivateTemp`; the folder is
+/// removed when the sheet closes.
+struct SharingPresenter: UIViewRepresentable {
+    @Binding var urls: [URL]
+
+    func makeUIView(context: Context) -> UIView { UIView() }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        guard !urls.isEmpty else { return }
+        let items = urls
+        Task { @MainActor in
+            urls = []
+            let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
+            sheet.popoverPresentationController?.sourceView = view
+            sheet.completionWithItemsHandler = { _, _, _, _ in
+                let folders = Set(items.map { $0.deletingLastPathComponent().standardizedFileURL })
+                for folder in folders where folder.deletingLastPathComponent() == PrivateTemp.directory.standardizedFileURL {
+                    try? FileManager.default.removeItem(at: folder)
+                }
+            }
+            Self.topController(of: view)?.present(sheet, animated: true)
+        }
+    }
+
+    @MainActor
+    private static func topController(of view: UIView) -> UIViewController? {
+        var controller = view.window?.rootViewController
+        while let presented = controller?.presentedViewController { controller = presented }
+        return controller
+    }
+}
+#endif

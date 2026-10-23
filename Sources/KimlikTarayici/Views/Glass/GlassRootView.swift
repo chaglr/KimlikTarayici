@@ -14,46 +14,27 @@ struct GlassRootView: View {
     private var shownMode: ScanMode { state.scanMode.usesCards ? .single : state.scanMode }
 
     var body: some View {
-        // No transition between types: the frame is the same in all three, so only its words change.
-        workspace
-            // Each column opens on the side of its button: the scanner's at the left edge, Apple Intelligence's at the right.
-            // They float like the pane, on the same window surface: no panel of their own, no seam.
-            .safeAreaInset(edge: .leading, spacing: 0) {
-                if panels.showsScanner {
-                    GlassScannerPanel()
-                        .frame(width: GlassScannerPanel.width)
-                        .glassEffect(.clear, in: .rect(cornerRadius: GlassMetrics.paneRadius))
-                        .padding(.leading, GlassMetrics.margin)
-                        .padding(.bottom, GlassMetrics.margin)
-                        .transition(.move(edge: .leading).combined(with: .opacity))
+        GlassNavigation {
+            // No transition between types: the frame is the same in all three, so only its words change.
+            workspace
+                .modifier(GlassColumns())
+                // The soft grey of the system's secondary label for every text, instead of the near-white of the primary.
+                .foregroundStyle(.secondary)
+                .animation(.smooth(duration: 0.4), value: panels.showsScanner)
+                .animation(.smooth(duration: 0.4), value: panels.showsIntelligence)
+                .toolbar {
+                    ToolbarItem(placement: .principal) { GlassTypeSwitch() }
+                    ToolbarItem(placement: .primaryAction) { GlassShareButton() }
                 }
-            }
-            .safeAreaInset(edge: .trailing, spacing: 0) {
-                if panels.showsIntelligence {
-                    GlassIntelligencePanel()
-                        .glassEffect(.clear, in: .rect(cornerRadius: GlassMetrics.paneRadius))
-                        .padding(.trailing, GlassMetrics.margin)
-                        .padding(.bottom, GlassMetrics.margin)
-                        .transition(.move(edge: .trailing).combined(with: .opacity))
-                }
-            }
-            // The soft grey of the system's secondary label for every text, instead of the near-white of the primary.
-            .foregroundStyle(.secondary)
-            .animation(.smooth(duration: 0.4), value: panels.showsScanner)
-            .animation(.smooth(duration: 0.4), value: panels.showsIntelligence)
-            .toolbar {
-                ToolbarItem(placement: .principal) { GlassTypeSwitch() }
-                ToolbarItem(placement: .primaryAction) { GlassShareButton() }
-            }
-            .toolbar(removing: .title)
-            .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
-            .navigationTitle("Beam Scan")
-            .frame(
-                minWidth: Self.minimumSize.width + (panels.isOpen ? GlassScannerPanel.width + GlassMetrics.margin : 0),
-                minHeight: Self.minimumSize.height
-            )
-            .environment(panels)
-            .modifier(GlassWindowBehavior())
+                .modifier(GlassWindowChrome())
+                .navigationTitle("Beam Scan")
+                .frame(
+                    minWidth: Self.minimumSize.width + (panels.isOpen ? GlassScannerPanel.width + GlassMetrics.margin : 0),
+                    minHeight: Self.minimumSize.height
+                )
+        }
+        .environment(panels)
+        .modifier(GlassWindowBehavior())
     }
 
     @ViewBuilder
@@ -76,5 +57,74 @@ private struct GlassShareButton: View {
         }
         .disabled(!state.canShare)
         .help("Share…")
+    }
+}
+
+/// iOS shows the toolbar only inside a navigation stack; the Mac window has its own.
+private struct GlassNavigation<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        #if os(macOS)
+        content
+        #else
+        NavigationStack { content }
+        #endif
+    }
+}
+
+/// The toolbar of the Mac window: no title, no bar behind it. On iOS the bar is inline and transparent as well.
+private struct GlassWindowChrome: ViewModifier {
+    func body(content: Content) -> some View {
+        #if os(macOS)
+        content
+            .toolbar(removing: .title)
+            .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+        #else
+        content
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+        #endif
+    }
+}
+
+/// The scanner column and the Apple Intelligence column. On the Mac they float at the window's edges (the scanner's at
+/// the left, Apple Intelligence's at the right, like the buttons that open them), on the same glass surface as the
+/// pane: no panel of their own, no seam. On iPhone and iPad they are sheets.
+private struct GlassColumns: ViewModifier {
+    @Environment(GlassPanels.self) private var panels
+
+    func body(content: Content) -> some View {
+        @Bindable var panels = panels
+        #if os(macOS)
+        content
+            .safeAreaInset(edge: .leading, spacing: 0) {
+                if panels.showsScanner {
+                    GlassScannerPanel()
+                        .frame(width: GlassScannerPanel.width)
+                        .glassEffect(.clear, in: .rect(cornerRadius: GlassMetrics.paneRadius))
+                        .padding(.leading, GlassMetrics.margin)
+                        .padding(.bottom, GlassMetrics.margin)
+                        .transition(.move(edge: .leading).combined(with: .opacity))
+                }
+            }
+            .safeAreaInset(edge: .trailing, spacing: 0) {
+                if panels.showsIntelligence {
+                    GlassIntelligencePanel()
+                        .glassEffect(.clear, in: .rect(cornerRadius: GlassMetrics.paneRadius))
+                        .padding(.trailing, GlassMetrics.margin)
+                        .padding(.bottom, GlassMetrics.margin)
+                        .transition(.move(edge: .trailing).combined(with: .opacity))
+                }
+            }
+        #else
+        content
+            .sheet(isPresented: $panels.showsScanner) {
+                GlassScannerPanel().presentationDetents([.medium, .large])
+            }
+            .sheet(isPresented: $panels.showsIntelligence) {
+                GlassIntelligencePanel().presentationDetents([.medium, .large])
+            }
+        #endif
     }
 }

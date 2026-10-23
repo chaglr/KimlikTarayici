@@ -1,3 +1,4 @@
+#if os(macOS)
 import KimlikCore
 import SwiftUI
 
@@ -212,3 +213,4 @@ private struct SettingRow<Content: View>: View {
         .frame(minHeight: 22)
     }
 }
+#endif

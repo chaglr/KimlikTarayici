@@ -1,3 +1,4 @@
+#if os(macOS)
 import KimlikCore
 import SwiftUI
 
@@ -119,3 +120,4 @@ struct DocumentsWorkspace: View {
         ))
     }
 }
+#endif

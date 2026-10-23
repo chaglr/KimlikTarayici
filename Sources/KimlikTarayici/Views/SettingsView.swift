@@ -1,3 +1,4 @@
+#if os(macOS)
 import KimlikCore
 import SwiftUI
 
@@ -136,3 +137,4 @@ private struct OutputSettingsTab: View {
         .formStyle(.grouped)
     }
 }
+#endif

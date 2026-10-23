@@ -1,8 +1,8 @@
-import AppKit
 import FoundationModels
 import KimlikCore
 import SwiftUI
 
+#if os(macOS)
 @MainActor
 struct IntelligenceIndicator: View {
     @Environment(AppState.self) private var state
@@ -50,8 +50,7 @@ struct IntelligenceIndicator: View {
     }
 
     private var intelligenceIcon: some View {
-        Image(systemName: NSImage(systemSymbolName: "apple.intelligence", accessibilityDescription: nil) == nil
-              ? "sparkles" : "apple.intelligence")
+        Image(systemName: "apple.intelligence")
     }
 
     private var popover: some View {
@@ -73,6 +72,7 @@ struct IntelligenceIndicator: View {
         .frame(width: 390)
     }
 }
+#endif
 
 /// A decorative gradient, animated only when motion is allowed.
 @MainActor

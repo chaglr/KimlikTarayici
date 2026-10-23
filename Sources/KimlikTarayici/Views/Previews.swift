@@ -1,3 +1,4 @@
+#if os(macOS)
 import KimlikCore
 import SwiftUI
 
@@ -55,3 +56,4 @@ private struct MainScreenPreview: View {
     }
     .padding()
 }
+#endif

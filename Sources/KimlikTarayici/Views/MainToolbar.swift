@@ -1,3 +1,4 @@
+#if os(macOS)
 import KimlikCore
 import SwiftUI
 
@@ -108,3 +109,4 @@ private struct InspectorToggleButton: View {
             .help("Show/hide the A4 preview panel (⌥⌘I)")
     }
 }
+#endif

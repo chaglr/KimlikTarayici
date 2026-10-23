@@ -1,5 +1,10 @@
-import AppKit
 import SwiftUI
+
+#if canImport(AppKit)
+import AppKit
+#else
+import UIKit
+#endif
 
 /// "Scan Beam" design tokens: system backgrounds and label colours, plus one accent, phosphor teal, taken from
 /// the app icon's scanner lamp. Every colour adapts to light and dark appearance; colours used for text keep a
@@ -21,29 +26,61 @@ enum Theme {
     static let beam = dynamic(light: 0x12B892, dark: 0x5CFFD6)
 
     /// Window canvas: the system window background (paper-white in light, graphite in dark).
-    static let background = Color(nsColor: .windowBackgroundColor)
+    static let background = Color(platform: .windowBackground)
     /// Raised surfaces (tiles, panels): white paper in light, lifted graphite in dark.
-    static let surface = Color(nsColor: .controlBackgroundColor)
+    static let surface = Color(platform: .controlBackground)
     /// Hairline borders and dividers.
-    static let separator = Color(nsColor: .separatorColor)
+    static let separator = Color(platform: .separator)
 
-    static let textPrimary = Color(nsColor: .labelColor)
-    static let textSecondary = Color(nsColor: .secondaryLabelColor)
+    static let textPrimary = Color(platform: .label)
+    static let textSecondary = Color(platform: .secondaryLabel)
     /// The system tertiary label colour is below 4.5:1 on `surface`, so this stays on the secondary one.
-    static let textTertiary = Color(nsColor: .secondaryLabelColor)
+    static let textTertiary = Color(platform: .secondaryLabel)
     static let warning = dynamic(light: 0x8A5000, dark: 0xFFB340)
 
     static let cornerRadius: CGFloat = 14
 
     /// An asset-free colour that resolves per appearance (light/dark).
     private static func dynamic(light: UInt32, dark: UInt32) -> Color {
+        #if canImport(AppKit)
         Color(nsColor: NSColor(name: nil) { appearance in
             let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
             return NSColor(rgb: isDark ? dark : light)
         })
+        #else
+        Color(uiColor: UIColor { traits in UIColor(rgb: traits.userInterfaceStyle == .dark ? dark : light) })
+        #endif
     }
 }
 
+/// The system colours the tokens are built from, named once for both platforms.
+private enum SystemColor {
+    case windowBackground, controlBackground, separator, label, secondaryLabel
+}
+
+private extension Color {
+    init(platform color: SystemColor) {
+        #if canImport(AppKit)
+        switch color {
+        case .windowBackground: self.init(nsColor: .windowBackgroundColor)
+        case .controlBackground: self.init(nsColor: .controlBackgroundColor)
+        case .separator: self.init(nsColor: .separatorColor)
+        case .label: self.init(nsColor: .labelColor)
+        case .secondaryLabel: self.init(nsColor: .secondaryLabelColor)
+        }
+        #else
+        switch color {
+        case .windowBackground: self.init(uiColor: .systemBackground)
+        case .controlBackground: self.init(uiColor: .secondarySystemBackground)
+        case .separator: self.init(uiColor: .separator)
+        case .label: self.init(uiColor: .label)
+        case .secondaryLabel: self.init(uiColor: .secondaryLabel)
+        }
+        #endif
+    }
+}
+
+#if canImport(AppKit)
 private extension NSColor {
     convenience init(rgb: UInt32) {
         self.init(
@@ -54,6 +91,18 @@ private extension NSColor {
         )
     }
 }
+#else
+private extension UIColor {
+    convenience init(rgb: UInt32) {
+        self.init(
+            red: CGFloat((rgb >> 16) & 0xFF) / 255,
+            green: CGFloat((rgb >> 8) & 0xFF) / 255,
+            blue: CGFloat(rgb & 0xFF) / 255,
+            alpha: 1
+        )
+    }
+}
+#endif
 
 extension View {
     /// Standard section header: subheadline, semibold, secondary label colour.

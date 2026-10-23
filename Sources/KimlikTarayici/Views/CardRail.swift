@@ -1,3 +1,4 @@
+#if os(macOS)
 import KimlikCore
 import SwiftUI
 
@@ -179,3 +180,4 @@ private struct CardRailIcon: View {
         .accessibilityHidden(true)
     }
 }
+#endif

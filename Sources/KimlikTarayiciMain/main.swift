@@ -1,0 +1,3 @@
+import KimlikTarayici
+
+KimlikTarayiciApp.main()

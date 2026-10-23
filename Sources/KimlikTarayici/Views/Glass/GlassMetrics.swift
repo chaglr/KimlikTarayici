@@ -29,3 +29,15 @@ extension View {
         }
     }
 }
+
+extension View {
+    /// Escape closes a floating column on the Mac; a touch screen closes it by dragging the sheet down.
+    @ViewBuilder
+    func closesOnEscape(_ close: @escaping () -> Void) -> some View {
+        #if os(macOS)
+        onExitCommand { withAnimation { close() } }
+        #else
+        self
+        #endif
+    }
+}

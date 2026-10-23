@@ -14,6 +14,7 @@ extension PrinterMonitor.Health {
     }
 }
 
+#if os(macOS)
 /// Short device name and a status dot on a glass capsule; click for details and actions.
 struct ScannerStatusControl: View {
     /// Narrowest the capsule gets: the status dot and the start of the name.
@@ -231,3 +232,4 @@ struct DeviceDetailsSection: View {
         return formatter.string(from: TimeInterval(minutes) * 60) ?? minutes.formatted()
     }
 }
+#endif

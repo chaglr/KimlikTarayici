@@ -1,3 +1,4 @@
+#if os(macOS)
 import KimlikCore
 import SwiftUI
 
@@ -173,3 +174,4 @@ struct EmptyPagePreview: View {
         .accessibilityLabel(Text(verbatim: hint))
     }
 }
+#endif

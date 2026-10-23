@@ -1,4 +1,6 @@
+#if canImport(AppKit)
 import AppKit
+#endif
 import Foundation
 
 /// A language the app is translated into; `system` follows the macOS language order.
@@ -75,6 +77,7 @@ final class LanguagePreference {
 
     /// Starts a new instance of the app and quits this one, so the new language is picked up.
     func relaunch() async {
+        #if canImport(AppKit)
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.createsNewApplicationInstance = true
         defaults.synchronize()
@@ -84,5 +87,6 @@ final class LanguagePreference {
         } catch {
             // The old instance keeps running; the note stays so the user can quit and reopen by hand.
         }
+        #endif
     }
 }

@@ -1,3 +1,4 @@
+#if os(macOS)
 import KimlikCore
 import SwiftUI
 
@@ -144,3 +145,4 @@ struct AppCommands: Commands {
         }
     }
 }
+#endif

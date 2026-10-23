@@ -26,7 +26,7 @@ struct GlassScannerPanel: View {
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
         .foregroundStyle(.secondary)
-        .onExitCommand { withAnimation { panels.showsScanner = false } }
+        .closesOnEscape { panels.showsScanner = false }
         .confirmationDialog("Forget Saved Certificate", isPresented: $confirmsForgetting) {
             Button("Forget Saved Certificate", role: .destructive) {
                 ScannerTLS.forgetPin(scannerID: state.connection.trustID)

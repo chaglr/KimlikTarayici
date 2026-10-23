@@ -6,4 +6,5 @@ build=$(perl -e 'alarm 300; exec @ARGV' swift build 2>&1 | grep -E "error:|warni
 test_out=$(perl -e 'alarm 500; exec @ARGV' swift test 2>&1)
 tests="$(print -- "$test_out" | grep -oE 'Test run with [0-9]+ tests?' | awk '{n+=$4} END{print "✔ " n " tests"}') failed: $(print -- "$test_out" | grep -c '✘')"
 strings=$(swift Tools/check-strings.swift 2>&1 | tail -1)
-print "lint: $lint issues | build: $build issues | $tests | strings: $strings"
+ios=$(perl -e 'alarm 500; exec @ARGV' xcodebuild -scheme KimlikTarayici -destination 'generic/platform=iOS Simulator' -derivedDataPath .build/ios build 2>&1 | grep -cE "error:")
+print "lint: $lint issues | build: $build issues | $tests | strings: $strings | ios: $ios errors"

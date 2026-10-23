@@ -1,7 +1,9 @@
 import SwiftUI
 
-/// Picks the window's interface. Both read the same `AppState`; the choice is the "Interface" setting.
+/// Picks the window's interface. Both read the same `AppState`; on the Mac the choice is the "Interface" setting, on
+/// iPhone and iPad there is only the glass one.
 struct RootView: View {
+    #if os(macOS)
     @AppStorage(InterfaceStyle.defaultsKey) private var style = InterfaceStyle.default
 
     var body: some View {
@@ -10,4 +12,7 @@ struct RootView: View {
         case .glass: GlassRootView()
         }
     }
+    #else
+    var body: some View { GlassRootView() }
+    #endif
 }

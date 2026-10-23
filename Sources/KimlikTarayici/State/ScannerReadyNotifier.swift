@@ -1,4 +1,3 @@
-import AppKit
 import KimlikCore
 import UserNotifications
 
@@ -24,7 +23,7 @@ final class ScannerReadyNotifier {
     func scannerIsBack(name: String) {
         let message = loc("\(name) is ready to scan again.")
         board.status = message
-        guard !NSApp.isActive else { return }
+        guard !Platform.isActive else { return }
         let content = UNMutableNotificationContent()
         content.title = loc("Scanner Ready")
         content.body = message

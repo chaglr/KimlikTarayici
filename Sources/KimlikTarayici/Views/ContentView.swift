@@ -1,3 +1,4 @@
+#if os(macOS)
 import AppKit
 import KimlikCore
 import SwiftUI
@@ -262,3 +263,4 @@ private extension View {
         modifier(Collapsible(isShown: isShown, width: width, alignment: alignment))
     }
 }
+#endif

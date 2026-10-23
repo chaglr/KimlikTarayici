@@ -1,3 +1,4 @@
+#if os(macOS)
 import KimlikCore
 import SwiftUI
 
@@ -163,3 +164,4 @@ private struct PhotoGrid: View {
         .accessibilityElement(children: .contain)
     }
 }
+#endif

@@ -65,7 +65,7 @@ struct GuideView: View {
         .onAppear { hasKeyboardFocus = true }
         .onKeyPress(.leftArrow) { changePage(forward: false); return .handled }
         .onKeyPress(.rightArrow) { changePage(forward: true); return .handled }
-        .onExitCommand { dismiss() }
+        .closesOnEscape { dismiss() }
     }
 
     private func advance() {

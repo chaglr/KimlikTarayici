@@ -1,3 +1,4 @@
+#if os(macOS)
 import KimlikCore
 import SwiftUI
 
@@ -321,3 +322,4 @@ struct SideTile: View {
         .themeGlass(in: .capsule)
     }
 }
+#endif

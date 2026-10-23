@@ -1,13 +1,34 @@
-import AppKit
 import SwiftUI
 
-@main
-struct KimlikTarayiciApp: App {
+#if canImport(AppKit)
+import AppKit
+#endif
+
+/// The app. The Mac target and the iOS target each have a thin `@main` that starts this scene graph.
+public struct KimlikTarayiciApp: App {
+    #if canImport(AppKit)
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    #endif
     @State private var state = AppState()
     @State private var guide = GuideState()
 
-    var body: some Scene {
+    public init() {}
+
+    public var body: some Scene {
+        #if os(macOS)
+        macScenes
+        #else
+        WindowGroup {
+            RootView()
+                .environment(state)
+                .environment(guide)
+        }
+        #endif
+    }
+
+    #if os(macOS)
+    @SceneBuilder
+    private var macScenes: some Scene {
         Window("Beam Scan", id: "main") {
             RootView()
                 .environment(state)
@@ -38,8 +59,11 @@ struct KimlikTarayiciApp: App {
                 .environment(state)
         }
     }
+    #endif
 }
 
+#if canImport(AppKit)
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 }
+#endif

@@ -1,4 +1,3 @@
-import AppKit
 import KimlikCore
 import SwiftUI
 
@@ -12,21 +11,20 @@ struct GlassWindowBehavior: ViewModifier {
     @AppStorage("hasShownFirstRunGuide") private var hasShownGuide = false
     @Environment(\.undoManager) private var undoManager
     @State private var isDropTargeted = false
+    #if os(macOS)
     @State private var zoomRouter = ZoomRouter()
+    #endif
 
     func body(content: Content) -> some View {
-        content
-            .environment(\.zoomRouter, zoomRouter)
-            .focusedSceneValue(\.appState, state)
-            .focusedSceneValue(\.zoomRouter, zoomRouter)
-            .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+        menuValues(content)
+            .onReceive(NotificationCenter.default.publisher(for: Platform.willTerminate)) { _ in
                 cancelScanBeforeQuit()
                 PrivateTemp.removeAll()
             }
-            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
+            .onReceive(NotificationCenter.default.publisher(for: Platform.didResignActive)) { _ in
                 state.connection.printer.isInactive = true
             }
-            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            .onReceive(NotificationCenter.default.publisher(for: Platform.didBecomeActive)) { _ in
                 state.connection.printer.isInactive = false
             }
             .task {
@@ -58,11 +56,24 @@ struct GlassWindowBehavior: ViewModifier {
                         .allowsHitTesting(false)
                 }
             }
+            .background(SharingPresenter(urls: Bindable(state).shareURLs))
+    }
+
+    /// What the Mac's menu commands read from the focused scene; iOS has no menu bar.
+    @ViewBuilder
+    private func menuValues(_ content: Content) -> some View {
+        #if os(macOS)
+        content
+            .environment(\.zoomRouter, zoomRouter)
+            .focusedSceneValue(\.appState, state)
+            .focusedSceneValue(\.zoomRouter, zoomRouter)
             .focusedSceneValue(\.deleteSelection, SelectionDeletion(
                 enabled: state.canDeleteSelection,
                 action: { state.deleteSelection(undoManager: undoManager) }
             ))
-            .background(SharingPresenter(urls: Bindable(state).shareURLs))
+        #else
+        content
+        #endif
     }
 
     /// Quitting during a scan: cancel it and give the scanner up to a second to delete the job.

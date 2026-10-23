@@ -1,3 +1,4 @@
+#if os(macOS)
 import KimlikCore
 import SwiftUI
 
@@ -218,3 +219,4 @@ struct CardThumbnail: View {
         }
     }
 }
+#endif

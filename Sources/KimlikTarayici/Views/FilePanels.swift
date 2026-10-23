@@ -1,7 +1,10 @@
-import AppKit
 import KimlikCore
 import SwiftUI
 import UniformTypeIdentifiers
+
+#if canImport(AppKit)
+import AppKit
+#endif
 
 /// The finished PDF as a document for `.fileExporter`.
 struct PDFFile: FileDocument {
@@ -141,6 +144,8 @@ extension View {
 enum Finder {
     @MainActor
     static func reveal(_ urls: [URL]) {
+        #if canImport(AppKit)
         NSWorkspace.shared.activateFileViewerSelecting(urls)
+        #endif
     }
 }

@@ -13,7 +13,7 @@ else
   swift build "${FLAGS[@]}"
 fi
 BINDIR="$(swift build "${FLAGS[@]}" --show-bin-path)"
-BIN="$BINDIR/KimlikTarayici"
+BIN="$BINDIR/BeamScan"
 DEST="$PWD/Beam Scan.app"
 STAGING=$(mktemp -d /tmp/idscan-build.XXXXXX)
 trap 'rm -rf "$STAGING"' EXIT

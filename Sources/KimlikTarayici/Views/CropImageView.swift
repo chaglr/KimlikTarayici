@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 import KimlikCore
 import SwiftUI
@@ -36,3 +37,4 @@ struct CropImageView: View {
         return loc("Crop area: \(left) from left, \(top) from top, \(width) wide, \(height) tall")
     }
 }
+#endif

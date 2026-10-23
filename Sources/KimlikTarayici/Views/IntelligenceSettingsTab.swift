@@ -1,4 +1,8 @@
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import FoundationModels
 import KimlikCore
 import SwiftUI
@@ -13,7 +17,11 @@ struct IntelligenceSettingsTab: View {
                         let address = "x-apple.systempreferences:com.apple.ExtensionsPreferences"
                             + "?extensionPointIdentifier=com.apple.ml-extension"
                         if let url = URL(string: address) {
+                            #if canImport(AppKit)
                             NSWorkspace.shared.open(url)
+                            #else
+                            UIApplication.shared.open(url)
+                            #endif
                         }
                     }
                 }

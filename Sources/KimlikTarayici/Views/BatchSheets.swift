@@ -1,3 +1,4 @@
+#if os(macOS)
 import KimlikCore
 import SwiftUI
 
@@ -159,3 +160,4 @@ private struct BatchNamingView: View {
         .animation(.easeInOut(duration: 0.25), value: index)
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if os(macOS)
 import AppKit
 import KimlikCore
 import SwiftUI
@@ -135,3 +136,4 @@ struct ScrollWheelZoom: NSViewRepresentable {
         }
     }
 }
+#endif

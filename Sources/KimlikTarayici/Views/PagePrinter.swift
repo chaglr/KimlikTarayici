@@ -1,6 +1,11 @@
-import AppKit
 import KimlikCore
 import PDFKit
+
+#if canImport(AppKit)
+import AppKit
+#else
+import UIKit
+#endif
 
 /// View-side helper: prints a finished PDF (every page) at exactly 100 %, so cards come out at their real size.
 enum PagePrinter {
@@ -14,6 +19,7 @@ enum PagePrinter {
     /// The page layout keeps 10 mm margins; a printer that needs more would clip it.
     private static let layoutMarginMillimetres = 10.0
 
+    #if canImport(AppKit)
     @MainActor
     static func print(_ pdf: Data, jobTitle: String) throws -> Outcome {
         guard let document = PDFDocument(data: pdf), let first = document.page(at: 0) else {
@@ -35,6 +41,23 @@ enum PagePrinter {
         return Outcome(sent: sent, warnings: sent ? warnings(for: operation.printInfo) : [])
     }
 
+    #else
+    /// The system print sheet for the PDF; iOS reports no result back, so a job counts as sent once the sheet opened.
+    @MainActor
+    static func print(_ pdf: Data, jobTitle: String) throws -> Outcome {
+        guard PDFDocument(data: pdf) != nil else { throw PDFComposerError.cannotCreate }
+        let info = UIPrintInfo(dictionary: nil)
+        info.outputType = .general
+        info.jobName = jobTitle
+        let controller = UIPrintInteractionController.shared
+        controller.printInfo = info
+        controller.printingItem = pdf
+        controller.present(animated: true)
+        return Outcome(sent: true, warnings: [])
+    }
+    #endif
+
+    #if canImport(AppKit)
     private static func warnings(for info: NSPrintInfo) -> [String] {
         var notes: [String] = []
         let paper = info.paperSize
@@ -53,4 +76,5 @@ enum PagePrinter {
         }
         return notes
     }
+    #endif
 }

@@ -49,7 +49,7 @@ struct GlassIntelligencePanel: View {
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
         .frame(width: GlassScannerPanel.width)
-        .onExitCommand { withAnimation { panels.showsIntelligence = false } }
+        .closesOnEscape { panels.showsIntelligence = false }
     }
 
     /// The model's symbol, the state it is in and why.

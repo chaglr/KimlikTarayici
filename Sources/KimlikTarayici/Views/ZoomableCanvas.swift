@@ -1,3 +1,4 @@
+#if os(macOS)
 import AppKit
 import KimlikCore
 import SwiftUI
@@ -326,3 +327,4 @@ extension ZoomableCanvas {
         }
     }
 }
+#endif
