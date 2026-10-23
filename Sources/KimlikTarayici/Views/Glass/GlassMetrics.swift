@@ -6,7 +6,18 @@ import SwiftUI
 enum GlassMetrics {
     static let unit: CGFloat = 8
     static let margin: CGFloat = 24
+    /// A touch screen gets Control Center sized controls, the Mac the compact ones.
+    #if os(macOS)
     static let controlHeight: CGFloat = 36
+    static let capsuleSegment: CGFloat = 64
+    static let symbolFont = Font.body.weight(.semibold)
+    static let scanSymbolFont = Font.title.weight(.semibold)
+    #else
+    static let controlHeight: CGFloat = 56
+    static let capsuleSegment: CGFloat = 88
+    static let symbolFont = Font.title2.weight(.semibold)
+    static let scanSymbolFont = Font.largeTitle.weight(.semibold)
+    #endif
     /// Labels and chips that are not controls: one grid step under a control.
     static let chipHeight: CGFloat = 32
     /// The narrowest the bottom bar's one row goes: twice the left group, the widest step buttons, and the gaps
@@ -19,13 +30,19 @@ enum GlassMetrics {
 }
 
 extension View {
+    #if os(macOS)
+    fileprivate static var iconControlSize: ControlSize { .large }
+    #else
+    fileprivate static var iconControlSize: ControlSize { .extraLarge }
+    #endif
+
     /// A round system glass control for a symbol on its own; tinted while what it opens is open.
     @ViewBuilder
     func glassIconButton(isOn: Bool = false) -> some View {
         if isOn {
-            buttonStyle(.glassProminent).buttonBorderShape(.circle).controlSize(.large).focusEffectDisabled()
+            buttonStyle(.glassProminent).buttonBorderShape(.circle).controlSize(Self.iconControlSize).focusEffectDisabled()
         } else {
-            buttonStyle(.glass).buttonBorderShape(.circle).controlSize(.large).focusEffectDisabled()
+            buttonStyle(.glass).buttonBorderShape(.circle).controlSize(Self.iconControlSize).focusEffectDisabled()
         }
     }
 }

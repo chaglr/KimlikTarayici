@@ -115,7 +115,7 @@ struct GlassStepSplitButton: View {
         HStack(spacing: 0) {
             GlassColorToggle()
             Divider().frame(height: GlassMetrics.unit * 2.5)
-            Button(action: scan) { Image(systemName: "doc.viewfinder").font(.title.weight(.semibold)).frame(width: Self.segment) }
+            Button(action: scan) { Image(systemName: "doc.viewfinder").font(GlassMetrics.scanSymbolFont).frame(width: Self.segment) }
                 .disabled(!isEnabled)
                 .help(Text(verbatim: title))
                 .accessibilityLabel(Text(verbatim: title))
@@ -130,9 +130,9 @@ struct GlassStepSplitButton: View {
     }
 
     /// The width of each of the three.
-    static let segment: CGFloat = 64
+    static let segment = GlassMetrics.capsuleSegment
     /// The weight and colour of the type tabs above: semibold symbols in the primary colour.
-    static let symbolFont = Font.body.weight(.semibold)
+    static let symbolFont = GlassMetrics.symbolFont
 }
 
 /// Reading from a file instead of the scanner: a round control next to the scanner's status.
@@ -197,7 +197,7 @@ private struct GlassStatusButton: View {
     var body: some View {
         let connection = state.connection
         Button { withAnimation { panels.showsScanner.toggle() } } label: {
-            Image(systemName: "scanner").font(.body).foregroundStyle(connection.printer.health.color)
+            Image(systemName: "scanner").font(GlassMetrics.symbolFont).foregroundStyle(connection.printer.health.color)
         }
         .glassIconButton(isOn: panels.showsScanner)
         .help(loc("Scanner network status: \(connection.printer.health.title)"))
@@ -212,7 +212,7 @@ private struct GlassIntelligenceButton: View {
 
     var body: some View {
         Button { withAnimation { panels.showsIntelligence.toggle() } } label: {
-            Image(systemName: "apple.intelligence").font(.body).foregroundStyle(
+            Image(systemName: "apple.intelligence").font(GlassMetrics.symbolFont).foregroundStyle(
                     AngularGradient(colors: [.orange, .pink, .purple, .blue, .cyan, .orange], center: .center)
                 )
         }
@@ -253,7 +253,7 @@ private struct GlassResolutionButton: View {
 
     var body: some View {
         Button { isOpen.toggle() } label: {
-            Text(verbatim: "\(state.scanner.effectiveDPI)").font(.body.weight(.semibold)).foregroundStyle(.primary)
+            Text(verbatim: "\(state.scanner.effectiveDPI)").font(GlassMetrics.symbolFont).foregroundStyle(.primary)
                 .frame(width: GlassStepSplitButton.segment)
         }
         .disabled(state.scanner.isScanning)
@@ -269,6 +269,8 @@ private struct GlassResolutionButton: View {
             .fixedSize()
             .padding(GlassMetrics.unit)
             .onChange(of: state.settings.dpi) { isOpen = false }
+            // A small popover on iPhone too, instead of a sheet over the whole screen.
+            .presentationCompactAdaptation(.popover)
         }
     }
 }

@@ -7,6 +7,11 @@ Swift 6.2 SwiftPM app for macOS 27+ (SwiftUI, Liquid Glass). Scans ID cards from
 - `Sources/KimlikTarayici`: app. `State/` holds models, `Views/` holds SwiftUI.
 - `Sources/KimlikTarayici/Resources/*.xcstrings`: String Catalogs. Source language `en`, 8 other languages, every entry has `generatesSymbol: false`.
 
+## iPhone
+The iPhone app lives in its own repo, `chaglr/BeamScanIOS` (checked out next to this one at `../BeamScanIOS`). It only holds
+the Xcode/Tuist shell; the UI and logic stay here. Keep `KimlikTarayici` (library) and `KimlikCore` building for iOS:
+`Tools/verify.sh` includes the iOS simulator build. Platform differences use `#if os(macOS)` in this repo.
+
 ## Rules
 - All code, comments, docs and identifiers are English. `Tools/check-strings.swift` fails on Turkish in the repo.
 - Keep View, State and Logic separate. No AppKit panels, alerts or networking in State.

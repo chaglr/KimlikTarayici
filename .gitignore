@@ -3,9 +3,6 @@
 .DS_Store
 .swiftpm/
 Resources/AppIcon.iconset/
-App/.build/
-App/Derived/
-App/*.xcodeproj
-App/*.xcworkspace
 /Derived/
 /KimlikTarayici.xcodeproj/
+.ua/
