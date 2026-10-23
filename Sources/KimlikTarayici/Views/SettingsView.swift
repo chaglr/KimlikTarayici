@@ -33,9 +33,16 @@ struct SettingsView: View {
 
 private struct GeneralSettingsTab: View {
     @Bindable var language: LanguagePreference
+    @AppStorage(InterfaceStyle.defaultsKey) private var interfaceStyle = InterfaceStyle.default
 
     var body: some View {
         Form {
+            Section {
+                Picker("Interface", selection: $interfaceStyle) {
+                    Text("Glass").tag(InterfaceStyle.glass)
+                    Text("Classic").tag(InterfaceStyle.classic)
+                }
+            }
             Section {
                 Picker("Language", selection: $language.selection) {
                     ForEach(AppLanguage.allCases) { option in

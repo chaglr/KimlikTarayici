@@ -32,9 +32,58 @@ final class OutputSettings {
 
     var searchablePDF: Bool { didSet { defaults.set(searchablePDF, for: .searchablePDF) } }
 
-    var dpi: Int { didSet { defaults.set(dpi, for: .dpi) } }
-    var color: ScanColor { didSet { defaults.set(color.rawValue, for: .color) } }
-    var scanIntent: ScanIntent { didSet { defaults.set(scanIntent.rawValue, for: .scanIntent) } }
+    var dpi: Int { didSet { defaults.set(dpi, forKey: key(.dpi)) } }
+    var color: ScanColor { didSet { defaults.set(color.rawValue, forKey: key(.color)) } }
+    var scanIntent: ScanIntent { didSet { defaults.set(scanIntent.rawValue, forKey: key(.scanIntent)) } }
+
+    /// Resolution, colour and scan mode are kept per kind of page: each is what that kind is usually scanned with.
+    enum ScanGroup: String, Sendable {
+        case cards, photos, documents
+
+        init(_ mode: ScanMode) {
+            switch mode {
+            case .photos: self = .photos
+            case .documents: self = .documents
+            default: self = .cards
+            }
+        }
+
+        var preset: Preset {
+            switch self {
+            case .cards: Preset(dpi: 300, color: .color, intent: .automatic)
+            case .photos: Preset(dpi: 600, color: .color, intent: .photo)
+            case .documents: Preset(dpi: 300, color: .gray, intent: .documentPage)
+            }
+        }
+    }
+
+    struct Preset: Sendable {
+        let dpi: Int
+        let color: ScanColor
+        let intent: ScanIntent
+    }
+
+    private(set) var group = ScanGroup.cards
+
+    /// The ID Cards keys stay the ones earlier versions wrote.
+    private func key(_ key: DefaultsKey) -> String {
+        group == .cards ? key.rawValue : "\(key.rawValue).\(group.rawValue)"
+    }
+
+    /// Loads the resolution, colour and scan mode of the page kind the mode belongs to.
+    func use(_ mode: ScanMode) {
+        let next = ScanGroup(mode)
+        guard next != group else { return }
+        group = next
+        load()
+    }
+
+    private func load() {
+        let preset = group.preset
+        dpi = defaults.object(forKey: key(.dpi)) as? Int ?? preset.dpi
+        color = ScanColor(rawValue: defaults.string(forKey: key(.color)) ?? "") ?? preset.color
+        scanIntent = ScanIntent(rawValue: defaults.string(forKey: key(.scanIntent)) ?? "") ?? preset.intent
+    }
     var arrangement: Arrangement { didSet { defaults.set(arrangement.rawValue, for: .arrangement) } }
     var sizeMode: SizeMode { didSet { defaults.set(sizeMode.rawValue, for: .sizeMode) } }
     var fileSizeLimit: FileSizeLimit { didSet { defaults.set(fileSizeLimit.rawValue, for: .fileSizeLimit) } }

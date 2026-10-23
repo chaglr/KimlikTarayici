@@ -129,7 +129,7 @@ private struct PrinterDetailsPopover: View {
 }
 
 /// Optional management details (HP LEDM or IPP); the existing web-page button opens the printer's settings.
-private struct DeviceDetailsSection: View {
+struct DeviceDetailsSection: View {
     let info: KimlikCore.PrinterDetails
 
     private var attention: [String] {

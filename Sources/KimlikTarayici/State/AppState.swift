@@ -31,6 +31,8 @@ final class AppState {
         didSet {
             // Set before the view is rebuilt, so the slide follows the segments: later means from the right.
             modeMovesForward = scanMode.pickerPosition >= oldValue.pickerPosition
+            settings.use(scanMode)
+            settings.adopt(resolutions: connection.resolutions)
             guard !scanner.isScanning else { return }
             if scanMode == .multi, batch.session.phase == .fronts {
                 board.status = loc("Place the cards and click “Scan Fronts”.")

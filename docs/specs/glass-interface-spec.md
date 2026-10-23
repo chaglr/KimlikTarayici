@@ -1,0 +1,61 @@
+# Glass interface: design rules
+
+The glass interface (`Sources/KimlikTarayici/Views/Glass/`) is the default root view; the classic one stays behind
+Settings > General > Interface. Both read the same `AppState`; only the View layer differs.
+
+Principle: **only macOS 27's own elements. Where there is no native element, nothing is drawn.**
+
+## Rules
+1. **Native only.** `Picker` with `.tabs`, `.toolbar`, `.buttonStyle(.glass / .glassProminent)`, `Menu(primaryAction:)`,
+   `.inspector`, `Form`, `Gauge`, `ContentUnavailableView`, `PDFView`, `.glassEffect`, `GlassEffectContainer`,
+   `.sheet`, `ProgressView`, SF Symbols. No hand-drawn shapes, dashed lines, badges, beams, custom shadows, custom
+   colours, custom button or menu styles. Layout maths (`PairGridFit`) is not drawing and stays.
+2. **Clear glass.** The work pane is `.glassEffect(.clear, in: rect 24)`; controls side by side share a
+   `GlassEffectContainer`. No lines or dividers; glass is the edge.
+3. **One frame for three types.** ID Cards, Photos and Documents share `GlassScaffold`: pane, bottom bar, sheet. Changing
+   the type has no transition; only the pane's content and the buttons' titles change.
+4. **Type switch.** System tabs picker in the toolbar's principal slot, all three types visible. Icons only (the system's default for the tabs);
+   the titles are the accessibility labels.
+5. **Toolbar.** Tabs (principal) and Share (trailing). No mini/normal switch: the window is resized by hand. Placement is
+   the system's.
+6. **Grid.** 8 pt unit, 24 pt margin, step buttons 176 pt wide. Everything under the pane sits on the window's vertical
+   axis; two buttons of one step are equally wide. Cards, photos and pages sit in a centred grid of equal tiles
+   (`PairGridFit`).
+7. **Bottom bar.** `safeAreaBar(edge: .bottom)`, one row: the connection and colour/resolution on the left half, the
+   step's buttons exactly on the axis, Apple Intelligence on the right half. Under 560 pt it wraps to two rows.
+8. **Steps.** At most two buttons, the main one on the right and prominent. Scanning and delivering are separate steps.
+   ID: ready, finding, scanning, flip or mismatch, done (the batch logic: the count is found, backs are paired in
+   order, one PDF by default). Photos: ready, finding, scanning, done. Documents: ready, scanning, done.
+9. **Source.** The scan button is a round symbol button (its title is the tooltip), with From File as a round button
+   beside it. Dropping files on the window stays.
+10. **Scanned content.** `Image` with the system's corner clipping; the empty state is `ContentUnavailableView` or
+    `ProgressView`. While the full scan runs, the cards the preview found stand where they lie on the glass, numbered
+    with `N.circle.fill`; the scanner lid's white is never shown.
+11. **Output.** Save and Print live only in the output sheet: a `PDFView` of the file that will be written, and a
+    `Form` (ID Cards: layout, size, extra cards, file size; Photos: format; Documents: searchable PDF). Print is for
+    cards only.
+12. **Scanner.** The main screen shows the connection as one coloured symbol. It opens a floating glass column on the same
+    surface as the pane (`safeAreaInset` + `.glassEffect`, no panel of its own, no seam), short enough to need no
+    scrolling: a one-line header (symbol, name, state, three icon actions in one `ControlGroup`), the device with its
+    address in one quiet line, the scan settings (colour segmented, resolution, mode, and a row for brightness and
+    contrast that opens a popover with the sliders and Reset), the ink as round gauges, and the power folded away.
+    Attention only appears when there is something.
+13. **Type and colour.** System semantic text styles and `.primary / .secondary / .tertiary` only; no `.white`, no
+    fixed `Color`, no heavy weights in body text. The accent is the system's; status colours are system colours.
+14. **Text.** Every user-visible string is in `Localizable.xcstrings` in all nine languages (`generatesSymbol: false`).
+
+15. **Scan settings per page kind.** Resolution, colour and scan mode are kept per ID Cards (300 dpi, colour, automatic),
+    Photos (600 dpi, colour, photo) and Documents (300 dpi, grey, document). Colour, scan, from file and resolution are one control group (one glass capsule, like the type tabs). Colour is one symbol button (palette in
+    colour, half-filled circle in grey); resolution is a button saying "300 dpi" that opens the system's sliding tabs.
+16. **Tooltips.** Every symbol-only control has its name as the tooltip.
+17. **Columns.** The scanner column opens on the left, from the status button at the left edge; Apple Intelligence on
+    the right, from its button at the right edge. Only one is open at a time.
+
+## Not yet
+- A mini mode: the window can be made small by hand, which drops the tab titles and wraps the bottom bar.
+- Zooming, cropping, rotating and deleting a single card in the glass interface.
+
+## Known limits
+- The split scan button is the system's menu with a primary action; it sizes itself to its title, so it can differ from
+  a plain step button by a few points.
+- The toolbar places its items itself, so the top band is not an exact mirror.

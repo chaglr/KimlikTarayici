@@ -24,7 +24,7 @@ struct ScannerAdjustmentControls: View {
             Slider(value: Binding(
                 get: { Double(support.clamped(state.settings[keyPath: keyPath] ?? support.normal)) },
                 set: { state.settings[keyPath: keyPath] = support.clamped(Int($0.rounded())) }
-            ), in: Double(support.min)...Double(support.max), step: 1)
+            ), in: Double(support.min)...Double(support.max))
             .accessibilityLabel(title)
         }
     }

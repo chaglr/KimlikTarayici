@@ -90,6 +90,13 @@ final class ExportService {
         }
     }
 
+    /// The PDF `savePDF` would write with the current settings, for a preview; nil when nothing is on the page.
+    func previewPDF() async -> Data? {
+        let pages = outputPages
+        guard !pages.isEmpty else { return nil }
+        return try? await processor.pdfData(pages, limit: settings.fileSizeLimit, searchable: false)
+    }
+
     /// Result of the save panel; returns the saved file so the window can reveal it in Finder.
     func finishExport(_ result: Result<URL, any Error>) -> URL? {
         let export = pendingExport

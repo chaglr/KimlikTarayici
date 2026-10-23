@@ -59,10 +59,11 @@ struct IntelligenceIndicator: View {
             Text("On-device · Apple silicon").font(.headline)
             Text(verbatim: state.intelligence.policy.useAppleIntelligence ? reason : loc("Off"))
                 .font(.caption).foregroundStyle(Theme.textSecondary)
-            pipelineRow(.visionOCR, name: loc("Text recognition"), compute: loc("Vision · Neural Engine"), icon: "text.viewfinder")
-            pipelineRow(.mrzParse, name: loc("MRZ check"), compute: loc("CPU"), icon: "checkmark.shield")
-            pipelineRow(.modelClassify, name: loc("Document type"),
-                        compute: loc("Foundation Models · on-device"), icon: "sparkles")
+            IntelligencePipelineRow(step: .visionOCR, name: loc("Text recognition"),
+                                    compute: loc("Vision · Neural Engine"), icon: "text.viewfinder")
+            IntelligencePipelineRow(step: .mrzParse, name: loc("MRZ check"), compute: loc("CPU"), icon: "checkmark.shield")
+            IntelligencePipelineRow(step: .modelClassify, name: loc("Document type"),
+                                    compute: loc("Foundation Models · on-device"), icon: "sparkles")
             Divider()
             Text("Processed on this Mac. Nothing leaves the device.").font(.caption).foregroundStyle(Theme.textSecondary)
             SettingsLink { Text("Intelligence Settings…") }
@@ -70,33 +71,6 @@ struct IntelligenceIndicator: View {
         }
         .padding(18)
         .frame(width: 390)
-    }
-
-    private func pipelineRow(_ step: RecognitionTrace.Step, name: String, compute: String, icon: String) -> some View {
-        let entry = activity.trace[step]
-        let duration = entry.duration.components
-        let milliseconds = Double(duration.seconds) * 1_000 + Double(duration.attoseconds) / 1e15
-        let label = switch entry.state {
-        case .skipped: loc("Skipped")
-        case .running: loc("Running")
-        case .done: loc("Done")
-        case .failed: loc("Failed")
-        case .timedOut: loc("Timed out")
-        }
-        return HStack {
-            Image(systemName: icon).foregroundStyle(Theme.textSecondary).frame(width: 22)
-            VStack(alignment: .leading) {
-                Text(verbatim: name)
-                Text(verbatim: compute).font(.caption).foregroundStyle(Theme.textSecondary)
-            }
-            Spacer()
-            VStack(alignment: .trailing) {
-                Text(verbatim: label)
-                Text(verbatim: milliseconds.formatted(.number.precision(.fractionLength(0))) + " ms")
-                    .font(.caption.monospacedDigit()).foregroundStyle(Theme.textSecondary)
-            }
-        }
-        .accessibilityElement(children: .combine)
     }
 }
 

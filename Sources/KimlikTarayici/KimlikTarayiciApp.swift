@@ -9,7 +9,7 @@ struct KimlikTarayiciApp: App {
 
     var body: some Scene {
         Window("Beam Scan", id: "main") {
-            ContentView()
+            RootView()
                 .environment(state)
                 .environment(guide)
         }
@@ -17,7 +17,9 @@ struct KimlikTarayiciApp: App {
         // Opens at the default size every time instead of restoring a stale, smaller frame from last quit.
         .restorationBehavior(.disabled)
         .defaultWindowPlacement { _, _ in
-            WindowPlacement(size: CGSize(width: 1240, height: 700))
+            // The glass interface opens at its normal size, which is smaller than the classic one's.
+            WindowPlacement(size: InterfaceStyle.stored == .glass
+                ? CGSize(width: 860, height: 620) : CGSize(width: 1240, height: 700))
         }
         .windowResizability(.contentMinSize)
         .windowToolbarStyle(.unified)

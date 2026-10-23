@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import KimlikCore
 
@@ -13,6 +14,14 @@ final class ScanController {
     private(set) var progress = 0.0
     /// Which item of a multi-item scan is running, e.g. "Photo 2 of 3"; nil otherwise.
     private(set) var itemLabel: String?
+    /// What the quick preview saw: the whole glass and where it found cards (in preview pixels). Shown while the
+    /// full scan runs; nil outside a scan.
+    private(set) var glassPreview: GlassPreview?
+
+    struct GlassPreview: Sendable {
+        let image: CGImage
+        let rects: [CGRect]
+    }
     /// Several cards were seen on the glass in a single-card front scan; the window asks what to do.
     var severalCards: SeveralCardsFound?
 
@@ -145,8 +154,10 @@ final class ScanController {
         phaseStart = clock.now
     }
 
-    /// `dpi` overrides the resolution the progress estimate assumes (the chosen one by default).
-    func expectScan(of cardRect: CGRect?, in preview: ScanImage, dpi: Int? = nil) {
+    /// `dpi` overrides the resolution the progress estimate assumes (the chosen one by default). `rects` are the
+    /// cards found on the preview; given, they are published with it (`glassPreview`) for a view that shows the glass.
+    func expectScan(of cardRect: CGRect?, in preview: ScanImage, dpi: Int? = nil, showing rects: [CGRect]? = nil) {
+        if let rects { glassPreview = GlassPreview(image: preview.cgImage, rects: rects) }
         let size = preview.pixelSize
         estimator.areaFraction = cardRect.map { Double($0.width * $0.height) / Double(size.width * size.height) }
         if let dpi { estimator.dpi = dpi }
@@ -234,6 +245,7 @@ final class ScanController {
         ticker = nil
         phase = nil
         itemLabel = nil
+        glassPreview = nil
         progress = 0
     }
 

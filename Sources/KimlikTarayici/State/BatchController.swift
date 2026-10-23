@@ -243,7 +243,7 @@ final class BatchController {
             return
         }
         board.status = loc("\(rects.count) cards found.") + " " + loc("Scanning only the cards' area at \(dpi) dpi…")
-        scanner.expectScan(of: rects.dropFirst().reduce(first) { $0.union($1) }, in: preview)
+        scanner.expectScan(of: rects.dropFirst().reduce(first) { $0.union($1) }, in: preview, showing: rects)
         scanner.enter(.scanning)
         let data = try await client.scanPlaten(
             dpi: dpi, color: try ScanController.color(settings.color, supportedBy: caps), capabilities: caps,
