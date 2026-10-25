@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=$(jq -r '.tool_input.file_path'); cd \"$CLAUDE_PROJECT_DIR\" && case \"$f\" in *.swift) swiftlint --fix --quiet \"$f\";; *.xcstrings) swift Tools/check-strings.swift;; esac || true"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/Tools/claude-post-edit.sh"
           }
         ]
       }
