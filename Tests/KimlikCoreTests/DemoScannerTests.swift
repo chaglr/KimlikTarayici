@@ -38,4 +38,30 @@ struct DemoScannerTests {
         #expect(backs != fronts)
         #expect(frontsAgain == fronts)
     }
+
+    /// The same two-sided flow against demo profiles that behave like other brands' scanners: PNG or PDF only,
+    /// Letter glass, no scan regions, previews snapped to another resolution, a grey lid, 200 for a new job.
+    @Test(arguments: DemoScanner.Profile.allCases)
+    func twoSidedFlowWorksWithEveryProfile(_ profile: DemoScanner.Profile) async throws {
+        DemoScanner.profile.withLock { $0 = profile }
+        defer { DemoScanner.profile.withLock { $0 = .standard } }
+        DemoScanner.showsBacks.withLock { $0 = false }
+        ESCLClient.regionlessScanners.withLock { $0.removeAll() }
+        let caps = try await client.capabilities()
+
+        let preview = try ImageLoader.load(
+            try await client.scanPlaten(dpi: 75, color: .color, capabilities: caps, isPreview: true), dpi: 75
+        )
+        let rects = MultiCard.detectCards(in: preview)
+        #expect(rects.count == 2, "\(profile): cards found on the preview")
+        let region = try #require(MultiCard.scanRegion(for: rects, previewDPI: 75))
+        let frontsData = try await client.scanPlaten(dpi: 300, color: .color, capabilities: caps, region: region)
+        let fronts = try ImageLoader.load(frontsData, dpi: 300)
+        #expect(abs(fronts.pixelSize.width - region.width) < 6, "\(profile): region width")
+        #expect(abs(fronts.pixelSize.height - region.height) < 6, "\(profile): region height")
+        // Turning the cards over still works: the next preview shows the backs.
+        let backs = try await client.scanPlaten(dpi: 75, color: .color, capabilities: caps, isPreview: true)
+        let backsPreview = try ImageLoader.load(backs, dpi: 75)
+        #expect(MultiCard.detectCards(in: backsPreview).count == 2, "\(profile): cards found on the backs")
+    }
 }

@@ -19328,60 +19328,6 @@
         }
       }
     },
-    "This scanner does not offer JPEG images, which Beam Scan needs." : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu tarayıcı JPEG görüntü sunmuyor; Beam Scan'in buna ihtiyacı var."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieser Scanner liefert keine JPEG-Bilder, die Beam Scan benötigt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This scanner does not offer JPEG images, which Beam Scan needs."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce scanner ne fournit pas d'images JPEG, nécessaires à Beam Scan."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este escáner no ofrece imágenes JPEG, que Beam Scan necesita."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questo scanner non fornisce immagini JPEG, necessarie a Beam Scan."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deze scanner levert geen JPEG-afbeeldingen, die Beam Scan nodig heeft."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ten skaner nie udostępnia obrazów JPEG, których potrzebuje Beam Scan."
-          }
-        }
-      }
-    },
     "Four scanning modes" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -19432,6 +19378,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cztery tryby skanowania"
+          }
+        }
+      }
+    },
+    "This scanner has no glass, only a feeder. Use Documents to scan pages through the feeder." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu tarayıcının camı yok, yalnızca besleyicisi var. Sayfaları besleyiciden taramak için Belgeler'i kullanın."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Scanner hat kein Vorlagenglas, nur einen Einzug. Verwenden Sie Dokumente, um Seiten über den Einzug zu scannen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce scanner n’a pas de vitre, seulement un chargeur. Utilisez Documents pour numériser des pages par le chargeur."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este escáner no tiene cristal, solo un alimentador. Usa Documentos para escanear páginas por el alimentador."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo scanner non ha il piano di scansione, solo l’alimentatore. Usa Documenti per scansionare le pagine dall’alimentatore."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze scanner heeft geen glasplaat, alleen een invoer. Gebruik Documenten om pagina’s via de invoer te scannen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten skaner nie ma szyby, tylko podajnik. Użyj Dokumentów, aby skanować strony przez podajnik."
+          }
+        }
+      }
+    },
+    "This scanner offers no JPEG, PNG or PDF images, which Beam Scan needs." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu tarayıcı JPEG, PNG veya PDF görüntü sunmuyor; Beam Scan'in bunlardan birine ihtiyacı var."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Scanner liefert keine JPEG-, PNG- oder PDF-Bilder, die Beam Scan benötigt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce scanner ne fournit pas d'images JPEG, PNG ou PDF, nécessaires à Beam Scan."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este escáner no ofrece imágenes JPEG, PNG ni PDF, que Beam Scan necesita."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo scanner non fornisce immagini JPEG, PNG o PDF, necessarie a Beam Scan."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze scanner levert geen JPEG-, PNG- of PDF-afbeeldingen, die Beam Scan nodig heeft."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten skaner nie udostępnia obrazów JPEG, PNG ani PDF, których potrzebuje Beam Scan."
           }
         }
       }
@@ -20294,50 +20336,50 @@
         }
       }
     },
-    "Without a port, 8080 is used." : {
+    "Without a port, the usual ports are tried." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Port yazılmazsa 8080 kullanılır."
+            "value" : "Port yazılmazsa alışılmış portlar denenir."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ohne Port wird 8080 verwendet."
+            "value" : "Ohne Port werden die üblichen Ports versucht."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sans port, 8080 est utilisé."
+            "value" : "Sans port, les ports habituels sont essayés."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si no indicas un puerto, se usa el 8080."
+            "value" : "Si no indicas un puerto, se prueban los habituales."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Senza porta viene usata la 8080."
+            "value" : "Senza porta vengono provate quelle abituali."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zonder poort wordt 8080 gebruikt."
+            "value" : "Zonder poort worden de gebruikelijke poorten geprobeerd."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bez portu używany jest 8080."
+            "value" : "Bez portu sprawdzane są typowe porty."
           }
         }
       }

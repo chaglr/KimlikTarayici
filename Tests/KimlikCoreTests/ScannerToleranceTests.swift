@@ -50,15 +50,41 @@ struct ScannerToleranceTests {
         #expect(!ScannerTLS.accept(certificate: Data("changed".utf8), scannerID: "b", defaults: defaults))
     }
 
-    @Test func platenPrefersJPEGThenPDF() {
+    @Test func platenPrefersJPEGThenPNGThenPDF() {
         var caps = ScannerCapabilities.fallback
         caps.documentFormats = ["application/pdf"]
         #expect(ESCLClient.jobXML(dpi: 300, color: .color, capabilities: caps)
             .contains("<pwg:DocumentFormat>application/pdf</pwg:DocumentFormat>"))
-        caps.documentFormats.append("image/jpeg")
+        caps.documentFormats.append("image/png")
+        #expect(caps.platenDocumentFormat == "image/png")
+        caps.documentFormats.append("IMAGE/JPEG")
         #expect(caps.platenDocumentFormat == "image/jpeg")
+        // A scanner offering only formats Beam Scan cannot read has no preferred format.
+        #expect(ScannerCapabilities.preferredFormat(["application/octet-stream", "image/tiff"]) == nil)
+    }
+
+    @Test func scanAtAnotherResolutionIsResampledToTheRequestedOne() throws {
+        // Asked for 300 dpi of a 2 × 1 inch area; the scanner sent it at 150 dpi.
+        let area = CGRect(x: 0, y: 0, width: 600, height: 300)
+        let context = try #require(ScanImage.makeContext(width: 300, height: 150))
+        context.setFillColor(gray: 0.5, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: 300, height: 150))
+        let grey = try #require(context.makeImage())
+        let low = try #require(ScanImage(cgImage: grey, dpi: 150).jpegData())
+        let fitted = try ImageLoader.load(ESCLClient.fitted(low, area: area, dpi: 300, hasRegion: true), dpi: 300)
+        #expect(fitted.pixelSize == CGSize(width: 600, height: 300))
+
+        // A smaller area at the right resolution (different factors per axis) is left as it is.
+        let partial = try #require(ScanImage(cgImage: grey, dpi: 300).jpegData())
+        #expect(try ESCLClient.fitted(partial, area: CGRect(x: 0, y: 0, width: 300, height: 600), dpi: 300, hasRegion: false) == partial)
+    }
+
+    @Test func feederFallsBackToThePlatenFormats() {
+        var caps = ScannerCapabilities.fallback
         caps.documentFormats = ["image/png"]
-        #expect(caps.platenDocumentFormat == "image/jpeg")
+        #expect(caps.feederDocumentFormat == "image/png")
+        caps.feederDocumentFormats = ["application/pdf"]
+        #expect(caps.feederDocumentFormat == "application/pdf")
     }
 
     @Test func ignoredRegionUsesTopLeftOffsetsAndDPI() throws {

@@ -73,9 +73,22 @@ public enum ScannerService {
         return parts.url
     }
 
-    /// The name without a bracketed suffix: "HP OfficeJet Pro 8020 [7F5AB4]" → "HP OfficeJet Pro 8020".
+    /// The addresses to try for what the user typed. With a scheme or a port it is that one address. A bare host
+    /// gets the usual eSCL ports in turn: 80 (most brands), 443 over HTTPS, then 8080 (HP).
+    public static func manualCandidates(_ text: String) -> [URL] {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let typed = manualBaseURL(trimmed) else { return [] }
+        let hasPort = URLComponents(string: "http://" + trimmed)?.port != nil
+        guard !trimmed.contains("://"), !hasPort else { return [typed] }
+        return ["http://" + trimmed, "https://" + trimmed].compactMap(manualBaseURL) + [typed]
+    }
+
+    /// The name without a bracketed suffix or a Bonjour rename number: "HP OfficeJet Pro 8020 [7F5AB4]" and
+    /// "Canon MF650C (2)" → "HP OfficeJet Pro 8020", "Canon MF650C".
     public static func baseName(_ name: String) -> String {
-        (name.components(separatedBy: " [").first ?? name).trimmingCharacters(in: .whitespaces)
+        var base = (name.components(separatedBy: " [").first ?? name).trimmingCharacters(in: .whitespaces)
+        if let range = base.range(of: #" \(\d+\)$"#, options: .regularExpression) { base.removeSubrange(range) }
+        return base
     }
 
     /// The candidate that a remembered selection (an id, or an older name-based id) refers to: same id,

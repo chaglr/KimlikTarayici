@@ -60,8 +60,9 @@ public enum Documents {
     }
 
     public static func validateFeeder(_ capabilities: ScannerCapabilities) throws {
+        // A4 wide and at least Letter long: a Letter feeder (8.5 × 11 in) takes A4 pages minus their last 6 mm.
         guard capabilities.hasFeeder, capabilities.feederMaxWidth >= Glass.a4WidthUnits,
-              capabilities.feederMaxHeight >= Glass.a4HeightUnits,
+              capabilities.feederMaxHeight >= Glass.letterHeightUnits,
               capabilities.feederResolutions.contains(where: { $0 <= 600 }) else { throw DocumentsError.noFeeder }
     }
 

@@ -6,7 +6,7 @@ Beam Scan scant identiteitskaarten, paspoorten, oude foto’s en documenten met 
 
 - Je Mac en scanner moeten op hetzelfde netwerk zijn aangesloten. De meeste netwerkmodellen van Canon, Epson, Brother, HP, Xerox, Kyocera, Ricoh en Lexmark ondersteunen AirScan.
 - Bij de eerste start vraagt macOS toegang tot het **Lokale netwerk**. Kies **Sta toe**. Je kunt de toegang later inschakelen via Systeeminstellingen › Privacy en beveiliging › Lokaal netwerk.
-- De scanner wordt automatisch gevonden. De naam en status verschijnen linksboven. Wordt hij niet gevonden, gebruik dan **Via IP-adres…** onder Instellingen › Scanner › Apparaat. Zonder poortnummer wordt 8080 gebruikt. Zet voor een versleutelde verbinding `https://` voor het adres.
+- De scanner wordt automatisch gevonden. De naam en status verschijnen linksboven. Wordt hij niet gevonden, gebruik dan **Via IP-adres…** onder Instellingen › Scanner › Apparaat. Zonder poortnummer worden de gebruikelijke poorten (80, 443, 8080) geprobeerd. Zet voor een versleutelde verbinding `https://` voor het adres.
 
 ## Scanmodi
 

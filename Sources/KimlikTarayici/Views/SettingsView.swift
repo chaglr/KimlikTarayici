@@ -88,7 +88,7 @@ private struct ScannerSettingsTab: View {
             }
             if connection.isManual {
                 LabeledContent("IP address") { ManualAddressField(connection: connection) }
-                Text("Without a port, 8080 is used.").font(.caption).foregroundStyle(Theme.textSecondary)
+                Text("Without a port, the usual ports are tried.").font(.caption).foregroundStyle(Theme.textSecondary)
             }
             // Only for a scanner whose certificate changed on purpose (firmware update, factory reset).
             Button("Forget Saved Certificate") {

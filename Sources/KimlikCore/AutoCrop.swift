@@ -104,7 +104,8 @@ public enum AutoCrop {
 
         // Thin margin only: cards are usually pushed into the glass corner.
         let marginX = width / contentMarginDivisor, marginY = height / contentMarginDivisor
-        let isInk = { (x: Int, y: Int) in pixels[y * width + x] < ScanTuning.inkThreshold }
+        let lid = Deskew.lidLevel(width: width, height: height) { pixels[$1 * width + $0] }
+        let isInk = { (x: Int, y: Int) in ScanTuning.isMark(pixels[y * width + x], lid: lid, threshold: ScanTuning.inkThreshold) }
         var rowCounts = [Int](repeating: 0, count: height)
         for y in marginY..<(height - marginY) {
             for x in marginX..<(width - marginX) where isInk(x, y) { rowCounts[y] += 1 }

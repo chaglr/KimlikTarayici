@@ -53,6 +53,21 @@ struct GlassEdgeCaseTests {
         #expect(AutoCrop.glassWarnings(in: preview).contains(.lidOpen))
     }
 
+    /// Scanners whose lid is not white: the card is found where it lies, on a light grey lid (the card's pale border
+    /// is lighter than the lid there), on a mid grey one and on a dark one.
+    @Test(arguments: [0.82, 0.6, 0.15])
+    func cardIsFoundOnALidThatIsNotWhite(background: Double) throws {
+        let preview = glassPreview(cards: [Placement(x: 100, y: 120, degrees: 5)], background: background)
+        let rect = try #require(AutoCrop.detectCard(in: preview))
+        let millimetre = 75 / 25.4
+        #expect(abs(rect.midX - 100 * millimetre) < 6)
+        #expect(abs(rect.midY - 120 * millimetre) < 6)
+        // Card-sized: 85.6 × 54 mm turned 5°, so a little larger than the card itself.
+        #expect(abs(rect.width / millimetre - 90) < 8)
+        let two = glassPreview(cards: [Placement(x: 70, y: 60, degrees: 0), Placement(x: 70, y: 150, degrees: 0)], background: background)
+        #expect(MultiCard.detectCards(in: two).count == 2)
+    }
+
     @Test func emptyGlassHasNoCardAndNoWarning() {
         let preview = glassPreview(cards: [])
         #expect(AutoCrop.detectCard(in: preview) == nil)

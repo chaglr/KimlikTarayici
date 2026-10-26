@@ -138,13 +138,7 @@ final class ScannerConnection {
 
     func baseURL() async throws -> URL {
         if let cached = cachedBaseURL() { return cached }
-        if isManual {
-            guard let manual = ScannerDiscovery.manualURL(manualAddress) else {
-                throw ESCLError.unreachable(loc("No scanner address entered"))
-            }
-            resolvedBaseURL = manual
-            return manual
-        }
+        if isManual { return try await manualBaseURL() }
         let started = generation
         let scannerID = selectedScannerID
         let lastKnown = lastKnownScanner(for: scannerID)
@@ -175,6 +169,24 @@ final class ScannerConnection {
     }
 
     // MARK: - Private
+
+    /// The typed address. Without a port, the usual eSCL ports are tried in turn (`ScannerService.manualCandidates`);
+    /// the first that answers with capabilities is kept. If none answers, the last one is used, so the status check
+    /// reports why.
+    private func manualBaseURL() async throws -> URL {
+        let candidates = ScannerService.manualCandidates(manualAddress)
+        guard let last = candidates.last else { throw ESCLError.unreachable(loc("No scanner address entered")) }
+        let started = generation
+        for url in candidates.dropLast() {
+            let probe = ESCLClient(baseURL: url, requestTimeout: Self.identityCheckTimeout, scannerID: trustID)
+            if (try? await probe.capabilities()) != nil {
+                if started == generation { resolvedBaseURL = url }
+                return url
+            }
+        }
+        if started == generation { resolvedBaseURL = last }
+        return last
+    }
 
     /// An HTTPS announcement is used while its secure connection works. If that cannot be set up, the same
     /// printer's plain HTTP address is used. Other errors keep the HTTPS address: the status check reports them.

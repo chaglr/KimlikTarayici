@@ -6,7 +6,7 @@ Beam Scan numérise les cartes d’identité, passeports, anciennes photos et do
 
 - Votre Mac et votre scanner doivent être sur le même réseau. La plupart des modèles réseau de Canon, Epson, Brother, HP, Xerox, Kyocera, Ricoh et Lexmark prennent en charge AirScan.
 - Au premier lancement, macOS demande l’accès au **Réseau local**. Choisissez **Autoriser**. Vous pouvez activer cet accès plus tard dans Réglages Système › Confidentialité et sécurité › Réseau local.
-- Le scanner est détecté automatiquement ; son nom et son état s’affichent en haut à gauche. Sinon, utilisez **Par adresse IP…** dans Réglages › Scanner › Appareil. Sans port indiqué, le port 8080 est utilisé. Pour une connexion chiffrée, ajoutez `https://` au début de l’adresse.
+- Le scanner est détecté automatiquement ; son nom et son état s’affichent en haut à gauche. Sinon, utilisez **Par adresse IP…** dans Réglages › Scanner › Appareil. Sans port indiqué, les ports habituels (80, 443, 8080) sont essayés. Pour une connexion chiffrée, ajoutez `https://` au début de l’adresse.
 
 ## Modes de numérisation
 

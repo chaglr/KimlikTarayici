@@ -74,8 +74,9 @@ extension Deskew {
 
     /// Blank lid scans at ~252; anything below 244 counts, so a pale card is one solid blob and dust
     /// a few millimetres away stays a blob of its own. A 2 px frame at the image border is skipped.
+    /// `threshold` nil follows the lid this image shows (see `ScanTuning.adapted`).
     static func silhouette(
-        of image: ScanImage, threshold: UInt8 = ScanTuning.silhouetteThreshold,
+        of image: ScanImage, threshold: UInt8? = nil,
         dilationMillimetres: Double = ScanTuning.dilationMillimetres
     ) -> Silhouette? {
         let source = image.cgImage
@@ -93,10 +94,13 @@ extension Deskew {
             return true
         }
         guard drawn else { return nil }
+        // An explicit threshold keeps the plain "darker than" rule; the default follows the lid.
+        let lid: UInt8 = threshold == nil ? lidLevel(width: width, height: height) { gray[$1 * width + $0] } : 255
+        let threshold = threshold ?? ScanTuning.silhouetteThreshold
         var mask = [UInt8](repeating: 0, count: width * height)
         let skip = ScanTuning.silhouetteBorderSkip
         for y in skip..<max(skip, height - skip) {
-            for x in skip..<max(skip, width - skip) where gray[y * width + x] < threshold {
+            for x in skip..<max(skip, width - skip) where ScanTuning.isMark(gray[y * width + x], lid: lid, threshold: threshold) {
                 mask[y * width + x] = 1
             }
         }
@@ -110,6 +114,26 @@ extension Deskew {
             inverseX: Double(source.width) / Double(width), inverseY: Double(source.height) / Double(height),
             gray: gray, mask: mask, labels: labels, blobSizes: sizes
         )
+    }
+
+    /// The lid's gray level: the median of a thin band along each edge, the lightest of the four. A card pushed
+    /// against one or two edges darkens those bands, but at least one side of any scan shows bare lid.
+    static func lidLevel(width: Int, height: Int, pixel: (Int, Int) -> UInt8) -> UInt8 {
+        let skip = ScanTuning.silhouetteBorderSkip
+        let band = max(3, min(width, height) / 60)
+        guard width > 2 * (skip + band), height > 2 * (skip + band) else { return 255 }
+        func median(_ columns: Range<Int>, _ rows: Range<Int>) -> UInt8 {
+            var values: [UInt8] = []
+            values.reserveCapacity(columns.count * rows.count)
+            for y in rows { for x in columns { values.append(pixel(x, y)) } }
+            values.sort()
+            return values[values.count / 2]
+        }
+        let inner = (x: skip..<(width - skip), y: skip..<(height - skip))
+        return [
+            median(inner.x, skip..<(skip + band)), median(inner.x, (height - skip - band)..<(height - skip)),
+            median(skip..<(skip + band), inner.y), median((width - skip - band)..<(width - skip), inner.y)
+        ].max() ?? 255
     }
 
     /// Outermost pixel of the largest blob in every row and column, in full-resolution pixels (y down).

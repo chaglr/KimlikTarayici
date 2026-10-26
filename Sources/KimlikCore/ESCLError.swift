@@ -17,6 +17,8 @@ public enum ESCLError: LocalizedError {
     case indeterminateJob(String)
     /// The scanner delivered a cut-off image (connection dropped mid-transfer). Reuses the invalid-response message.
     case incompleteDocument
+    /// A sheet-fed scanner was asked for a scan of its glass, which it does not have.
+    case noGlass
 
     public var errorDescription: String? {
         switch self {
@@ -36,6 +38,7 @@ public enum ESCLError: LocalizedError {
         case .missingJob: loc("The scanner did not start the scan job.")
         case .invalidResponse, .incompleteDocument, .responseTooLarge: loc("The scanner sent an invalid response.")
         case .noDocument: loc("The scanner sent no image. Check that the lid is closed and the glass is not empty.")
+        case .noGlass: loc("This scanner has no glass, only a feeder. Use Documents to scan pages through the feeder.")
         case .timedOut: loc("The scan timed out.")
         }
     }

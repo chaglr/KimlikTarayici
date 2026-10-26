@@ -6,7 +6,7 @@ Beam Scan scansiona carte d’identità, passaporti, vecchie foto e documenti di
 
 - Il Mac e lo scanner devono essere sulla stessa rete. La maggior parte dei modelli di rete di Canon, Epson, Brother, HP, Xerox, Kyocera, Ricoh e Lexmark supporta AirScan.
 - Al primo avvio, macOS chiede l’accesso alla **Rete locale**. Scegli **Consenti**. Puoi attivare il permesso in seguito in Impostazioni di Sistema › Privacy e sicurezza › Rete locale.
-- Lo scanner viene rilevato automaticamente e il nome e lo stato appaiono in alto a sinistra. Se non viene trovato, usa **Tramite indirizzo IP…** in Impostazioni › Scanner › Dispositivo. Se non specifichi la porta, viene usata la 8080. Per una connessione cifrata, aggiungi `https://` all’inizio dell’indirizzo.
+- Lo scanner viene rilevato automaticamente e il nome e lo stato appaiono in alto a sinistra. Se non viene trovato, usa **Tramite indirizzo IP…** in Impostazioni › Scanner › Dispositivo. Se non specifichi la porta, vengono provate quelle abituali (80, 443, 8080). Per una connessione cifrata, aggiungi `https://` all’inizio dell’indirizzo.
 
 ## Modalità di scansione
 

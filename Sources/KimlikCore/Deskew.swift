@@ -208,8 +208,8 @@ public enum Deskew {
             CGRect(x: skip, y: 0, width: width - 2 * skip, height: strip),
             CGRect(x: skip, y: height - strip, width: width - 2 * skip, height: strip)
         ]
-        return strips.contains { strip in
-            guard let part = image.cropped(to: strip) else { return false }
+        let means = strips.map { strip -> UInt8 in
+            guard let part = image.cropped(to: strip) else { return 255 }
             let context = CGContext(
                 data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 1,
                 space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue
@@ -219,8 +219,11 @@ public enum Deskew {
             context?.setFillColor(gray: 1, alpha: 1)
             context?.fill(CGRect(x: 0, y: 0, width: 1, height: 1))
             context?.draw(part.cgImage, in: CGRect(x: 0, y: 0, width: 1, height: 1))
-            return (context?.data?.load(as: UInt8.self) ?? 255) < ScanTuning.borderThreshold
+            return context?.data?.load(as: UInt8.self) ?? 255
         }
+        // The lightest strip is bare lid (see `ScanTuning.isMark` for lids that are not white).
+        let lid = means.max() ?? 255
+        return means.contains { ScanTuning.isMark($0, lid: lid, threshold: ScanTuning.borderThreshold) }
     }
 
     /// One Core Image context for all straightening; creating one per call is expensive, and

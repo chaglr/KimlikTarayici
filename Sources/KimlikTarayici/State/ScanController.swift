@@ -138,11 +138,9 @@ final class ScanController {
     }
 
     /// The colour mode to request: `preferred` when the scanner offers it, else one it does offer (gray when
-    /// it has no colour mode). Throws when the scanner cannot deliver JPEG, the only format requested.
+    /// it has no colour mode). Throws when the scanner offers none of the image formats Beam Scan reads.
     static func color(_ preferred: ScanColor, supportedBy caps: ScannerCapabilities) throws -> ScanColor {
-        guard caps.documentFormats.contains(where: { $0.caseInsensitiveCompare("image/jpeg") == .orderedSame }) else {
-            throw ScanSetupError.noJPEG
-        }
+        guard ScannerCapabilities.preferredFormat(caps.documentFormats) != nil else { throw ScanSetupError.noImageFormat }
         if caps.colorModes.contains(preferred) { return preferred }
         return caps.colorModes.contains(.gray) ? .gray : caps.colorModes.first ?? preferred
     }
@@ -258,10 +256,10 @@ final class ScanController {
 
 /// A scanner whose capabilities rule out the scan this app requests.
 enum ScanSetupError: LocalizedError {
-    case noJPEG
+    case noImageFormat
 
     var errorDescription: String? {
-        loc("This scanner does not offer JPEG images, which Beam Scan needs.")
+        loc("This scanner offers no JPEG, PNG or PDF images, which Beam Scan needs.")
     }
 }
 

@@ -6,7 +6,7 @@ Beam Scan, ağdaki bir AirScan (eSCL) tarayıcısıyla kimlik kartlarını, pasa
 
 - Mac'iniz ve tarayıcınız aynı ağda olmalıdır. Canon, Epson, Brother, HP, Xerox, Kyocera, Ricoh ve Lexmark'ın ağa bağlı modellerinin çoğu AirScan'i destekler.
 - İlk açılışta macOS **Yerel Ağ** izni ister. **İzin Ver**'i seçin. İzni sonradan Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ'dan açabilirsiniz.
-- Tarayıcı otomatik bulunur ve sol üstte adı ve durumu görünür. Bulunamazsa Ayarlar › Tarayıcı › Cihaz bölümünden **IP adresi ile…** seçeneğini kullanın. Port yazmazsanız 8080 kullanılır, şifreli bağlantı için adresin başına `https://` yazın.
+- Tarayıcı otomatik bulunur ve sol üstte adı ve durumu görünür. Bulunamazsa Ayarlar › Tarayıcı › Cihaz bölümünden **IP adresi ile…** seçeneğini kullanın. Port yazmazsanız alışılmış portlar (80, 443, 8080) denenir; şifreli bağlantı için adresin başına `https://` yazın.
 
 ## Tarama modları
 

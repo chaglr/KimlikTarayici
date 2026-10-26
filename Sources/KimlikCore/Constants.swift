@@ -68,6 +68,18 @@ public enum ScanTuning {
     public static let borderThreshold: UInt8 = 240
     /// Mean gray level of the preview's edge band below which the lid is considered open.
     public static let lidOpenMeanGray = 200
+
+    /// The gray level of a blank white lid, which the thresholds above are measured from.
+    static let whiteLid = 252
+
+    /// Whether a pixel stands out from the lid this scan shows, by the same margin a `threshold` above keeps from
+    /// a white lid. A white lid (248 and up) keeps the tuned rule exactly: darker than `threshold`. Any other lid,
+    /// grey or dark as some scanners have, counts a pixel that differs from it by that margin either way, so a pale
+    /// card on a grey lid, lighter than the lid itself, is found too.
+    static func isMark(_ gray: UInt8, lid: UInt8, threshold: UInt8) -> Bool {
+        guard lid < 248 else { return gray < threshold }
+        return abs(Int(gray) - Int(lid)) > whiteLid - Int(threshold)
+    }
     /// Longest side in pixels of the downscaled image used to find the silhouette and content (about 8 px/mm).
     public static let silhouetteWorkingSize = 800.0
     /// Longest side in pixels of the downscaled image used for text orientation (about 24 px/mm).
@@ -120,6 +132,8 @@ public enum InputLimits {
 public enum Glass {
     public static let a4WidthUnits = 2480
     public static let a4HeightUnits = 3508
+    /// US Letter is 11 inches long.
+    public static let letterHeightUnits = 3300
 }
 
 /// Loggers, one per area; visible in Console under the app's subsystem.

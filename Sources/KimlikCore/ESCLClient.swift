@@ -16,7 +16,8 @@ public struct ESCLClient: Sendable {
     /// How often a POST /ScanJobs lost in transit is resent while the scanner proves it is idle with no job.
     static let lostPostRetries = 2
     /// How long a 404 on NextDocument right after job creation counts as "not ready yet".
-    static let notReadyGrace = 5.0
+    /// 30 s: some scanners warm their lamp before the first page and answer 404 rather than 503 meanwhile.
+    static let notReadyGrace = 30.0
     /// Largest accepted XML/text reply (status, capabilities, job creation).
     static let maxXMLBytes = 1_000_000
     /// Largest accepted scan image (a 200 MP bitmap is the decoder's own ceiling).
@@ -92,28 +93,32 @@ public struct ESCLClient: Sendable {
         isPreview: Bool = false, intent: ScanIntent = .automatic, brightness: Int? = nil, contrast: Int? = nil,
         onBusy: (@Sendable (Int) -> Void)? = nil
     ) async throws -> Data {
-        var request = URLRequest(url: baseURL.appending(path: "ScanJobs"))
-        request.httpMethod = "POST"
-        request.setValue("text/xml", forHTTPHeaderField: "Content-Type")
-        let settings = Self.jobXML(
-            dpi: dpi, color: color, capabilities: capabilities, region: region, isPreview: isPreview, intent: intent,
-            brightness: brightness, contrast: contrast
-        )
-        request.httpBody = Data(settings.utf8)
-
-        let jobURL = try await createJob(request, onBusy: onBusy)
+        guard capabilities.hasPlaten else { throw ESCLError.noGlass }
+        func request(includeRegion: Bool) -> URLRequest {
+            var request = URLRequest(url: baseURL.appending(path: "ScanJobs"))
+            request.httpMethod = "POST"
+            request.setValue("text/xml", forHTTPHeaderField: "Content-Type")
+            request.httpBody = Data(Self.jobXML(
+                dpi: dpi, color: color, capabilities: capabilities, region: region, isPreview: isPreview, intent: intent,
+                brightness: brightness, contrast: contrast, includeRegion: includeRegion
+            ).utf8)
+            return request
+        }
+        // A scanner that takes no region scans its whole glass; the region is then cut out of that here.
+        let regionless = capabilities.maxScanRegions == 0 || Self.regionlessScanners.withLock { $0.contains(scannerID) }
+        let jobURL: URL
+        do {
+            jobURL = try await createJob(request(includeRegion: !regionless), onBusy: onBusy)
+        } catch ESCLError.rejected(let status) where region != nil && !regionless && [400, 409].contains(status) {
+            Log.scanner.debug("Scan region refused (HTTP \(status)); scanning the whole glass from now on")
+            Self.regionlessScanners.withLock { _ = $0.insert(scannerID) }
+            jobURL = try await createJob(request(includeRegion: false), onBusy: onBusy)
+        }
         do {
             let (data, response) = try await nextDocument(of: jobURL)
             try Self.validate(data, response: response)
-            let area = Self.scanArea(region: region, capabilities: capabilities).integral
-            if region != nil {
-                let image = try ImageLoader.load(data, dpi: Double(dpi))
-                if let crop = image.croppingIgnoredRegion(area) {
-                    guard let encoded = crop.jpegData() else { throw ESCLError.invalidResponse }
-                    return encoded
-                }
-            }
-            return data
+            let area = Self.scanArea(region: region, capabilities: capabilities, wholeGlass: isPreview).integral
+            return try Self.fitted(data, area: area, dpi: dpi, hasRegion: region != nil)
         } catch {
             // Free the scanner on an unstructured task (it does not inherit this task's cancellation) and
             // wait for it, so a finished scan call means the job is gone, e.g. when the app quits.
@@ -145,12 +150,15 @@ public struct ESCLClient: Sendable {
                 continue
             }
             switch response.statusCode {
-            case 201:
+            // 201 is what the specification asks for; some firmware answers 200 with the same Location header.
+            case 200, 201:
                 guard let location = response.value(forHTTPHeaderField: "Location"),
                       let url = Self.resolveJobURL(location: location, baseURL: baseURL)
                 else { throw ESCLError.missingJob }
                 return url
             case 409, 503:
+                // Conflict from an idle scanner with no job is a refused setting (a region, usually), not busy.
+                if response.statusCode == 409, attempt == 0, await scannerIsProvablyIdle() { throw ESCLError.rejected(409) }
                 let hinted = response.value(forHTTPHeaderField: "Retry-After").flatMap { Double($0.trimmingCharacters(in: .whitespaces)) }
                 let delay = hinted.map { min(max($0, Self.minRetryHint), Self.maxRetryHint) } ?? min(Double(attempt + 1), Self.maxBusyWait)
                 guard waited + delay <= Self.busyBudget else { throw ESCLError.busy }
@@ -237,19 +245,6 @@ public struct ESCLClient: Sendable {
         let pad = paddingMillimetres / Units.millimetresPerInch * Units.esclUnitsPerInch
         return CGRect(x: rect.minX * factor, y: rect.minY * factor, width: rect.width * factor, height: rect.height * factor)
             .insetBy(dx: -pad, dy: -pad)
-    }
-
-    /// The area to scan, in 1/300 inch: the requested region clipped to the glass, or the whole glass
-    /// when there is no region or it overlaps the glass by less than 5 mm in either direction.
-    static func scanArea(region: CGRect?, capabilities: ScannerCapabilities) -> CGRect {
-        let glass = CGRect(
-            x: 0, y: 0,
-            width: min(Glass.a4WidthUnits, capabilities.maxWidth), height: min(Glass.a4HeightUnits, capabilities.maxHeight)
-        )
-        guard let region else { return glass }
-        let area = region.intersection(glass)
-        guard !area.isNull, area.width >= minimumRegionUnits, area.height >= minimumRegionUnits else { return glass }
-        return area
     }
 
     /// One request with a single retry for a dropped connection (GET/DELETE also for timeouts). A POST is
@@ -364,7 +359,8 @@ extension ESCLClient {
             let reply = try await send(URLRequest(url: jobURL.appending(path: "NextDocument")), limit: Self.maxImageBytes)
             switch reply.1.statusCode {
             case 200 where !reply.0.isEmpty: return reply
-            case 404: return nil
+            // The job has no more pages: 404 on most scanners, 410 Gone on others.
+            case 404, 410: return nil
             case 200, 503:
                 try Documents.checkADF(try await statusReport())
                 try await sleep(.seconds(Self.documentRetryDelay))

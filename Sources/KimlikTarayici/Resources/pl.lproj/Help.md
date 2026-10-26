@@ -6,7 +6,7 @@ Beam Scan skanuje dowody osobiste, paszporty, stare zdjęcia i dokumenty wielost
 
 - Mac i skaner muszą być w tej samej sieci. Większość modeli sieciowych firm Canon, Epson, Brother, HP, Xerox, Kyocera, Ricoh i Lexmark obsługuje AirScan.
 - Przy pierwszym uruchomieniu macOS prosi o dostęp do **Sieci lokalnej**. Wybierz **Pozwól**. Dostęp możesz włączyć później w Ustawieniach systemowych › Prywatność i ochrona › Sieć lokalna.
-- Skaner jest wykrywany automatycznie, a jego nazwa i stan pojawiają się w lewym górnym rogu. Jeśli nie zostanie znaleziony, użyj **Według adresu IP…** w Ustawieniach › Skaner › Urządzenie. Jeśli nie podasz portu, używany jest port 8080. Aby połączenie było szyfrowane, dodaj `https://` na początku adresu.
+- Skaner jest wykrywany automatycznie, a jego nazwa i stan pojawiają się w lewym górnym rogu. Jeśli nie zostanie znaleziony, użyj **Według adresu IP…** w Ustawieniach › Skaner › Urządzenie. Jeśli nie podasz portu, sprawdzane są typowe porty (80, 443, 8080). Aby połączenie było szyfrowane, dodaj `https://` na początku adresu.
 
 ## Tryby skanowania
 

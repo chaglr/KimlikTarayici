@@ -43,9 +43,23 @@ public struct ScannerCapabilities: Sendable, Equatable {
     public var documentFormats: [String]
     /// Scan intents the platen supports (`scan:Intent`), e.g. `Preview`, `Document`, `Photo`.
     public var intents: [String] = []
+    /// `scan:MaxScanRegions`; 0 means the scanner takes no region and always scans its whole glass.
+    public var maxScanRegions: Int?
 
-    public var platenDocumentFormat: String {
-        !documentFormats.contains("image/jpeg") && documentFormats.contains("application/pdf") ? "application/pdf" : "image/jpeg"
+    /// Image formats Beam Scan can read, best first: JPEG is small and embeds in PDFs as is, PNG is lossless,
+    /// a PDF is rasterized page by page.
+    public static let readableFormats = ["image/jpeg", "image/png", "application/pdf"]
+
+    /// The first readable format the scanner offers, nil when it offers none of them.
+    public static func preferredFormat(_ offered: [String]) -> String? {
+        readableFormats.first { format in offered.contains { $0.caseInsensitiveCompare(format) == .orderedSame } }
+    }
+
+    public var platenDocumentFormat: String { Self.preferredFormat(documentFormats) ?? "image/jpeg" }
+
+    /// The feeder's own list when it reports one, else the platen's.
+    public var feederDocumentFormat: String {
+        Self.preferredFormat(feederDocumentFormats.isEmpty ? documentFormats : feederDocumentFormats) ?? "image/jpeg"
     }
 
     public var feederResolutions: [Int] = []
@@ -57,6 +71,8 @@ public struct ScannerCapabilities: Sendable, Equatable {
     public var brightnessSupport: ScanAdjustmentSupport?
     public var contrastSupport: ScanAdjustmentSupport?
     public var hasFeeder: Bool { !feederResolutions.isEmpty }
+    /// False for sheet-fed scanners, which have a feeder and no glass.
+    public var hasPlaten = true
 
     public static let fallback = ScannerCapabilities(
         version: "2.0", platenResolutions: [150, 200, 300, 600], maxWidth: Glass.a4WidthUnits, maxHeight: Glass.a4HeightUnits
@@ -109,7 +125,8 @@ public struct ScannerCapabilities: Sendable, Equatable {
             documentFormats: formats.isEmpty ? ["image/jpeg"] : formats,
             uuid: root.firstDescendant("UUID")?.value, makeAndModel: root.firstDescendant("MakeAndModel")?.value
         )
-        if let feeder = root.firstDescendant("AdfSimplexInputCaps") {
+        // Some feeders list only their two-sided caps; those scan one side as well when no duplex is asked for.
+        if let feeder = root.firstDescendant("AdfSimplexInputCaps") ?? root.firstDescendant("AdfDuplexInputCaps") {
             feederResolutions = Self.resolutions(in: feeder)
             feederColorModes = feeder.descendants("ColorMode").compactMap { ScanColor(rawValue: $0.value) }
             feederDocumentFormats = (feeder.descendants("DocumentFormat") + feeder.descendants("DocumentFormatExt"))
@@ -121,6 +138,8 @@ public struct ScannerCapabilities: Sendable, Equatable {
         brightnessSupport = root.firstDescendant("BrightnessSupport").flatMap(ScanAdjustmentSupport.init)
         contrastSupport = root.firstDescendant("ContrastSupport").flatMap(ScanAdjustmentSupport.init)
         intents = (platen?.descendants("Intent") ?? []).map(\.value).filter { !$0.isEmpty }
+        maxScanRegions = platen?.firstDescendant("MaxScanRegions").flatMap { Int($0.value) }
+        hasPlaten = platen != nil || root.firstDescendant("Adf") == nil
     }
 
     private static func glassUnits(_ text: String) -> Int? {
