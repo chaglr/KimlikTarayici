@@ -15,6 +15,7 @@ public enum ScannerTLS {
             if let session = sessions[scannerID] { return session }
             let configuration = URLSessionConfiguration.ephemeral
             configuration.waitsForConnectivity = false
+            if scannerID == DemoScanner.scannerID { configuration.protocolClasses = [DemoScannerProtocol.self] }
             let session = URLSession(configuration: configuration)
             sessions[scannerID] = session
             return session

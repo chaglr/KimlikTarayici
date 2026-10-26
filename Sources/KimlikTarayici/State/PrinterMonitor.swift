@@ -218,7 +218,8 @@ final class PrinterMonitor {
     }
 
     private func fetchDetails(for url: URL, recovered: Bool) {
-        guard detailsTask == nil,
+        // The demo scanner is not a printer: asking it for ink would send a request out for its made-up host.
+        guard detailsTask == nil, url.host() != DemoScanner.host,
               recovered || detailsChecked.map({ Date.now.timeIntervalSince($0) >= Self.detailsInterval }) ?? true
         else { return }
         detailsChecked = .now

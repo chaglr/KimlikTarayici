@@ -96,6 +96,7 @@ struct GlassScannerPanel: View {
                 Text("Saved Scanner (Offline)").tag(Optional(offline))
             }
             Text("By IP Address…").tag(Optional(ScannerConnection.manualScannerID))
+            Text("Demo Scanner").tag(Optional(ScannerConnection.demoScannerID))
         }
         if connection.isManual {
             LabeledContent("IP address") { ManualAddressField(connection: connection) }

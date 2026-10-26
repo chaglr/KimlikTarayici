@@ -109,6 +109,102 @@
         }
       }
     },
+    "Apple Intelligence reads ID and MRZ information and suggests file names on this iPhone. Nothing leaves your device." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence, bu iPhone’da kimlik ve MRZ bilgilerini okur ve dosya adları önerir. Hiçbir veri cihazınızdan çıkmaz."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence liest Ausweis- und MRZ-Daten und schlägt Dateinamen auf diesem iPhone vor. Keine Daten verlassen Ihr Gerät."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence lit les informations d’identité et MRZ et suggère des noms de fichiers sur cet iPhone. Aucune donnée ne quitte votre appareil."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence lee la información de identidad y MRZ y sugiere nombres de archivo en este iPhone. Ningún dato sale de tu dispositivo."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence legge i dati di identità e MRZ e suggerisce nomi di file su questo iPhone. Nessun dato lascia il dispositivo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence leest identiteits- en MRZ-gegevens en stelt bestandsnamen voor op deze iPhone. Geen gegevens verlaten je apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence odczytuje dane tożsamości i MRZ oraz sugeruje nazwy plików na tym iPhonie. Żadne dane nie opuszczają urządzenia."
+          }
+        }
+      }
+    },
+    "Beam Scan finds scanners on your local network. When iPhone asks for Local Network permission, allow access to connect to your scanner." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan, yerel ağınızdaki tarayıcıları bulur. iPhone Yerel Ağ izni istediğinde tarayıcınıza bağlanmak için izin verin."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan findet Scanner in Ihrem lokalen Netzwerk. Erlauben Sie den Zugriff, wenn das iPhone nach der Berechtigung für das lokale Netzwerk fragt, um Ihren Scanner zu verbinden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan trouve les scanners sur votre réseau local. Lorsque l’iPhone demande l’autorisation Réseau local, autorisez l’accès pour connecter votre scanner."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan encuentra escáneres en tu red local. Cuando el iPhone solicite permiso de Red local, permite el acceso para conectar tu escáner."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan trova gli scanner sulla rete locale. Quando iPhone richiede il permesso Rete locale, consenti l’accesso per collegare lo scanner."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan vindt scanners op je lokale netwerk. Sta toegang toe wanneer de iPhone om toestemming voor het lokale netwerk vraagt om je scanner te verbinden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan znajduje skanery w sieci lokalnej. Gdy iPhone poprosi o dostęp do sieci lokalnej, zezwól na niego, aby połączyć skaner."
+          }
+        }
+      }
+    },
     "Certificate Changed" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -207,6 +303,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Klasyczny"
+          }
+        }
+      }
+    },
+    "Demo Scanner" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo Tarayıcı"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo-Scanner"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanner de démonstration"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escáner de demostración"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanner dimostrativo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demoscanner"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skaner demonstracyjny"
           }
         }
       }
@@ -16890,6 +17034,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sugeruje nazwy na podstawie rozpoznanego typu za pomocą lokalnych reguł."
+          }
+        }
+      }
+    },
+    "Swipe across the middle of the screen to change the type. Use the Share button to send the PDF." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Türü değiştirmek için ekranın ortasında sağa veya sola kaydırın. PDF’i göndermek için Paylaş düğmesini kullanın."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wischen Sie in der Bildschirmmitte, um den Typ zu wechseln. Senden Sie das PDF mit der Teilen-Taste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balayez le centre de l’écran pour changer de type. Utilisez le bouton Partager pour envoyer le PDF."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desliza por el centro de la pantalla para cambiar de tipo. Usa el botón Compartir para enviar el PDF."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scorri al centro dello schermo per cambiare tipo. Usa il pulsante Condividi per inviare il PDF."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veeg over het midden van het scherm om van type te wisselen. Gebruik de knop Deel om de pdf te versturen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przesuń palcem po środku ekranu, aby zmienić typ. Użyj przycisku Udostępnij, aby wysłać plik PDF."
           }
         }
       }

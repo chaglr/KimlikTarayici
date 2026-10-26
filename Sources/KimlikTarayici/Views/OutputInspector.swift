@@ -42,6 +42,7 @@ struct OutputInspector: View {
                     Picker("Device", selection: Bindable(state.connection).selectedScannerID) {
                         ForEach(state.connection.discovery.scanners) { Text($0.name).tag(Optional($0.id)) }
                         Text("By IP Address…").tag(Optional(ScannerConnection.manualScannerID))
+                        Text("Demo Scanner").tag(Optional(ScannerConnection.demoScannerID))
                     }
                     .frame(maxWidth: 150)
                 }

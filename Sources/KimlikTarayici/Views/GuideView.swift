@@ -8,6 +8,7 @@ struct GuideView: View {
     @State private var navigation = GuideNavigation()
 
     private let titles: [String.LocalizationValue] = ["Welcome to Beam Scan", "Four scanning modes", "Apple Intelligence", "Tips"]
+    #if os(macOS)
     private let descriptions: [String.LocalizationValue] = [
         """
         Beam Scan finds scanners on your local network. When macOS asks for Local Network permission, \
@@ -17,6 +18,17 @@ struct GuideView: View {
         "Apple Intelligence reads ID and MRZ information and suggests file names on this Mac. Nothing leaves your device.",
         "Drag and drop files. Delete with Delete and undo with ⌘Z. Use the Share button. Open Help with ⌘?."
     ]
+    #else
+    private let descriptions: [String.LocalizationValue] = [
+        """
+        Beam Scan finds scanners on your local network. When iPhone asks for Local Network permission, \
+        allow access to connect to your scanner.
+        """,
+        "Scan both sides of ID cards. Scan photos at 1200 dpi. For documents, use the feeder to create a multi-page PDF.",
+        "Apple Intelligence reads ID and MRZ information and suggests file names on this iPhone. Nothing leaves your device.",
+        "Swipe across the middle of the screen to change the type. Use the Share button to send the PDF."
+    ]
+    #endif
     private let symbols = ["scanner", "rectangle.stack", "apple.intelligence", "lightbulb"]
 
     var body: some View {
@@ -55,8 +67,7 @@ struct GuideView: View {
                     .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(36)
-        .frame(width: 560, height: 420)
+        .modifier(GuideFrame())
         .foregroundStyle(Theme.textPrimary)
         .background(Theme.background)
         .focusable()
@@ -76,5 +87,16 @@ struct GuideView: View {
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
             if forward { navigation.next() } else { navigation.back() }
         }
+    }
+}
+
+/// A fixed sheet on the Mac; the whole screen on iPhone, where a 560 pt sheet would be cut off.
+private struct GuideFrame: ViewModifier {
+    func body(content: Content) -> some View {
+        #if os(macOS)
+        content.padding(36).frame(width: 560, height: 420)
+        #else
+        content.padding(GlassMetrics.margin).frame(maxWidth: .infinity, maxHeight: .infinity)
+        #endif
     }
 }

@@ -26,6 +26,8 @@ final class ScannerConnection {
     }
 
     static let manualScannerID = "manual"
+    /// The built-in sample scanner (`DemoScanner`), for App Review and for trying the app without hardware.
+    static let demoScannerID = DemoScanner.scannerID
     /// A remembered address is checked with a short request: the printer monitor asks every few seconds.
     private static let identityCheckTimeout: TimeInterval = 5
     /// Resolutions offered in the app; other values a scanner reports are left out.
@@ -51,10 +53,11 @@ final class ScannerConnection {
     var scannerCapabilities: ScannerCapabilities? { capabilities?.caps }
 
     var isManual: Bool { selectedScannerID == Self.manualScannerID }
+    var isDemo: Bool { selectedScannerID == Self.demoScannerID }
 
     /// The remembered scanner while it is not announced (asleep or off), so the device picker still shows the selection.
     var offlineScannerID: String? {
-        guard let id = selectedScannerID, !isManual, discovery.scanner(matching: id) == nil else { return nil }
+        guard let id = selectedScannerID, !isManual, !isDemo, discovery.scanner(matching: id) == nil else { return nil }
         return id
     }
 
@@ -67,6 +70,7 @@ final class ScannerConnection {
     /// Short device name ("HP OfficeJet"), the typed address, or what is missing.
     var scannerName: String {
         if isManual { return manualAddress.isEmpty ? loc("No IP address entered") : manualAddress }
+        if isDemo { return loc("Demo Scanner") }
         return discovery.scanner(matching: selectedScannerID).map { ScannerService.baseName($0.name) }
             ?? loc("Searching for scanner…")
     }
@@ -87,7 +91,7 @@ final class ScannerConnection {
     /// Keeps the remembered scanner (matched by UUID, or by name for selections saved before), also while it
     /// is not announced (asleep or off); picks the first discovered one only when nothing is selected.
     func adoptDiscoveredScanner() {
-        guard !isManual else { return }
+        guard !isManual, !isDemo else { return }
         if let match = discovery.scanner(matching: selectedScannerID) {
             if selectedScannerID != match.id { selectedScannerID = match.id }
         } else if selectedScannerID == nil, let first = discovery.scanners.first {
@@ -187,6 +191,8 @@ final class ScannerConnection {
     }
 
     private func cachedBaseURL() -> URL? {
+        // The demo scanner has a fixed address and nothing to look up.
+        if isDemo { return DemoScanner.baseURL }
         if let resolvedBaseURL {
             let scanner = discovery.scanner(matching: selectedScannerID)
             // A secure announcement may have fallen back to plain HTTP (see reachableURL); both are valid for it.
@@ -231,7 +237,7 @@ final class ScannerConnection {
     }
 
     private func rememberURL(_ url: URL, for scannerID: String?, caps: ScannerCapabilities) {
-        guard !isManual, let id = scannerID else { return }
+        guard !isManual, !isDemo, let id = scannerID else { return }
         defaults.set(RememberedScanner(id: id, url: url, capabilities: caps).stored, for: .lastScannerURL)
     }
 
