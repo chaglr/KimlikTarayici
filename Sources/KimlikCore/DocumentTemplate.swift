@@ -56,6 +56,6 @@ public enum ASCIIName {
             .map { from($0).components(separatedBy: CharacterSet.alphanumerics.inverted).joined(separator: "-") }
             .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: "-")) }
             .filter { !$0.isEmpty }
-        return parts.isEmpty ? "Dokumente" : parts.joined(separator: "_")
+        return parts.isEmpty ? "Documents" : parts.joined(separator: "_")
     }
 }

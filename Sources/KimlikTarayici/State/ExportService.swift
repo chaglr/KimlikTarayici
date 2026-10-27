@@ -36,25 +36,23 @@ final class ExportService {
         self.defaults = defaults
     }
 
-    /// The loaded cards spread over A4 pages (real size, extra pages or shrinking per `settings.overflow`).
+    /// The loaded cards spread over A4 pages, always at real size; cards that do not fit continue on the next page.
     var plan: PagePlan { plan(for: deck.cardsOnPage) }
 
-    /// `cards` spread over A4 pages under the current page settings. The measured card sizes let ID-card
-    /// size print the card itself at 85.6 mm rather than the card plus its margin of glass.
-    func plan(for cards: [CardEntry]) -> PagePlan {
-        PagePlan(
-            cards: cards.map { $0.pageImages.map(\.sizeInMillimeters) },
-            arrangement: settings.arrangement, sizeMode: settings.sizeMode, overflow: settings.overflow,
-            cardSizes: cards.map { $0.pageSides.map(\.cardSize) }
-        )
+    /// `cards` spread over A4 pages under `arrangement` (the current one by default), each at the size it was
+    /// scanned at.
+    func plan(for cards: [CardEntry], arrangement: Arrangement? = nil) -> PagePlan {
+        PagePlan(cards: cards.map { $0.pageImages.map(\.sizeInMillimeters) }, arrangement: arrangement ?? settings.arrangement)
     }
 
     /// The preview's pages with the sides placed on each (thumbnails for the small page).
     var previewPages: [(layout: PageLayout, sides: [SideImage])] { previewPages(for: deck.cardsOnPage) }
 
-    /// The preview of `cards` as they would be laid out: every page, honouring the overflow setting.
-    func previewPages(for cards: [CardEntry]) -> [(layout: PageLayout, sides: [SideImage])] {
-        let plan = plan(for: cards)
+    /// The preview of `cards` as they would be laid out under `arrangement` (the current one by default): every page.
+    func previewPages(
+        for cards: [CardEntry], arrangement: Arrangement? = nil
+    ) -> [(layout: PageLayout, sides: [SideImage])] {
+        let plan = plan(for: cards, arrangement: arrangement)
         return Array(zip(plan.pages, plan.split(cards.map(\.pageSides))))
     }
 
@@ -77,14 +75,16 @@ final class ExportService {
         defaults.url(for: .lastExportFolder) ?? URL.documentsDirectory
     }
 
-    /// Builds the PDF off the main actor, then asks the window for a place to save it.
-    func savePDF() async {
+    /// Builds the PDF off the main actor, then asks the window for a place to save it; `fileName` is the name the
+    /// save sheet built (`Surname_Name_Date_Type`), else the deck's own.
+    func savePDF(fileName: String? = nil) async {
         let pages = outputPages
         guard let first = pages.first else { return }
         do {
             let data = try await processor.pdfData(pages, limit: settings.fileSizeLimit, searchable: false)
             let summary = ["A4", pages.count > 1 ? loc("Pages: \(pages.count)") : nil, first.layout.arrangement.title]
-            exportRequest = PDFExport(data: data, fileName: deck.fileBaseName, summary: summary.compactMap(\.self).joined(separator: " · "))
+            let name = fileName.map(CardDeck.limitedFileBaseName) ?? deck.fileBaseName
+            exportRequest = PDFExport(data: data, fileName: name, summary: summary.compactMap(\.self).joined(separator: " · "))
         } catch {
             board.present(error)
         }
@@ -201,10 +201,7 @@ final class ExportService {
         }
         return zip(cards, names).map { entry, name in
             let images = entry.pageImages
-            let layout = PageLayout(
-                cards: [images.map(\.sizeInMillimeters)], arrangement: settings.arrangement, sizeMode: settings.sizeMode,
-                cardSizes: [entry.pageSides.map(\.cardSize)]
-            )
+            let layout = PageLayout(cards: [images.map(\.sizeInMillimeters)], arrangement: settings.arrangement)
             return PageJob(page: OutputPage(layout: layout, images: images), url: folder.appending(path: name + ".pdf"))
         }
     }

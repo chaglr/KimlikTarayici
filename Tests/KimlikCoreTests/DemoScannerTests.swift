@@ -3,7 +3,7 @@ import Foundation
 @testable import KimlikCore
 import Testing
 
-// Behaviour: the demo scanner answers the real eSCL client like a scanner with two sample cards on the glass,
+// Behaviour: the demo scanner answers the real eSCL client like a scanner with six sample cards on the glass,
 // turning them over on each whole-glass scan, so App Review can run the whole two-sided flow without hardware.
 // Module: KimlikCore, DemoScanner and DemoScannerProtocol through ESCLClient. Existing tests: none.
 // Instruction: plan and build a demo mode for App Review.
@@ -18,13 +18,13 @@ struct DemoScannerTests {
         #expect(try await client.status() == .idle)
     }
 
-    @Test func previewShowsTwoCardsAndTheSidesAlternate() async throws {
+    @Test func previewShowsAllCardsAndTheSidesAlternate() async throws {
         DemoScanner.showsBacks.withLock { $0 = false }
         let caps = try await client.capabilities()
         let fronts = try await client.scanPlaten(dpi: 75, color: .color, capabilities: caps, isPreview: true)
         let preview = try ImageLoader.load(fronts, dpi: 75)
         let rects = MultiCard.detectCards(in: preview)
-        #expect(rects.count == 2)
+        #expect(rects.count == DemoScanner.names.count)
 
         // The cards' region at 300 dpi comes back cropped to that region, still showing the fronts.
         let region = try #require(MultiCard.scanRegion(for: rects, previewDPI: 75))
@@ -53,7 +53,7 @@ struct DemoScannerTests {
             try await client.scanPlaten(dpi: 75, color: .color, capabilities: caps, isPreview: true), dpi: 75
         )
         let rects = MultiCard.detectCards(in: preview)
-        #expect(rects.count == 2, "\(profile): cards found on the preview")
+        #expect(rects.count == DemoScanner.names.count, "\(profile): cards found on the preview")
         let region = try #require(MultiCard.scanRegion(for: rects, previewDPI: 75))
         let frontsData = try await client.scanPlaten(dpi: 300, color: .color, capabilities: caps, region: region)
         let fronts = try ImageLoader.load(frontsData, dpi: 300)
@@ -62,6 +62,27 @@ struct DemoScannerTests {
         // Turning the cards over still works: the next preview shows the backs.
         let backs = try await client.scanPlaten(dpi: 75, color: .color, capabilities: caps, isPreview: true)
         let backsPreview = try ImageLoader.load(backs, dpi: 75)
-        #expect(MultiCard.detectCards(in: backsPreview).count == 2, "\(profile): cards found on the backs")
+        #expect(MultiCard.detectCards(in: backsPreview).count == DemoScanner.names.count, "\(profile): cards found on the backs")
+    }
+
+    /// Every sample card lies straight on the glass, front and back, so none may come out turned. Runs the app's
+    /// path: preview, region scan, crops, then cutting each card.
+    @Test(arguments: [300, 600])
+    func everySampleCardStaysTheWayItLies(dpi: Int) async throws {
+        DemoScanner.showsBacks.withLock { $0 = false }
+        let caps = try await client.capabilities()
+        for side in ["fronts", "backs"] {
+            let preview = try ImageLoader.load(
+                try await client.scanPlaten(dpi: 75, color: .color, capabilities: caps, isPreview: true), dpi: 75
+            )
+            let rects = MultiCard.detectCards(in: preview)
+            let region = try #require(MultiCard.scanRegion(for: rects, previewDPI: 75))
+            let scan = try ImageLoader.load(
+                try await client.scanPlaten(dpi: dpi, color: .color, capabilities: caps, region: region), dpi: Double(dpi)
+            )
+            for (index, crop) in MultiCard.crops(of: rects, previewDPI: 75, from: scan, region: region).enumerated() {
+                #expect(Deskew.extractCard(from: crop).quarterTurns == 0, "\(side), card \(index + 1), \(dpi) dpi")
+            }
+        }
     }
 }

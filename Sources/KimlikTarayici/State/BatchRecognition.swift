@@ -11,13 +11,7 @@ extension BatchController {
             let current = side == .front ? session.items[index].front : session.items[index].back
             guard current?.current.cgImage === image.cgImage else { return }
             session.items[index].recognition[side] = info
-            let template = info.flatMap {
-                RecognitionPolicy.suggestedTemplate(for: $0, hasScannedBack: session.items[index].back != nil)
-            }
-            let templateSet = IntelligenceSettings.shared.policy.autoSelectTemplate
-                && session.items[index].template == nil && template != nil
-            if templateSet { session.items[index].template = template }
-            IntelligenceSettings.shared.report(info, templateSet: templateSet, board: board)
+            IntelligenceSettings.shared.report(info, board: board)
         }
     }
 

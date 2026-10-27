@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 import Testing
 @testable import KimlikCore
 
@@ -41,6 +42,15 @@ struct BatchPairingTests {
 }
 
 struct FileNamingTests {
+    @Test func personalNameIsSurnameNameDateType() {
+        let date = Date(timeIntervalSince1970: 1791547200)
+        #expect(FileNaming.personal(surname: " Y\u{131}lmaz ", givenName: "Ay\u{15F}e", date: date,
+                                    documentType: "S\u{FC}r\u{FC}c\u{FC} Belgesi") == "Yilmaz_Ayse_2026-10-09_Surucu-Belgesi")
+        #expect(FileNaming.personal(surname: "", givenName: "", date: date, documentType: "") == "2026-10-09")
+        #expect(FileNaming.personal(surname: "M\u{FC}ller", givenName: "", date: date, documentType: "")
+            == "Muller_2026-10-09")
+    }
+
     @Test func duplicatesGetNumberSuffixesIgnoringCase() {
         let names = FileNaming.uniqueNames(for: ["Personalausweis", "personalausweis", "Reisepass", "Personalausweis"])
         #expect(names == ["Personalausweis", "personalausweis_2", "Reisepass", "Personalausweis_3"])
@@ -59,7 +69,7 @@ struct PagePlanUsageTests {
     @Test func extraCardsMoveToANewPageAndSidesFollowTheirCard() throws {
         // Five two-sided cards and one backless card at real size.
         let cards = Array(repeating: card, count: 5) + [[CardGeometry.id1]]
-        let plan = PagePlan(cards: cards, arrangement: .automatic, sizeMode: .actual, overflow: .newPage)
+        let plan = PagePlan(cards: cards, arrangement: .automatic)
         #expect(plan.pages.count > 1)
         #expect(plan.cardCounts.reduce(0, +) == cards.count)
         #expect(plan.pages.allSatisfy { $0.scale >= 1 })
@@ -69,14 +79,5 @@ struct PagePlanUsageTests {
         for (page, layout) in zip(pages, plan.pages) { #expect(page.count == layout.frames.count) }
         let last = try #require(pages.last)
         #expect(last.last == "5-0")
-    }
-
-    @Test func shrinkKeepsOnePage() throws {
-        let cards = Array(repeating: card, count: 6)
-        let plan = PagePlan(cards: cards, arrangement: .automatic, sizeMode: .actual, overflow: .shrink)
-        let page = try #require(plan.pages.first)
-        #expect(plan.pages.count == 1)
-        #expect(page.scale < 1)
-        #expect(page.frames.count == 12)
     }
 }

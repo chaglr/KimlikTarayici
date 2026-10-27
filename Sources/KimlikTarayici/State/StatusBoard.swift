@@ -29,11 +29,6 @@ final class StatusBoard {
     /// Shown as an alert by the window.
     var presentedError: AppError?
 
-    /// Shown while a batch card's back was recognised as another document type than its front.
-    static var pairingWarning: String {
-        loc("The back's document type differs from the front's. Check the batch pairing.")
-    }
-
     func present(_ error: any Error) {
         presentedError = AppError(error)
     }

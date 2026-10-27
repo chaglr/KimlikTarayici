@@ -53,7 +53,8 @@ struct GlassScanPreviewPane: View {
                         found(in: preview.image, number: index + 1, rect: rect, scale: scale)
                     }
                 }
-                .frame(width: fitted.width, height: fitted.height)
+                // The offsets count from the glass's top-left corner, so the cards must start there too.
+                .frame(width: fitted.width, height: fitted.height, alignment: .topLeading)
                 .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
             }
             .overlay(alignment: .top) {

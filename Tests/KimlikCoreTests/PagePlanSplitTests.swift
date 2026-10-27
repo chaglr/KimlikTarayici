@@ -8,7 +8,7 @@ import Testing
 
 @Test func splitToleratesFewerItemsThanPlanned() {
     let card = CGSize(width: 200, height: 290)
-    let plan = PagePlan(cards: [[card], [card], [card]], arrangement: .stacked, sizeMode: .actual, overflow: .newPage)
+    let plan = PagePlan(cards: [[card], [card], [card]], arrangement: .stacked)
     // Three planned cards but one item: must return one entry per page without trapping.
     #expect(plan.split([["a"]]).count == plan.pages.count)
 }

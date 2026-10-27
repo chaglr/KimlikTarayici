@@ -403,6 +403,54 @@
         }
       }
     },
+    "Given name" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adı"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorname"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prénom"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voornaam"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imię"
+          }
+        }
+      }
+    },
     "Glass" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -663,6 +711,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nazwij tę kartę"
+          }
+        }
+      }
+    },
+    "Names the type of every card with the on-device model, in the card's own words." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her kartın türünü aygıttaki modelle, kartın kendi ifadesiyle adlandırır."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benennt den Typ jeder Karte mit dem lokalen Modell, in den Worten der Karte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nomme le type de chaque carte avec le modèle local, dans les termes de la carte."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombra el tipo de cada tarjeta con el modelo local, con las palabras de la tarjeta."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indica il tipo di ogni tessera con il modello locale, con le parole della tessera."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benoemt het type van elke kaart met het lokale model, in de woorden van de kaart."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazywa typ każdej karty za pomocą lokalnego modelu, słowami z karty."
           }
         }
       }
@@ -2472,162 +2568,6 @@
         }
       }
     },
-    "%lld cards placed on one A4 page." : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "tr" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld kart tek A4 sayfaya yerleştirildi."
-                }
-              }
-            }
-          }
-        },
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Karte auf einer A4-Seite platziert."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Karten auf einer A4-Seite platziert."
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld card placed on one A4 page."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld cards placed on one A4 page."
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld carte placée sur une seule page A4."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld cartes placées sur une seule page A4."
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld tarjeta colocada en un solo A4."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld tarjetas colocadas en un solo A4."
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld tessera disposta su un unico A4."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld tessere disposte su un unico A4."
-                }
-              }
-            }
-          }
-        },
-        "nl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld kaart op één A4-pagina geplaatst."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld kaarten op één A4-pagina geplaatst."
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Umieszczono %lld kartę na jednej stronie A4."
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Umieszczono %lld karty na jednej stronie A4."
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Umieszczono %lld kart na jednej stronie A4."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Umieszczono %lld kart na jednej stronie A4."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld × %lld mm" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -3020,54 +2960,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rzeczywisty rozmiar / Dopasuj"
-          }
-        }
-      }
-    },
-    "Actual size (as scanned)" : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gerçek boyut (taranan)"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Originalgröße (gescannt)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Taille réelle (numérisée)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tamaño real (escaneado)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dimensioni reali (scansione)"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ware grootte (gescand)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rzeczywisty rozmiar (skan)"
           }
         }
       }
@@ -3564,102 +3456,6 @@
         }
       }
     },
-    "All cards on one A4 page: front on the left, back on the right, one below the other." : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tüm kartlar tek A4'te: ön yüz solda, arka yüz sağda, alt alta."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle Karten auf einer A4-Seite: Vorderseite links, Rückseite rechts, untereinander."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toutes les cartes sur une seule page A4 : recto à gauche, verso à droite, les unes sous les autres."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todas las tarjetas en un solo A4: anverso a la izquierda, reverso a la derecha, una debajo de otra."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tutte le tessere in un unico A4: fronte a sinistra, retro a destra, una sotto l'altra."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle kaarten op één A4: voorkant links, achterkant rechts, onder elkaar."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wszystkie karty na jednej stronie A4: przód po lewej, tył po prawej, jedna pod drugą."
-          }
-        }
-      }
-    },
-    "Any more are scaled down to fit." : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fazlası küçültülerek yerleşir."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weitere Karten werden verkleinert."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Au-delà, elles sont réduites pour tenir."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si hay más, se reducen para que quepan."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le altre vengono ridotte per starci."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meer kaarten worden verkleind."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kolejne zostaną pomniejszone, aby się zmieściły."
-          }
-        }
-      }
-    },
     "Apple Intelligence is not available on this Mac" : {
       "extractionState": "manual",
       "generatesSymbol": false,
@@ -3926,162 +3722,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "W uśpieniu: budzi się podczas skanowania"
-          }
-        }
-      }
-    },
-    "At real size, an A4 page holds at most %lld cards." : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "tr" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "A4'e gerçek boyutta en fazla %lld kart sığar."
-                }
-              }
-            }
-          }
-        },
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "In Originalgröße passt höchstens %lld Karte auf eine A4-Seite."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "In Originalgröße passen höchstens %lld Karten auf eine A4-Seite."
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "At real size, an A4 page holds at most %lld card."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "At real size, an A4 page holds at most %lld cards."
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "En taille réelle, une page A4 contient au plus %lld carte."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "En taille réelle, une page A4 contient au plus %lld cartes."
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "A tamaño real, en un A4 cabe como máximo %lld tarjeta."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "A tamaño real, en un A4 caben como máximo %lld tarjetas."
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "A grandezza reale un A4 contiene al massimo %lld tessera."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "A grandezza reale un A4 contiene al massimo %lld tessere."
-                }
-              }
-            }
-          }
-        },
-        "nl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Op ware grootte past er maximaal %lld kaart op een A4."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Op ware grootte passen er maximaal %lld kaarten op een A4."
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "W rzeczywistym rozmiarze na stronie A4 mieści się najwyżej %lld karta."
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "W rzeczywistym rozmiarze na stronie A4 mieszczą się najwyżej %lld karty."
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "W rzeczywistym rozmiarze na stronie A4 mieści się najwyżej %lld kart."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "W rzeczywistym rozmiarze na stronie A4 mieści się najwyżej %lld kart."
-                }
-              }
-            }
           }
         }
       }
@@ -6246,54 +5886,6 @@
         }
       }
     },
-    "Continue on next page" : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonraki sayfaya geç"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf nächster Seite fortsetzen"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuer sur la page suivante"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuar en la página siguiente"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continua nella pagina successiva"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ga verder op volgende pagina"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przejdź na następną stronę"
-          }
-        }
-      }
-    },
     "Contrast" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -7074,60 +6666,6 @@
         }
       }
     },
-    "Driving licence" : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Driving licence"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sürücü belgesi"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Führerschein"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permis de conduire"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permiso de conducir"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Patente di guida"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rijbewijs"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prawo jazdy"
-          }
-        }
-      }
-    },
     "Each card in its own A4 PDF. I'll ask for each card's type in turn; every file is named after its type." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -7370,54 +6908,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wszystko pozostaje na tym Macu. Rozpoznany tekst nigdy nie jest zapisywany."
-          }
-        }
-      }
-    },
-    "Extra cards" : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fazlası için"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Überzählige"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cartes en trop"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tarjetas sobrantes"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tessere in eccesso"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extra kaarten"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nadmiarowe karty"
           }
         }
       }
@@ -8480,54 +7970,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dowód osobisty"
-          }
-        }
-      }
-    },
-    "ID card (85.6 mm)" : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kimlik kartı (85,6 mm)"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ausweiskarte (85,6 mm)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carte d'identité (85,6 mm)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tarjeta de identidad (85,6 mm)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carta d'identità (85,6 mm)"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ID-kaart (85,6 mm)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Karta ID (85,6 mm)"
           }
         }
       }
@@ -10822,60 +10264,6 @@
         }
       }
     },
-    "Other document" : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Other document"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diğer belge"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonstiges Dokument"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autre document"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otro documento"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Altro documento"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ander document"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inny dokument"
-          }
-        }
-      }
-    },
     "Output" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -12879,60 +12267,6 @@
         }
       }
     },
-    "Recognized as %@. Template set." : {
-      "extractionState": "manual",
-      "generatesSymbol": false,
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recognized as %@. Template set."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ olarak tanındı. Şablon ayarlandı."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Als %@ erkannt. Vorlage ausgewählt."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reconnu comme %@. Modèle défini."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reconocido como %@. Plantilla establecida."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riconosciuto come %@. Modello impostato."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Herkend als %@. Sjabloon ingesteld."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rozpoznano jako %@. Ustawiono szablon."
-          }
-        }
-      }
-    },
     "Recognizes document types and checks paired sides using on-device OCR and rules." : {
       "extractionState": "manual",
       "generatesSymbol": false,
@@ -13415,60 +12749,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Resetuj przycięcie; potem możesz zaznaczyć kartę ręcznie, przeciągając wokół niej"
-          }
-        }
-      }
-    },
-    "Residence permit" : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Residence permit"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oturma izni"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aufenthaltstitel"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Titre de séjour"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permiso de residencia"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permesso di soggiorno"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verblijfsvergunning"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zezwolenie na pobyt"
           }
         }
       }
@@ -15871,60 +15151,6 @@
         }
       }
     },
-    "Select templates automatically" : {
-      "extractionState": "manual",
-      "generatesSymbol": false,
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Select templates automatically"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Şablonları otomatik seç"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vorlagen automatisch auswählen"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sélectionner les modèles automatiquement"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seleccionar plantillas automáticamente"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seleziona modelli automaticamente"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sjablonen automatisch selecteren"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatycznie wybieraj szablony"
-          }
-        }
-      }
-    },
     "Separate pages" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -16017,60 +15243,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ustawiono jako %@."
-          }
-        }
-      }
-    },
-    "Sets a matching template using on-device rules until you choose one yourself." : {
-      "extractionState": "manual",
-      "generatesSymbol": false,
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sets a matching template using on-device rules until you choose one yourself."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siz bir şablon seçene kadar aygıttaki kurallarla uygun şablonu ayarlar."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wählt mit lokalen Regeln eine passende Vorlage, bis Sie selbst eine auswählen."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Définit un modèle adapté avec des règles locales jusqu’à votre choix personnel."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Establece una plantilla adecuada con reglas locales hasta que elija una."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Imposta un modello adatto con regole locali finché non ne scegli uno."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stelt met lokale regels een passend sjabloon in totdat u er zelf een kiest."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ustawia pasujący szablon według lokalnych reguł, dopóki nie wybierzesz własnego."
           }
         }
       }
@@ -16486,54 +15658,6 @@
         }
       }
     },
-    "Shrink (one page)" : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Küçült (tek sayfa)"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verkleinern (eine Seite)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réduire (une seule page)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reducir (una sola página)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Riduci (pagina unica)"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verklein (één pagina)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pomniejsz (jedna strona)"
-          }
-        }
-      }
-    },
     "Side by side (back on the right)" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -16674,54 +15798,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pojedynczo: jedna karta naraz. Seria: wszystkie karty na szybie. Zdjęcia: stare zdjęcia w najwyższej rozdzielczości. Dokumenty: strony z podajnika."
-          }
-        }
-      }
-    },
-    "Size" : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Boyut"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Größe"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Taille"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tamaño"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dimensioni"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grootte"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rozmiar"
           }
         }
       }
@@ -17038,6 +16114,54 @@
         }
       }
     },
+    "Surname" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soyadı"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachname"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apellidos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cognome"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Achternaam"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwisko"
+          }
+        }
+      }
+    },
     "Swipe across the middle of the screen to change the type. Use the Share button to send the PDF." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -17274,60 +16398,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nie można zapisać pliku PDF. Wybierz inny folder."
-          }
-        }
-      }
-    },
-    "The back's document type differs from the front's. Check the batch pairing." : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The back's document type differs from the front's. Check the batch pairing."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arka yüzün belge türü ön yüzden farklı. Toplu taramadaki eşleştirmeyi kontrol edin."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Dokumenttyp der Rückseite unterscheidet sich von der Vorderseite. Prüfen Sie die Zuordnung im Stapel."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le type de document au verso diffère du recto. Vérifiez l’association du lot."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El tipo de documento del reverso difiere del anverso. Compruebe el emparejamiento del lote."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tipo di documento del retro è diverso dal fronte. Controlla l’abbinamento del lotto."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Het documenttype van de achterkant verschilt van de voorkant. Controleer de koppeling in de batch."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Typ dokumentu na odwrocie różni się od strony przedniej. Sprawdź parowanie w partii."
           }
         }
       }
@@ -18202,54 +17272,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pozostałe karty nie mają tyłu."
-          }
-        }
-      }
-    },
-    "The rest go on the next page." : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fazlası sonraki sayfaya geçer."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weitere kommen auf die nächste Seite."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les autres passent à la page suivante."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las demás pasan a la página siguiente."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le altre passano alla pagina successiva."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De rest gaat naar de volgende pagina."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pozostałe trafiają na następną stronę."
           }
         }
       }
@@ -20074,60 +19096,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Używaj Apple Intelligence"
-          }
-        }
-      }
-    },
-    "Uses the on-device model only when document rules cannot identify the type." : {
-      "extractionState": "manual",
-      "generatesSymbol": false,
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uses the on-device model only when document rules cannot identify the type."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aygıttaki modeli yalnızca belge kuralları türü belirleyemediğinde kullanır."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verwendet das lokale Modell nur, wenn Dokumentregeln den Typ nicht erkennen."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utilise le modèle local uniquement si les règles ne peuvent pas identifier le type."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usa el modelo local solo cuando las reglas no pueden identificar el tipo."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usa il modello locale solo quando le regole non identificano il tipo."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gebruikt het lokale model alleen als documentregels het type niet herkennen."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Używa lokalnego modelu tylko wtedy, gdy reguły nie rozpoznają typu."
           }
         }
       }

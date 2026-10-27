@@ -59,12 +59,10 @@ private struct BatchLayoutChoiceView: View {
     }
 
     private var onePageDetail: String {
-        state.settings.overflow == .newPage
-            ? loc("""
-                All cards in one PDF: front on the left, back on the right, one below the other; \
-                cards that do not fit on A4 go on the next page.
-                """)
-            : loc("All cards on one A4 page: front on the left, back on the right, one below the other.")
+        loc("""
+            All cards in one PDF: front on the left, back on the right, one below the other; \
+            cards that do not fit on A4 go on the next page.
+            """)
     }
 
     private var onePageNote: String? {
@@ -74,10 +72,6 @@ private struct BatchLayoutChoiceView: View {
         }
         // The real plan, not a card count: cards without a back take half the room.
         let plan = plan
-        if plan.pages.count > 1 || (plan.pages.first?.scale ?? 1) < 1 {
-            parts.append(loc("At real size, an A4 page holds at most \(OutputSettings.realSizeCardLimit) cards."))
-            parts.append(OutputSettings.overflowNote(state.settings.overflow))
-        }
         if plan.pages.count > 1 { parts.append(loc("Pages: \(plan.pages.count)")) }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }

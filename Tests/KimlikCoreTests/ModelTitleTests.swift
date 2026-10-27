@@ -2,12 +2,11 @@ import KimlikCore
 import Testing
 
 struct ModelTitleTests {
-    @Test func knownTitleIsKept() {
-        #expect(DocumentRecognition.modelTitle("Reisepass") == "Reisepass")
-        #expect(DocumentRecognition.modelTitle("  reisepass ") == "Reisepass")
+    @Test func titleIsTrimmed() {
+        #expect(DocumentRecognition.modelTitle("  Reisepass ") == "Reisepass")
     }
 
-    @Test func unknownTitleFromTheModelIsKept() {
+    @Test func anyTitleFromTheModelIsKept() {
         #expect(DocumentRecognition.modelTitle("Impfbuch") == "Impfbuch")
         #expect(DocumentRecognition.modelTitle("Internationale Bescheinigungen") == "Internationale Bescheinigungen")
     }
@@ -23,7 +22,8 @@ struct ModelTitleTests {
     }
 
     @Test func overlongTitleIsRejected() {
-        #expect(DocumentRecognition.modelTitle(String(repeating: "A", count: 61)) == nil)
-        #expect(DocumentRecognition.modelTitle(String(repeating: "A", count: 60))?.count == 60)
+        #expect(DocumentRecognition.modelTitle(String(repeating: "A", count: 41)) == nil)
+        #expect(DocumentRecognition.modelTitle(String(repeating: "A", count: 40))?.count == 40)
+        #expect(DocumentRecognition.modelTitle("One two three four five six") == nil)
     }
 }

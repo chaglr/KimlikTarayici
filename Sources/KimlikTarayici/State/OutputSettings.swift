@@ -5,8 +5,8 @@ import KimlikCore
 enum DefaultsKey: String {
     case scanner, manualAddress, lastScannerURL
     case brightness, contrast
-    case dpi, color, scanIntent, arrangement, sizeMode, fileSizeLimit, overflow
-    case useAppleIntelligence, recognizeDocuments, suggestFileNames, autoSelectTemplate, warnExpired
+    case dpi, color, scanIntent, arrangement, fileSizeLimit
+    case useAppleIntelligence, recognizeDocuments, suggestFileNames, warnExpired
     case searchablePDF
     case lastExportFolder
 }
@@ -85,13 +85,8 @@ final class OutputSettings {
         scanIntent = ScanIntent(rawValue: defaults.string(forKey: key(.scanIntent)) ?? "") ?? preset.intent
     }
     var arrangement: Arrangement { didSet { defaults.set(arrangement.rawValue, for: .arrangement) } }
-    var sizeMode: SizeMode { didSet { defaults.set(sizeMode.rawValue, for: .sizeMode) } }
     var fileSizeLimit: FileSizeLimit { didSet { defaults.set(fileSizeLimit.rawValue, for: .fileSizeLimit) } }
-    /// What happens to cards that do not fit one page at real size.
-    var overflow: Overflow { didSet { defaults.set(overflow.rawValue, for: .overflow) } }
 
-    /// A4 fits four ID cards (front and back) at real size.
-    static let realSizeCardLimit = 4
     /// Scan resolution used until the user picks one, and preferred when the scanner offers a different set.
     static let defaultDPI = 300
     /// "%100" in Turkish, "100 %" in German: printing and saving always use real size. Formatted in the app's
@@ -102,25 +97,16 @@ final class OutputSettings {
 
     private let defaults: UserDefaults
 
-    /// What happens to the cards beyond `realSizeCardLimit`.
-    static func overflowNote(_ overflow: Overflow) -> String {
-        overflow == .newPage ? loc("The rest go on the next page.") : loc("Any more are scaled down to fit.")
-    }
-
     /// Which page settings can change the output now. Irrelevant ones are hidden, not reset.
     struct PageOptions: Equatable, Sendable {
         /// Arrangement only matters when a page can hold more than one side.
         let showsLayout: Bool
-        /// Overflow only matters when more cards than fit one page can end up in the output.
-        let showsOverflow: Bool
 
         /// - Parameters:
         ///   - mode: Single mode saves what is in the deck; batch mode can add any number of cards.
         ///   - sideCount: Loaded sides (front and back) on the page.
-        ///   - cardCount: Cards with at least one side on the page.
-        init(mode: ScanMode, sideCount: Int, cardCount: Int, cardLimit: Int) {
+        init(mode: ScanMode, sideCount: Int) {
             showsLayout = mode == .multi || sideCount > 1
-            showsOverflow = mode == .multi || cardCount > cardLimit
         }
     }
 
@@ -133,9 +119,7 @@ final class OutputSettings {
         color = ScanColor(rawValue: defaults.string(for: .color) ?? "") ?? .color
         scanIntent = ScanIntent(rawValue: defaults.string(for: .scanIntent) ?? "") ?? .automatic
         arrangement = Arrangement(rawValue: defaults.string(for: .arrangement) ?? "") ?? .automatic
-        sizeMode = SizeMode(rawValue: defaults.string(for: .sizeMode) ?? "") ?? .actual
         fileSizeLimit = FileSizeLimit(rawValue: defaults.object(for: .fileSizeLimit) as? Int ?? -1) ?? .twoMB
-        overflow = Overflow(rawValue: defaults.string(for: .overflow) ?? "") ?? .newPage
     }
 
     /// Keeps the resolution valid for the scanner: the supported value nearest 300 dpi otherwise.

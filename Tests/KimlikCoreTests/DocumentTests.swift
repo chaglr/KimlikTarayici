@@ -50,6 +50,20 @@ private func tiltedCardScan(
     return ScanImage(cgImage: context.makeImage()!, dpi: dpi)
 }
 
+/// Alpha of one pixel, read from a premultiplied RGBA copy of the image.
+private func alpha(_ image: CGImage, x: Int, y: Int) -> UInt8 {
+    let width = image.width, height = image.height
+    var bytes = [UInt8](repeating: 0, count: width * height * 4)
+    bytes.withUnsafeMutableBytes { raw in
+        let context = CGContext(
+            data: raw.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        )
+        context?.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+    }
+    return bytes[(y * width + x) * 4 + 3]
+}
+
 private func averageBrightness(_ image: ScanImage) -> Double {
     let context = CGContext(
         data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 1,
@@ -103,9 +117,34 @@ struct DeskewTests {
         #expect(Deskew.extractCard(from: tiltedCardScan(degrees: 180)).quarterTurns == 0)
     }
 
+    /// A card put on the glass a quarter turn round, landscape or printed upright, comes back reading normally.
+    @Test(arguments: [(900, 560), (560, 900)])
+    func quarterTurnedCardIsTurnedBack(width: Int, height: Int) throws {
+        let context = try #require(ScanImage.makeContext(width: width, height: height))
+        context.setFillColor(gray: 1, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        let font = CTFontCreateWithName("Helvetica-Bold" as CFString, 34, nil)
+        for (index, line) in ["IDENTITY CARD", "Surname Example", "Given names Sample", "Valid until 01.01.2035"].enumerated() {
+            let text = NSAttributedString(string: line, attributes: [
+                NSAttributedString.Key(kCTFontAttributeName as String): font,
+                NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(gray: 0, alpha: 1)
+            ])
+            context.textPosition = CGPoint(x: 30, y: height - 80 - index * 60)
+            CTLineDraw(CTLineCreateWithAttributedString(text), context)
+        }
+        let drawn = try #require(context.makeImage())
+        let upright = ScanImage(cgImage: drawn, dpi: 300)
+        let turned = try #require(upright.rotatedClockwise())
+        let result = TextOrientation.upright(turned)
+        #expect(result.quarterTurns == 3)
+        #expect(result.image.pixelSize == upright.pixelSize)
+    }
+
     @Test func wordScoreSeparatesWordsFromUpsideDownJunk() {
         #expect(TextOrientation.wordScore(["BUNDESREPUBLIK", "Stadt Karlsruhe", "28.10.40"]) == 14 + 5 + 9 + 8)
-        #expect(TextOrientation.wordScore(["AM", "C1E", "29.02.26", "10."]) == 2 + 8 + 3)
+        #expect(TextOrientation.wordScore(["AM", "C1E", "29.02.26", "10."]) == 8 + 2)
+        // Sideways text: two-letter scraps, nothing a word.
+        #expect(TextOrientation.wordScore(["> Lll Ln", "iJ w rn", "LU", "Q Ln <"]) == 3)
         #expect(TextOrientation.wordScore(["V)Ilk13 NNVVUE131sn", "aNVIHasin3a", "Iisnd31JS3aNns", "9Z'Z0'6Z"]) == 0)
     }
 
@@ -113,16 +152,22 @@ struct DeskewTests {
     func straightenedCardHasNoDarkBorder(degrees: Double) throws {
         let image = Deskew.extractCard(from: tiltedCardScan(degrees: degrees)).image
         let width = image.cgImage.width, height = image.cgImage.height
-        // 4 px strips along each edge. The card now fills the cut at its real size, so the strips show the card body.
+        // The margin left around the card is transparent; just inside it, 4 px strips along each edge show the card.
+        // A few pixels past the margin, since the lid is cleared up to where the card really starts.
+        let ring = Int(ScanTuning.cardMarginMillimetres * image.dpi / 25.4) + 6
         let strips = [
-            CGRect(x: 0, y: 40, width: 4, height: height - 80), CGRect(x: width - 4, y: 40, width: 4, height: height - 80),
-            CGRect(x: 40, y: 0, width: width - 80, height: 4), CGRect(x: 40, y: height - 4, width: width - 80, height: 4)
+            CGRect(x: ring, y: 40, width: 4, height: height - 80), CGRect(x: width - ring - 4, y: 40, width: 4, height: height - 80),
+            CGRect(x: 40, y: ring, width: width - 80, height: 4), CGRect(x: 40, y: height - ring - 4, width: width - 80, height: 4)
         ]
         for edge in strips {
             let strip = try #require(image.cropped(to: edge))
             // The synthetic card body is mid-grey, so this catches black or transparent pixels and shadows, not the card.
             #expect(averageBrightness(strip) > 0.50, "edge \(edge) must be card, not black background")
         }
+        // The lid around the card is not shown.
+        #expect(alpha(image.cgImage, x: width / 2, y: 0) == 0)
+        #expect(alpha(image.cgImage, x: 0, y: 0) == 0)
+        #expect(alpha(image.cgImage, x: width / 2, y: height / 2) == 255)
     }
 
     @Test(arguments: [0.0, 22.8, -35.0])
@@ -182,12 +227,15 @@ struct DeskewTests {
         #expect(!result.foundEdges)
     }
 
+    /// The card keeps the size it was measured at: the cut is the card plus the small margin on each side,
+    /// never fitted to a standard card size.
     @Test(arguments: [0.0, 5.0])
-    func cardIsCutAtItsIDSize(degrees: Double) {
+    func cardIsCutAtItsMeasuredSize(degrees: Double) {
         let result = Deskew.extractCard(from: tiltedCardScan(degrees: degrees))
         let size = result.image.sizeInMillimeters
-        #expect(abs(size.width - 85.6) < 0.5, "width \(size.width)")
-        #expect(abs(size.height - 53.98) < 0.5, "height \(size.height)")
+        let margin = 2 * ScanTuning.cardMarginMillimetres
+        #expect(abs(size.width - (85.6 + margin)) < 0.5, "width \(size.width)")
+        #expect(abs(size.height - (53.98 + margin)) < 0.5, "height \(size.height)")
     }
 
     @Test func straightCardIsCroppedTightly() {
@@ -220,47 +268,12 @@ struct DocumentTemplateTests {
         #expect(ASCIIName.from("Straße Größe") == "Strasse Groesse")
         #expect(ASCIIName.fileName(for: ["Personalausweis", "Führerschein", "Blauer Ausweis"])
             == "Personalausweis_Fuehrerschein_Blauer-Ausweis")
-        #expect(ASCIIName.fileName(for: []) == "Dokumente")
+        #expect(ASCIIName.fileName(for: []) == "Documents")
     }
 
     @Test func turkishNamesFoldSimply() {
         #expect(ASCIIName.from("S\u{FC}r\u{FC}c\u{FC} Belgesi") == "Surucu Belgesi")
         #expect(ASCIIName.from("\u{C7}al\u{131}\u{15F}ma \u{130}zni \u{131}\u{11F}") == "Calisma Izni ig")
         #expect(ASCIIName.from("\u{D6}\u{11F}renci Kart\u{131}") == "Ogrenci Karti")
-    }
-}
-
-@Suite("Rounded card corners")
-struct RoundedCornerTests {
-    /// Alpha of one pixel, read from a premultiplied RGBA copy of the image.
-    private func alpha(_ image: CGImage, x: Int, y: Int) -> UInt8 {
-        let width = image.width, height = image.height
-        var bytes = [UInt8](repeating: 0, count: width * height * 4)
-        bytes.withUnsafeMutableBytes { raw in
-            let context = CGContext(
-                data: raw.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
-                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-            )
-            context?.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-        }
-        return bytes[(y * width + x) * 4 + 3]
-    }
-
-    @Test func redrawingKeepsTransparentCorners() throws {
-        let card = Deskew.extractCard(from: tiltedCardScan(degrees: 0)).image
-        let rotated = try #require(card.rotatedClockwise())
-        let width = rotated.cgImage.width, height = rotated.cgImage.height
-        // After a quarter turn the rounded corners sit at the other corners; all four must stay transparent.
-        for (x, y) in [(1, 1), (width - 2, 1), (1, height - 2), (width - 2, height - 2)] {
-            #expect(alpha(rotated.cgImage, x: x, y: y) == 0)
-        }
-    }
-
-    @Test func cutCardHasTransparentRoundedCorners() {
-        let card = Deskew.extractCard(from: tiltedCardScan(degrees: 0)).image
-        let width = card.cgImage.width, height = card.cgImage.height
-        // The very corner lies outside the 3.18 mm arc: transparent. The middle of the card is opaque.
-        #expect(alpha(card.cgImage, x: 1, y: 1) == 0)
-        #expect(alpha(card.cgImage, x: width / 2, y: height / 2) == 255)
     }
 }

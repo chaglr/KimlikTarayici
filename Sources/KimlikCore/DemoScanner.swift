@@ -6,7 +6,7 @@ import Synchronization
 
 /// A scanner that is not there, for App Review and for trying the app without hardware. It answers the eSCL requests
 /// `ESCLClient` sends (capabilities, status, scan jobs) from memory, through a URL protocol on the demo scanner's own
-/// session, so the whole scan flow runs unchanged. The glass holds two made-up sample cards marked "SPECIMEN"; each
+/// session, so the whole scan flow runs unchanged. The glass holds six made-up sample cards marked "SPECIMEN"; each
 /// scan of the whole glass turns them over, so a preview, the fronts, a second preview and the backs read as a real
 /// two-sided session.
 public enum DemoScanner {
@@ -134,7 +134,11 @@ public enum DemoScanner {
         }
     }
 
-    /// The glass with both sample cards, one below the other, 3 cm in from the corner and 2 cm apart.
+    /// The names on the sample cards, in reading order on the glass.
+    static let names = ["ALEX SAMPLE", "SAM EXAMPLE", "ROBIN TEST", "KIM DEMO", "LEE SPECIMEN", "NOOR MODEL"]
+
+    /// The glass with the sample cards in two columns, 12 mm in from the left, 30 mm from the top, 15 mm apart
+    /// across and 20 mm down.
     static func glass(dpi: Int, gray: Bool, backs: Bool, lid: Double = 0.97) -> CGImage? {
         let scale = Double(dpi) / Units.esclUnitsPerInch
         let width = Int(Double(glassSize.width) * scale), height = Int(Double(glassSize.height) * scale)
@@ -149,10 +153,12 @@ public enum DemoScanner {
         context.scaleBy(x: scale, y: -scale)
         let card = CGSize(width: 85.6 / Units.millimetresPerInch * Units.esclUnitsPerInch,
                           height: 53.98 / Units.millimetresPerInch * Units.esclUnitsPerInch)
-        let margin = 30 / Units.millimetresPerInch * Units.esclUnitsPerInch
-        let gap = 20 / Units.millimetresPerInch * Units.esclUnitsPerInch
-        for (index, name) in ["ALEX SAMPLE", "SAM EXAMPLE"].enumerated() {
-            let frame = CGRect(origin: CGPoint(x: margin, y: margin + Double(index) * (card.height + gap)), size: card)
+        let unitsPerMillimetre = Units.esclUnitsPerInch / Units.millimetresPerInch
+        for (index, name) in names.enumerated() {
+            let column = Double(index % 2), row = Double(index / 2)
+            let origin = CGPoint(x: 12 * unitsPerMillimetre + column * (card.width + 15 * unitsPerMillimetre),
+                                 y: 30 * unitsPerMillimetre + row * (card.height + 20 * unitsPerMillimetre))
+            let frame = CGRect(origin: origin, size: card)
             if backs { drawBack(in: context, frame: frame, number: index + 1) } else { drawFront(in: context, frame: frame, name: name) }
         }
         return context.makeImage()

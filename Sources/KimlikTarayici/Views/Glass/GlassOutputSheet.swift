@@ -13,29 +13,39 @@ struct GlassOutputSheet: View {
     private static let closeDelay = Duration.milliseconds(250)
 
     @State private var previewPDF: Data?
+    // The holder's name lives only while the sheet is open: it is never stored.
+    @State private var surname = ""
+    @State private var givenName = ""
+    @State private var documentType = ""
 
     private var mode: ScanMode { state.scanMode }
 
     /// Changes whenever a choice that shapes the page changes, so the preview is built again.
     private var previewKey: String {
         let settings = state.settings
-        return "\(settings.arrangement)|\(settings.sizeMode)|\(settings.overflow)|\(settings.fileSizeLimit)"
+        return "\(settings.arrangement)|\(settings.fileSizeLimit)"
     }
 
     var body: some View {
         VStack(spacing: GlassMetrics.margin) {
             HStack(alignment: .top, spacing: GlassMetrics.margin) {
                 preview.frame(width: Self.previewSize.width, height: Self.previewSize.height)
-                Form { options }
-                    .formStyle(.grouped)
-                    .scrollContentBackground(.hidden)
-                    .frame(minHeight: Self.previewSize.height)
+                // The layout previews share the form's column, so the sheet stays as tall as the page preview.
+                VStack(spacing: GlassMetrics.unit) {
+                    Form { options }
+                        .formStyle(.grouped)
+                        .scrollContentBackground(.hidden)
+                    if mode.usesCards, pageOptions.showsLayout { GlassLayoutChoices() }
+                }
+                .frame(height: Self.previewSize.height, alignment: .top)
             }
+            if mode.usesCards { nameFields }
             buttons
         }
         .padding(GlassMetrics.margin)
         .frame(width: 620)
         .foregroundStyle(.secondary)
+        .onAppear { documentType = CardDeck.documentTypes(of: state.outputCards) }
         .task(id: previewKey) {
             guard mode.usesCards else { return }
             previewPDF = await state.export.previewPDF()
@@ -73,28 +83,39 @@ struct GlassOutputSheet: View {
         }
     }
 
+    private var pageOptions: OutputSettings.PageOptions {
+        OutputSettings.PageOptions(mode: state.scanMode, sideCount: state.outputCards.reduce(0) { $0 + $1.pageSides.count })
+    }
+
+    /// The layout is chosen from the page previews under the form (`GlassLayoutChoices`).
     @ViewBuilder
     private var cardOptions: some View {
-        let options = OutputSettings.PageOptions(
-            mode: state.scanMode, sideCount: state.outputCards.reduce(0) { $0 + $1.pageSides.count },
-            cardCount: state.outputCards.count, cardLimit: OutputSettings.realSizeCardLimit
-        )
-        if options.showsLayout {
-            Picker("Layout", selection: Bindable(state.settings).arrangement) {
-                ForEach(Arrangement.allCases) { Text($0.title).tag($0) }
-            }
-        }
-        Picker("Size", selection: Bindable(state.settings).sizeMode) {
-            ForEach(SizeMode.allCases) { Text($0.title).tag($0) }
-        }
-        if options.showsOverflow {
-            Picker("Extra cards", selection: Bindable(state.settings).overflow) {
-                ForEach(Overflow.allCases) { Text($0.title).tag($0) }
-            }
-        }
         Picker("File", selection: Bindable(state.settings).fileSizeLimit) {
             ForEach(FileSizeLimit.allCases) { Text($0.title).tag($0) }
         }
+    }
+
+    // MARK: - File name
+
+    /// `Surname_Name_Date_Type`: the parts the user fills in here, with the scan date between them.
+    private var nameFields: some View {
+        VStack(alignment: .leading, spacing: GlassMetrics.unit) {
+            HStack(spacing: GlassMetrics.unit) {
+                TextField("Surname", text: $surname)
+                TextField("Given name", text: $givenName)
+                TextField("Document type", text: $documentType)
+            }
+            .textFieldStyle(.roundedBorder)
+            Text(verbatim: fileName + ".pdf")
+                .font(.caption)
+                .lineLimit(1)
+                .truncationMode(.middle)
+        }
+    }
+
+    private var fileName: String {
+        FileNaming.personal(surname: surname, givenName: givenName,
+                            date: state.outputCards.map(\.scanDate).min() ?? .now, documentType: documentType)
     }
 
     // MARK: - Buttons
@@ -110,7 +131,11 @@ struct GlassOutputSheet: View {
                         .buttonStyle(.glass)
                         .disabled(!state.canSave)
                 }
-                Button(mode == .photos ? "Save Photos…" : "Save PDF") { later(save) }
+                Button(mode == .photos ? "Save Photos…" : "Save PDF") {
+                    // Read before the sheet closes: its fields go with it.
+                    let name = mode.usesCards ? fileName : nil
+                    later { await save(fileName: name) }
+                }
                     .buttonStyle(.glassProminent)
                     .keyboardShortcut(.defaultAction)
                     .disabled(!canSave)
@@ -122,8 +147,8 @@ struct GlassOutputSheet: View {
 
     private var canSave: Bool { mode == .photos ? state.photos.canSave : state.canSave }
 
-    private func save() async {
-        if mode == .photos { state.photos.requestSave() } else { await state.savePDF() }
+    private func save(fileName: String?) async {
+        if mode == .photos { state.photos.requestSave() } else { await state.savePDF(fileName: fileName) }
     }
 
     private func later(_ work: @escaping @MainActor () async -> Void) {
@@ -132,5 +157,68 @@ struct GlassOutputSheet: View {
             try? await Task.sleep(for: Self.closeDelay)
             await work()
         }
+    }
+}
+
+/// The page layouts side by side, each drawn with the cards where they would land on its first page; a click picks
+/// that layout.
+private struct GlassLayoutChoices: View {
+    @Environment(AppState.self) private var state
+
+    private let pageHeight: CGFloat = 120
+
+    var body: some View {
+        HStack(alignment: .top, spacing: GlassMetrics.unit * 2) {
+            ForEach(Arrangement.allCases) { arrangement in
+                choice(arrangement, pages: state.export.previewPages(for: state.outputCards, arrangement: arrangement))
+            }
+        }
+    }
+
+    private func choice(_ arrangement: Arrangement, pages: [(layout: PageLayout, sides: [SideImage])]) -> some View {
+        let isSelected = state.settings.arrangement == arrangement
+        return Button {
+            state.settings.arrangement = arrangement
+        } label: {
+            VStack(spacing: GlassMetrics.unit) {
+                page(pages.first)
+                    .padding(GlassMetrics.unit / 2)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: GlassMetrics.unit / 2)
+                            .strokeBorder(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear), lineWidth: 2)
+                    }
+                Text(arrangement.title)
+                    .font(.caption)
+                    .foregroundStyle(isSelected ? .primary : .secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                if pages.count > 1 {
+                    Text(loc("Pages: \(pages.count)")).font(.caption2)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    /// The first page in miniature: white paper with each side's thumbnail at its frame.
+    private func page(_ page: (layout: PageLayout, sides: [SideImage])?) -> some View {
+        let paper = page?.layout.page ?? PageLayout.a4
+        let scale = pageHeight / paper.height
+        return ZStack(alignment: .topLeading) {
+            Rectangle().fill(.white)
+            if let page {
+                ForEach(Array(zip(page.layout.frames, page.sides).enumerated()), id: \.offset) { _, item in
+                    Image(decorative: item.1.thumbnail, scale: 1)
+                        .resizable()
+                        .frame(width: item.0.width * scale, height: item.0.height * scale)
+                        .offset(x: item.0.minX * scale, y: item.0.minY * scale)
+                }
+            }
+        }
+        .frame(width: paper.width * scale, height: pageHeight, alignment: .topLeading)
+        .shadow(color: .black.opacity(0.25), radius: 1)
     }
 }

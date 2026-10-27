@@ -120,9 +120,7 @@ final class BatchController {
         session.showsChoice = false
         commitCards()
         session.phase = .done
-        let placed = settings.overflow == .newPage
-            ? loc("\(session.items.count) cards placed in one PDF.")
-            : loc("\(session.items.count) cards placed on one A4 page.")
+        let placed = loc("\(session.items.count) cards placed in one PDF.")
         board.status = ([placed] + [export.overflowNote].compactMap(\.self)).joined(separator: " ")
         // The save panel opens once the sheet has closed, see `sheetDismissed`.
     }

@@ -12,7 +12,9 @@ esac
 swiftlint --fix --quiet "$f" >/dev/null 2>&1
 warnings=()
 # The Turkish letters are escapes so that this file passes the same check.
-turkish=$(perl -CSD -ne 'print "$.:$_" if /[\x{e7}\x{11f}\x{131}\x{f6}\x{15f}\x{fc}\x{c7}\x{11e}\x{130}\x{d6}\x{15e}\x{dc}]/' "$f" | head -3)
+# Only the letters no other app language has (g with breve, dotless i, s with cedilla, dotted capital I): German
+# and French test data use the shared ones (c with cedilla, o and u with umlaut) legitimately.
+turkish=$(perl -CSD -ne 'print "$.:$_" if /[\x{11f}\x{131}\x{15f}\x{11e}\x{130}\x{15e}]/' "$f" | head -3)
 [[ -n $turkish ]] && warnings+=("Turkish text in $f (all code, comments and tests are English):"$'\n'"$turkish")
 if [[ $f == */Sources/KimlikTarayici/* ]] && ! grep -qE '#if (os\(macOS\)|canImport\(AppKit\))' "$f"; then
   appkit=$(grep -nE '\b(import AppKit|NS(Color|Image|View|Workspace|Application|App|PrintInfo|SharingService)\b|onExitCommand|SettingsLink)' "$f" | head -3)

@@ -33,8 +33,6 @@ extension Int {
 /// Dimensions of the ID-1 card (ISO/IEC 7810) and tolerances for recognising one.
 public enum CardGeometry {
     /// Long side in millimetres.
-    /// Corner radius of an ID-1 card (ISO/IEC 7810), millimetres.
-    public static let id1CornerRadius = 3.18
     public static let id1LongSide = 85.6
     /// Short side in millimetres.
     public static let id1ShortSide = 53.98
@@ -115,8 +113,6 @@ public enum ScanTuning {
     public static let minimumOrientationScore = 6
     /// The winning orientation must score this many times the runner-up.
     public static let orientationWinFactor = 1.5
-    /// Width-to-height ratio from which a card is treated as landscape.
-    public static let landscapeRatio = 1.3
 }
 
 /// Limits for importing dropped files.

@@ -96,30 +96,13 @@ struct OutputInspector: View {
 
     private var pageSection: some View {
         let options = OutputSettings.PageOptions(
-            mode: state.scanMode, sideCount: state.outputCards.reduce(0) { $0 + $1.pageSides.count },
-            cardCount: state.outputCards.count,
-            cardLimit: OutputSettings.realSizeCardLimit
+            mode: state.scanMode, sideCount: state.outputCards.reduce(0) { $0 + $1.pageSides.count }
         )
         return PanelSection(title: loc("Page")) {
             if options.showsLayout {
                 SettingRow(title: loc("Layout")) {
                     Picker("Layout", selection: Bindable(state.settings).arrangement) {
                         ForEach(Arrangement.allCases) { Text($0.title).tag($0) }
-                    }
-                }
-                .transition(.opacity)
-            }
-            SettingRow(title: loc("Size")) {
-                // Few options: they show inline in the panel instead of a separate popup.
-                Picker("Size", selection: Bindable(state.settings).sizeMode) {
-                    ForEach(SizeMode.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.radioGroup)
-            }
-            if options.showsOverflow {
-                SettingRow(title: loc("Extra cards")) {
-                    Picker("Extra cards", selection: Bindable(state.settings).overflow) {
-                        ForEach(Overflow.allCases) { Text($0.title).tag($0) }
                     }
                 }
                 .transition(.opacity)

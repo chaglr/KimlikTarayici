@@ -61,7 +61,7 @@ final class CardDeck {
             : loc("Now place the next card: \(step.card.name) – front.")
     }
 
-    /// e.g. `Personalausweis_Fuehrerschein`, from the cards that are on the page. A page holding batch cards
+    /// e.g. `2026-10-27_Fuehrerschein`, from the cards that are on the page. A page holding batch cards
     /// without a type gets a general name instead (`Kimlikler_3_2026-10-09`).
     var fileBaseName: String {
         let onPage = cardsOnPage
@@ -74,6 +74,13 @@ final class CardDeck {
             return Self.limitedFileBaseName(Self.generalFileName(count: onPage.count))
         }
         return Self.limitedFileBaseName(ASCIIName.fileName(for: onPage.map(\.name)))
+    }
+
+    /// The types of `cards` (recognised, else the chosen template), each once, for the save sheet's type field.
+    static func documentTypes(of cards: [CardEntry]) -> String {
+        let suggest = IntelligenceSettings.shared.policy.suggestFileNames
+        let types = cards.compactMap { (suggest ? $0.cardInfo?.documentType : nil) ?? $0.template?.name }
+        return types.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: " ")
     }
 
     /// Longest file base name kept; file systems allow 255 bytes per name, and the date and extension follow.
@@ -93,11 +100,7 @@ final class CardDeck {
     func addCard(_ template: DocumentTemplate? = nil) {
         cards.append(CardEntry(template: template))
         selectedCardID = cards.last?.id
-        board.status = cards.count > OutputSettings.realSizeCardLimit
-            ? [loc("Card \(cards.count) added."),
-               loc("At real size, an A4 page holds at most \(OutputSettings.realSizeCardLimit) cards."),
-               OutputSettings.overflowNote(settings.overflow)].joined(separator: " ")
-            : loc("\(cards.last?.name ?? CardEntry.defaultName) added. Scan its front with “Scan Next”.")
+        board.status = loc("\(cards.last?.name ?? CardEntry.defaultName) added. Scan its front with “Scan Next”.")
     }
 
     func removeCard(_ cardID: CardEntry.ID) {
@@ -133,14 +136,7 @@ final class CardDeck {
     func setName(_ name: String, for cardID: CardEntry.ID) {
         let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty, let index = cards.firstIndex(where: { $0.id == cardID }) else { return }
-        let old = cards[index].recognition[.front]
-        cards[index].recognition[.front] = CardInfo(
-            docType: old?.docType ?? .other, country: old?.country, localName: clean, expiry: old?.expiry
-        )
-    }
-
-    var hasPairingMismatch: Bool {
-        IntelligenceSettings.shared.policy.recognizeDocuments && cards.contains { $0.isBatchCard && $0.recognition.sidesDisagree }
+        cards[index].recognition[.front, default: CardInfo()].documentType = clean
     }
 
     /// Adds batch cards to the list. Cards that were already scanned stay; empty placeholders are replaced.
@@ -213,14 +209,7 @@ final class CardDeck {
             guard let self, let index = cards.firstIndex(where: { $0.id == cardID }),
                   cards[index].images[side]?.current.cgImage === image.cgImage else { return }
             cards[index].recognition[side] = info
-            let policy = IntelligenceSettings.shared.policy
-            let template = info.flatMap { cards[index].autoTemplate(for: $0) }
-            let templateSet = policy.autoSelectTemplate && cards[index].template == nil && template != nil
-            if templateSet {
-                cards[index].template = template
-                if cardAwaitingTemplate == cardID { cardAwaitingTemplate = nil }
-            }
-            IntelligenceSettings.shared.report(info, templateSet: templateSet, board: board)
+            IntelligenceSettings.shared.report(info, board: board)
         }
     }
 

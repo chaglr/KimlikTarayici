@@ -46,6 +46,17 @@ struct PairGridFitTests {
         #expect(rows * result.tile / 1.5 + (rows - 1) * gap <= size.height + 0.001)
     }
 
+    @Test func aCloserFrontAndBackStillFitTheSpace() {
+        let width: CGFloat = 800, height: CGFloat = 420, inner: CGFloat = 8
+        let result = PairGridFit.best(
+            count: 6, size: CGSize(width: width, height: height),
+            metrics: .init(ratio: ratio, gap: 24, caption: caption, maxTile: 260, innerGap: inner)
+        )
+        let columns = CGFloat(result.columns)
+        #expect(result.tile > 0)
+        #expect(2 * columns * result.tile + columns * inner + (columns - 1) * 24 <= width + 0.001)
+    }
+
     @Test func aWideWindowPutsManyPairsInARow() {
         #expect(fit(4, 1400, 500).columns > 1)
     }

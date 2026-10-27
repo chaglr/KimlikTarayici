@@ -51,9 +51,6 @@ struct ScanWorkspace: View {
             if let warning = state.board.recognitionWarning {
                 WarningBanner(text: warning) { state.board.warning = nil }
             }
-            if state.deck.hasPairingMismatch {
-                WarningBanner(text: StatusBoard.pairingWarning)
-            }
             StatusLine(text: state.board.status)
         }
         .padding(14)

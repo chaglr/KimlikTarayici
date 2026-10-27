@@ -277,17 +277,20 @@ struct A4PageDetectionTests {
 
 @Suite("Cut-out card size")
 struct CardCutOutSizeTests {
-    @Test func tiltedCardIsCutAtItsIDSize() throws {
-        // A tilted card on a 300 dpi A4 page: the cut-out must be ID-1 size within half a millimetre.
+    @Test func tiltedCardIsCutAtItsMeasuredSize() throws {
+        // A tilted card on a 300 dpi A4 page: the cut-out is the card's own size plus the margin, within 0.5 mm.
         let page = render(
             cards: [Placement(x: 105, y: 148, degrees: 4)], dpi: 300, size: CGSize(width: 2481, height: 3508)
         )
         let rect = try #require(MultiCard.detectCards(in: page).first)
-        let crop = try #require(page.cropped(to: rect))
+        // The region is scanned with the same padding as in the app, so the whole card is on it.
+        let padding = ScanTuning.scanRegionPaddingMillimetres * 300 / 25.4
+        let crop = try #require(page.cropped(to: rect.insetBy(dx: -padding, dy: -padding)))
         let card = Deskew.extractCard(from: crop)
         let widthMillimetres = Double(card.image.pixelSize.width) / card.image.dpi * 25.4
         let heightMillimetres = Double(card.image.pixelSize.height) / card.image.dpi * 25.4
-        #expect(abs(widthMillimetres - CardGeometry.id1LongSide) < 0.5)
-        #expect(abs(heightMillimetres - CardGeometry.id1ShortSide) < 0.5)
+        let margin = 2 * ScanTuning.cardMarginMillimetres
+        #expect(abs(widthMillimetres - (CardGeometry.id1LongSide + margin)) < 0.5, "width \(widthMillimetres)")
+        #expect(abs(heightMillimetres - (CardGeometry.id1ShortSide + margin)) < 0.5, "height \(heightMillimetres)")
     }
 }

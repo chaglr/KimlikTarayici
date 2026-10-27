@@ -4,35 +4,14 @@ public struct RecognitionPolicy: Sendable, Hashable {
     public let recognizeDocuments: Bool
     public let useAppleIntelligence: Bool
     public let suggestFileNames: Bool
-    public let autoSelectTemplate: Bool
     public let warnExpired: Bool
 
     public init(recognizeDocuments: Bool = true, useAppleIntelligence: Bool = true,
-                suggestFileNames: Bool = true, autoSelectTemplate: Bool = true, warnExpired: Bool = true) {
+                suggestFileNames: Bool = true, warnExpired: Bool = true) {
         self.recognizeDocuments = recognizeDocuments
         self.useAppleIntelligence = recognizeDocuments && useAppleIntelligence
         self.suggestFileNames = recognizeDocuments && suggestFileNames
-        self.autoSelectTemplate = recognizeDocuments && autoSelectTemplate
         self.warnExpired = recognizeDocuments && warnExpired
-    }
-
-    /// The template a recognised type suggests. Not one without a back when a back was scanned: the back would
-    /// then be left out of the PDF.
-    public static func suggestedTemplate(for info: CardInfo, hasScannedBack: Bool) -> DocumentTemplate? {
-        guard let template = template(for: info.docType) else { return nil }
-        return template.hasBack || !hasScannedBack ? template : nil
-    }
-
-    public static func template(for type: DocumentType) -> DocumentTemplate? {
-        let index: Int
-        switch type {
-        case .idCard: index = 0
-        case .passport: index = 1
-        case .drivingLicence: index = 2
-        case .residencePermit: index = 3
-        case .other: return nil
-        }
-        return DocumentTemplate.builtIn[index]
     }
 }
 

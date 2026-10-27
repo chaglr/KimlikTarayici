@@ -38,8 +38,8 @@ struct CardEntry: Identifiable, Sendable {
 
     var cardInfo: CardInfo? { recognition[.front] ?? recognition[.back] }
     var suggestedFileName: String? { cardInfo?.fileName(scanDate: scanDate) }
-    /// No type was chosen and the model gave no title, so the user has to name the card.
-    var needsName: Bool { template == nil && cardInfo?.localName == nil }
+    /// No type was chosen and recognition gave none, so the user has to name the card.
+    var needsName: Bool { template == nil && cardInfo?.documentType == nil }
 
     init(template: DocumentTemplate? = nil) {
         self.template = template
@@ -48,23 +48,14 @@ struct CardEntry: Identifiable, Sendable {
     var name: String { template?.name ?? label ?? Self.defaultName }
     /// Name of a card whose type has not been chosen yet; it also ends up in the PDF file name.
     static var defaultName: String { loc("ID Card") }
-    var hasBack: Bool { !backless && (template?.hasBack ?? true) }
+    var hasBack: Bool {
+        guard !backless else { return false }
+        if let template { return template.hasBack }
+        // A recognised passport data page has no back; one scanned anyway stays on the page.
+        return cardInfo?.hasBack != false || images[.back] != nil
+    }
     var sides: [CardSide] { hasBack ? CardSide.allCases : [.front] }
     var pageSides: [SideImage] { sides.compactMap { images[$0] } }
     var pageImages: [ScanImage] { pageSides.map(\.current) }
     var isComplete: Bool { sides.allSatisfy { images[$0] != nil } }
-
-    /// The template a recognised type suggests for this card, when it has none yet.
-    func autoTemplate(for info: CardInfo) -> DocumentTemplate? {
-        guard template == nil else { return nil }
-        return RecognitionPolicy.suggestedTemplate(for: info, hasScannedBack: images[.back] != nil)
-    }
-}
-
-extension Dictionary where Key == CardSide, Value == CardInfo {
-    /// True when both sides were recognised and disagree on the document type (a likely batch mix-up).
-    var sidesDisagree: Bool {
-        guard let front = self[.front], let back = self[.back] else { return false }
-        return front.docType != back.docType
-    }
 }

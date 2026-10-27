@@ -66,8 +66,8 @@ struct CardRail: View {
                 Text(card.name)
                     .lineLimit(1)
                     .truncationMode(.middle)
-                if state.intelligence.policy.recognizeDocuments, let info = card.cardInfo {
-                    Text(info.docType.title).font(.caption).foregroundStyle(Theme.textSecondary)
+                if state.intelligence.policy.recognizeDocuments, let type = card.cardInfo?.documentType {
+                    Text(verbatim: type).font(.caption).foregroundStyle(Theme.textSecondary)
                 }
                 if isEditable, state.intelligence.policy.suggestFileNames, card.needsName,
                    !IntelligenceActivity.shared.isRecognizing(card.id) {
@@ -131,8 +131,8 @@ struct CardRail: View {
     /// Scan progress and recognition details for the combined accessibility row.
     private func accessibilityProgress(of card: CardEntry) -> String {
         var parts = [spokenProgress(of: card)]
-        if state.intelligence.policy.recognizeDocuments, let info = card.cardInfo {
-            parts.append(info.docType.title)
+        if state.intelligence.policy.recognizeDocuments, let type = card.cardInfo?.documentType {
+            parts.append(type)
         }
         if IntelligenceActivity.shared.isRecognizing(card.id) { parts.append(loc("Running")) }
         return parts.joined(separator: ", ")

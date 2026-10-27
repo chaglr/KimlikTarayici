@@ -13,7 +13,7 @@ import Testing
     deck.setName("Impfbuch", for: card.id)
 
     let updated = try #require(deck.cards.first)
-    #expect(updated.cardInfo?.localName == "Impfbuch")
+    #expect(updated.cardInfo?.documentType == "Impfbuch")
     #expect(updated.needsName == false)
     #expect(updated.suggestedFileName?.contains("Impfbuch") == true)
 }
@@ -31,18 +31,18 @@ import Testing
 }
 
 @MainActor
-@Test func nameKeepsTheRecognisedTypeAndCountry() throws {
+@Test func nameKeepsTheRecognisedFacts() throws {
     let deck = try makeDeck()
     var card = CardEntry()
-    card.recognition[.front] = CardInfo(docType: .passport, country: "DEU")
+    card.recognition[.front] = CardInfo(country: "DEU", hasBack: false)
     deck.cards = [card]
 
     deck.setName("Reisepass Test", for: card.id)
 
     let info = try #require(deck.cards.first?.cardInfo)
-    #expect(info.docType == .passport)
+    #expect(info.hasBack == false)
     #expect(info.country == "DEU")
-    #expect(info.localName == "Reisepass Test")
+    #expect(info.documentType == "Reisepass Test")
 }
 
 @MainActor

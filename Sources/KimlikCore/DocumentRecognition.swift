@@ -3,57 +3,27 @@ import FoundationModels
 import Vision
 import Synchronization
 
-@Generable
-public enum DocumentType: String, Sendable, CaseIterable {
-    case passport, idCard, drivingLicence, residencePermit, other
-
-    public var title: String {
-        switch self {
-        case .passport: loc("Passport")
-        case .idCard: loc("ID card")
-        case .drivingLicence: loc("Driving licence")
-        case .residencePermit: loc("Residence permit")
-        case .other: loc("Other document")
-        }
-    }
-
-    public static func mrzCode(_ code: Character) -> Self? {
-        switch code {
-        case "P": .passport
-        case "I", "A", "C": .idCard
-        default: nil
-        }
-    }
-}
-
+/// What recognition learned about a card. Holder names and document numbers are never kept.
 public struct CardInfo: Sendable {
-    public var docType: DocumentType
+    /// What the document is, in its own words ("Driving licence", "Health card"): from the on-device model, else
+    /// from the MRZ, else typed by the user. Any kind of card, no fixed list.
+    public var documentType: String?
     public var country: String?
-    public var localName: String?
     public var expiry: Date?
+    /// False for a passport data page (MRZ), which has no back to scan; nil when unknown.
+    public var hasBack: Bool?
 
-    public init(docType: DocumentType, country: String? = nil, localName: String? = nil, expiry: Date? = nil) {
-        self.docType = docType
+    public init(documentType: String? = nil, country: String? = nil, expiry: Date? = nil, hasBack: Bool? = nil) {
+        self.documentType = documentType
         self.country = country
-        self.localName = localName
         self.expiry = expiry
+        self.hasBack = hasBack
     }
 
+    /// `2026-10-27_Fuehrerschein`: the date and type parts of `Surname_Name_Date_Type`.
     public func fileName(scanDate: Date) -> String {
-        let country = country == "DEU" ? "DE" : country
-        let name = localName ?? (country == "DE" ? germanName : docType.rawValue)
         let date = scanDate.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
-        return ASCIIName.fileName(for: [name]) + (country.map { "_" + ASCIIName.fileName(for: [$0]) } ?? "") + "_" + date
-    }
-
-    private var germanName: String {
-        switch docType {
-        case .passport: "Reisepass"
-        case .idCard: "Personalausweis"
-        case .drivingLicence: "Fuehrerschein"
-        case .residencePermit: "Aufenthaltstitel"
-        case .other: "Dokument"
-        }
+        return ([date] + [documentType].compactMap(\.self).map { ASCIIName.fileName(for: [$0]) }).joined(separator: "_")
     }
 }
 
@@ -85,7 +55,7 @@ public enum MRZParser {
         for index in lines.indices where index + 1 < lines.count {
             let first = Array(lines[index])
             let second = Array(lines[index + 1])
-            guard let code = first.first, let type = DocumentType.mrzCode(code) else { continue }
+            guard let code = first.first, "PIAC".contains(code) else { continue }
             if first.count == 44, second.count == 44, code == "P" {
                 let row = correctedNumber(
                     corrected(second, ranges: [9..<10, 13..<20, 21..<28, 42..<44]), field: 0..<9, digit: 9
@@ -95,7 +65,7 @@ public enum MRZParser {
                       validOptionalNumber(row),
                       checkDigit(String(row[0..<10] + row[13..<20] + row[21..<43])) == row[43].wholeNumberValue
                 else { continue }
-                return result(first, type: type, expiry: String(row[21..<27]))
+                return result(first, code: code, expiry: String(row[21..<27]))
             }
             if first.count == 36, second.count == 36 {
                 let row = correctedNumber(
@@ -105,7 +75,7 @@ public enum MRZParser {
                       valid(row, field: 21..<27, digit: 27),
                       checkDigit(String(row[0..<10] + row[13..<20] + row[21..<35])) == row[35].wholeNumberValue
                 else { continue }
-                return result(first, type: type, expiry: String(row[21..<27]))
+                return result(first, code: code, expiry: String(row[21..<27]))
             }
             if first.count == 30, second.count == 30, index + 2 < lines.count, lines[index + 2].count == 30 {
                 let top = correctedNumber(corrected(first, ranges: [14..<15]), field: 5..<14, digit: 14)
@@ -114,7 +84,7 @@ public enum MRZParser {
                       valid(row, field: 8..<14, digit: 14),
                       checkDigit(String(top[5..<30] + row[0..<7] + row[8..<15] + row[18..<29])) == row[29].wholeNumberValue
                 else { continue }
-                return result(top, type: type, expiry: String(row[8..<14]))
+                return result(top, code: code, expiry: String(row[8..<14]))
             }
         }
         return nil
@@ -162,27 +132,30 @@ public enum MRZParser {
         checkDigit(String(row[field])) == row[digit].wholeNumberValue
     }
 
-    private static func result(_ row: [Character], type: DocumentType, expiry: String) -> MRZResult? {
+    /// `code` is the document code: P for a passport, I, A or C for an identity card or residence permit.
+    private static func result(_ row: [Character], code: Character, expiry: String) -> MRZResult? {
         let country = String(row[2..<5]).replacingOccurrences(of: "<", with: "")
             .replacingOccurrences(of: "0", with: "O")
         guard country == "D" || country.count == 3, country.allSatisfy({ $0.isASCII && $0.isLetter }),
               expiry.allSatisfy(\.isNumber),
               let month = Int(expiry.dropFirst(2).prefix(2)), (1...12).contains(month),
               let day = Int(expiry.suffix(2)), (1...31).contains(day) else { return nil }
-        return MRZResult(info: CardInfo(docType: type, country: country == "D" || country == "DEU" ? "DE" : country,
-                                             expiry: DocumentExpiry.parse(expiry)),
-                         expiry: expiry)
+        let info = CardInfo(documentType: code == "P" ? loc("Passport") : loc("ID card"),
+                            country: country == "D" || country == "DEU" ? "DE" : country,
+                            expiry: DocumentExpiry.parse(expiry), hasBack: code == "P" ? false : nil)
+        return MRZResult(info: info, expiry: expiry)
     }
 }
 
 public enum DocumentRecognition {
     public static let maxPromptCharacters = 600
-    public static let modelTimeout = Duration.seconds(4)
+    /// A cold on-device session took 5–7.5 s to name a card (macOS 27); the type arrives in the background.
+    public static let modelTimeout = Duration.seconds(15)
+    private static let modelTurn = ModelTurn()
 
     public static func prompt(_ lines: [String]) -> String {
-        let titles = lines.filter { line in
-            line.contains(where: \.isLetter) && line.filter { $0 == "<" }.count * 3 < line.count
-        }
+        // No MRZ line: it carries the holder's name and numbers, and the model now also sees MRZ cards.
+        let titles = lines.filter { line in line.contains(where: \.isLetter) && !line.contains("<") }
         return String(titles.joined(separator: "\n").prefix(maxPromptCharacters))
     }
 
@@ -241,29 +214,31 @@ public enum DocumentRecognition {
         let mrz = MRZParser.parse(lines)
         trace.record(.mrzParse, state: .done, duration: mrzStart.duration(to: clock.now))
         report(trace)
-        if let mrz {
-            let printed = heuristic(lines)
-            let type: DocumentType = mrz.info.docType == .idCard && printed?.docType == .residencePermit
-                ? .residencePermit : mrz.info.docType
-            return CardInfo(docType: type, country: mrz.info.country,
-                            localName: printed?.docType == type ? printed?.localName : nil, expiry: mrz.info.expiry)
-        }
-        let fallback = heuristic(lines)
-        guard fallback == nil, useModel, !Task.isCancelled else { return fallback }
+        // The MRZ gives the facts (expiry, no back for a passport) and a plain fallback type; the model names
+        // the type as the card does, for any card.
+        let fallback = mrz?.info
+        guard useModel, !Task.isCancelled else { return fallback }
         let text = prompt(lines)
         guard !text.isEmpty else { return fallback }
+        trace.record(.modelClassify, state: .running)
+        report(trace)
+        await modelTurn.acquire()
+        defer { modelTurn.release() }
+        guard !Task.isCancelled else {
+            trace.record(.modelClassify, state: .failed)
+            report(trace)
+            return nil
+        }
         // Unstructured tasks let the deadline return even if the model ignores cancellation.
         let race = RecognitionRace()
         let modelStart = clock.now
-        trace.record(.modelClassify, state: .running)
-        report(trace)
         let result = await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
                 race.install(continuation)
                 let model = Task { race.finish(await classifier(text)) }
                 let timer = Task {
                     try? await Task.sleep(for: modelTimeout)
-                    race.finish(fallback)
+                    race.finish(nil)
                 }
                 race.add([model, timer])
             }
@@ -272,36 +247,19 @@ public enum DocumentRecognition {
         let outcome: RecognitionTrace.State = result != nil ? .done : elapsed >= modelTimeout ? .timedOut : .failed
         trace.record(.modelClassify, state: outcome, duration: elapsed)
         report(trace)
-        return result
+        guard !Task.isCancelled else { return nil }
+        guard let result else { return fallback }
+        return CardInfo(documentType: result.documentType ?? fallback?.documentType, country: fallback?.country,
+                        expiry: fallback?.expiry, hasBack: fallback?.hasBack)
     }
 
-    /// A title the model read from the card. Known titles win; other text is kept only when it looks like a
-    /// title (short, no digits, no MRZ filler), so a model guess can still name the file.
+    /// The document type the model gave, kept only when it looks like one: a few words, no digits, no MRZ filler.
+    /// Longer text is more likely a line copied from the card (a name or an address) than a type.
     public static func modelTitle(_ text: String?) -> String? {
         guard let text else { return nil }
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !clean.isEmpty, clean.count <= 60, !clean.contains(where: \.isNumber), !clean.contains("<") else {
-            return nil
-        }
-        return heuristic([clean])?.localName ?? clean
-    }
-
-    public static func heuristic(_ lines: [String]) -> CardInfo? {
-        for line in lines {
-            if let match = knownTitle(line) { return CardInfo(docType: match.type, localName: match.title) }
-        }
-        return nil
-    }
-
-    private static func knownTitle(_ text: String) -> (type: DocumentType, title: String)? {
-        let titles: [(DocumentType, String)] = [
-            (.idCard, "Personalausweis"), (.idCard, "Identity card"), (.idCard, "Kimlik kart\u{131}"),
-            (.passport, "Reisepass"), (.passport, "Passport"), (.passport, "Passeport"), (.passport, "Pasaport"),
-            (.drivingLicence, "F\u{FC}hrerschein"), (.drivingLicence, "Driving licence"), (.drivingLicence, "Driver license"),
-            (.residencePermit, "Aufenthaltstitel"), (.residencePermit, "Residence permit")
-        ]
-        let folded = text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en"))
-        return titles.first { folded == $0.1.folding(options: [.caseInsensitive, .diacriticInsensitive],
-                                                    locale: Locale(identifier: "en")) }.map { ($0.0, $0.1) }
+        guard !clean.isEmpty, clean.count <= 40, clean.split(separator: " ").count <= 5,
+              !clean.contains(where: \.isNumber), !clean.contains("<") else { return nil }
+        return clean
     }
 }

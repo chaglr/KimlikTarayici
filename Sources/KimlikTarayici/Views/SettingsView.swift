@@ -124,15 +124,9 @@ private struct OutputSettingsTab: View {
             Picker("Layout", selection: $settings.arrangement) {
                 ForEach(Arrangement.allCases) { Text($0.title).tag($0) }
             }
-            Picker("Size", selection: $settings.sizeMode) {
-                ForEach(SizeMode.allCases) { Text($0.title).tag($0) }
-            }
             Toggle("Searchable PDF for documents (OCR)", isOn: $settings.searchablePDF)
             Picker("File", selection: $settings.fileSizeLimit) {
                 ForEach(FileSizeLimit.allCases) { Text($0.title).tag($0) }
-            }
-            Picker("Extra cards", selection: $settings.overflow) {
-                ForEach(Overflow.allCases) { Text($0.title).tag($0) }
             }
         }
         .formStyle(.grouped)

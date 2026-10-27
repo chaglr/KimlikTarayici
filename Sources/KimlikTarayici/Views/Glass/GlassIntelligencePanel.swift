@@ -80,7 +80,7 @@ struct GlassIntelligencePanel: View {
                     if let info = item.cardInfo {
                         LabeledContent {
                             VStack(alignment: .trailing, spacing: 2) {
-                                Text(verbatim: info.docType.title)
+                                if let type = info.documentType { Text(verbatim: type) }
                                 if let expiry = info.expiry {
                                     Label {
                                         Text(expiry, format: .dateTime.year().month())

@@ -142,9 +142,9 @@ final class AppState {
         board.status = loc("Scan canceled.")
     }
 
-    func savePDF() async {
+    func savePDF(fileName: String? = nil) async {
         guard canSave else { return }
-        if scanMode == .documents { await documents.savePDF() } else { await export.savePDF() }
+        if scanMode == .documents { await documents.savePDF() } else { await export.savePDF(fileName: fileName) }
     }
 
     func printPage() async {

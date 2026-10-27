@@ -106,40 +106,57 @@ struct GlassIDFlow: View {
     }
 }
 
-/// The cards in pairs, front beside back, in a centred grid; every card the same size, every gap the same.
+/// The cards in pairs, front beside back, in a centred grid; every card the same size. A front sits close to its
+/// back and farther from the next card, so the pairs read as pairs. Too many for a readable size scroll instead.
 private struct GlassPairGrid: View {
     let step: GlassStep
     @Environment(AppState.self) private var state
 
-    private let gap = GlassMetrics.unit * 2
+    private let gap = GlassMetrics.unit * 3
+    private let innerGap = GlassMetrics.unit
+    private let smallestTile: CGFloat = 120
 
     var body: some View {
         GeometryReader { proxy in
             let items = state.batch.session.items
-            let fit = PairGridFit.best(
-                count: items.count,
-                size: CGSize(
-                    width: proxy.size.width - 2 * GlassMetrics.margin, height: proxy.size.height - 2 * GlassMetrics.margin
-                ),
-                metrics: .init(ratio: GlassMetrics.cardRatio, gap: gap, caption: GlassMetrics.chipHeight, maxTile: 260)
+            let space = CGSize(
+                width: proxy.size.width - 2 * GlassMetrics.margin, height: proxy.size.height - 2 * GlassMetrics.margin
             )
-            let rowStarts = Array(stride(from: 0, to: items.count, by: fit.columns))
-            VStack(spacing: gap) {
-                ForEach(rowStarts, id: \.self) { start in
-                    HStack(alignment: .top, spacing: gap) {
-                        ForEach(start..<min(start + fit.columns, items.count), id: \.self) { index in
-                            cell(items[index], number: index + 1, tile: fit.tile)
-                        }
+            let fit = PairGridFit.best(
+                count: items.count, size: space,
+                metrics: .init(
+                    ratio: GlassMetrics.cardRatio, gap: gap, caption: GlassMetrics.chipHeight, maxTile: 260, innerGap: innerGap
+                )
+            )
+            if fit.tile >= smallestTile {
+                grid(items, columns: fit.columns, tile: fit.tile).frame(width: proxy.size.width, height: proxy.size.height)
+            } else {
+                let cell = 2 * smallestTile + innerGap
+                ScrollView {
+                    grid(items, columns: max(1, Int((space.width + gap) / (cell + gap))), tile: smallestTile)
+                        .frame(maxWidth: .infinity)
+                        .padding(GlassMetrics.margin)
+                }
+            }
+        }
+    }
+
+    private func grid(_ items: [BatchItem], columns: Int, tile: CGFloat) -> some View {
+        let rowStarts = Array(stride(from: 0, to: items.count, by: columns))
+        return VStack(spacing: gap) {
+            ForEach(rowStarts, id: \.self) { start in
+                HStack(alignment: .top, spacing: gap) {
+                    ForEach(start..<min(start + columns, items.count), id: \.self) { index in
+                        cell(items[index], number: index + 1, tile: tile)
                     }
                 }
             }
-            .frame(width: proxy.size.width, height: proxy.size.height)
         }
     }
 
     private func cell(_ item: BatchItem, number: Int, tile: CGFloat) -> some View {
         VStack(spacing: 0) {
-            HStack(spacing: gap) {
+            HStack(spacing: innerGap) {
                 GlassImageTile(image: item.front.thumbnail, placeholder: CardSide.front.title, width: tile)
                 GlassImageTile(
                     image: item.back?.thumbnail, placeholder: CardSide.back.title, width: tile,
@@ -154,9 +171,9 @@ private struct GlassPairGrid: View {
     private func caption(_ item: BatchItem, number: Int) -> some View {
         HStack(spacing: GlassMetrics.unit) {
             Text(loc("Card \(number)")).font(.callout)
-            if state.intelligence.policy.recognizeDocuments, let info = item.cardInfo {
+            if state.intelligence.policy.recognizeDocuments, let type = item.cardInfo?.documentType {
                 Label {
-                    Text(info.docType.title)
+                    Text(verbatim: type)
                 } icon: {
                     Image(systemName: "sparkles").foregroundStyle(.purple)
                 }

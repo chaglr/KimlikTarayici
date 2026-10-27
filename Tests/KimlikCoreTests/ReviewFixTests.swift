@@ -156,42 +156,17 @@ struct ReviewFixTests {
         #expect(posts == 1 + ESCLClient.lostPostRetries)
     }
 
-    // MARK: ID-card size mode
+    // MARK: Real size only
 
-    @Test func idCardModeScalesTheCardNotItsMargin() throws {
-        let margin = 2 * ScanTuning.cardMarginMillimetres
-        let image = CGSize(width: CardGeometry.id1LongSide + margin, height: CardGeometry.id1ShortSide + margin)
-        let measured = CGSize(width: CardGeometry.id1LongSide, height: CardGeometry.id1ShortSide)
-        let explicit = PageLayout(
-            cards: [[image]], arrangement: .sideBySide, sizeMode: .idCard, cardSizes: [[measured]]
-        )
-        let inferred = PageLayout(cards: [[image]], arrangement: .sideBySide, sizeMode: .idCard)
-        for layout in [explicit, inferred] {
-            let frame = try #require(layout.frames.first)
-            // The image keeps its real size, so the card inside it prints at exactly 85.6 mm.
-            #expect(abs(frame.width - image.width) < 0.01)
+    @Test func everyCardPrintsAtTheSizeItWasScanned() throws {
+        // An ID-1 card, a 105 × 74 card and a passport page: none is scaled to a standard card size.
+        let sizes = [CGSize(width: 89.6, height: 58), CGSize(width: 105, height: 74), CGSize(width: 125, height: 88)]
+        let plan = PagePlan(cards: sizes.map { [$0, $0] }, arrangement: .automatic)
+        let frames = plan.pages.flatMap(\.frames)
+        #expect(plan.pages.allSatisfy { $0.scale == 1 })
+        for (index, size) in sizes.enumerated() {
+            #expect(abs(frames[2 * index].width - size.width) < 0.01 || abs(frames[2 * index].height - size.width) < 0.01)
         }
-    }
-
-    @Test func idCardModeMeasuredSizeWinsAndOtherImagesAreUnchanged() throws {
-        // A tilted card with a retry margin: only the measured size tells the card from the glass around it.
-        let image = CGSize(width: 95, height: 62)
-        let layout = PageLayout(
-            cards: [[image]], arrangement: .sideBySide, sizeMode: .idCard, cardSizes: [[CGSize(width: 85.6, height: 54)]]
-        )
-        #expect(abs(try #require(layout.frames.first).width - 95) < 0.01)
-        // Without a measurement or the margin signature the whole image is the document (previous behaviour).
-        let plain = PageLayout(cards: [[CGSize(width: 100, height: 70)]], arrangement: .sideBySide, sizeMode: .idCard)
-        #expect(abs(try #require(plain.frames.first).width - CardGeometry.id1LongSide) < 0.01)
-    }
-
-    @Test func pagePlanForwardsCardSizesPerPage() throws {
-        let image = CGSize(width: 89.6, height: 58)
-        let cards = Array(repeating: [image, image], count: 5)
-        let measured = Array(repeating: [CGSize?](repeating: CGSize(width: 85.6, height: 54), count: 2), count: 5)
-        let plan = PagePlan(cards: cards, arrangement: .automatic, sizeMode: .idCard, overflow: .newPage, cardSizes: measured)
-        #expect(plan.pages.count >= 2)
-        #expect(plan.cardCounts.reduce(0, +) == 5)
     }
 
     // MARK: EXIF orientation

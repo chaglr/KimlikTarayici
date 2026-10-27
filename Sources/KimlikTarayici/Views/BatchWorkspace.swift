@@ -27,9 +27,6 @@ struct BatchWorkspace: View {
             if let warning = state.board.recognitionWarning {
                 WarningBanner(text: warning) { state.board.warning = nil }
             }
-            if batch.hasPairingMismatch {
-                WarningBanner(text: StatusBoard.pairingWarning)
-            }
             actions
             StatusLine(text: state.board.status)
         }
@@ -151,9 +148,9 @@ private struct BatchCardList: View {
     private func recognizedType(at index: Int, item: BatchItem) -> String? {
         guard state.intelligence.policy.recognizeDocuments else { return nil }
         if batch.committedCardIDs.indices.contains(index) {
-            return state.deck.cards.first { $0.id == batch.committedCardIDs[index] }?.cardInfo?.docType.title
+            return state.deck.cards.first { $0.id == batch.committedCardIDs[index] }?.cardInfo?.documentType
         }
-        return item.cardInfo?.docType.title
+        return item.cardInfo?.documentType
     }
 
     private func row(number: Int, front: CGImage?, back: CGImage?, name: String?) -> some View {

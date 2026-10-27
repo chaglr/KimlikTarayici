@@ -14,23 +14,12 @@ struct RecognitionTraceTests {
         #expect(trace[.visionOCR].duration == .milliseconds(12))
     }
 
-    @Test func heuristicSkipsModel() async {
-        let traces = Mutex<[RecognitionTrace]>([])
-        let info = await DocumentRecognition.recognize(["Passport"], report: { trace in
-            traces.withLock { $0.append(trace) }
-        }, classifier: { _ in Issue.record("Heuristic must skip the model"); return nil })
-        #expect(info?.docType == .passport)
-        let final = traces.withLock { $0.last }
-        #expect(final?[.mrzParse].state == .done)
-        #expect(final?[.modelClassify].state == .skipped)
-    }
-
     @Test func modelSuccessAndFailure() async {
         for succeeds in [true, false] {
             let traces = Mutex<[RecognitionTrace]>([])
             _ = await DocumentRecognition.recognize(["Unknown document heading"], report: { trace in
                 traces.withLock { $0.append(trace) }
-            }, classifier: { _ in succeeds ? CardInfo(docType: .idCard) : nil })
+            }, classifier: { _ in succeeds ? CardInfo(documentType: "ID") : nil })
             let recorded = traces.withLock { $0 }
             #expect(recorded.contains { $0[.modelClassify].state == .running })
             #expect(recorded.last?[.modelClassify].state == (succeeds ? .done : .failed))
@@ -69,20 +58,20 @@ struct RecognitionTraceTests {
         #expect(final?.isRunning == false)
     }
 
-    @Test func mrzPreservesOCRTraceAndSkipsModel() async {
+    @Test func mrzPreservesOCRTraceAndAsksTheModel() async {
         var initial = RecognitionTrace()
         initial.record(.visionOCR, state: .done, duration: .milliseconds(42))
         let traces = Mutex<[RecognitionTrace]>([])
-        let lines = ["P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<",
+        let lines = ["Reisepass", "P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<",
                      "L898902C36UTO7408122F1204159ZE184226B<<<<<10"]
         let info = await DocumentRecognition.recognize(lines, trace: initial, report: { trace in
             traces.withLock { $0.append(trace) }
-        }, classifier: { _ in Issue.record("MRZ must skip the model"); return nil })
-        #expect(info?.docType == .passport)
+        }, classifier: { _ in nil })
+        #expect(info?.hasBack == false)
         let final = traces.withLock { $0.last }
         #expect(final?[.visionOCR].duration == .milliseconds(42))
         #expect(final?[.mrzParse].state == .done)
-        #expect(final?[.modelClassify].state == .skipped)
+        #expect(final?[.modelClassify].state == .failed)
     }
 
 }

@@ -34,6 +34,13 @@ public enum BatchPairing {
 
 /// File names for one PDF per card.
 public enum FileNaming {
+    /// `Yilmaz_Ayse_2026-10-27_Surucu-Belgesi`: surname, given name, date and document type, in ASCII. Empty
+    /// parts are left out, so the date alone is a valid name.
+    public static func personal(surname: String, givenName: String, date: Date, documentType: String) -> String {
+        let day = date.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
+        return ASCIIName.fileName(for: [surname, givenName, day, documentType])
+    }
+
     /// `Personalausweis`, `Personalausweis_2`, …: unique among themselves (ignoring case) and never one for
     /// which `exists` (e.g. a file already in the folder) returns true.
     public static func uniqueNames(for bases: [String], exists: (String) -> Bool = { _ in false }) -> [String] {

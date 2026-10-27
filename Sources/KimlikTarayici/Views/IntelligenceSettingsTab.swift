@@ -59,7 +59,7 @@ struct IntelligenceOptionRows: View {
         )
         option(
             "Use Apple Intelligence",
-            loc("Uses the on-device model only when document rules cannot identify the type."),
+            loc("Names the type of every card with the on-device model, in the card's own words."),
             $settings.useAppleIntelligence
         )
         .disabled(!settings.recognizeDocuments)
@@ -67,11 +67,6 @@ struct IntelligenceOptionRows: View {
             "Suggest file names",
             loc("Suggests names from the recognized type using on-device rules."),
             $settings.suggestFileNames
-        )
-        option(
-            "Select templates automatically",
-            loc("Sets a matching template using on-device rules until you choose one yourself."),
-            $settings.autoSelectTemplate
         )
         option(
             "Warn about expired documents",

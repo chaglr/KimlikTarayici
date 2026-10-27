@@ -69,21 +69,15 @@ public enum Deskew {
                 format: "%.2f × %.2f mm, tilt %.2f°, %.0f dpi", measured.width, measured.height, quad.angle, image.dpi
             )
             Log.imaging.debug("Card outline \(outline, privacy: .public)")
-            // The card is cut at its real ID-1 size, centred on the measured outline, so the margin is not added.
-            let snapped = quad.snapped(toMillimetres: CardGeometry.id1, millimetre: millimetre)
-            // Only a card-shaped outline is forced to ID-1 size; other documents keep their own size.
-            if quad.isCardShaped, let straight = straighten(image, quad: snapped).flatMap({ roundedCorners($0) }) {
-                var card = ExtractedCard(image: straight, correctedAngle: quad.angle, foundEdges: true)
-                card.cardSize = CardGeometry.id1
-                card.sizeMismatch = mismatch
-                return card
-            }
+            // Every card keeps the size it was measured at: nothing is fitted to a standard card size.
             // If the card still touches the border, the outline was off: retry once with a wider margin.
             for extra in [0.0, ScanTuning.retryMarginMillimetres] {
                 guard let straight = straighten(image, quad: quad.expanded(by: (margin + extra) * millimetre)) else { break }
                 // With no margin asked for, the card is meant to fill the image.
                 if extra > 0 || margin < 1 || !touchesBorder(straight) {
-                    var card = ExtractedCard(image: straight, correctedAngle: quad.angle, foundEdges: true)
+                    // The lid left around the card for safety is not shown: it is made transparent, size unchanged.
+                    let shown = clearingLid(around: straight, margin: (margin + extra) * millimetre) ?? straight
+                    var card = ExtractedCard(image: shown, correctedAngle: quad.angle, foundEdges: true)
                     card.cardSize = quad.sizeInMillimetres(millimetre)
                     card.sizeMismatch = mismatch
                     return card
@@ -229,28 +223,6 @@ public enum Deskew {
     /// One Core Image context for all straightening; creating one per call is expensive, and
     /// `CIContext` is documented as thread-safe.
     private static let ciContext = CIContext(options: [.workingColorSpace: CGColorSpace(name: CGColorSpace.sRGB) as Any])
-
-    /// ID-1 cards have corners rounded with a 3.18 mm radius (ISO/IEC 7810). Outside those corners the pixels
-    /// are transparent, so the cut shows the card's real outline and no background box.
-    static func roundedCorners(_ image: ScanImage) -> ScanImage? {
-        let width = image.cgImage.width, height = image.cgImage.height
-        guard let context = CGContext(
-            data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
-            space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
-            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-        ) else { return nil }
-        let rect = CGRect(x: 0, y: 0, width: width, height: height)
-        context.draw(image.cgImage, in: rect)
-        let radius = CardGeometry.id1CornerRadius * image.dpi / Units.millimetresPerInch
-        let outside = CGMutablePath()
-        outside.addRect(rect)
-        outside.addRoundedRect(in: rect, cornerWidth: radius, cornerHeight: radius)
-        context.setBlendMode(.clear)
-        context.addPath(outside)
-        context.fillPath(using: .evenOdd)
-        guard let cgImage = context.makeImage() else { return nil }
-        return ScanImage(cgImage: cgImage, dpi: image.dpi)
-    }
 
     static func straighten(_ image: ScanImage, quad: Quad) -> ScanImage? {
         // White beyond the scan's edge, in case the margin reaches past it.

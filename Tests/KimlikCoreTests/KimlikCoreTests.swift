@@ -28,8 +28,8 @@ struct PageLayoutTests {
     @Test func stackedMarginedCardsShareAPageInTwoColumns() {
         let margin = 2 * ScanTuning.cardMarginMillimetres
         let card = CGSize(width: CardGeometry.id1LongSide + margin, height: CardGeometry.id1ShortSide + margin)
-        for mode in SizeMode.allCases {
-            let plan = PagePlan(cards: Array(repeating: [card, card], count: 6), arrangement: .stacked, sizeMode: mode, overflow: .newPage)
+        do {
+            let plan = PagePlan(cards: Array(repeating: [card, card], count: 6), arrangement: .stacked)
             #expect(plan.cardCounts == [4, 2])
             #expect(plan.pages.allSatisfy { $0.scale == 1 })
             let frames = plan.pages[0].frames
@@ -40,7 +40,7 @@ struct PageLayoutTests {
     }
 
     @Test func automaticPutsIDCardsSideBySide() {
-        let layout = PageLayout(sizes: [idCard, idCard], arrangement: .automatic, sizeMode: .actual)
+        let layout = PageLayout(sizes: [idCard, idCard], arrangement: .automatic)
         #expect(layout.arrangement == .sideBySide)
         #expect(layout.frames[0].maxX < layout.frames[1].minX)
         #expect(abs(layout.frames[0].width - 85.6) < 0.01)
@@ -48,21 +48,21 @@ struct PageLayoutTests {
 
     @Test func automaticStacksWideDocuments() {
         let passport = CGSize(width: 125, height: 88)
-        let layout = PageLayout(sizes: [passport, passport], arrangement: .automatic, sizeMode: .actual)
+        let layout = PageLayout(sizes: [passport, passport], arrangement: .automatic)
         #expect(layout.arrangement == .stacked)
         #expect(layout.frames[0].maxY < layout.frames[1].minY)
         #expect(abs(layout.frames[0].width - 125) < 0.01)
     }
 
     @Test func stackedIsHorizontallyCentred() {
-        let layout = PageLayout(sizes: [idCard, idCard], arrangement: .stacked, sizeMode: .actual)
+        let layout = PageLayout(sizes: [idCard, idCard], arrangement: .stacked)
         #expect(abs(layout.frames[0].midX - 105) < 0.01)
         #expect(abs(layout.frames[1].midX - 105) < 0.01)
     }
 
     @Test func oversizedItemsShrinkToFitPage() {
         let page = CGSize(width: 210, height: 297)
-        let layout = PageLayout(sizes: [page, page], arrangement: .sideBySide, sizeMode: .actual)
+        let layout = PageLayout(sizes: [page, page], arrangement: .sideBySide)
         for frame in layout.frames {
             #expect(frame.minX >= 10 - 0.01 && frame.maxX <= 200 + 0.01)
             #expect(frame.minY >= 10 - 0.01 && frame.maxY <= 287 + 0.01)
@@ -71,7 +71,7 @@ struct PageLayoutTests {
 
     @Test func fourCardsStackWithBacksOnTheRightAtRealSize() {
         let cards = Array(repeating: [idCard, idCard], count: 4)
-        let layout = PageLayout(cards: cards, arrangement: .automatic, sizeMode: .actual)
+        let layout = PageLayout(cards: cards, arrangement: .automatic)
         #expect(layout.arrangement == .sideBySide)
         #expect(layout.frames.count == 8)
         for row in 0..<4 {
@@ -88,7 +88,7 @@ struct PageLayoutTests {
         // Front and back measured a little differently, as real scans are.
         let layout = PageLayout(
             cards: [[CGSize(width: 89.6, height: 58.0), CGSize(width: 90.4, height: 58.9)]],
-            arrangement: .sideBySide, sizeMode: .actual
+            arrangement: .sideBySide
         )
         let front = layout.frames[0], back = layout.frames[1]
         #expect(abs(back.minX - front.maxX - 3) < 0.01, "fixed 3 mm gap between front and back")
@@ -98,24 +98,24 @@ struct PageLayoutTests {
     @Test func mixedCardsAlignColumnsAndShrinkWhenTooMany() {
         let passport = CGSize(width: 125, height: 88)
         let cards: [[CGSize]] = [[idCard, idCard], [idCard], Array(repeating: idCard, count: 2)]
-        let layout = PageLayout(cards: cards, arrangement: .sideBySide, sizeMode: .actual)
+        let layout = PageLayout(cards: cards, arrangement: .sideBySide)
         #expect(abs(layout.frames[0].minX - layout.frames[3].minX) < 0.01, "front column aligned")
         #expect(abs(layout.frames[2].midX - 105) < 0.01, "single-sided card centred")
 
-        let crowded = PageLayout(cards: Array(repeating: [passport, passport], count: 4), arrangement: .automatic, sizeMode: .actual)
+        let crowded = PageLayout(cards: Array(repeating: [passport, passport], count: 4), arrangement: .automatic)
         #expect(crowded.frames.allSatisfy { $0.minX >= 9.99 && $0.maxX <= 200.01 && $0.minY >= 9.99 && $0.maxY <= 287.01 })
     }
 
     @Test func cardsAreFurtherApartThanTheirSides() {
         let cards = Array(repeating: [idCard, idCard], count: 3)
-        let rows = PageLayout(cards: cards, arrangement: .sideBySide, sizeMode: .actual).frames
+        let rows = PageLayout(cards: cards, arrangement: .sideBySide).frames
         let sideGap = rows[1].minX - rows[0].maxX, cardGap = rows[2].minY - rows[0].maxY
         #expect(cardGap >= sideGap * 3, "a card's back is clearly closer to its front than to the next card")
     }
 
     @Test func stackedUsesTwoColumnsWithBackUnderFront() {
         let cards = Array(repeating: [idCard, idCard], count: 4)
-        let layout = PageLayout(cards: cards, arrangement: .stacked, sizeMode: .actual)
+        let layout = PageLayout(cards: cards, arrangement: .stacked)
         #expect(layout.arrangement == .stacked)
         #expect(layout.frames.count == 8)
         let first = Array(layout.frames[0...1]), second = Array(layout.frames[2...3]), third = Array(layout.frames[4...5])
@@ -130,29 +130,10 @@ struct PageLayoutTests {
 
     @Test func moreThanFourCardsGoOnTheNextPageAtRealSize() {
         let cards = Array(repeating: [idCard, idCard], count: 6)
-        let plan = PagePlan(cards: cards, arrangement: .automatic, sizeMode: .actual, overflow: .newPage)
+        let plan = PagePlan(cards: cards, arrangement: .automatic)
         #expect(plan.cardCounts == [4, 2])
         #expect(plan.pages.allSatisfy { $0.scale == 1 })
         #expect(plan.split(cards).map(\.count) == [8, 4])
-    }
-
-    @Test func shrinkKeepsEverythingOnOnePage() {
-        let cards = Array(repeating: [idCard, idCard], count: 6)
-        let plan = PagePlan(cards: cards, arrangement: .automatic, sizeMode: .actual, overflow: .shrink)
-        #expect(plan.cardCounts == [6])
-        let page = try? #require(plan.pages.first)
-        #expect((page?.scale ?? 1) < 1)
-        // Six cards stay larger with backs under fronts in two columns than in six rows.
-        #expect(page?.arrangement == .stacked)
-    }
-
-    @Test func idCardModeNormalisesLongSide() {
-        let layout = PageLayout(
-            sizes: [CGSize(width: 100, height: 63), CGSize(width: 50, height: 80)],
-            arrangement: .stacked, sizeMode: .idCard
-        )
-        #expect(abs(layout.frames[0].width - 85.6) < 0.01)
-        #expect(abs(layout.frames[1].height - 85.6) < 0.01)
     }
 }
 
@@ -262,7 +243,7 @@ private func noiseImage(width: Int, height: Int, dpi: Double) -> ScanImage {
 struct PDFTests {
     @Test func pdfStaysWithinSizeLimitAndKeepsPhysicalSize() throws {
         let side = noiseImage(width: 2000, height: 1260, dpi: 600)
-        let layout = PageLayout(sizes: [side.sizeInMillimeters, side.sizeInMillimeters], arrangement: .automatic, sizeMode: .actual)
+        let layout = PageLayout(sizes: [side.sizeInMillimeters, side.sizeInMillimeters], arrangement: .automatic)
         let url = FileManager.default.temporaryDirectory.appending(path: "idscan-size-\(UUID()).pdf")
         defer { try? FileManager.default.removeItem(at: url) }
         try PDFComposer.write([side, side], layout: layout, to: url, limit: .oneMB)
@@ -296,7 +277,7 @@ struct PDFTests {
 
     @Test func writesSingleA4Page() throws {
         let card = try #require(syntheticScan().cropped(to: CGRect(x: 0, y: 0, width: 337, height: 213)))
-        let layout = PageLayout(sizes: [card.sizeInMillimeters, card.sizeInMillimeters], arrangement: .automatic, sizeMode: .actual)
+        let layout = PageLayout(sizes: [card.sizeInMillimeters, card.sizeInMillimeters], arrangement: .automatic)
         let url = FileManager.default.temporaryDirectory.appending(path: "idscan-test-\(UUID()).pdf")
         defer { try? FileManager.default.removeItem(at: url) }
         try PDFComposer.write([card, card], layout: layout, to: url)
@@ -308,7 +289,7 @@ struct PDFTests {
 
     @Test func rasterizedPDFKeepsPhysicalSize() throws {
         let card = syntheticScan()
-        let layout = PageLayout(sizes: [card.sizeInMillimeters], arrangement: .stacked, sizeMode: .actual)
+        let layout = PageLayout(sizes: [card.sizeInMillimeters], arrangement: .stacked)
         let url = FileManager.default.temporaryDirectory.appending(path: "idscan-test-\(UUID()).pdf")
         defer { try? FileManager.default.removeItem(at: url) }
         try PDFComposer.write([card], layout: layout, to: url)

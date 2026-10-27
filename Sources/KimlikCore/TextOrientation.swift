@@ -4,17 +4,16 @@ import Vision
 /// Finds which way up a straightened card is by checking in which orientation its printed text reads
 /// as real words. Only the word shapes are scored; the text itself is discarded.
 public enum TextOrientation {
-    /// Returns the image turned so its text reads normally, and how many quarter turns were applied.
-    /// ID-1 shaped (landscape) cards are only compared with their 180° turn so they stay landscape.
+    /// Returns the image turned so its text reads normally, and how many quarter turns were applied. All four
+    /// turns are compared, so a card put on the glass any way round, or a card printed upright (portrait), reads
+    /// the right way.
     public static func upright(_ image: ScanImage) -> (image: ScanImage, quarterTurns: Int) {
         let pixels = image.pixelSize
         // Card backs carry small print; about 24 px per millimetre keeps it readable for the fast recogniser.
         guard let small = image.scaled(by: min(1, ScanTuning.textWorkingSize / Double(max(pixels.width, pixels.height, 1)))) else {
             return (image, 0)
         }
-        let isLandscapeCard = pixels.width / max(pixels.height, 1) >= ScanTuning.landscapeRatio
-        let turns = isLandscapeCard ? [0, 2] : [0, 1, 2, 3]
-        let scores = turns.map { turn in (turn, wordScore(readFast(rotated(small, quarterTurns: turn)))) }
+        let scores = [0, 1, 2, 3].map { turn in (turn, wordScore(readFast(rotated(small, quarterTurns: turn)))) }
             .sorted { $0.1 > $1.1 }
         // Turn only on a clear win, so cards with little text are never flipped by noise.
         guard let best = scores.first, best.0 != 0, best.1 >= ScanTuning.minimumOrientationScore,
@@ -29,12 +28,14 @@ public enum TextOrientation {
     /// out as mixed junk ("aNVIHasin3a", "9Z'Z0'6Z") and scores zero.
     static func wordScore(_ lines: [String]) -> Int {
         lines.flatMap { $0.split(whereSeparator: \.isWhitespace) }
-            .map { String($0).trimmingCharacters(in: CharacterSet(charactersIn: ",;:()[]\"'")) }
+            .map { String($0).trimmingCharacters(in: CharacterSet(charactersIn: ".,;:()[]\"'")) }
             .reduce(0) { total, token in total + (isCleanWord(token) || isCleanNumber(token) ? token.count : 0) }
     }
 
+    /// Three letters at least: sideways text comes out as many two-letter scraps ("LU", "Ln", "rn") that would
+    /// otherwise outscore a few real words.
     private static func isCleanWord(_ token: String) -> Bool {
-        guard token.count >= 2, token.allSatisfy(\.isLetter) else { return false }
+        guard token.count >= 3, token.allSatisfy(\.isLetter) else { return false }
         let rest = token.dropFirst()
         return token == token.uppercased() || token == token.lowercased()
             || (token.first?.isUppercase == true && rest == rest.lowercased())

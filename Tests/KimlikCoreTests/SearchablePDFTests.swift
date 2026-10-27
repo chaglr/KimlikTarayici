@@ -67,7 +67,7 @@ struct SearchablePDFTests {
         _ = try DocumentRecognition.recognizedLines(image)
         let layouts = [
             Documents.layout(for: image),
-            PageLayout(cards: [[image.sizeInMillimeters]], arrangement: .automatic, sizeMode: .actual)
+            PageLayout(cards: [[image.sizeInMillimeters]], arrangement: .automatic)
         ]
         try PDFComposer.write(pages: layouts.map { ([image], $0) }, to: url, searchable: true)
         let searchable = try Data(contentsOf: url)

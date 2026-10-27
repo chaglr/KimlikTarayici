@@ -33,7 +33,7 @@ struct BatchPagingTests {
 
     @Test func fullGlassOfTwoSidedCardsTakesTwoPagesAtRealSize() {
         let cards = Array(repeating: twoSided, count: glassCapacity)
-        let plan = PagePlan(cards: cards, arrangement: .automatic, sizeMode: .actual, overflow: .newPage)
+        let plan = PagePlan(cards: cards, arrangement: .automatic)
         #expect(plan.cardCounts == [4, 4])
         #expect(plan.pages.allSatisfy { $0.scale == 1 })
         expectCardsStayWhole(plan, cards)
@@ -43,7 +43,7 @@ struct BatchPagingTests {
     func everyArrangementKeepsBacksWithTheirFronts(_ arrangement: Arrangement) {
         for count in 5...glassCapacity {
             let cards = Array(repeating: twoSided, count: count)
-            let plan = PagePlan(cards: cards, arrangement: arrangement, sizeMode: .actual, overflow: .newPage)
+            let plan = PagePlan(cards: cards, arrangement: arrangement)
             #expect(plan.pages.count == 2, "\(count) cards")
             #expect(plan.pages.allSatisfy { $0.scale == 1 })
             expectCardsStayWhole(plan, cards)
@@ -53,7 +53,7 @@ struct BatchPagingTests {
     @Test func fullGlassOfFrontsOnlyFitsOnePage() {
         // "No back": a card takes half the room, so the whole glass fits one page at real size.
         let cards = Array(repeating: [CardGeometry.id1], count: glassCapacity)
-        let plan = PagePlan(cards: cards, arrangement: .automatic, sizeMode: .actual, overflow: .newPage)
+        let plan = PagePlan(cards: cards, arrangement: .automatic)
         #expect(plan.cardCounts == [glassCapacity])
         #expect(plan.pages.first?.scale == 1)
         expectCardsStayWhole(plan, cards)
@@ -64,29 +64,16 @@ struct BatchPagingTests {
         let pairing = BatchPairing.pair(fronts: glassCapacity, backs: Array(0..<5))
         #expect(pairing.mismatch == 5)
         let cards = pairing.backs.map { $0 == nil ? [CardGeometry.id1] : twoSided }
-        let plan = PagePlan(cards: cards, arrangement: .automatic, sizeMode: .actual, overflow: .newPage)
+        let plan = PagePlan(cards: cards, arrangement: .automatic)
         #expect(plan.pages.count == 2)
         #expect(plan.pages.allSatisfy { $0.scale == 1 })
-        expectCardsStayWhole(plan, cards)
-    }
-
-    @Test func shrinkPutsAFullGlassOnOnePageInsideTheMargins() throws {
-        let cards = Array(repeating: twoSided, count: glassCapacity)
-        let plan = PagePlan(cards: cards, arrangement: .automatic, sizeMode: .actual, overflow: .shrink)
-        let page = try #require(plan.pages.first)
-        #expect(plan.cardCounts == [glassCapacity])
-        #expect(page.scale < 1)
-        #expect(page.frames.count == 2 * glassCapacity)
-        let content = page.frames.reduce(CGRect.null) { $0.union($1) }
-        #expect(content.minX >= 10 - 1e-9 && content.maxX <= 200 + 1e-9, "\(content)")
-        #expect(content.minY >= 10 - 1e-9 && content.maxY <= 287 + 1e-9, "\(content)")
         expectCardsStayWhole(plan, cards)
     }
 
     @Test func multiPagePlanBecomesAMultiPagePDF() throws {
         let side = try #require(cardImage())
         let cards = Array(repeating: [side.sizeInMillimeters, side.sizeInMillimeters], count: glassCapacity)
-        let plan = PagePlan(cards: cards, arrangement: .automatic, sizeMode: .actual, overflow: .newPage)
+        let plan = PagePlan(cards: cards, arrangement: .automatic)
         let images = plan.split(Array(repeating: [side, side], count: glassCapacity))
         let url = FileManager.default.temporaryDirectory.appending(path: "idscan-test-\(UUID()).pdf")
         defer { try? FileManager.default.removeItem(at: url) }
