@@ -139,11 +139,15 @@ final class ImageProcessor: Sendable {
                     let lines = try await run(on: recognitionQueue) {
                         try DocumentRecognition.readText(image, report: updates.send)
                     }
+                    let useModel = policy.useAppleIntelligence
+                        && SystemLanguageModel.default.availability == .available
+                        && SystemLanguageModel.default.supportsLocale(Locale.current)
+                    // A second read with language correction, only for the model: the MRZ needs the raw text.
+                    let titleLines = useModel
+                        ? try? await run(on: recognitionQueue) { try DocumentRecognition.recognizedLines(image).map(\.text) }
+                        : nil
                     return await DocumentRecognition.recognize(
-                        lines, useModel: policy.useAppleIntelligence
-                            && SystemLanguageModel.default.availability == .available
-                            && SystemLanguageModel.default.supportsLocale(Locale.current),
-                        trace: updates.trace, report: updates.send
+                        lines, titleLines: titleLines, useModel: useModel, trace: updates.trace, report: updates.send
                     )
                 } catch {
                     var trace = updates.trace

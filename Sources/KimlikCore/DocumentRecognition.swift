@@ -200,8 +200,10 @@ public enum DocumentRecognition {
         }
     }
 
+    /// `lines` are read without language correction, as the MRZ needs; `titleLines`, read with it, give the model
+    /// titles spelt right ("PASSPORT", not "PASSP0RT").
     public static func recognize(
-        _ lines: [String], useModel: Bool = true,
+        _ lines: [String], titleLines: [String]? = nil, useModel: Bool = true,
         trace initialTrace: RecognitionTrace = RecognitionTrace(),
         report: @escaping @Sendable (RecognitionTrace) -> Void = { _ in },
         classifier: @escaping @Sendable (String) async -> CardInfo? = { await ModelWarmer.shared.classify($0) }
@@ -218,7 +220,7 @@ public enum DocumentRecognition {
         // the type as the card does, for any card.
         let fallback = mrz?.info
         guard useModel, !Task.isCancelled else { return fallback }
-        let text = prompt(lines)
+        let text = prompt(titleLines ?? lines)
         guard !text.isEmpty else { return fallback }
         trace.record(.modelClassify, state: .running)
         report(trace)
@@ -254,12 +256,19 @@ public enum DocumentRecognition {
     }
 
     /// The document type the model gave, kept only when it looks like one: a few words, no digits, no MRZ filler.
-    /// Longer text is more likely a line copied from the card (a name or an address) than a type.
-    public static func modelTitle(_ text: String?) -> String? {
+    /// Longer text is more likely a line copied from the card (a name or an address) than a type. With `cardText`
+    /// it must also be printed there: a card with no title otherwise got an invented one.
+    public static func modelTitle(_ text: String?, printedIn cardText: String? = nil) -> String? {
         guard let text else { return nil }
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty, clean.count <= 40, clean.split(separator: " ").count <= 5,
               !clean.contains(where: \.isNumber), !clean.contains("<") else { return nil }
+        if let cardText, !letters(of: cardText).contains(letters(of: clean)) { return nil }
         return clean
+    }
+
+    /// Letters only, ignoring case and accents: "Carte-d'identité" and "CARTE D IDENTITE" match.
+    private static func letters(of text: String) -> String {
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).filter(\.isLetter)
     }
 }

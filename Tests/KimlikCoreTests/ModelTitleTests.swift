@@ -11,6 +11,13 @@ struct ModelTitleTests {
         #expect(DocumentRecognition.modelTitle("Internationale Bescheinigungen") == "Internationale Bescheinigungen")
     }
 
+    @Test func titleMustBePrintedOnTheCard() {
+        let card = "BUNDESREPUBLIK DEUTSCHLAND\nF\u{DC}HRER-SCHEIN\nMustermann"
+        #expect(DocumentRecognition.modelTitle("F\u{FC}hrerschein", printedIn: card) == "F\u{FC}hrerschein")
+        // A card with no title got an invented one before this check.
+        #expect(DocumentRecognition.modelTitle("Personalausweis", printedIn: card) == nil)
+    }
+
     @Test func missingOrBlankTitleIsNil() {
         #expect(DocumentRecognition.modelTitle(nil) == nil)
         #expect(DocumentRecognition.modelTitle("   ") == nil)

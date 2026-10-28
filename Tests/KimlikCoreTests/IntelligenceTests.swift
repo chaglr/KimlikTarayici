@@ -71,6 +71,15 @@ struct IntelligenceTests {
         #expect(load.withLock { $0.most } == 1)
     }
 
+    @Test func modelReadsTheCorrectedTitleLines() async {
+        let seen = Mutex("")
+        _ = await DocumentRecognition.recognize(["FUHDERSCHEIN"], titleLines: ["F\u{DC}HRERSCHEIN"], classifier: { prompt in
+            seen.withLock { $0 = prompt }
+            return nil
+        })
+        #expect(seen.withLock { $0 } == "F\u{DC}HRERSCHEIN")
+    }
+
     @Test func anyCardGetsTheModelsType() async {
         let info = await DocumentRecognition.recognize(["Mitgliedskarte", "Sportverein"], classifier: { _ in
             CardInfo(documentType: "Mitgliedskarte")
