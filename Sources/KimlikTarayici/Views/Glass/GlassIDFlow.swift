@@ -84,12 +84,12 @@ struct GlassIDFlow: View {
         case .finding, .scanning:
             GlassCancelButton()
         case .flip:
-            GlassStepButton(title: loc("No back")) { batch.skipBacks() }
+            GlassStepButton(title: loc("No back"), startOver: newBatch) { batch.skipBacks() }
             GlassStepButton(title: batch.stepTitle, isPrimary: true, isEnabled: batch.canRunStep) {
                 Task { await batch.runStep() }
             }
         case .mismatch:
-            GlassStepButton(title: loc("Continue Anyway")) { batch.acceptMismatchedBacks() }
+            GlassStepButton(title: loc("Continue Anyway"), startOver: newBatch) { batch.acceptMismatchedBacks() }
             GlassStepButton(title: batch.stepTitle, isPrimary: true, isEnabled: batch.canRunStep) {
                 Task { await batch.runStep() }
             }

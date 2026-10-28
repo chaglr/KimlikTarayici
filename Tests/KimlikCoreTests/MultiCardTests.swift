@@ -74,9 +74,11 @@ struct MultiCardTests {
         context.fill(CGRect(x: 110 * millimetre, y: 230 * millimetre, width: 85.6 * millimetre, height: 53.98 * millimetre))
         let preview = ScanImage(cgImage: context.makeImage()!, dpi: previewDPI)
 
-        let rects = MultiCard.detectCards(in: preview)
-        #expect(rects.count == 2)
-        #expect(rects.allSatisfy { $0.width < 1.3 * 85.6 * millimetre && $0.height < 1.3 * 85.6 * millimetre })
+        // Both paths: the app reads the cards from `AutoCrop.analyse`, which once kept the frame and found a 7th card.
+        for rects in [MultiCard.detectCards(in: preview), AutoCrop.analyse(preview).cardRects] {
+            #expect(rects.count == 2)
+            #expect(rects.allSatisfy { $0.width < 1.3 * 85.6 * millimetre && $0.height < 1.3 * 85.6 * millimetre })
+        }
     }
 
     @Test func fourStackedCardsComeBackTopToBottom() {

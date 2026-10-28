@@ -36,7 +36,7 @@ public enum AutoCrop {
     /// Analyses a whole-glass preview once: the silhouette is computed a single time and the card
     /// rectangle, all card rectangles and the warnings are derived from it.
     public static func analyse(_ preview: ScanImage) -> GlassAnalysis {
-        let shape = Deskew.silhouette(of: preview)
+        let shape = glassSilhouette(of: preview)
         let card = silhouetteBounds(in: preview, shape: shape) ?? contentBounds(in: preview)
             ?? rectangleViaVision(in: preview)
         return GlassAnalysis(
@@ -47,7 +47,14 @@ public enum AutoCrop {
     }
 
     static func silhouetteBounds(in image: ScanImage) -> CGRect? {
-        silhouetteBounds(in: image, shape: Deskew.silhouette(of: image))
+        silhouetteBounds(in: image, shape: glassSilhouette(of: image))
+    }
+
+    /// The silhouette of a whole-glass scan without its outer `ScanTuning.glassFrameMillimetres`: the HP OfficeJet
+    /// 5200 shows the glass frame there as dark lines, and a card near an edge joined them into one blob as big as
+    /// the glass (six cards came back as seven, one of them twice).
+    static func glassSilhouette(of image: ScanImage) -> Deskew.Silhouette? {
+        Deskew.silhouette(of: image, borderMillimetres: ScanTuning.glassFrameMillimetres)
     }
 
     private static func silhouetteBounds(in image: ScanImage, shape: Deskew.Silhouette?) -> CGRect? {

@@ -85,24 +85,40 @@ extension View {
     }
 }
 
-/// A button of a step. Every one is the same width, so the one or two of a step mirror about the axis.
+/// A button of a step. Every one is the same width, so the one or two of a step mirror about the axis. With
+/// `startOver` it is a split button whose menu discards the scan in progress, so a step keeps its two buttons.
 struct GlassStepButton: View {
     let title: String
     var isPrimary = false
     var isEnabled = true
+    var startOver: (() -> Void)?
     let action: () -> Void
 
     /// The width of every step button.
     static let width: CGFloat = 176
 
     var body: some View {
-        Button(action: action) {
-            Text(verbatim: title).lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity).foregroundStyle(.secondary)
+        Group {
+            if let startOver {
+                Menu {
+                    Button(loc("New Batch Scan"), action: startOver)
+                } label: {
+                    label
+                } primaryAction: {
+                    action()
+                }
+            } else {
+                Button(action: action) { label }
+            }
         }
         .controlSize(.large)
         .glassStyle(prominent: isPrimary)
         .frame(width: Self.width)
         .disabled(!isEnabled)
+    }
+
+    private var label: some View {
+        Text(verbatim: title).lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity).foregroundStyle(.secondary)
     }
 }
 

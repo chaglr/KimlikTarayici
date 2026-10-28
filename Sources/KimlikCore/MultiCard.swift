@@ -10,10 +10,7 @@ public enum MultiCard {
         // resolution and the rectangles are scaled back to the original pixels.
         let factor = min(1, CardGeometry.detectionDPI / preview.dpi)
         let working = factor < 1 ? darkestDownscale(preview, factor: factor) : preview
-        // The HP OfficeJet 5200 shows the glass frame along the preview's edges as dark lines a few pixels wide;
-        // a dark card near an edge joined them into one blob as big as the glass, which then counted as a card.
-        guard let working, let shape = Deskew.silhouette(of: working, borderMillimetres: ScanTuning.glassFrameMillimetres)
-        else { return [] }
+        guard let working, let shape = AutoCrop.glassSilhouette(of: working) else { return [] }
         let rects = cards(in: shape, preview: working)
         guard factor < 1 else { return rects }
         return rects.map { CGRect(x: $0.minX / factor, y: $0.minY / factor, width: $0.width / factor, height: $0.height / factor) }
