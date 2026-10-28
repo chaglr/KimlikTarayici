@@ -22,6 +22,26 @@ struct HPDeviceInfoTests {
         #expect(info.power?.autoOffEnabled == true)
     }
 
+    // Read from an OfficeJet 5200: it installs updates itself and has none waiting.
+    @Test func firmwareVersionAndUpdateState() throws {
+        let firmware = try #require(HPPrinterStatus.parseFirmware(
+            config: fixture("ProductConfigDyn"), update: fixture("FirmwareUpdateDyn")
+        ))
+        #expect(firmware.version == "VERPLSPP1N003.2421A.00")
+        #expect(firmware.date == Date(timeIntervalSince1970: 1_716_249_600))
+        #expect(firmware.installsUpdates == true)
+        #expect(!firmware.updateAvailable)
+        let waiting = try fixture("FirmwareUpdateDyn")
+            .replacingOccurrences(of: "<fwudyn:Status>idle", with: "<fwudyn:Status>available")
+            .replacingOccurrences(of: "<fwudyn:AutomaticUpdate>enabled", with: "<fwudyn:AutomaticUpdate>disabled")
+        let available = try #require(HPPrinterStatus.parseFirmware(config: fixture("ProductConfigDyn"), update: waiting))
+        #expect(available.updateAvailable)
+        #expect(available.installsUpdates == false)
+        // Without the update endpoint the version is still shown; without a version there is nothing.
+        #expect(try HPPrinterStatus.parseFirmware(config: fixture("ProductConfigDyn"), update: "")?.installsUpdates == nil)
+        #expect(HPPrinterStatus.parseFirmware(config: "", update: try fixture("FirmwareUpdateDyn")) == nil)
+    }
+
     @Test func allKnownCategories() throws {
         let categories = HPPrinterStatus.parseCategories(try fixture("ProductStatusCap"))
         #expect(!categories.isEmpty)
@@ -88,10 +108,10 @@ struct HPDeviceInfoTests {
         #expect(info?.isInPowerSave == true)
         #expect(info?.inkLevels.map(\.percent) == [40, 90])
         let requests = StubProtocol.requests(host: host)
-        #expect(requests.count == 3)
+        #expect(requests.count == 4)
         #expect(requests.allSatisfy {
-            $0.httpMethod == "GET" && $0.url?.scheme == "http" && $0.url?.port == nil
-                && $0.url?.path.hasPrefix("/DevMgmt/") == true && $0.timeoutInterval == 3
+            $0.httpMethod == "GET" && $0.url?.scheme == "http" && $0.url?.port == nil && $0.timeoutInterval == 3
+                && ($0.url?.path.hasPrefix("/DevMgmt/") == true || $0.url?.path == "/FirmwareUpdate/FirmwareUpdateDyn.xml")
         })
     }
 

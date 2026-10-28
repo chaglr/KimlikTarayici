@@ -167,18 +167,49 @@ public struct HPPrinterStatus: Sendable, Equatable {
         public let autoOffEnabled: Bool?
     }
 
+    /// The printer's own software. HP printers fetch updates from HP themselves; the app only shows the state.
+    public struct Firmware: Sendable, Equatable {
+        public let version: String
+        public let date: Date?
+        /// The printer installs updates on its own; nil when it does not say.
+        public let installsUpdates: Bool?
+        /// The printer found an update that is not installed yet.
+        public let updateAvailable: Bool
+    }
+
     public let categories: [Category]
     public let inkLevels: [InkLevel]
     public let power: PowerSettings?
+    public let firmware: Firmware?
     public var isInPowerSave: Bool { categories.contains(.inPowerSave) }
 
-    public init(statusXML: String = "", consumablesXML: String = "", powerXML: String = "") {
+    /// `powerXML` is ProductConfigDyn, which also names the firmware; `firmwareUpdateXML` is FirmwareUpdateDyn.
+    public init(statusXML: String = "", consumablesXML: String = "", powerXML: String = "", firmwareUpdateXML: String = "") {
         categories = Self.parseCategories(statusXML)
         inkLevels = Self.parseInkLevels(consumablesXML)
         power = Self.parsePowerSettings(powerXML)
+        firmware = Self.parseFirmware(config: powerXML, update: firmwareUpdateXML)
     }
 
-    public var isEmpty: Bool { categories.isEmpty && inkLevels.isEmpty && power == nil }
+    public var isEmpty: Bool { categories.isEmpty && inkLevels.isEmpty && power == nil && firmware == nil }
+
+    /// Version and date from ProductInformation; the web update's settings and state from FirmwareUpdateDyn.
+    public static func parseFirmware(config: String, update: String) -> Firmware? {
+        guard let version = ESCLXMLNode.parse(config).firstDescendant("ProductInformation")?.firstDescendant("Version"),
+              let revision = version.firstDescendant("Revision")?.value, !revision.isEmpty else { return nil }
+        let date = version.firstDescendant("Date").flatMap {
+            try? Date($0.value, strategy: Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day())
+        }
+        let web = ESCLXMLNode.parse(update).descendants("FirmwareUpdate")
+            .first { $0.firstDescendant("Class")?.value == "WebFWUpdate" }
+        let installs: Bool? = switch web?.firstDescendant("AutomaticUpdate")?.value {
+        case "enabled": true
+        case "disabled": false
+        default: nil
+        }
+        return Firmware(version: revision, date: date, installsUpdates: installs,
+                        updateAvailable: web?.firstDescendant("Status")?.value == "available")
+    }
 
     public static func parseCategories(_ xml: String) -> [Category] {
         ESCLXMLNode.parse(xml).descendants("StatusCategory").compactMap {
@@ -253,16 +284,17 @@ public struct HPDeviceInfoClient: Sendable {
     }
 
     public func fetch() async -> HPPrinterStatus? {
-        async let status = xml("ProductStatusDyn.xml")
-        async let ink = xml("ConsumableConfigDyn.xml")
-        async let power = xml("ProductConfigDyn.xml")
-        let info = await HPPrinterStatus(statusXML: status, consumablesXML: ink, powerXML: power)
+        async let status = xml("DevMgmt/ProductStatusDyn.xml")
+        async let ink = xml("DevMgmt/ConsumableConfigDyn.xml")
+        async let power = xml("DevMgmt/ProductConfigDyn.xml")
+        async let firmware = xml("FirmwareUpdate/FirmwareUpdateDyn.xml")
+        let info = await HPPrinterStatus(statusXML: status, consumablesXML: ink, powerXML: power, firmwareUpdateXML: firmware)
         return Task.isCancelled || info.isEmpty ? nil : info
     }
 
-    private func xml(_ endpoint: String) async -> String {
+    private func xml(_ path: String) async -> String {
         guard let root = ESCLClient.webPageURL(for: baseURL) else { return "" }
-        var request = URLRequest(url: root.appending(path: "DevMgmt").appending(path: endpoint))
+        var request = URLRequest(url: root.appending(path: path))
         request.httpMethod = "GET"
         request.timeoutInterval = Self.timeout
         do {

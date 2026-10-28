@@ -70,10 +70,13 @@ public struct PrinterDetails: Sendable, Equatable {
     public let state: State?
     /// IPP printer-make-and-model.
     public let makeAndModel: String?
+    /// HP LEDM only.
+    public let firmware: HPPrinterStatus.Firmware?
 
     public init(
         inkLevels: [InkLevel] = [], isInPowerSave: Bool = false, attention: [Attention] = [],
-        power: PowerSettings? = nil, state: State? = nil, makeAndModel: String? = nil
+        power: PowerSettings? = nil, state: State? = nil, makeAndModel: String? = nil,
+        firmware: HPPrinterStatus.Firmware? = nil
     ) {
         self.inkLevels = inkLevels
         self.isInPowerSave = isInPowerSave
@@ -83,10 +86,11 @@ public struct PrinterDetails: Sendable, Equatable {
         self.power = power
         self.state = state
         self.makeAndModel = makeAndModel
+        self.firmware = firmware
     }
 
     public var isEmpty: Bool {
-        inkLevels.isEmpty && !isInPowerSave && attention.isEmpty && power == nil && state != .stopped
+        inkLevels.isEmpty && !isInPowerSave && attention.isEmpty && power == nil && state != .stopped && firmware == nil
     }
 
     // MARK: - HP LEDM
@@ -96,7 +100,8 @@ public struct PrinterDetails: Sendable, Equatable {
             inkLevels: status.inkLevels.map { InkLevel(name: $0.label, percent: $0.percent, colorHex: nil) },
             isInPowerSave: status.isInPowerSave,
             attention: status.categories.compactMap(Self.attention(for:)),
-            power: status.power
+            power: status.power,
+            firmware: status.firmware
         )
     }
 

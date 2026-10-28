@@ -21,7 +21,7 @@ struct GlassScannerPanel: View {
             Section { deviceRows(connection) }
             Section { scanRows(settings, connection) }
                 .disabled(state.scanner.isScanning)
-            if let info = connection.printer.deviceInfo { GlassPrinterDetails(info: info) }
+            if let info = connection.printer.deviceInfo { GlassPrinterDetails(info: info, webPage: connection.printer.webPage) }
         }
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
@@ -160,10 +160,12 @@ struct GlassScannerPanel: View {
     }
 }
 
-/// What the printer itself reports (HP LEDM or IPP): the ink as round gauges in one row, the power folded away, and
-/// anything needing attention.
+/// What the printer itself reports (HP LEDM or IPP): the ink as round gauges in one row, the power and firmware
+/// folded away, and anything needing attention.
 private struct GlassPrinterDetails: View {
     let info: KimlikCore.PrinterDetails
+    let webPage: URL?
+    @Environment(\.openURL) private var openURL
 
     private var attention: [String] {
         let items = info.attention.map { item in
@@ -238,9 +240,31 @@ private struct GlassPrinterDetails: View {
                 }
             }
         }
+        if let firmware = info.firmware { firmwareSection(firmware) }
         if !attention.isEmpty {
             Section {
                 ForEach(attention, id: \.self) { Label($0, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
+            }
+        }
+    }
+
+    /// The printer updates itself from HP; the app shows the version and says when an update is waiting.
+    private func firmwareSection(_ firmware: HPPrinterStatus.Firmware) -> some View {
+        Section {
+            DisclosureGroup("Firmware") {
+                HStack {
+                    Text(verbatim: firmware.version).textSelection(.enabled)
+                    if let date = firmware.date { Text(date, format: .dateTime.day().month().year()) }
+                }
+                if firmware.installsUpdates == true {
+                    Text("Installs updates itself")
+                } else if firmware.installsUpdates == false {
+                    Text("Automatic updates are off")
+                }
+            }
+            if firmware.updateAvailable {
+                Label("Printer update available", systemImage: "arrow.down.circle").foregroundStyle(.orange)
+                if let webPage { Button("Open Web Page") { openURL(webPage) } }
             }
         }
     }
