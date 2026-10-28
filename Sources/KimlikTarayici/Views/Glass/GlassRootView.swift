@@ -103,6 +103,8 @@ private struct GlassColumns: ViewModifier {
                 if panels.showsScanner {
                     GlassScannerPanel()
                         .frame(width: GlassScannerPanel.width)
+                        // Its form scrolls on under the toolbar otherwise (see GlassScaffold).
+                        .clipShape(.rect(cornerRadius: GlassMetrics.paneRadius))
                         .glassEffect(.clear, in: .rect(cornerRadius: GlassMetrics.paneRadius))
                         .padding(.leading, GlassMetrics.margin)
                         .padding(.bottom, GlassMetrics.margin)
@@ -112,6 +114,7 @@ private struct GlassColumns: ViewModifier {
             .safeAreaInset(edge: .trailing, spacing: 0) {
                 if panels.showsIntelligence {
                     GlassIntelligencePanel()
+                        .clipShape(.rect(cornerRadius: GlassMetrics.paneRadius))
                         .glassEffect(.clear, in: .rect(cornerRadius: GlassMetrics.paneRadius))
                         .padding(.trailing, GlassMetrics.margin)
                         .padding(.bottom, GlassMetrics.margin)

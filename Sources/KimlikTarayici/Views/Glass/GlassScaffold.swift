@@ -12,6 +12,9 @@ struct GlassScaffold<Pane: View, Buttons: View>: View {
     var body: some View {
         pane
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // A scroll view's content runs on into the safe area (under the toolbar and the bottom bar): keep it
+            // inside the pane.
+            .clipShape(.rect(cornerRadius: GlassMetrics.paneRadius))
             .glassEffect(.clear, in: .rect(cornerRadius: GlassMetrics.paneRadius))
             .padding(.horizontal, GlassMetrics.margin)
             // The system's bottom bar: the step's buttons and the information, in one row.
