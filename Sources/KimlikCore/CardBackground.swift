@@ -9,7 +9,9 @@ extension Deskew {
     ///   lines across the middle of that side), since the measured outline can be a pixel or two off.
     /// - The corner radius is measured on each card, not assumed: along a corner's diagonal the card starts
     ///   r × (1 − 1/√2) in, which gives r.
-    static func clearingLid(around image: ScanImage, margin: Double) -> ScanImage? {
+    /// `knownCorner` (pixels) is given for a card cut at its standard size: then the card is exactly the image less
+    /// the margin, with that rounding, and nothing is searched for.
+    static func clearingLid(around image: ScanImage, margin: Double, knownCorner: Double? = nil) -> ScanImage? {
         let width = image.cgImage.width, height = image.cgImage.height
         let inset = Int(margin.rounded(.down))
         guard inset >= 1, width > 4 * inset, height > 4 * inset else { return nil }
@@ -46,7 +48,8 @@ extension Deskew {
         let bottom = depth(lines: columns) { x, step in (x, height - 1 - step) }
         let left = depth(lines: rows) { y, step in (step, y) }
         let right = depth(lines: rows) { y, step in (width - 1 - step, y) }
-        let card = CGRect(x: left, y: top, width: width - left - right, height: height - top - bottom)
+        let card = knownCorner.map { _ in full.insetBy(dx: margin, dy: margin) }
+            ?? CGRect(x: left, y: top, width: width - left - right, height: height - top - bottom)
         guard card.width > Double(width) / 2, card.height > Double(height) / 2 else { return nil }
 
         // Each corner's radius from where the card starts along its diagonal; a corner where nothing is found
@@ -57,7 +60,9 @@ extension Deskew {
         let radii: [Double] = corners.compactMap { x, y, stepX, stepY in
             (0...largest).first { isCard(x + stepX * $0, y + stepY * $0) }.map { Double($0) / (1 - 1 / 2.squareRoot()) }
         }.sorted()
-        let radius = radii.isEmpty ? 0 : radii[radii.count / 2]
+        // Pale print in a corner reads as lid, which made the rounding far too big and cut the corner off.
+        let largestRounding = CardGeometry.largestCornerRadius * image.dpi / Units.millimetresPerInch
+        let radius = knownCorner ?? min(radii.isEmpty ? 0 : radii[radii.count / 2], largestRounding)
 
         let outside = CGMutablePath()
         outside.addRect(full)

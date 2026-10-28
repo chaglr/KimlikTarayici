@@ -269,6 +269,15 @@ extension Deskew.Quad {
         return max(abs(own.width - max(size.width, size.height)), abs(own.height - min(size.width, size.height)))
     }
 
+    /// This outline resized about its centre to exactly an ID-1 card (tilt kept) when it measures within
+    /// `CardGeometry.id1FitMillimetres` of one; nil for any other size, which keeps its measured outline.
+    func fittedToID1(millimetre: Double) -> Self? {
+        guard sizeError(to: CardGeometry.id1, millimetre: millimetre) <= CardGeometry.id1FitMillimetres else { return nil }
+        let long = CardGeometry.id1LongSide * millimetre, short = CardGeometry.id1ShortSide * millimetre
+        let (top, side) = topLength >= sideLength ? (long, short) : (short, long)
+        return expanded(horizontally: (top - topLength) / 2, vertically: (side - sideLength) / 2)
+    }
+
     /// Long-to-short side ratio of an ID-1 card (85.6 × 53.98 mm), within 5 %.
     var isCardShaped: Bool {
         let ratio = max(topLength, sideLength) / max(min(topLength, sideLength), 1)

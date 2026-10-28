@@ -4,23 +4,24 @@ import Vision
 /// Finds which way up a straightened card is by checking in which orientation its printed text reads
 /// as real words. Only the word shapes are scored; the text itself is discarded.
 public enum TextOrientation {
-    /// Returns the image turned so its text reads normally, and how many quarter turns were applied. All four
-    /// turns are compared, so a card put on the glass any way round, or a card printed upright (portrait), reads
-    /// the right way.
+    /// Returns the image turned so its text reads normally, and how many quarter turns were applied. The card
+    /// always ends up landscape, the way it sits on the page: only the two turns that give a landscape image are
+    /// compared, so a card put on the glass upside down or sideways reads the right way, and a card printed
+    /// upright (portrait) is laid on its side.
     public static func upright(_ image: ScanImage) -> (image: ScanImage, quarterTurns: Int) {
         let pixels = image.pixelSize
+        let turns = pixels.width >= pixels.height ? [0, 2] : [1, 3]
         // Card backs carry small print; about 24 px per millimetre keeps it readable for the fast recogniser.
-        guard let small = image.scaled(by: min(1, ScanTuning.textWorkingSize / Double(max(pixels.width, pixels.height, 1)))) else {
-            return (image, 0)
-        }
-        let scores = [0, 1, 2, 3].map { turn in (turn, wordScore(readFast(rotated(small, quarterTurns: turn)))) }
+        let small = image.scaled(by: min(1, ScanTuning.textWorkingSize / Double(max(pixels.width, pixels.height, 1))))
+        let scores = turns.map { turn in (turn, wordScore(readFast(small.flatMap { rotated($0, quarterTurns: turn) }))) }
             .sorted { $0.1 > $1.1 }
-        // Turn only on a clear win, so cards with little text are never flipped by noise.
-        guard let best = scores.first, best.0 != 0, best.1 >= ScanTuning.minimumOrientationScore,
-              Double(best.1) >= ScanTuning.orientationWinFactor * Double(scores.dropFirst().first?.1 ?? 0),
-              let turned = rotated(image, quarterTurns: best.0)
-        else { return (image, 0) }
-        return (turned, best.0)
+        // Take the other turn only on a clear win, so cards with little text are never flipped by noise.
+        let best = scores[0], other = scores[1]
+        let clearWin = best.1 >= ScanTuning.minimumOrientationScore
+            && Double(best.1) >= ScanTuning.orientationWinFactor * Double(other.1)
+        let turn = clearWin ? best.0 : turns[0]
+        guard turn != 0, let turned = rotated(image, quarterTurns: turn) else { return (image, 0) }
+        return (turned, turn)
     }
 
     /// Characters in clean tokens: words of letters that are ALL CAPS, lowercase or Capitalised, and

@@ -38,6 +38,13 @@ public enum CardGeometry {
     public static let id1ShortSide = 53.98
     /// Size in millimetres, long side first.
     public static let id1 = CGSize(width: id1LongSide, height: id1ShortSide)
+    /// Corner radius in millimetres of an ID-1 card (ISO 7810).
+    public static let id1CornerRadius = 3.18
+    /// An outline within this many millimetres of ID-1 is a card of that standard shape and is cut at exactly
+    /// that size; the HP OfficeJet 5200 measured real cards 0.4–2.4 mm too big.
+    public static let id1FitMillimetres = 3.0
+    /// Largest corner radius in millimetres ISO 7810 allows a card (3.18 ± 0.30).
+    public static let largestCornerRadius = 3.48
     /// Long-to-short side ratio (85.6 / 53.98, rounded).
     public static let id1AspectRatio = 1.586
     /// How far an outline's ratio may differ from `id1AspectRatio` and still count as a card (fraction).

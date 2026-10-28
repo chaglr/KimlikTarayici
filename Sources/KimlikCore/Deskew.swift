@@ -61,10 +61,13 @@ public enum Deskew {
             chosen = candidates.min { error($0) < error($1) } ?? chosen
             mismatch = chosen.map { error($0) > CardGeometry.sizeMismatchMillimetres } ?? true
         }
-        if let quad = chosen {
+        if let measuredQuad = chosen {
+            // An ID-1 card always has the same shape; its shadow made the outline up to 2 mm too big.
+            let fitted = measuredQuad.fittedToID1(millimetre: millimetre)
+            let quad = fitted ?? measuredQuad
             // Raw measurement before any snapping: the data for calibrating scale and edge loss
             // (`log stream --level debug --predicate 'subsystem == "local.kimliktarayici.app"'`).
-            let measured = quad.sizeInMillimetres(millimetre)
+            let measured = measuredQuad.sizeInMillimetres(millimetre)
             let outline = String(
                 format: "%.2f × %.2f mm, tilt %.2f°, %.0f dpi", measured.width, measured.height, quad.angle, image.dpi
             )
@@ -76,7 +79,10 @@ public enum Deskew {
                 // With no margin asked for, the card is meant to fill the image.
                 if extra > 0 || margin < 1 || !touchesBorder(straight) {
                     // The lid left around the card for safety is not shown: it is made transparent, size unchanged.
-                    let shown = clearingLid(around: straight, margin: (margin + extra) * millimetre) ?? straight
+                    let shown = clearingLid(
+                        around: straight, margin: (margin + extra) * millimetre,
+                        knownCorner: fitted == nil ? nil : CardGeometry.id1CornerRadius * millimetre
+                    ) ?? straight
                     var card = ExtractedCard(image: shown, correctedAngle: quad.angle, foundEdges: true)
                     card.cardSize = quad.sizeInMillimetres(millimetre)
                     card.sizeMismatch = mismatch
@@ -95,9 +101,14 @@ public enum Deskew {
 
         /// Moves every edge outwards by `distance` pixels along the card's own axes, so tilt is respected.
         func expanded(by distance: Double) -> Quad {
+            expanded(horizontally: distance, vertically: distance)
+        }
+
+        /// Moves the left and right edges out by `horizontally` and the top and bottom by `vertically` pixels.
+        func expanded(horizontally: Double, vertically: Double) -> Quad {
             func step(_ start: CGPoint, _ end: CGPoint) -> CGVector {
                 let length = max(hypot(end.x - start.x, end.y - start.y), 1)
-                return CGVector(dx: (end.x - start.x) / length * distance, dy: (end.y - start.y) / length * distance)
+                return CGVector(dx: (end.x - start.x) / length, dy: (end.y - start.y) / length)
             }
             let across = step(topLeft, topRight), upward = step(bottomLeft, topLeft)
             func move(_ point: CGPoint, _ horizontal: Double, _ vertical: Double) -> CGPoint {
@@ -107,8 +118,8 @@ public enum Deskew {
                 )
             }
             return Quad(
-                topLeft: move(topLeft, -1, 1), topRight: move(topRight, 1, 1),
-                bottomLeft: move(bottomLeft, -1, -1), bottomRight: move(bottomRight, 1, -1)
+                topLeft: move(topLeft, -horizontally, vertically), topRight: move(topRight, horizontally, vertically),
+                bottomLeft: move(bottomLeft, -horizontally, -vertically), bottomRight: move(bottomRight, horizontally, -vertically)
             )
         }
 

@@ -81,6 +81,81 @@ struct MultiCardTests {
         }
     }
 
+    /// A card near the glass's left edge: its crop starts at the edge, where the HP shows the dark frame. Joined to
+    /// it, the card's outline ran the crop's full height (64 mm for a 54 mm card) and kept a strip of lid.
+    @Test func cropAtTheGlassEdgeLeavesTheFrameOut() {
+        let dpi = 300.0, millimetre = dpi / 25.4
+        let width = Int(110 * millimetre), height = Int(80 * millimetre)
+        let context = ScanImage.makeContext(width: width, height: height)!
+        context.setFillColor(gray: 0.99, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        context.setFillColor(gray: 0.05, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: 10, height: height))
+        context.setFillColor(red: 0.12, green: 0.12, blue: 0.4, alpha: 1)
+        context.fill(CGRect(x: 1.7 * millimetre, y: 10 * millimetre, width: 85.6 * millimetre, height: 53.98 * millimetre))
+        let scan = ScanImage(cgImage: context.makeImage()!, dpi: dpi)
+        // The preview rectangle (75 dpi, top-left origin) of that card, as detection pads it.
+        let rect = CGRect(x: 4, y: (80 - 10 - 53.98) * 75 / 25.4 - 2, width: 256, height: 164)
+        let region = CGRect(x: 0, y: 0, width: width, height: height)
+
+        let crop = MultiCard.crops(of: [rect], previewDPI: previewDPI, from: scan, region: region)[0]
+        let size = Deskew.extractCard(from: crop, fixUpsideDown: false).cardSize
+        #expect(size.map { abs($0.height - 53.98) < 2 && abs($0.width - 85.6) < 3 } == true)
+    }
+
+    /// An ID-1 card always has the same shape. Its shadow on the lid made the outline 0.5–2 mm too big on the HP, so
+    /// a strip of lid stayed along the edges; a card measured close to ID-1 is cut at exactly ID-1 size.
+    @Test func cardMeasuredNearID1IsCutAtExactlyID1() throws {
+        let dpi = 300.0, millimetre = dpi / 25.4
+        let width = Int(100 * millimetre), height = Int(70 * millimetre)
+        let context = ScanImage.makeContext(width: width, height: height)!
+        context.setFillColor(gray: 0.99, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        let card = CGRect(x: 7 * millimetre, y: 8 * millimetre, width: 85.6 * millimetre, height: 53.98 * millimetre)
+        // A soft grey shadow 0.8 mm wide around the card, as the scanner's light casts it.
+        context.setFillColor(gray: 0.85, alpha: 1)
+        context.fill(card.insetBy(dx: -0.8 * millimetre, dy: -0.8 * millimetre))
+        context.setFillColor(red: 0.35, green: 0.35, blue: 0.6, alpha: 1)
+        context.fill(card)
+        let image = ScanImage(cgImage: context.makeImage()!, dpi: dpi)
+
+        let extracted = Deskew.extractCard(from: image, fixUpsideDown: false)
+        let size = try #require(extracted.cardSize)
+        #expect(abs(size.width - 85.6) < 0.05 && abs(size.height - 53.98) < 0.05)
+        // The cut-out is the card plus the margin, not the shadow.
+        let margin = 2 * ScanTuning.cardMarginMillimetres * millimetre
+        #expect(abs(Double(extracted.image.cgImage.width) - (85.6 * millimetre + margin)) < 3)
+    }
+
+    /// A pale corner reads as lid along the corner's diagonal, so the measured rounding came out far too big and
+    /// the corner was cut off. It is never more than ISO 7810 allows.
+    @Test func cornerRoundingIsNeverMoreThanACardHas() throws {
+        let dpi = 300.0, millimetre = dpi / 25.4
+        let margin = 0.3 * millimetre, inset = Int(margin)
+        let card = CGSize(width: 85.6 * millimetre, height: 53.98 * millimetre)
+        let width = Int(card.width) + 2 * inset, height = Int(card.height) + 2 * inset
+        let context = ScanImage.makeContext(width: width, height: height)!
+        context.setFillColor(gray: 0.99, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        context.setFillColor(gray: 0.8, alpha: 1)
+        context.fill(CGRect(x: inset, y: inset, width: Int(card.width), height: Int(card.height)))
+        // Pale print in the corners, as on many white cards: nearly the lid's colour.
+        context.setFillColor(gray: 0.985, alpha: 1)
+        let pale = 6 * millimetre
+        for (x, y) in [(inset, inset), (width - inset - Int(pale), inset), (inset, height - inset - Int(pale)),
+                       (width - inset - Int(pale), height - inset - Int(pale))] {
+            context.fill(CGRect(x: Double(x), y: Double(y), width: pale, height: pale))
+        }
+        let image = ScanImage(cgImage: context.makeImage()!, dpi: dpi)
+
+        let cleared = try #require(Deskew.clearingLid(around: image, margin: margin))
+        // Just inside a 3.48 mm rounding, on the top-left corner's diagonal: card, not cleared.
+        let step = inset + Int((3.48 * (1 - 1 / 2.squareRoot()) + 0.3) * millimetre)
+        let pixel = try #require(cleared.cgImage.dataProvider?.data as Data?)
+        let bytesPerRow = cleared.cgImage.bytesPerRow
+        #expect(pixel[step * bytesPerRow + step * 4 + 3] == 255)
+    }
+
     @Test func fourStackedCardsComeBackTopToBottom() {
         let cards = [
             Placement(x: 105, y: 36, degrees: 3), Placement(x: 105, y: 106, degrees: -6),

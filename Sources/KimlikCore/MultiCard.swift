@@ -178,7 +178,11 @@ public enum MultiCard {
         let factor = scan.dpi / previewDPI
         let origin = CGPoint(x: region.minX * scan.dpi / Units.esclUnitsPerInch, y: region.minY * scan.dpi / Units.esclUnitsPerInch)
         let pad = paddingMillimetres * scan.dpi / Units.millimetresPerInch
-        let bounds = CGRect(origin: .zero, size: scan.pixelSize)
+        // Nothing of the glass frame along the left and top edges (where the scan's origin is known): dark on the HP
+        // OfficeJet 5200, it joined a card near the edge into an outline the crop's full height.
+        let frame = ScanTuning.glassFrameMillimetres * scan.dpi / Units.millimetresPerInch
+        let start = CGPoint(x: max(0, frame - origin.x), y: max(0, frame - origin.y))
+        let bounds = CGRect(x: start.x, y: start.y, width: scan.pixelSize.width - start.x, height: scan.pixelSize.height - start.y)
         return rects.compactMap { rect in
             let mapped = CGRect(
                 x: rect.minX * factor - origin.x, y: rect.minY * factor - origin.y,
