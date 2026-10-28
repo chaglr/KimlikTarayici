@@ -134,6 +134,7 @@ struct GlassOutputSheet: View {
                 Button(mode == .photos ? "Save Photos…" : "Save PDF") {
                     // Read before the sheet closes: its fields go with it.
                     let name = mode.usesCards ? fileName : nil
+                    if mode.usesCards { state.intelligence.learn(savedType: documentType, for: state.outputCards) }
                     later { await save(fileName: name) }
                 }
                     .buttonStyle(.glassProminent)

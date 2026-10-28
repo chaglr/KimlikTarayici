@@ -30,7 +30,7 @@ enum DNSSD {
         }
     }
 
-    /// The first IPv4 address of `host` as text ("192.168.1.20").
+    /// The first routable IPv4 address of `host` as text ("192.168.1.20").
     static func ipv4Address(of host: String, interface: UInt32, timeout: Duration) async throws -> String {
         try await withTimeout(timeout) {
             try await DNSQuery<String>().run { context, ref in
@@ -49,7 +49,9 @@ enum DNSSD {
                         }
                         guard converted else { return }
                         let bytes = text.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }
-                        guard let ipv4 = String(bytes: bytes, encoding: .ascii) else { return }
+                        // A self-assigned 169.254 address can come first but is not reachable from the
+                        // router's network (seen with the OfficeJet 5200); wait for the real one.
+                        guard let ipv4 = String(bytes: bytes, encoding: .ascii), !ipv4.hasPrefix("169.254.") else { return }
                         query.finish(.success(ipv4))
                     },
                     context

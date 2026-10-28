@@ -216,9 +216,14 @@ public enum DocumentRecognition {
         let mrz = MRZParser.parse(lines)
         trace.record(.mrzParse, state: .done, duration: mrzStart.duration(to: clock.now))
         report(trace)
-        // The MRZ gives the facts (expiry, no back for a passport) and a plain fallback type; the model names
-        // the type as the card does, for any card.
+        // The MRZ gives the facts (expiry, no back for a passport) and a plain fallback type. A known title names
+        // the card at once; the model names any other card as the card does.
         let fallback = mrz?.info
+        let titleText = titleLines ?? lines
+        if let known = KnownDocuments.match(titleText) ?? KnownDocuments.paymentCard(titleText) {
+            return CardInfo(documentType: known, country: fallback?.country, expiry: fallback?.expiry,
+                            hasBack: fallback?.hasBack)
+        }
         guard useModel, !Task.isCancelled else { return fallback }
         let text = prompt(titleLines ?? lines)
         guard !text.isEmpty else { return fallback }
@@ -263,12 +268,15 @@ public enum DocumentRecognition {
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty, clean.count <= 40, clean.split(separator: " ").count <= 5,
               !clean.contains(where: \.isNumber), !clean.contains("<") else { return nil }
-        if let cardText, !letters(of: cardText).contains(letters(of: clean)) { return nil }
+        // Word by word: a bank card's name and brand ("Sparkasse Maestro") sit on different lines.
+        if let cardText, !clean.split(separator: " ").allSatisfy({ letters(of: cardText).contains(letters(of: String($0))) }) {
+            return nil
+        }
         return clean
     }
 
     /// Letters only, ignoring case and accents: "Carte-d'identité" and "CARTE D IDENTITE" match.
-    private static func letters(of text: String) -> String {
+    public static func letters(of text: String) -> String {
         text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).filter(\.isLetter)
     }
 }

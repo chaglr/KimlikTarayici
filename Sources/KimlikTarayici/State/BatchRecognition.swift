@@ -10,7 +10,7 @@ extension BatchController {
             guard let self, let index = session.items.firstIndex(where: { $0.id == item.id }) else { return }
             let current = side == .front ? session.items[index].front : session.items[index].back
             guard current?.current.cgImage === image.cgImage else { return }
-            session.items[index].recognition[side] = info
+            session.items[index].recognition[side] = IntelligenceSettings.shared.named(info)
             IntelligenceSettings.shared.report(info, board: board)
         }
     }

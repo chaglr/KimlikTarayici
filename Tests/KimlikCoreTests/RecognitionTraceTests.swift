@@ -62,7 +62,7 @@ struct RecognitionTraceTests {
         var initial = RecognitionTrace()
         initial.record(.visionOCR, state: .done, duration: .milliseconds(42))
         let traces = Mutex<[RecognitionTrace]>([])
-        let lines = ["Reisepass", "P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<",
+        let lines = ["Specimen card", "P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<",
                      "L898902C36UTO7408122F1204159ZE184226B<<<<<10"]
         let info = await DocumentRecognition.recognize(lines, trace: initial, report: { trace in
             traces.withLock { $0.append(trace) }

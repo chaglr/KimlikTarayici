@@ -18,6 +18,12 @@ struct ModelTitleTests {
         #expect(DocumentRecognition.modelTitle("Personalausweis", printedIn: card) == nil)
     }
 
+    @Test func bankNameAndBrandMayStandOnDifferentLines() {
+        let card = "Sparkasse\nDebitkarte\nMaestro"
+        #expect(DocumentRecognition.modelTitle("Sparkasse Maestro", printedIn: card) == "Sparkasse Maestro")
+        #expect(DocumentRecognition.modelTitle("Deutsche Bank Maestro", printedIn: card) == nil)
+    }
+
     @Test func missingOrBlankTitleIsNil() {
         #expect(DocumentRecognition.modelTitle(nil) == nil)
         #expect(DocumentRecognition.modelTitle("   ") == nil)

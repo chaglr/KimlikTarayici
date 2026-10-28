@@ -89,6 +89,9 @@ public enum ScanTuning {
     /// How close in millimetres a card may come to the scan's edge before it counts as touching it. The
     /// silhouette skips the outermost 2 px and the scanner cannot see the last ~2 mm of glass.
     public static let edgeToleranceMillimetres = 1.2
+    /// Millimetres along each edge of a glass preview that show the scanner's frame, not the glass; cleared
+    /// before cards are detected.
+    public static let glassFrameMillimetres = 2.0
     /// Padding in millimetres added around a detected card so its edge is not shaved off.
     public static let detectionPaddingMillimetres = 0.5
     /// Smallest and largest share of the image a detected card may cover.

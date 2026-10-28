@@ -53,6 +53,32 @@ private let cardMillimetres = (long: 85.6, short: 53.98)
 struct MultiCardTests {
     // MARK: Detection and ordering
 
+    /// The HP OfficeJet 5200's preview has thin dark lines at its edges (the glass frame). A dark card 2.7 mm from
+    /// the left edge joined them into one blob as big as the glass: that "card" was cropped as a copy of another.
+    @Test func darkCardNearTheFrameIsItsOwnCard() {
+        let millimetre = previewDPI / 25.4
+        let context = ScanImage.makeContext(width: 637, height: 877)!
+        context.setFillColor(gray: 0.99, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: 637, height: 877))
+        context.setFillColor(gray: 0.05, alpha: 1)
+        // Frame as measured: 4 rows on top, 2 columns on the left, 1 row at the bottom (y up in the context).
+        context.fill([CGRect(x: 0, y: 873, width: 637, height: 4), CGRect(x: 0, y: 0, width: 2, height: 877),
+                      CGRect(x: 0, y: 0, width: 637, height: 1)])
+        // The frame fades over a third column (mean 215 there), which survives the silhouette's 2 px skip.
+        context.setFillColor(gray: 0.8, alpha: 1)
+        context.fill(CGRect(x: 2, y: 0, width: 1, height: 873))
+        // A navy bank card 2.7 mm from the left edge, near the bottom, and a pale card at the top.
+        context.setFillColor(red: 0.12, green: 0.12, blue: 0.4, alpha: 1)
+        context.fill(CGRect(x: 2.7 * millimetre, y: 20 * millimetre, width: 85.6 * millimetre, height: 53.98 * millimetre))
+        context.setFillColor(red: 0.35, green: 0.35, blue: 0.6, alpha: 1)
+        context.fill(CGRect(x: 110 * millimetre, y: 230 * millimetre, width: 85.6 * millimetre, height: 53.98 * millimetre))
+        let preview = ScanImage(cgImage: context.makeImage()!, dpi: previewDPI)
+
+        let rects = MultiCard.detectCards(in: preview)
+        #expect(rects.count == 2)
+        #expect(rects.allSatisfy { $0.width < 1.3 * 85.6 * millimetre && $0.height < 1.3 * 85.6 * millimetre })
+    }
+
     @Test func fourStackedCardsComeBackTopToBottom() {
         let cards = [
             Placement(x: 105, y: 36, degrees: 3), Placement(x: 105, y: 106, degrees: -6),

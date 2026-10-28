@@ -208,7 +208,7 @@ final class CardDeck {
         recognition.start(cardID, side: side, image: image, processor: processor) { [weak self] info in
             guard let self, let index = cards.firstIndex(where: { $0.id == cardID }),
                   cards[index].images[side]?.current.cgImage === image.cgImage else { return }
-            cards[index].recognition[side] = info
+            cards[index].recognition[side] = IntelligenceSettings.shared.named(info)
             IntelligenceSettings.shared.report(info, board: board)
         }
     }
