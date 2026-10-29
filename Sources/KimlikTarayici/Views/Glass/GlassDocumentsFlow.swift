@@ -67,6 +67,9 @@ struct GlassDocumentsFlow: View {
         Divider()
         Button("From File", systemImage: "square.and.arrow.down") { state.export.requestFiles() }
             .disabled(state.scanner.isScanning || state.isImporting)
+        Divider()
+        Button(loc("Clear All…")) { state.confirmsClearAll = true }
+            .disabled(!state.canClearAll)
     }
 
     /// The classic grid's page actions; the delete goes through the window's undoable path.

@@ -49,7 +49,9 @@ struct GlassPhotosFlow: View {
             GlassCancelButton()
         case .done:
             GlassStepSplitButton(title: loc("Scan Photos"), isPrimary: false, isEnabled: photos.canScan, scan: scan)
-            GlassStepButton(title: loc("Save Photos…"), isPrimary: true, isEnabled: photos.canSave) { showsOutput = true }
+            GlassStepButton(title: loc("Save Photos…"), isPrimary: true, isEnabled: photos.canSave, offersClearAll: true) {
+                showsOutput = true
+            }
         default:
             GlassStepSplitButton(title: loc("Scan Photos"), isEnabled: photos.canScan, scan: scan)
         }

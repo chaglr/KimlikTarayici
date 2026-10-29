@@ -26,6 +26,9 @@ Principle: **only macOS 27's own elements. Where there is no native element, not
 8. **Steps.** At most two buttons, the main one on the right and prominent. Scanning and delivering are separate steps.
    ID: ready, finding, scanning, flip or mismatch, done (the batch logic: the count is found, backs are paired in
    order, one PDF by default). Photos: ready, finding, scanning, done. Documents: ready, scanning, done.
+   Every type's done step offers "Clear All…" (confirmed, not undoable) in a step button's menu: ID Cards on the
+   new-scan button, Photos on Save Photos, Documents in Add Pages. It is the only way on iOS; on the Mac the File menu
+   has it too, without a keyboard shortcut, since it cannot be undone.
 9. **Source.** The scan button is a round symbol button (its title is the tooltip), with From File as a round button
    beside it. Dropping files on the window stays.
 10. **Scanned content.** `Image` with the system's corner clipping; the empty state is `ContentUnavailableView` or
