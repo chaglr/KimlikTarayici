@@ -48,6 +48,18 @@ extension AppState {
         undoManager?.setActionName(loc("Delete"))
     }
 
+    /// Whether a drop can start an import now; the drop target and its highlight share this check.
+    var acceptsDrops: Bool { !isImporting && documents.canEdit }
+
+    /// Why a drop of `urls` is refused, or nil when it is accepted.
+    static func dropRefusal(_ urls: [URL], acceptsDrops: Bool) -> String? {
+        if !acceptsDrops { return loc("Wait for the current scan or import to finish, then drop the files again.") }
+        if !urls.contains(where: InputFileTypes.accepts) {
+            return loc("Only images (PNG, JPEG, HEIC, TIFF) and PDF files can be dropped.")
+        }
+        return nil
+    }
+
     /// Runs one import in its own task, so the Cancel command can stop it.
     func startImport(_ urls: [URL]) {
         importTask = Task { await importDroppedFiles(urls) }

@@ -115,6 +115,7 @@ struct GlassStepButton: View {
         .glassStyle(prominent: isPrimary)
         .frame(width: Self.width)
         .disabled(!isEnabled)
+        .help(Text(verbatim: title))
     }
 
     private var label: some View {
@@ -184,6 +185,7 @@ struct GlassStepMenu<Content: View>: View {
         .controlSize(.large)
         .buttonStyle(.glass)
         .frame(width: GlassStepButton.width)
+        .help(Text(verbatim: title))
     }
 }
 
@@ -212,16 +214,28 @@ struct GlassCancelButton: View {
 private struct GlassStatusButton: View {
     @Environment(AppState.self) private var state
     @Environment(GlassPanels.self) private var panels
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
 
     var body: some View {
         let connection = state.connection
         Button { withAnimation { panels.showsScanner.toggle() } } label: {
-            Image(systemName: "scanner").font(GlassMetrics.symbolFont).foregroundStyle(connection.printer.health.color)
+            let health = connection.printer.health
+            Image(systemName: symbol(health)).font(GlassMetrics.symbolFont).foregroundStyle(health.color)
         }
         .glassIconButton(isOn: panels.showsScanner)
         .help(loc("Scanner network status: \(connection.printer.health.title)"))
         .accessibilityLabel(Text(verbatim: connection.scannerName))
         .accessibilityValue(Text(verbatim: connection.printer.health.title))
+    }
+
+    /// With Differentiate Without Color the shape says what the colour says; SF Symbols has no scanner variants.
+    private func symbol(_ health: PrinterMonitor.Health) -> String {
+        guard differentiateWithoutColor else { return "scanner" }
+        switch health {
+        case .unreachable: return "wifi.slash"
+        case .problem, .untrusted: return "exclamationmark.triangle"
+        case .searching, .ready, .busy: return "scanner"
+        }
     }
 }
 

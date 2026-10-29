@@ -42,14 +42,17 @@ struct GlassWindowBehavior: ViewModifier {
             .disabled(state.isImporting)
             .filePanels()
             .dropDestination(for: URL.self) { urls, _ in
-                let accepted = urls.filter(InputFileTypes.accepts)
-                guard !accepted.isEmpty, !state.scanner.isScanning, !state.isImporting else { return false }
-                state.startImport(accepted)
+                if let refusal = AppState.dropRefusal(urls, acceptsDrops: state.acceptsDrops) {
+                    // The glass window shows the warning line, not the status line, while idle.
+                    state.board.warning = refusal
+                    return false
+                }
+                state.startImport(urls.filter(InputFileTypes.accepts))
                 return true
             } isTargeted: { isDropTargeted = $0 }
             .overlay {
                 // The system's own empty-state view says where a dropped file goes.
-                if isDropTargeted {
+                if isDropTargeted, state.acceptsDrops {
                     ContentUnavailableView("From File", systemImage: "square.and.arrow.down")
                         .glassEffect(.regular, in: .rect(cornerRadius: GlassMetrics.paneRadius))
                         .padding(GlassMetrics.margin)

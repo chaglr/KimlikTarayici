@@ -52,7 +52,11 @@ struct GlassIDFlow: View {
             buttons(step)
         }
         .animation(reduceMotion ? nil : .smooth(duration: 0.4), value: step)
-        .onAppear { if state.scanMode == .single { state.scanMode = .multi } }
+        // The glass flow has no Single mode, but Cmd-1 can still pick it. An import sets it on purpose, so its cards
+        // reach the output; leave that one alone.
+        .onChange(of: state.scanMode, initial: true) { _, mode in
+            if mode == .single, !state.isImporting { state.scanMode = .multi }
+        }
         .onChange(of: batch.session.phase) { _, phase in
             guard phase == .choosing else { return }
             // The classic flow asks "one page or separate pages?" in a sheet. Here the answer is one PDF, and the

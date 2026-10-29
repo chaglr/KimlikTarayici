@@ -1105,6 +1105,54 @@
         }
       }
     },
+    "Only images (PNG, JPEG, HEIC, TIFF) and PDF files can be dropped." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca görüntüler (PNG, JPEG, HEIC, TIFF) ve PDF dosyaları bırakılabilir."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Bilder (PNG, JPEG, HEIC, TIFF) und PDF-Dateien können abgelegt werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seuls les images (PNG, JPEG, HEIC, TIFF) et les fichiers PDF peuvent être déposés."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo se pueden soltar imágenes (PNG, JPEG, HEIC, TIFF) y archivos PDF."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si possono rilasciare solo immagini (PNG, JPEG, HEIC, TIFF) e file PDF."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen afbeeldingen (PNG, JPEG, HEIC, TIFF) en pdf-bestanden kunnen worden neergezet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Można upuszczać tylko obrazy (PNG, JPEG, HEIC, TIFF) i pliki PDF."
+          }
+        }
+      }
+    },
     "Only the first 200 pages were kept." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -19624,6 +19672,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Używaj Apple Intelligence"
+          }
+        }
+      }
+    },
+    "Wait for the current scan or import to finish, then drop the files again." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mevcut tarama veya içe aktarma bitince dosyaları yeniden bırakın."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warten Sie, bis der aktuelle Scan oder Import fertig ist, und legen Sie die Dateien dann erneut ab."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attendez la fin de la numérisation ou de l’importation en cours, puis déposez à nouveau les fichiers."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espera a que termine el escaneo o la importación en curso y vuelve a soltar los archivos."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attendi la fine della scansione o dell’importazione in corso, poi rilascia di nuovo i file."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wacht tot de huidige scan of import klaar is en zet de bestanden dan opnieuw neer."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poczekaj na zakończenie bieżącego skanowania lub importu, a potem upuść pliki ponownie."
           }
         }
       }
