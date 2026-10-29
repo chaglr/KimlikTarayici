@@ -3907,6 +3907,54 @@
         }
       }
     },
+    "Scan canceled because Beam Scan moved to the background." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beam Scan arka plana geçtiği için tarama iptal edildi."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan abgebrochen, weil Beam Scan in den Hintergrund gewechselt ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numérisation annulée, car Beam Scan est passé en arrière-plan."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escaneo cancelado porque Beam Scan pasó a segundo plano."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scansione annullata perché Beam Scan è passato in background."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scannen geannuleerd omdat Beam Scan naar de achtergrond ging."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanowanie anulowane, ponieważ Beam Scan przeszedł w tło."
+          }
+        }
+      }
+    },
     "Scans the cards on the glass of the remembered scanner and returns them on one page PDF." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,

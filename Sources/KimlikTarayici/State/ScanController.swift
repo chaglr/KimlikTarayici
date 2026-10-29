@@ -38,6 +38,8 @@ final class ScanController {
     private var phaseStart = ContinuousClock.now
     private var ticker: Task<Void, Never>?
     private var task: Task<Void, any Error>?
+    /// What the status says when the running scan stops after `cancelForBackground()`.
+    private var cancelReason: String?
 
     init(
         connection: ScannerConnection, settings: OutputSettings, deck: CardDeck, board: StatusBoard,
@@ -103,6 +105,7 @@ final class ScanController {
             stopProgress()
             scanningSide = nil
             task = nil
+            cancelReason = nil
             connection.printer.isPaused = false
             connection.printer.boost()
         }
@@ -113,7 +116,7 @@ final class ScanController {
         do {
             try await work.value
         } catch is CancellationError {
-            board.report(loc("Scan canceled."))
+            board.report(cancelReason ?? loc("Scan canceled."))
         } catch {
             board.status = loc("Scan failed.")
             board.present(error)
@@ -122,6 +125,13 @@ final class ScanController {
 
     func cancel() {
         task?.cancel()
+    }
+
+    /// iOS stops the network once the app is in the background, so a running scan is stopped with a clear status.
+    func cancelForBackground() {
+        guard let task else { return }
+        cancelReason = loc("Scan canceled because Beam Scan moved to the background.")
+        task.cancel()
     }
 
     /// Fast low-resolution pass over the whole glass, used only to locate the card(s). A `recent` preview

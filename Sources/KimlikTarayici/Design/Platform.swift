@@ -61,3 +61,26 @@ enum PlatformText {
     }
     #endif
 }
+
+/// Asks iOS for time to finish work that must not stop halfway, such as a PDF being written, should the app move to the
+/// background meanwhile. Ends once, by `end()` or when iOS runs out of time. Does nothing on the Mac.
+@MainActor
+final class BackgroundTask {
+    #if os(iOS)
+    private var identifier = UIBackgroundTaskIdentifier.invalid
+    #endif
+
+    init(name: String) {
+        #if os(iOS)
+        identifier = UIApplication.shared.beginBackgroundTask(withName: name) { [weak self] in self?.end() }
+        #endif
+    }
+
+    func end() {
+        #if os(iOS)
+        guard identifier != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(identifier)
+        identifier = .invalid
+        #endif
+    }
+}

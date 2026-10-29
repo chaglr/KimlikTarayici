@@ -11,6 +11,7 @@ struct GlassWindowBehavior: ViewModifier {
     @AppStorage("hasShownFirstRunGuide") private var hasShownGuide = false
     @Environment(\.undoManager) private var undoManager
     @State private var isDropTargeted = false
+    @Environment(\.scenePhase) private var scenePhase
     #if os(macOS)
     @State private var zoomRouter = ZoomRouter()
     #endif
@@ -27,6 +28,12 @@ struct GlassWindowBehavior: ViewModifier {
             .onReceive(NotificationCenter.default.publisher(for: Platform.didBecomeActive)) { _ in
                 state.connection.printer.isInactive = false
             }
+            #if os(iOS)
+            // Only the background: Control Center or a call banner make the app inactive and must not stop a scan.
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .background { state.scanner.cancelForBackground() }
+            }
+            #endif
             .task {
                 if !hasShownGuide {
                     guide.isPresented = true

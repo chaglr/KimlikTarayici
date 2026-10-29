@@ -198,7 +198,9 @@ final class ImageProcessor: Sendable {
         _ pages: [OutputPage], limit: FileSizeLimit = .none, searchable: Bool = true, grayscale: Bool = false, password: String = "",
         watermark: String = ""
     ) async throws -> Data {
-        try await run {
+        let background = await BackgroundTask(name: "PDF")
+        defer { Task { await background.end() } }
+        return try await run {
             let url = PrivateTemp.directory.appending(path: "\(UUID().uuidString).pdf")
             defer { try? FileManager.default.removeItem(at: url) }
             try PDFComposer.write(pages: pages.map { ($0.images, $0.layout) }, to: url, limit: limit, searchable: searchable,
@@ -211,6 +213,8 @@ final class ImageProcessor: Sendable {
         _ pages: [OutputPage], to url: URL, limit: FileSizeLimit = .none, searchable: Bool = true,
         grayscale: Bool = false, password: String = "", watermark: String = ""
     ) async throws {
+        let background = await BackgroundTask(name: "PDF")
+        defer { Task { await background.end() } }
         try await run {
             try PDFComposer.write(pages: pages.map { ($0.images, $0.layout) }, to: url, limit: limit, searchable: searchable,
                                   grayscale: grayscale, password: password, watermark: watermark)
