@@ -13,6 +13,7 @@ struct GlassCardFocus: View {
     let change: (CardFocus?) -> Void
     @Environment(AppState.self) private var state
     @Environment(GlassPanels.self) private var panels
+    @Environment(\.undoManager) private var undoManager
     @FocusState private var takesKeys: Bool
 
     private let innerGap = GlassMetrics.unit
@@ -42,11 +43,25 @@ struct GlassCardFocus: View {
             }
         }
         .overlay(alignment: .topTrailing) {
-            Button { change(nil) } label: { Label("Close", systemImage: "xmark") }
+            GlassEffectContainer(spacing: GlassMetrics.unit) {
+                HStack(spacing: GlassMetrics.unit) {
+                    // Turns the side shown alone, or both sides when both are shown.
+                    Button("Rotate 90°", systemImage: "rotate.right") {
+                        let sides = focus.side.map { [$0] } ?? CardSide.allCases
+                        Task { await state.batch.rotate(focus.itemID, sides: sides) }
+                    }
+                    .disabled(state.scanner.isScanning)
+                    .help("Rotate 90°")
+                    Button("Delete", systemImage: "trash", action: remove)
+                        .disabled(!state.batch.canRemoveItems)
+                        .help("Delete")
+                    Button { change(nil) } label: { Label("Close", systemImage: "xmark") }
+                        .help("Close")
+                }
                 .labelStyle(.iconOnly)
                 .glassIconButton()
-                .help("Close")
-                .padding(GlassMetrics.unit * 2)
+            }
+            .padding(GlassMetrics.unit * 2)
         }
         .focusable()
         .focusEffectDisabled()
@@ -67,6 +82,13 @@ struct GlassCardFocus: View {
         // With a side column open the arrows belong to it, not to the cards behind it.
         .onKeyPress(.leftArrow) { move(by: -1) }
         .onKeyPress(.rightArrow) { move(by: 1) }
+    }
+
+    /// Removes the card and moves on to the next one, or closes the focus when none is left.
+    private func remove() {
+        let next = focus.afterRemoval(from: state.batch.session.items.map(\.id))
+        state.batch.remove(focus.itemID, undoManager: undoManager)
+        change(next)
     }
 
     private func move(by step: Int) -> KeyPress.Result {
