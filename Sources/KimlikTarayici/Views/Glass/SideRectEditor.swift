@@ -106,6 +106,8 @@ struct SideRectEditor: View {
             .disabled(pixelRect.width <= 10 || pixelRect.height <= 10)
             .accessibilityLabel(isRedacting ? loc("Apply Redaction") : loc("Apply Crop"))
         } }
+        // See GlassCardFocus: buttons that come and go inside a glass container do so without an animation.
+        .transaction { $0.animation = nil }
         .padding(GlassMetrics.unit)
     }
 }
