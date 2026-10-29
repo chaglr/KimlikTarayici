@@ -16,6 +16,11 @@ struct GlassHintPane: View {
         } actions: {
             Button("From File", systemImage: "square.and.arrow.down") { state.export.requestFiles() }
                 .disabled(state.scanner.isScanning || state.isImporting)
+            if state.connection.offersDemoScanner {
+                Button("Try the Demo Scanner", systemImage: "scanner") {
+                    state.connection.selectedScannerID = ScannerConnection.demoScannerID
+                }
+            }
         }
     }
 }

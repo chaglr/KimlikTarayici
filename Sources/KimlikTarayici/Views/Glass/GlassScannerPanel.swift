@@ -102,6 +102,9 @@ struct GlassScannerPanel: View {
             Text("By IP Address…").tag(Optional(ScannerConnection.manualScannerID))
             Text("Demo Scanner").tag(Optional(ScannerConnection.demoScannerID))
         }
+        if connection.offersDemoScanner {
+            Button("Try the Demo Scanner") { connection.selectedScannerID = ScannerConnection.demoScannerID }
+        }
         if connection.isManual {
             LabeledContent("IP address") { ManualAddressField(connection: connection) }
         }

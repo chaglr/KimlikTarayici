@@ -21872,6 +21872,54 @@
         }
       }
     },
+    "Try the Demo Scanner" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo Tarayıcıyı Dene"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo-Scanner ausprobieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayer le scanner de démonstration"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probar el escáner de demostración"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova lo scanner dimostrativo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probeer de demoscanner"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wypróbuj skaner demonstracyjny"
+          }
+        }
+      }
+    },
     "Turn the cards over in the same place and order and scan the backs again, or click “Continue Anyway”." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,

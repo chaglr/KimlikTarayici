@@ -26,3 +26,20 @@ import Testing
     #expect(defaults.string(for: .lastScannerURL) == nil)
     #expect(defaults.string(for: .scanner) == ScannerConnection.demoScannerID)
 }
+
+/// "Try the Demo Scanner" shows only once the search has run a while, found nothing, and nothing else was chosen.
+@MainActor
+@Test func demoScannerIsOfferedOnlyAfterALongEmptySearch() throws {
+    let suite = "DemoConnectionTests.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let connection = ScannerConnection(defaults: defaults)
+
+    #expect(!connection.offersDemoScanner)
+    connection.hasSearchedLong = true
+    #expect(connection.offersDemoScanner)
+    connection.selectedScannerID = ScannerConnection.manualScannerID
+    #expect(!connection.offersDemoScanner)
+    connection.selectedScannerID = ScannerConnection.demoScannerID
+    #expect(!connection.offersDemoScanner)
+}

@@ -34,6 +34,10 @@ final class ScannerConnection {
     static let usableResolutions = 100...1200
     /// Seconds a discovered scanner may stay unreachable before its address is looked up again.
     static let reresolveDelay: TimeInterval = 8
+    /// How long the search may find nothing before the Demo Scanner is offered.
+    static let demoOfferDelay = Duration.seconds(10)
+    /// The search has run for `demoOfferDelay`.
+    var hasSearchedLong = false
 
     /// The selected scanner's capabilities and the address they were read from.
     private var capabilities: (url: URL, caps: ScannerCapabilities)?
@@ -88,7 +92,14 @@ final class ScannerConnection {
     func start() {
         discovery.start()
         startMonitoring()
+        Task {
+            try? await Task.sleep(for: Self.demoOfferDelay)
+            hasSearchedLong = true
+        }
     }
+
+    /// Nothing found after a while, nothing typed or chosen instead: "Try the Demo Scanner" is worth offering.
+    var offersDemoScanner: Bool { hasSearchedLong && discovery.scanners.isEmpty && !isManual && !isDemo }
 
     /// Keeps the remembered scanner (matched by UUID, or by name for selections saved before), also while it
     /// is not announced (asleep or off); picks the first discovered one only when nothing is selected.
