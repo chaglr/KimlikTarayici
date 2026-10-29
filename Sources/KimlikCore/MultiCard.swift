@@ -118,7 +118,13 @@ public enum MultiCard {
     static func mergedFragments(_ boxes: [CGRect], dpi: Double) -> [CGRect] {
         let millimetre = Units.pixelsPerMillimetre(dpi: dpi)
         let gap = fragmentGapMillimetres * millimetre
-        var merged = boxes.map { (box: $0, pieces: 1) }
+        // A white card's outline can show as a blob of its own with its print as separate blobs inside it. That
+        // outline can be just over ID-1 with the padding, so the print would not join it and would grow into a
+        // second card on top of it: drop it up front.
+        let outer = boxes.filter { box in
+            !boxes.contains { other in other != box && other.contains(box.insetBy(dx: millimetre, dy: millimetre)) }
+        }
+        var merged = outer.map { (box: $0, pieces: 1) }
         var joined = true
         while joined {
             joined = false

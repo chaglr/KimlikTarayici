@@ -21,6 +21,14 @@ struct WhiteCardTests {
         #expect(cards.first.map { abs($0.midY / millimetre - 28) < 0.1 } == true)
     }
 
+    /// A white card whose outline shows (its box a little over ID-1 with the padding) keeps its print inside it: the
+    /// lines of print are not grown into a second card on top of it.
+    @Test func printInsideAnOutlineIsNotASecondCard() {
+        let outline = box(15.8, 16.9, 92.0, 58.5)
+        let print = [box(55.9, 19.2, 42.6, 11.4), box(23.3, 35.8, 30.7, 16.6), box(94.6, 37.3, 6.2, 11.4)]
+        #expect(MultiCard.mergedFragments([outline] + print, dpi: 75) == [outline])
+    }
+
     /// A card that shows as one blob keeps its box.
     @Test func wholeCardKeepsItsBox() {
         #expect(MultiCard.mergedFragments([box(10, 10, 80, 50)], dpi: 75) == [box(10, 10, 80, 50)])
