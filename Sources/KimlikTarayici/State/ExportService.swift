@@ -79,18 +79,23 @@ final class ExportService {
     /// Builds the PDF off the main actor, then asks the window for a place to save it; `fileName` is the name the
     /// save sheet built (`Surname_Name_Date_Type`), else the deck's own.
     func savePDF(fileName: String? = nil) async {
-        let pages = outputPages
-        guard let first = pages.first else { return }
         do {
-            let data = try await processor.pdfData(pages, limit: settings.fileSizeLimit, searchable: false,
-                                                   grayscale: settings.blackAndWhite, password: settings.pdfPassword,
-                                                   watermark: settings.watermark)
-            let summary = [settings.paper.title, pages.count > 1 ? loc("Pages: \(pages.count)") : nil, first.layout.arrangement.title]
-            let name = fileName.map(CardDeck.limitedFileBaseName) ?? deck.fileBaseName
-            exportRequest = PDFExport(data: data, fileName: name, summary: summary.compactMap(\.self).joined(separator: " · "))
+            if let export = try await pagePDF(fileName: fileName) { exportRequest = export }
         } catch {
             board.present(error)
         }
+    }
+
+    /// The PDF `savePDF` hands to the save panel (also what the Shortcuts scan returns); nil when nothing is on the page.
+    func pagePDF(fileName: String? = nil) async throws -> PDFExport? {
+        let pages = outputPages
+        guard let first = pages.first else { return nil }
+        let data = try await processor.pdfData(pages, limit: settings.fileSizeLimit, searchable: false,
+                                               grayscale: settings.blackAndWhite, password: settings.pdfPassword,
+                                               watermark: settings.watermark)
+        let summary = [settings.paper.title, pages.count > 1 ? loc("Pages: \(pages.count)") : nil, first.layout.arrangement.title]
+        let name = fileName.map(CardDeck.limitedFileBaseName) ?? deck.fileBaseName
+        return PDFExport(data: data, fileName: name, summary: summary.compactMap(\.self).joined(separator: " · "))
     }
 
     /// The PDF `savePDF` would write with the current settings, for a preview; nil when nothing is on the page.

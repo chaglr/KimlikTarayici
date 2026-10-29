@@ -218,7 +218,8 @@ final class BatchController {
         }
     }
 
-    private func performScan(_ side: CardSide, pass: String, preview recent: ScanImage?) async throws {
+    /// One pass over the glass; also run by `scanFrontsOnly` (see CardScanJob.swift).
+    func performScan(_ side: CardSide, pass: String, preview recent: ScanImage?) async throws {
         let dpi = scanner.effectiveDPI
         let processor = scanner.processor
         let client = try await connection.client()

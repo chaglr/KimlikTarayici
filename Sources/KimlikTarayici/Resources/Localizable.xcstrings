@@ -1729,6 +1729,54 @@
         }
       }
     },
+    "No scanner chosen yet. Open Beam Scan and choose your scanner first." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz tarayıcı seçilmedi. Önce Beam Scan'i açıp tarayıcınızı seçin."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch kein Scanner gewählt. Öffnen Sie zuerst Beam Scan und wählen Sie Ihren Scanner."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun scanner choisi. Ouvrez d’abord Beam Scan et choisissez votre scanner."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no se ha elegido ningún escáner. Abre primero Beam Scan y elige tu escáner."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuno scanner scelto. Apri prima Beam Scan e scegli il tuo scanner."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog geen scanner gekozen. Open eerst Beam Scan en kies je scanner."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie wybrano jeszcze skanera. Najpierw otwórz Beam Scan i wybierz skaner."
+          }
+        }
+      }
+    },
     "One page" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -2743,6 +2791,54 @@
         }
       }
     },
+    "Scan Cards to PDF" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartları PDF'e Tara"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karten als PDF scannen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numériser les cartes en PDF"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escanear tarjetas a PDF"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scansiona tessere in PDF"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaarten naar PDF scannen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanuj karty do PDF"
+          }
+        }
+      }
+    },
     "Scan Feeder" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -2847,6 +2943,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skanuj obie strony dokumentów tożsamości. Skanuj zdjęcia w rozdzielczości 1200 dpi. Do dokumentów użyj podajnika, aby utworzyć wielostronicowy PDF."
+          }
+        }
+      }
+    },
+    "Scans the cards on the glass of the remembered scanner and returns them on one page PDF." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hatırlanan tarayıcının camındaki kartları tarar ve tek sayfalık bir PDF olarak döndürür."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scannt die Karten auf dem Glas des gemerkten Scanners und gibt sie als einseitiges PDF zurück."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numérise les cartes posées sur la vitre du scanner mémorisé et les renvoie dans un PDF d’une page."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escanea las tarjetas del cristal del escáner recordado y las devuelve en un PDF de una página."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scansiona le tessere sul vetro dello scanner memorizzato e le restituisce in un PDF di una pagina."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scant de kaarten op de glasplaat van de onthouden scanner en geeft ze terug als pdf van één pagina."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanuje karty z szyby zapamiętanego skanera i zwraca je jako jednostronicowy plik PDF."
           }
         }
       }
