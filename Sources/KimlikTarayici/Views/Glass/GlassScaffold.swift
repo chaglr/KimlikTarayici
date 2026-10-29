@@ -97,8 +97,14 @@ private struct GlassBottomBar<Buttons: View>: View {
     }
 
     private var steps: some View {
-        GlassEffectContainer(spacing: GlassMetrics.unit) {
-            HStack(spacing: GlassMetrics.unit) { buttons }
+        // A step button beside the scan capsule is wider than an iPhone: the two stack there, the main one below.
+        ViewThatFits(in: .horizontal) {
+            GlassEffectContainer(spacing: GlassMetrics.unit) {
+                HStack(spacing: GlassMetrics.unit) { buttons }
+            }
+            GlassEffectContainer(spacing: GlassMetrics.unit) {
+                VStack(spacing: GlassMetrics.unit) { buttons }
+            }
         }
     }
 
