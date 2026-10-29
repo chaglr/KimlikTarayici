@@ -52,22 +52,27 @@ struct GlassCardFocus: View {
         .overlay(alignment: .topTrailing) {
             GlassEffectContainer(spacing: GlassMetrics.unit) {
                 HStack(spacing: GlassMetrics.unit) {
-                    // Turns the side shown alone, or both sides when both are shown.
-                    Button("Rotate 90°", systemImage: "rotate.right") {
-                        let sides = focus.side.map { [$0] } ?? CardSide.allCases
-                        Task { await state.batch.rotate(focus.itemID, sides: sides, undoManager: undoManager) }
-                    }
-                    .disabled(state.scanner.isScanning || cropping)
-                    .help("Rotate 90°")
+                    #if os(macOS)
+                    rotateButton
                     pairingMenu
+                    #endif
                     // Only a side shown alone is large enough to draw on.
                     if focus.side != nil {
                         editorButton(.crop, title: loc("Crop"), systemImage: "crop")
                         editorButton(.redact, title: loc("Redact"), systemImage: "rectangle.inset.filled")
                     }
-                    Button("Delete", systemImage: "trash", action: remove)
-                        .disabled(!state.batch.canRemoveItems)
-                        .help("Delete")
+                    #if os(macOS)
+                    deleteButton
+                    #else
+                    // Six round buttons do not fit a 402 pt iPhone; rotate, swap and delete share one menu.
+                    Menu {
+                        rotateButton
+                        pairingMenu
+                        deleteButton
+                    } label: {
+                        Label(loc("More"), systemImage: "ellipsis")
+                    }
+                    #endif
                     Button { change(nil) } label: { Label("Close", systemImage: "xmark") }
                         .help("Close")
                 }
@@ -103,6 +108,22 @@ struct GlassCardFocus: View {
         // With a side column open the arrows belong to it, not to the cards behind it.
         .onKeyPress(.leftArrow) { move(by: -1) }
         .onKeyPress(.rightArrow) { move(by: 1) }
+    }
+
+    /// Turns the side shown alone, or both sides when both are shown.
+    private var rotateButton: some View {
+        Button("Rotate 90°", systemImage: "rotate.right") {
+            let sides = focus.side.map { [$0] } ?? CardSide.allCases
+            Task { await state.batch.rotate(focus.itemID, sides: sides, undoManager: undoManager) }
+        }
+        .disabled(state.scanner.isScanning || cropping)
+        .help("Rotate 90°")
+    }
+
+    private var deleteButton: some View {
+        Button("Delete", systemImage: "trash", action: remove)
+            .disabled(!state.batch.canRemoveItems)
+            .help("Delete")
     }
 
     /// Fixes a back the backs pass paired with the wrong front: swap it with another card's, or take it off.
