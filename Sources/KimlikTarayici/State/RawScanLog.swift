@@ -5,7 +5,7 @@ import KimlikCore
 /// Off by default, since the files hold ID cards; turned on in a debug build with
 /// `defaults write local.kimliktarayici.app saveRawScans -bool YES`. A release build never saves.
 enum RawScanLog {
-    static let root = URL.cachesDirectory.appending(path: "local.kimliktarayici/RawScans", directoryHint: .isDirectory)
+    static let root = URL.cachesDirectory.appending(path: "\(AppIdentity.prefix)/RawScans", directoryHint: .isDirectory)
     /// Older passes are deleted, so ID images do not pile up.
     static let kept = 3
 

@@ -95,7 +95,7 @@ struct DNSSDError: LocalizedError {
 /// One dns_sd operation driven on its own serial queue. All state is touched only on `queue`; the C callback
 /// finds this object through the context pointer, which stays valid until `finish` deallocates the service.
 private final class DNSQuery<Value: Sendable>: @unchecked Sendable {
-    private let queue = DispatchQueue(label: "local.kimliktarayici.dnssd")
+    private let queue = DispatchQueue(label: "\(AppIdentity.prefix).dnssd")
     private var ref: DNSServiceRef?
     private var continuation: CheckedContinuation<Value, any Error>?
     private var isFinished = false

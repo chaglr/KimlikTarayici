@@ -1,11 +1,12 @@
 import Darwin
 import Foundation
+import KimlikCore
 
 /// A per-launch private folder for temporary files (under the app's caches), named after this process's ID.
 /// Folders left behind by launches that are no longer running are removed at the first use; folders of other
 /// instances that are still running are kept. This launch's folder is removed when the app quits.
 enum PrivateTemp {
-    private static let root = URL.cachesDirectory.appending(path: "local.kimliktarayici/Tmp", directoryHint: .isDirectory)
+    private static let root = URL.cachesDirectory.appending(path: "\(AppIdentity.prefix)/Tmp", directoryHint: .isDirectory)
 
     /// Created on first use; stale folders of earlier launches are deleted then.
     static let directory: URL = {

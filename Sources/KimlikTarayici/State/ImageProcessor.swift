@@ -22,9 +22,9 @@ final class ImageProcessor: Sendable {
     /// Longest side in pixels of the thumbnails kept for the rail, the batch list and the page preview.
     static let thumbnailPixels = 480
 
-    private let queue = DispatchQueue(label: "local.kimliktarayici.image-processor", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "\(AppIdentity.prefix).image-processor", qos: .userInitiated)
     /// Document recognition gets its own queue so batch OCR never delays scans, edits or exports.
-    private let recognitionQueue = DispatchQueue(label: "local.kimliktarayici.recognition", qos: .utility)
+    private let recognitionQueue = DispatchQueue(label: "\(AppIdentity.prefix).recognition", qos: .utility)
 
     /// Runs `work` on `queue` (or `target`) and hands its result back to the calling task.
     func run<T: Sendable>(

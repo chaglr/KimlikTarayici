@@ -166,9 +166,23 @@ public enum Glass {
     public static let letterHeightUnits = 3300
 }
 
+/// The app's reverse-DNS name in one place: logger subsystem, queue labels and cache folders follow the bundle id, so
+/// changing the id means only Info.plist and ../BeamScanIOS/Project.swift.
+public enum AppIdentity {
+    /// The running app's bundle id (`local.kimliktarayici.app` on the Mac, `.ios` on iPhone).
+    public static let bundleID = Bundle.main.bundleIdentifier ?? "local.kimliktarayici.app"
+    /// The bundle id without its last part, shared by both apps: `local.kimliktarayici`.
+    public static let prefix = prefix(of: bundleID)
+
+    static func prefix(of bundleID: String?) -> String {
+        guard let bundleID, let dot = bundleID.lastIndex(of: "."), dot != bundleID.startIndex else { return "local.kimliktarayici" }
+        return String(bundleID[..<dot])
+    }
+}
+
 /// Loggers, one per area; visible in Console under the app's subsystem.
 enum Log {
-    static let subsystem = "local.kimliktarayici.app"
+    static let subsystem = AppIdentity.bundleID
     static let vision = Logger(subsystem: subsystem, category: "vision")
     static let scanner = Logger(subsystem: subsystem, category: "scanner")
     static let imaging = Logger(subsystem: subsystem, category: "imaging")

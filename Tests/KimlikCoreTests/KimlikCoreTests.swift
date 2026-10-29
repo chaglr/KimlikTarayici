@@ -376,3 +376,14 @@ struct ESCLTests {
         #expect(xml.contains("<pwg:Width>1044</pwg:Width>"))
     }
 }
+
+@Suite("App identity")
+struct AppIdentityTests {
+    @Test func prefixDropsLastPart() {
+        #expect(AppIdentity.prefix(of: "local.kimliktarayici.app") == "local.kimliktarayici")
+        #expect(AppIdentity.prefix(of: "local.kimliktarayici.ios") == "local.kimliktarayici")
+        #expect(AppIdentity.prefix(of: nil) == "local.kimliktarayici")
+        #expect(AppIdentity.prefix(of: "nodots") == "local.kimliktarayici")
+        #expect(AppIdentity.prefix(of: ".app") == "local.kimliktarayici")
+    }
+}
