@@ -122,6 +122,7 @@ struct GlassCardFocus: View {
             } label: {
                 Label(loc("Swap Back With…"), systemImage: "arrow.left.arrow.right")
             }
+            .menuStyle(.button)
             .menuIndicator(.hidden)
             .disabled(!state.batch.canRemoveItems || cropping)
             .help(loc("Swap Back With…"))

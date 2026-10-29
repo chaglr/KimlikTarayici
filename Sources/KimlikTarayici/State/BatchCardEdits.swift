@@ -60,8 +60,8 @@ extension BatchController {
               let second = session.items.firstIndex(where: { $0.id == otherID }),
               session.items[first].back != nil || session.items[second].back != nil else { return }
         let before = snapshot
-        let firstBack = (session.items[first].back, session.items[first].recognition[.back])
-        setBack(at: first, session.items[second].back, info: session.items[second].recognition[.back])
+        let firstBack = (session.items[first].back, backInfo(at: first))
+        setBack(at: first, session.items[second].back, info: backInfo(at: second))
         setBack(at: second, firstBack.0, info: firstBack.1)
         registerUndo(to: before, named: loc("Swap Backs"), undoManager: undoManager)
     }
@@ -74,6 +74,12 @@ extension BatchController {
         let before = snapshot
         setBack(at: index, nil, info: nil)
         registerUndo(to: before, named: loc("No back"), undoManager: undoManager)
+    }
+
+    /// A saved card is read in the deck, so its recognition lives there.
+    private func backInfo(at index: Int) -> CardInfo? {
+        guard session.committedCardIDs.indices.contains(index) else { return session.items[index].recognition[.back] }
+        return deck.cards.first { $0.id == session.committedCardIDs[index] }?.recognition[.back]
     }
 
     /// Sets the back of the item at `index` and, once saved, of its deck card, with the recognition that belongs to it.
