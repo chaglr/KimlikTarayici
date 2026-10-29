@@ -156,6 +156,12 @@ struct GlassStepButton: View {
     #else
     static let width: CGFloat = 168
     #endif
+    /// A long title (German "Seite vom Glas scannen") does not fit 168 pt even scaled down, so the iPhone wraps it.
+    #if os(macOS)
+    static let lines = 1
+    #else
+    static let lines = 2
+    #endif
 
     var body: some View {
         Group {
@@ -181,7 +187,8 @@ struct GlassStepButton: View {
     }
 
     private var label: some View {
-        Text(verbatim: title).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+        Text(verbatim: title).lineLimit(Self.lines).multilineTextAlignment(.center).minimumScaleFactor(0.7)
+            .frame(maxWidth: .infinity)
     }
 }
 
@@ -241,7 +248,8 @@ struct GlassStepMenu<Content: View>: View {
         Menu {
             content
         } label: {
-            Text(verbatim: title).lineLimit(1).foregroundStyle(.secondary)
+            Text(verbatim: title).lineLimit(GlassStepButton.lines).multilineTextAlignment(.center).minimumScaleFactor(0.7)
+                .foregroundStyle(.secondary).frame(maxWidth: .infinity)
         }
         .menuStyle(.button)
         .controlSize(.large)
