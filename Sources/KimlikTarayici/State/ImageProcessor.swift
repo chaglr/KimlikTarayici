@@ -91,7 +91,7 @@ final class ImageProcessor: Sendable {
         try await run {
             let crops = MultiCard.crops(of: rects, previewDPI: previewDPI, from: scan, region: region)
             return crops.enumerated().map { index, crop in
-                Self.extract(from: crop, expectedSize: index < expected.count ? expected[index] : nil)
+                Self.extract(from: crop, expectedSize: index < expected.count ? expected[index] : nil, completesCutEdges: true)
             }
         }
     }
@@ -199,8 +199,10 @@ final class ImageProcessor: Sendable {
         try await run { try PDFComposer.write(pages: pages.map { ($0.images, $0.layout) }, to: url, limit: limit, searchable: searchable) }
     }
 
-    private static func extract(from image: ScanImage, expectedSize: CGSize?) -> (side: SideImage, card: ExtractedCard) {
-        let card = Deskew.extractCard(from: image, expectedSize: expectedSize)
+    private static func extract(
+        from image: ScanImage, expectedSize: CGSize?, completesCutEdges: Bool = false
+    ) -> (side: SideImage, card: ExtractedCard) {
+        let card = Deskew.extractCard(from: image, expectedSize: expectedSize, completesCutEdges: completesCutEdges)
         return (makeSide(original: image, current: card.image, cardSize: card.cardSize), card)
     }
 

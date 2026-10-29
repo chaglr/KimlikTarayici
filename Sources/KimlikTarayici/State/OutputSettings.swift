@@ -9,6 +9,7 @@ enum DefaultsKey: String {
     case useAppleIntelligence, recognizeDocuments, suggestFileNames, warnExpired, learnedDocumentTypes
     case searchablePDF
     case lastExportFolder
+    case saveRawScans
 }
 
 extension UserDefaults {
@@ -16,6 +17,7 @@ extension UserDefaults {
     func object(for key: DefaultsKey) -> Any? { object(forKey: key.rawValue) }
     func string(for key: DefaultsKey) -> String? { string(forKey: key.rawValue) }
     func url(for key: DefaultsKey) -> URL? { url(forKey: key.rawValue) }
+    func bool(for key: DefaultsKey) -> Bool { bool(forKey: key.rawValue) }
 }
 
 /// Scan resolution and colour, and how the cards are placed on the page and saved; persisted.

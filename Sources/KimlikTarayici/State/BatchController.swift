@@ -240,6 +240,7 @@ final class BatchController {
             board.warning = ([hint] + glassNotes).joined(separator: "\n")
             return
         }
+        guard !stopsAtEdges(rects, in: preview, notes: glassNotes) else { return }
         board.status = loc("\(rects.count) cards found.") + " " + loc("Scanning only the cards' area at \(dpi) dpi…")
         scanner.expectScan(of: rects.dropFirst().reduce(first) { $0.union($1) }, in: preview, showing: rects)
         scanner.enter(.scanning)
@@ -251,11 +252,12 @@ final class BatchController {
         scanner.enter(.processing)
         // A back has the size of the front at the same position.
         let expected = side == .back ? session.items.map(\.front.cardSize) : []
+        RawScanLog.save(pass: pass, preview: preview, rects: rects, scan: data)
         let scan = try await processor.load(data, dpi: Double(dpi))
         let cut = try await processor.extractCards(
             from: scan, rects: rects, previewDPI: preview.dpi, region: region, expected: expected
         )
-        var notes = glassNotes + Self.edgeNotes(rects, in: preview)
+        var notes = glassNotes + Self.edgeNotes(rects, in: preview, cards: cut.map(\.card))
         for (index, card) in cut.map(\.card).enumerated() {
             if !card.foundEdges {
                 notes.append(loc("Card \(index + 1): edge not found; in Single mode you can select the card and crop it by hand."))

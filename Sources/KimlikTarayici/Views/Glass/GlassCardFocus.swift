@@ -1,0 +1,149 @@
+import KimlikCore
+import SwiftUI
+
+/// One card on its own, zoomed out of the grid: its front and back as large as the pane allows, or one side alone.
+/// Clicking a side shows only that side; clicking it again shows both. The other cards wait in a row at the bottom.
+/// The zoom is `matchedGeometryEffect`: SwiftUI's zoom navigation transition does not exist on macOS, and this is a
+/// change inside one pane, not a navigation.
+struct GlassCardFocus: View {
+    let focus: CardFocus
+    let step: GlassStep
+    let zoom: Namespace.ID
+    /// Moves the focus, or closes it with nil; the caller animates.
+    let change: (CardFocus?) -> Void
+    @Environment(AppState.self) private var state
+    @Environment(GlassPanels.self) private var panels
+    @FocusState private var takesKeys: Bool
+
+    private let innerGap = GlassMetrics.unit
+    private let stripTile: CGFloat = 96
+
+    static func matchID(_ id: UUID, _ side: CardSide) -> String { "\(id)-\(side.rawValue)" }
+
+    var body: some View {
+        let items = state.batch.session.items
+        GeometryReader { proxy in
+            let others = items.indices.filter { items[$0].id != focus.itemID }
+            let stripHeight = others.isEmpty ? 0 : stripTile / GlassMetrics.cardRatio + GlassMetrics.unit * 2
+            // The close button's band at the top, the margin at the sides and the bottom, the row of other cards.
+            let top = GlassMetrics.controlHeight + GlassMetrics.unit * 2
+            let room = CGSize(
+                width: proxy.size.width - 2 * GlassMetrics.margin,
+                height: proxy.size.height - top - GlassMetrics.margin - stripHeight
+            )
+            VStack(spacing: 0) {
+                if let index = items.firstIndex(where: { $0.id == focus.itemID }) {
+                    large(items[index], number: index + 1, room: room)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .padding(.top, top)
+                        .padding(.bottom, GlassMetrics.margin)
+                }
+                if !others.isEmpty { strip(items, others, width: proxy.size.width) }
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            Button { change(nil) } label: { Label("Close", systemImage: "xmark") }
+                .labelStyle(.iconOnly)
+                .glassIconButton()
+                .help("Close")
+                .padding(GlassMetrics.unit * 2)
+        }
+        .focusable()
+        .focusEffectDisabled()
+        .focused($takesKeys)
+        .onAppear { takesKeys = true; panels.showsCardFocus = true }
+        .onDisappear { panels.showsCardFocus = false }
+        // A closing side column hands the keys back, or Escape and the arrows would go nowhere.
+        .onChange(of: panels.isOpen) { _, isOpen in if !isOpen { takesKeys = true } }
+        // An open side column has no keys of its own, so Escape closes it first.
+        .closesOnEscape {
+            if panels.isOpen {
+                panels.showsScanner = false
+                panels.showsIntelligence = false
+            } else {
+                change(focus.back)
+            }
+        }
+        // With a side column open the arrows belong to it, not to the cards behind it.
+        .onKeyPress(.leftArrow) { move(by: -1) }
+        .onKeyPress(.rightArrow) { move(by: 1) }
+    }
+
+    private func move(by step: Int) -> KeyPress.Result {
+        guard !panels.isOpen else { return .ignored }
+        change(focus.moved(by: step, in: state.batch.session.items.map(\.id)))
+        return .handled
+    }
+
+    /// Both sides side by side, or the chosen one alone, at the largest card size that fits.
+    private func large(_ item: BatchItem, number: Int, room: CGSize) -> some View {
+        let sides = focus.side.map { [$0] } ?? CardSide.allCases
+        let fit = PairGridFit.best(
+            count: 1, size: room,
+            metrics: .init(
+                ratio: GlassMetrics.cardRatio, gap: 0, caption: GlassMetrics.chipHeight, maxTile: 1200,
+                tilesPerCell: sides.count, innerGap: innerGap
+            )
+        )
+        return VStack(spacing: 0) {
+            HStack(spacing: innerGap) {
+                ForEach(sides) { side in sideButton(item, side, number: number, width: fit.tile) }
+            }
+            GlassCardCaption(item: item, number: number)
+        }
+    }
+
+    private func sideButton(_ item: BatchItem, _ side: CardSide, number: Int, width: CGFloat) -> some View {
+        let image = side == .front ? item.front.current.cgImage : item.back?.current.cgImage
+        return Button {
+            change(CardFocus(itemID: item.id, side: focus.side == nil ? side : nil))
+        } label: {
+            GlassImageTile(
+                image: image, placeholder: side.title, width: width,
+                isNext: image == nil && step == .flip,
+                matchID: Self.matchID(item.id, side), namespace: zoom
+            )
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        // A back not scanned yet has nothing to show on its own.
+        .disabled(image == nil)
+        // The number tells VoiceOver which card the arrows and the strip moved to.
+        .accessibilityLabel(loc("Card \(number), \(side.title)"))
+        .accessibilityValue(image == nil ? loc("Not scanned yet") : "")
+        .accessibilityHint(image == nil ? "" : focus.side == nil ? loc("Shows this side on its own.") : loc("Shows both sides."))
+    }
+
+    /// The other cards, small, in scanning order; centred on the window's axis until they overflow and scroll.
+    private func strip(_ items: [BatchItem], _ indices: [Int], width: CGFloat) -> some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: GlassMetrics.unit) {
+                ForEach(indices, id: \.self) { index in
+                    Button { change(CardFocus(itemID: items[index].id)) } label: {
+                        GlassImageTile(
+                            image: items[index].front.thumbnail, placeholder: CardSide.front.title, width: stripTile,
+                            matchID: Self.matchID(items[index].id, .front), namespace: zoom
+                        )
+                        .overlay(alignment: .topLeading) {
+                            Image(systemName: "\(index + 1).circle.fill")
+                                .symbolRenderingMode(.hierarchical)
+                                .foregroundStyle(.tint)
+                                .padding(GlassMetrics.unit / 2)
+                        }
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(loc("Card \(index + 1)"))
+                    .help(loc("Card \(index + 1)"))
+                }
+            }
+            .padding(.horizontal, GlassMetrics.margin)
+            .frame(minWidth: width)
+        }
+        .scrollIndicators(.hidden)
+        // Lets the cards fly in and out of the row instead of popping at its edge.
+        .scrollClipDisabled()
+        .frame(height: stripTile / GlassMetrics.cardRatio)
+        .padding(.bottom, GlassMetrics.unit * 2)
+    }
+}

@@ -18,7 +18,7 @@ extension Deskew {
 
     /// Same as `inkQuad(in:)` for an already computed silhouette of `image`.
     static func inkQuad(in image: ScanImage, shape: Silhouette) -> Quad? {
-        let points = inkOutline(of: shape)
+        let points = inkOutline(of: shape, millimetre: Units.pixelsPerMillimetre(dpi: image.dpi) * shape.scale)
         guard points.count >= minimumOutlinePoints else { return nil }
 
         /// Extent of the points along the rotated axes `u` (along the card) and `v` (across it).
@@ -140,14 +140,43 @@ extension Deskew {
         ].max() ?? 255
     }
 
-    /// Outermost pixel of the largest blob in every row and column, in full-resolution pixels (y down).
-    private static func inkOutline(of shape: Silhouette) -> [CGPoint] {
-        guard let card = shape.largestLabel else { return [] }
-        let kept = zip(shape.mask, shape.labels).map { $0 == 1 && $1 == card ? UInt8(1) : 0 }
+    /// Outermost pixel of the card's blobs in every row and column, in full-resolution pixels (y down).
+    private static func inkOutline(of shape: Silhouette, millimetre: Double) -> [CGPoint] {
+        let card = cardLabels(of: shape, millimetre: millimetre)
+        guard !card.isEmpty else { return [] }
+        let kept = zip(shape.mask, shape.labels).map { $0 == 1 && card.contains($1) ? UInt8(1) : 0 }
         return outline(of: kept, width: shape.width, height: shape.height).map {
             CGPoint(x: ($0.x + 0.5) * shape.inverseX, y: ($0.y + 0.5) * shape.inverseY)
         }
     }
+
+    /// The largest blob, and when it is much smaller than a card (a white card on the white lid shows only its lines
+    /// of print) the other blobs that still fit one ID-1 card with it. `millimetre` is in working pixels.
+    static func cardLabels(of shape: Silhouette, millimetre: Double) -> Set<Int32> {
+        guard let largest = shape.largestLabel else { return [] }
+        let cardArea = CardGeometry.id1LongSide * CardGeometry.id1ShortSide * millimetre * millimetre
+        let dust = Int(cardArea * CardGeometry.minimumInkShare)
+        var boxes: [Int32: CGRect] = [:]
+        for y in 0..<shape.height {
+            for x in 0..<shape.width where shape.mask[y * shape.width + x] == 1 {
+                let label = shape.labels[y * shape.width + x]
+                guard shape.blobSizes[Int(label) - 1] >= dust else { continue }
+                let pixel = CGRect(x: x, y: y, width: 1, height: 1)
+                boxes[label] = boxes[label]?.union(pixel) ?? pixel
+            }
+        }
+        guard var union = boxes[largest], union.width * union.height < cardArea * whiteCardShare else { return [largest] }
+        var labels: Set<Int32> = [largest]
+        for (label, box) in boxes.sorted(by: { shape.blobSizes[Int($0.key) - 1] > shape.blobSizes[Int($1.key) - 1] })
+        where label != largest && MultiCard.fitsID1(union.union(box), millimetre: millimetre) {
+            union = union.union(box)
+            labels.insert(label)
+        }
+        return labels
+    }
+
+    /// A largest blob covering less of a card than this is taken for the print of a white card, not the card.
+    static let whiteCardShare = 0.8
 
     /// First and last set pixel of every row and every column of a 0/1 mask.
     private static func outline(of mask: [UInt8], width: Int, height: Int) -> [CGPoint] {
@@ -269,13 +298,30 @@ extension Deskew.Quad {
         return max(abs(own.width - max(size.width, size.height)), abs(own.height - min(size.width, size.height)))
     }
 
-    /// This outline resized about its centre to exactly an ID-1 card (tilt kept) when it measures within
+    /// This outline resized to exactly an ID-1 card (tilt kept) when it measures within
     /// `CardGeometry.id1FitMillimetres` of one; nil for any other size, which keeps its measured outline.
-    func fittedToID1(millimetre: Double) -> Self? {
-        guard sizeError(to: CardGeometry.id1, millimetre: millimetre) <= CardGeometry.id1FitMillimetres else { return nil }
+    /// It grows about its centre, except across `cutSides` (see `Deskew.cutSides`): there the real, opposite edge
+    /// stays where it was measured and the card grows over the cut. Cut on both sides of an axis gives nil.
+    /// An outline taller than the card shrinks from the bottom: the scanner's light leaves a line of shadow under
+    /// every card, and shrinking about the centre cut the top edge and corners and kept that line below.
+    func fittedToID1(millimetre: Double, cutSides: Deskew.CutSides = .zero) -> Self? {
+        guard sizeError(to: CardGeometry.id1, millimetre: millimetre) <= CardGeometry.id1FitMillimetres,
+              cutSides.horizontal.magnitude < 2, cutSides.vertical.magnitude < 2 else { return nil }
         let long = CardGeometry.id1LongSide * millimetre, short = CardGeometry.id1ShortSide * millimetre
         let (top, side) = topLength >= sideLength ? (long, short) : (short, long)
-        return expanded(horizontally: (top - topLength) / 2, vertically: (side - sideLength) / 2)
+        let grown = expanded(horizontally: (top - topLength) / 2, vertically: (side - sideLength) / 2)
+        let before = bounds, after = grown.bounds
+        // Core Image space: -1 keeps the top edge in place.
+        let vertical = cutSides.vertical != 0 ? cutSides.vertical : (after.height < before.height ? -1 : 0)
+        return grown.shifted(by: CGVector(
+            dx: Double(cutSides.horizontal) * (after.width - before.width) / 2,
+            dy: Double(vertical) * (after.height - before.height) / 2
+        ))
+    }
+
+    func shifted(by offset: CGVector) -> Self {
+        func move(_ point: CGPoint) -> CGPoint { CGPoint(x: point.x + offset.dx, y: point.y + offset.dy) }
+        return Self(topLeft: move(topLeft), topRight: move(topRight), bottomLeft: move(bottomLeft), bottomRight: move(bottomRight))
     }
 
     /// Long-to-short side ratio of an ID-1 card (85.6 × 53.98 mm), within 5 %.

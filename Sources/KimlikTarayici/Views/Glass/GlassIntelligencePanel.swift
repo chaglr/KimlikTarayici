@@ -48,8 +48,10 @@ struct GlassIntelligencePanel: View {
         }
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
+        .modifier(GlassPanelTitle(title: "Apple Intelligence"))
         .frame(width: GlassScannerPanel.width)
         .closesOnEscape { panels.showsIntelligence = false }
+        .takesKeysOnAppear()
     }
 
     /// The model's symbol, the state it is in and why.
@@ -58,11 +60,9 @@ struct GlassIntelligencePanel: View {
             Image(systemName: "apple.intelligence").font(.title2).foregroundStyle(
                 AngularGradient(colors: [.orange, .pink, .purple, .blue, .cyan, .orange], center: .center)
             )
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: "Apple Intelligence").font(.headline)
-                Text(verbatim: state.intelligence.policy.useAppleIntelligence ? reason : loc("Off"))
-                    .font(.footnote).foregroundStyle(.secondary).lineLimit(2)
-            }
+            // The pinned title above names the column; the row says how it is doing.
+            Text(verbatim: state.intelligence.policy.useAppleIntelligence ? reason : loc("Off"))
+                .font(.callout).foregroundStyle(.secondary).lineLimit(2)
             Spacer(minLength: 0)
             if activity.isWorking { ProgressView().controlSize(.small) } else {
                 Text(verbatim: status).font(.footnote).foregroundStyle(.secondary)

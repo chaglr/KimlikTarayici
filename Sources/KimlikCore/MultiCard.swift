@@ -106,10 +106,55 @@ public enum MultiCard {
         let previewCardArea = cardArea * pixelsPerMillimetre * pixelsPerMillimetre
         let minimumInk = Int(saturating: cardArea * pixelsPerMillimetre * pixelsPerMillimetre * shape.scale * shape.scale
             * CardGeometry.minimumInkShare)
-        let boxes = blobBounds(in: shape, preview: preview, minimumWeight: minimumInk)
+        let boxes = mergedFragments(blobBounds(in: shape, preview: preview, minimumWeight: minimumInk), dpi: preview.dpi)
             .filter { Double($0.width * $0.height) >= previewCardArea * CardGeometry.minimumAreaShare }
         return readingOrder(boxes)
     }
+
+    /// A white card on the white lid has no silhouette of its own: only its print shows, in separate lines of text.
+    /// Boxes closer than `fragmentGapMillimetres` are joined while the joined box still fits an ID-1 card, so the
+    /// lines of one card become one card and two neighbouring cards never do.
+    /// shortcut: a white card lying askew has a box larger than ID-1 and stays in pieces; measure the quad if that bites.
+    static func mergedFragments(_ boxes: [CGRect], dpi: Double) -> [CGRect] {
+        let millimetre = Units.pixelsPerMillimetre(dpi: dpi)
+        let gap = fragmentGapMillimetres * millimetre
+        var merged = boxes.map { (box: $0, pieces: 1) }
+        var joined = true
+        while joined {
+            joined = false
+            outer: for first in merged.indices {
+                for second in merged.indices where second > first {
+                    let union = merged[first].box.union(merged[second].box)
+                    guard merged[first].box.insetBy(dx: -gap / 2, dy: -gap / 2)
+                        .intersects(merged[second].box.insetBy(dx: -gap / 2, dy: -gap / 2)),
+                          fitsID1(union, millimetre: millimetre) else { continue }
+                    merged[first] = (union, merged[first].pieces + merged[second].pieces)
+                    merged.remove(at: second)
+                    joined = true
+                    break outer
+                }
+            }
+        }
+        // The print stops short of a white card's edges, which the preview does not show: give its crop the room of a
+        // whole card around the print.
+        let room = 2 * ScanTuning.detectionPaddingMillimetres + CardGeometry.id1FitMillimetres
+        let long = (CardGeometry.id1LongSide + room) * millimetre, short = (CardGeometry.id1ShortSide + room) * millimetre
+        return merged.map { box, pieces in
+            guard pieces > 1 else { return box }
+            let (width, height) = box.width >= box.height ? (long, short) : (short, long)
+            return box.insetBy(dx: -max(0, width - box.width) / 2, dy: -max(0, height - box.height) / 2)
+        }
+    }
+
+    /// Whether an upright box (detection padding and the ID-1 fit tolerance allowed) holds no more than one ID-1 card.
+    static func fitsID1(_ rect: CGRect, millimetre: Double) -> Bool {
+        let room = 2 * ScanTuning.detectionPaddingMillimetres + CardGeometry.id1FitMillimetres
+        return max(rect.width, rect.height) <= (CardGeometry.id1LongSide + room) * millimetre
+            && min(rect.width, rect.height) <= (CardGeometry.id1ShortSide + room) * millimetre
+    }
+
+    /// Widest blank between two lines of print on one card that is still bridged.
+    static let fragmentGapMillimetres = 8.0
 
     /// Bounding boxes (preview pixels, top-left origin, padded by `ScanTuning.detectionPaddingMillimetres`) of
     /// every blob with at least `minimumWeight` silhouette pixels, in no particular order.

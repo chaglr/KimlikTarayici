@@ -50,10 +50,16 @@ Principle: **only macOS 27's own elements. Where there is no native element, not
 16. **Tooltips.** Every symbol-only control has its name as the tooltip.
 17. **Columns.** The scanner column opens on the left, from the status button at the left edge; Apple Intelligence on
     the right, from its button at the right edge. Only one is open at a time.
+18. **Card focus.** Clicking an ID card zooms it out of the grid (`matchedGeometryEffect`; the zoom navigation transition
+    does not exist on macOS): front and back as large as the pane allows, the other cards in a row at the bottom. Clicking
+    a side shows it alone, clicking again shows both. A round close button at the top right; Escape steps back one level,
+    the arrow keys move between cards. The step's buttons stay as they are. Each column has its name pinned at the top.
+    The scanner column's pinned name is its existing one-line header (symbol, device, state, actions), not an extra
+    title line, so it still fits without scrolling (rule 12).
 
 ## Not yet
 - A mini mode: the window can be made small by hand, which drops the tab titles and wraps the bottom bar.
-- Zooming, cropping, rotating and deleting a single card in the glass interface.
+- Cropping, rotating and deleting a single card in the glass interface.
 
 ## Known limits
 - The split scan button is the system's menu with a primary action; it sizes itself to its title, so it can differ from

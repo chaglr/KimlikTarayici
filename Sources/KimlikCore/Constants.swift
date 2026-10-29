@@ -69,6 +69,29 @@ public enum ScanTuning {
     public static let silhouetteThreshold: UInt8 = 244
     /// Gray level below which a pixel counts as ink when looking for the card's content.
     public static let inkThreshold: UInt8 = 215
+    /// Darker silhouette levels tried for a card's outline, to leave out the pale shadow along its edges.
+    public static let shadowFreeThresholds: [UInt8] = [235, 225, 210, 190]
+    /// How far either side of a fitted ID-1 outline its card's real edges are looked for.
+    public static let registrationMillimetres = 2.0
+    /// Profiles taken across each side.
+    public static let registrationProfiles = 40
+    /// Smallest fall in brightness (gray levels per pixel) taken for a card's edge; the lamp's soft ramp beside a card
+    /// falls 2-8 per pixel, the edge of a pale yellow card against the lid about 15.
+    public static let registrationStep = 12.0
+    /// Pixels the profiles' edges may differ by and still lie on one line.
+    public static let registrationAgreement = 1.0
+    /// Share of a side's profiles that must agree before the side counts as found; a side partly printed white on
+    /// a white card shows no edge in the rest.
+    public static let registrationMinimumSupport = 0.35
+    /// Share of the edges found along a side that must lie on one line.
+    public static let registrationAgreeingShare = 0.7
+    /// How far (share of the size) two found sides may lie from the ID-1 size apart and still both be used: the
+    /// scanner draws cards about 0.25 % narrow.
+    public static let registrationSizeTolerance = 0.006
+    /// Largest turn the card's edges may give the outline, in degrees.
+    public static let registrationDegrees = 1.0
+    /// Widest line of shadow under a card, in pixels.
+    public static let shadowLinePixels = 8.0
     /// Mean gray level of a strip (4 px) along the edge below which the card reaches the border.
     public static let borderThreshold: UInt8 = 240
     /// Mean gray level of the preview's edge band below which the lid is considered open.

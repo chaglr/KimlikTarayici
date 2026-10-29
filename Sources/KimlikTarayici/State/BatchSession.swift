@@ -114,6 +114,8 @@ struct BatchSession {
     var savedFolder: URL?
     /// What to do once the batch sheet has closed.
     var afterSheet: AfterSheet?
+    /// The edges each card touched when the last pass stopped after its preview (see `BatchController.stopsAtEdges`).
+    var edgeStop: [[AutoCrop.Edge]]?
 
     enum AfterSheet {
         case savePDF, chooseFolder

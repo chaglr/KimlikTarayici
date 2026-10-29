@@ -15,6 +15,8 @@ public struct ExtractedCard: Sendable {
     public var cardSize: CGSize?
     /// An expected size was given (the other side of the same card) and no outline came close to it.
     public var sizeMismatch = false
+    /// The card was cut off by the edge of the scan and the missing strip was filled with its edge colour.
+    public var completedEdge = false
 }
 
 public enum Deskew {
@@ -24,31 +26,35 @@ public enum Deskew {
     /// Vision's edge rectangle replaces it when it is a true, card-shaped rectangle that fits that outline.
     /// `expectedSize` (mm, long side first) is the other side of the same card: front and back are the
     /// same size, so the outline closest to it wins when several are plausible.
+    /// `completesCutEdges`: an ID-1 card cut off by the image's edge is completed to its full size (see `ExtractedCard
+    /// .completedEdge`). Only for images whose edges hold no glass frame, i.e. `MultiCard.crops`.
     public static func extractCard(
-        from image: ScanImage, margin: Double = ScanTuning.cardMarginMillimetres, fixUpsideDown: Bool = true, expectedSize: CGSize? = nil
+        from image: ScanImage, margin: Double = ScanTuning.cardMarginMillimetres, fixUpsideDown: Bool = true,
+        expectedSize: CGSize? = nil, completesCutEdges: Bool = false
     ) -> ExtractedCard {
-        let card = cutOut(from: image, margin: margin, expectedSize: expectedSize)
+        let card = cutOut(from: image, margin: margin, expectedSize: expectedSize, completesCutEdges: completesCutEdges)
         guard fixUpsideDown, card.foundEdges else { return card }
         var result = card
         (result.image, result.quarterTurns) = TextOrientation.upright(card.image)
         return result
     }
 
-    private static func cutOut(from image: ScanImage, margin: Double, expectedSize: CGSize?) -> ExtractedCard {
+    private static func cutOut(from image: ScanImage, margin: Double, expectedSize: CGSize?, completesCutEdges: Bool) -> ExtractedCard {
         guard let content = AutoCrop.contentBounds(in: image, addPadding: false) ?? AutoCrop.rectangleViaVision(in: image) else {
             return ExtractedCard(image: image, correctedAngle: 0, foundEdges: false)
         }
         let millimetre = Units.pixelsPerMillimetre(dpi: image.dpi)
-        let ink = inkQuad(in: image)
+        let ink = tightestInkQuad(in: image, millimetre: millimetre)
         // Compare Vision with the dust-free outline rather than the raw ink box.
         let expected = ink.map { quad in
             let box = quad.bounds
             return CGRect(x: box.minX, y: image.pixelSize.height - box.maxY, width: box.width, height: box.height)
         } ?? content
-        let vision = cardQuad(in: image, near: expected).flatMap { $0.isRectangular ? $0 : nil }
+        let isPrintOnly = ink.map { isPrintOfWhiteCard($0, millimetre: millimetre) } ?? false
+        let vision = cardQuad(in: image, near: expected, around: isPrintOnly ? ink : nil).flatMap { $0.isRectangular ? $0 : nil }
         let visionTrusted = vision.map { quad in
             guard let ink else { return true }
-            return quad.agrees(with: ink, tolerance: ScanTuning.outlineAgreementMillimetres * millimetre)
+            return isPrintOnly || quad.agrees(with: ink, tolerance: ScanTuning.outlineAgreementMillimetres * millimetre)
                 || (quad.isCardShaped && ink.contains(quad, slack: millimetre))
         } ?? false
 
@@ -63,21 +69,20 @@ public enum Deskew {
         }
         if let measuredQuad = chosen {
             // An ID-1 card always has the same shape; its shadow made the outline up to 2 mm too big.
-            let fitted = measuredQuad.fittedToID1(millimetre: millimetre)
-            let quad = fitted ?? measuredQuad
-            // Raw measurement before any snapping: the data for calibrating scale and edge loss
-            // (`log stream --level debug --predicate 'subsystem == "local.kimliktarayici.app"'`).
-            let measured = measuredQuad.sizeInMillimetres(millimetre)
-            let outline = String(
-                format: "%.2f × %.2f mm, tilt %.2f°, %.0f dpi", measured.width, measured.height, quad.angle, image.dpi
-            )
-            Log.imaging.debug("Card outline \(outline, privacy: .public)")
-            // Every card keeps the size it was measured at: nothing is fitted to a standard card size.
+            let cut = cutSides(of: measuredQuad, in: image, tolerance: millimetre)
+            let completes = completesCutEdges && cut != .zero
+            let fitted = cut == .zero || completes ? measuredQuad.fittedToID1(millimetre: millimetre, cutSides: cut) : nil
+            let quad = fitted.map { completes ? $0 : registered($0, in: image, millimetre: millimetre) } ?? measuredQuad
+            logOutline(measuredQuad.sizeInMillimetres(millimetre), angle: quad.angle, dpi: image.dpi)
+            // A card that is not ID-1 sized, or is cut off and not completed, keeps the size it was measured at.
             // If the card still touches the border, the outline was off: retry once with a wider margin.
+            let filled = completes && fitted != nil
             for extra in [0.0, ScanTuning.retryMarginMillimetres] {
-                guard let straight = straighten(image, quad: quad.expanded(by: (margin + extra) * millimetre)) else { break }
-                // With no margin asked for, the card is meant to fill the image.
-                if extra > 0 || margin < 1 || !touchesBorder(straight) {
+                let expandedQuad = quad.expanded(by: (margin + extra) * millimetre)
+                guard let straight = straighten(image, quad: expandedQuad, extendingEdges: filled) else { break }
+                // With no margin asked for, the card is meant to fill the image. A completed card's filled side
+                // always reaches the border.
+                if extra > 0 || margin < 1 || filled || !touchesBorder(straight) {
                     // The lid left around the card for safety is not shown: it is made transparent, size unchanged.
                     let shown = clearingLid(
                         around: straight, margin: (margin + extra) * millimetre,
@@ -86,6 +91,7 @@ public enum Deskew {
                     var card = ExtractedCard(image: shown, correctedAngle: quad.angle, foundEdges: true)
                     card.cardSize = quad.sizeInMillimetres(millimetre)
                     card.sizeMismatch = mismatch
+                    card.completedEdge = filled
                     return card
                 }
             }
@@ -155,7 +161,8 @@ public enum Deskew {
 
     /// Accepts a Vision rectangle only if its outline matches the ink found on the glass, so inner frames
     /// (photo box, hologram) or the lid edge are never mistaken for the card.
-    static func cardQuad(in image: ScanImage, near content: CGRect) -> Quad? {
+    /// With `print` given, any ID-1 sized rectangle around that print is taken instead of one that matches `content`.
+    static func cardQuad(in image: ScanImage, near content: CGRect, around print: Quad? = nil) -> Quad? {
         let request = VNDetectRectanglesRequest()
         request.minimumAspectRatio = 0.5
         request.maximumAspectRatio = 0.8
@@ -190,7 +197,13 @@ public enum Deskew {
                 && abs(box.minY - expected.minY) < tolerance && abs(box.maxY - expected.maxY) < tolerance
         }
         // Corners are where the straight edges meet, so rounded card corners do not pull them inwards.
-        return quads(request.results ?? []).filter(matchesInk)
+        let millimetre = Units.pixelsPerMillimetre(dpi: image.dpi)
+        func holdsPrint(_ quad: Quad) -> Bool {
+            guard let print else { return false }
+            return quad.contains(print, slack: millimetre)
+                && quad.sizeError(to: CardGeometry.id1, millimetre: millimetre) <= CardGeometry.id1FitMillimetres
+        }
+        return quads(request.results ?? []).filter { print == nil ? matchesInk($0) : holdsPrint($0) }
             .max { $0.bounds.width * $0.bounds.height < $1.bounds.width * $1.bounds.height }?
             .uprighted()
     }
@@ -201,6 +214,54 @@ public enum Deskew {
     static let borderCornerSkip = 40
     /// Images this small or smaller (pixels per side) are not checked at all.
     static let minimumBorderCheckSize = 100
+
+    /// Raw measurement before any snapping: the data for calibrating scale and edge loss
+    /// (`log stream --level debug --predicate 'subsystem == "local.kimliktarayici.app"'`).
+    /// The lid-following ink outline, or when that is too far from an ID-1 card to be fitted, the one closest to ID-1
+    /// among a few darker thresholds. The lid's shadow along a card lying askew is pale grey; at the lid-following
+    /// level it added up to 7 mm to the outline, and a darker level leaves it out. Darker levels are only a fallback:
+    /// they also eat into a card's pale rim, which moved well measured cards by a fraction of a millimetre.
+    static func tightestInkQuad(in image: ScanImage, millimetre: Double) -> Quad? {
+        let lidFollowing = inkQuad(in: image)
+        if let lidFollowing, lidFollowing.sizeError(to: CardGeometry.id1, millimetre: millimetre) <= CardGeometry.id1FitMillimetres {
+            return lidFollowing
+        }
+        let darker = ScanTuning.shadowFreeThresholds.compactMap { threshold in
+            silhouette(of: image, threshold: threshold).flatMap { inkQuad(in: image, shape: $0) }
+        }
+        return ([lidFollowing].compactMap { $0 } + darker)
+            .min { $0.sizeError(to: CardGeometry.id1, millimetre: millimetre) < $1.sizeError(to: CardGeometry.id1, millimetre: millimetre) }
+    }
+
+    /// A white card's print stops millimetres short of its edges: an ink outline well short of ID-1 on either side.
+    /// Its outline is then the faint edge Vision sees.
+    static func isPrintOfWhiteCard(_ ink: Quad, millimetre: Double) -> Bool {
+        let size = ink.sizeInMillimetres(millimetre)
+        return CardGeometry.id1LongSide - max(size.width, size.height) > CardGeometry.id1FitMillimetres
+            || CardGeometry.id1ShortSide - min(size.width, size.height) > CardGeometry.id1FitMillimetres
+    }
+
+    private static func logOutline(_ measured: CGSize, angle: Double, dpi: Double) {
+        let outline = String(format: "%.2f × %.2f mm, tilt %.2f°, %.0f dpi", measured.width, measured.height, angle, dpi)
+        Log.imaging.debug("Card outline \(outline, privacy: .public)")
+    }
+
+    /// Sides of an outline cut off by the image's edge, in Core Image directions: -1 left or bottom, 1 right or top,
+    /// 0 neither, 2 both.
+    struct CutSides: Equatable {
+        var horizontal = 0, vertical = 0
+        static let zero = Self()
+    }
+
+    /// Which sides of `quad` lie within `tolerance` pixels of the image's edge.
+    static func cutSides(of quad: Quad, in image: ScanImage, tolerance: Double) -> CutSides {
+        let box = quad.bounds, size = image.pixelSize
+        func side(_ low: Bool, _ high: Bool) -> Int { low && high ? 2 : low ? -1 : high ? 1 : 0 }
+        return CutSides(
+            horizontal: side(box.minX < tolerance, box.maxX > size.width - tolerance),
+            vertical: side(box.minY < tolerance, box.maxY > size.height - tolerance)
+        )
+    }
 
     /// True when a `borderStrip` px strip along any edge is darker than blank glass, i.e. the card reaches the border.
     static func touchesBorder(_ image: ScanImage) -> Bool {
@@ -235,9 +296,11 @@ public enum Deskew {
     /// `CIContext` is documented as thread-safe.
     private static let ciContext = CIContext(options: [.workingColorSpace: CGColorSpace(name: CGColorSpace.sRGB) as Any])
 
-    static func straighten(_ image: ScanImage, quad: Quad) -> ScanImage? {
-        // White beyond the scan's edge, in case the margin reaches past it.
-        let input = CIImage(cgImage: image.cgImage).composited(over: CIImage(color: .white))
+    /// `extendingEdges` repeats the scan's edge pixels beyond it (a card cut off there continues in its own colour);
+    /// otherwise it is white beyond the scan's edge, in case the margin reaches past it.
+    static func straighten(_ image: ScanImage, quad: Quad, extendingEdges: Bool = false) -> ScanImage? {
+        let scan = CIImage(cgImage: image.cgImage)
+        let input = extendingEdges ? scan.clampedToExtent() : scan.composited(over: CIImage(color: .white))
         guard let filter = CIFilter(name: "CIPerspectiveCorrection") else { return nil }
         filter.setValue(input, forKey: kCIInputImageKey)
         filter.setValue(CIVector(cgPoint: quad.topLeft), forKey: "inputTopLeft")
@@ -246,12 +309,14 @@ public enum Deskew {
         filter.setValue(CIVector(cgPoint: quad.bottomRight), forKey: "inputBottomRight")
         guard let output = filter.outputImage else { return nil }
         // The warped extent has fractional, half-transparent border pixels that turn into a dark line
-        // once the alpha is dropped: round the extent inwards and flatten onto white.
-        let extent = CGRect(
-            x: output.extent.minX.rounded(.up), y: output.extent.minY.rounded(.up),
-            width: output.extent.width.rounded(.down) - 1, height: output.extent.height.rounded(.down) - 1
-        )
-        let flattened = output.composited(over: CIImage(color: .white)).cropped(to: extent)
+        // once the alpha is dropped: round the extent inwards and flatten onto white. It is trimmed by the same
+        // amount on both sides, about its centre: the lid is later cleared by an equal margin on every side.
+        let whole = output.extent
+        let width = whole.width.rounded(.down) - 1, height = whole.height.rounded(.down) - 1
+        // Moving the centred rectangle's fractional origin to zero keeps the trim exactly equal on both sides.
+        let origin = CGAffineTransform(translationX: -(whole.midX - width / 2), y: -(whole.midY - height / 2))
+        let extent = CGRect(x: 0, y: 0, width: width, height: height)
+        let flattened = output.composited(over: CIImage(color: .white)).transformed(by: origin).cropped(to: extent)
         guard let straightened = ciContext.createCGImage(
             flattened, from: extent, format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)
         ) else { return nil }

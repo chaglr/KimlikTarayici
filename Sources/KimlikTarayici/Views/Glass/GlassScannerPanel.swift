@@ -17,7 +17,6 @@ struct GlassScannerPanel: View {
         @Bindable var connection = state.connection
         @Bindable var settings = state.settings
         Form {
-            Section { header }
             Section { deviceRows(connection) }
             Section { scanRows(settings, connection) }
                 .disabled(state.scanner.isScanning)
@@ -26,7 +25,12 @@ struct GlassScannerPanel: View {
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
         .foregroundStyle(.secondary)
+        // The one-line header is the column's pinned name (rule 18); a separate title line would make it scroll (rule 12).
+        .safeAreaBar(edge: .top) {
+            header.padding(.horizontal, GlassMetrics.margin).padding(.top, GlassMetrics.unit * 2)
+        }
         .closesOnEscape { panels.showsScanner = false }
+        .takesKeysOnAppear()
         .confirmationDialog("Forget Saved Certificate", isPresented: $confirmsForgetting) {
             Button("Forget Saved Certificate", role: .destructive) {
                 ScannerTLS.forgetPin(scannerID: state.connection.trustID)

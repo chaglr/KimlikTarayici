@@ -136,6 +136,7 @@ private struct GlassColumns: ViewModifier {
 /// On a touch screen, a swipe sideways over the pane moves to the next or previous type, like the tabs above do.
 private struct GlassSwipeModes: ViewModifier {
     @Environment(AppState.self) private var state
+    @Environment(GlassPanels.self) private var panels
 
     func body(content: Content) -> some View {
         #if os(macOS)
@@ -144,7 +145,8 @@ private struct GlassSwipeModes: ViewModifier {
         content.simultaneousGesture(
             DragGesture(minimumDistance: 40).onEnded { drag in
                 let across = drag.translation.width
-                guard abs(across) > 80, abs(drag.translation.height) < abs(across) / 2, !state.scanner.isScanning else { return }
+                guard abs(across) > 80, abs(drag.translation.height) < abs(across) / 2, !state.scanner.isScanning,
+                      !panels.showsCardFocus else { return }
                 let modes = ScanMode.pickerModes
                 let current = modes.firstIndex(of: state.scanMode.usesCards ? .single : state.scanMode) ?? 0
                 let next = min(max(current + (across < 0 ? 1 : -1), 0), modes.count - 1)

@@ -48,13 +48,37 @@ extension View {
 }
 
 extension View {
-    /// Escape closes a floating column on the Mac; a touch screen closes it by dragging the sheet down.
+    /// Escape closes a floating column on the Mac and, with a hardware keyboard, on iPhone and iPad; a touch screen
+    /// also closes it by dragging the sheet down.
     @ViewBuilder
     func closesOnEscape(_ close: @escaping () -> Void) -> some View {
         #if os(macOS)
         onExitCommand { withAnimation { close() } }
         #else
+        // A hardware keyboard's Escape on iPhone and iPad; it only reaches a view that has keyboard focus (see
+        // `takesKeysOnAppear`).
+        onKeyPress(.escape) { withAnimation { close() }; return .handled }
+        #endif
+    }
+
+    /// Gives a floating column keyboard focus when it appears, so its `closesOnEscape` hears Escape. On the Mac the
+    /// exit command needs no focus of its own.
+    @ViewBuilder
+    func takesKeysOnAppear() -> some View {
+        #if os(macOS)
         self
+        #else
+        modifier(TakesKeysOnAppear())
         #endif
     }
 }
+
+#if !os(macOS)
+private struct TakesKeysOnAppear: ViewModifier {
+    @FocusState private var hasKeys: Bool
+
+    func body(content: Content) -> some View {
+        content.focusable().focusEffectDisabled().focused($hasKeys).onAppear { hasKeys = true }
+    }
+}
+#endif

@@ -108,15 +108,38 @@ struct GlassIDFlow: View {
 
 /// The cards in pairs, front beside back, in a centred grid; every card the same size. A front sits close to its
 /// back and farther from the next card, so the pairs read as pairs. Too many for a readable size scroll instead.
+/// Clicking a card zooms it into the pane on its own (`GlassCardFocus`).
 private struct GlassPairGrid: View {
     let step: GlassStep
     @Environment(AppState.self) private var state
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var zoom
+    /// Lives only while the grid is on screen, so a new scan always starts at the grid.
+    @State private var focus: CardFocus?
 
     private let gap = GlassMetrics.unit * 3
     private let innerGap = GlassMetrics.unit
     private let smallestTile: CGFloat = 120
 
+    /// The open focus, while its card is still in the batch.
+    private var focused: CardFocus? {
+        focus.flatMap { focus in state.batch.session.items.contains { $0.id == focus.itemID } ? focus : nil }
+    }
+
     var body: some View {
+        let focused = focused
+        // The grid stays in the tree under the focus, so its scroll position survives and the zoom flies back to its tile.
+        ZStack {
+            grid.opacity(focused == nil ? 1 : 0).allowsHitTesting(focused == nil).accessibilityHidden(focused != nil)
+            if let focused {
+                GlassCardFocus(focus: focused, step: step, zoom: zoom) { next in
+                    withAnimation(reduceMotion ? nil : .smooth(duration: 0.4)) { self.focus = next }
+                }
+            }
+        }
+    }
+
+    private var grid: some View {
         GeometryReader { proxy in
             let items = state.batch.session.items
             let space = CGSize(
@@ -154,23 +177,53 @@ private struct GlassPairGrid: View {
         }
     }
 
-    private func cell(_ item: BatchItem, number: Int, tile: CGFloat) -> some View {
-        VStack(spacing: 0) {
-            HStack(spacing: innerGap) {
-                GlassImageTile(image: item.front.thumbnail, placeholder: CardSide.front.title, width: tile)
-                GlassImageTile(
-                    image: item.back?.thumbnail, placeholder: CardSide.back.title, width: tile,
-                    isNext: item.back == nil && step == .flip
-                )
-            }
-            caption(item, number: number)
-        }
+    /// The hidden grid gives its zoom ids to the focus view, so each id has one source on screen.
+    private func matchID(_ item: BatchItem, _ side: CardSide) -> String? {
+        focused == nil ? GlassCardFocus.matchID(item.id, side) : nil
     }
 
-    /// The card's number, and what Apple Intelligence recognised on it.
+    private func cell(_ item: BatchItem, number: Int, tile: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            Button {
+                withAnimation(reduceMotion ? nil : .smooth(duration: 0.4)) { focus = CardFocus(itemID: item.id) }
+            } label: {
+                HStack(spacing: innerGap) {
+                    GlassImageTile(
+                        image: item.front.thumbnail, placeholder: CardSide.front.title, width: tile,
+                        matchID: matchID(item, .front), namespace: zoom
+                    )
+                    GlassImageTile(
+                        image: item.back?.thumbnail, placeholder: CardSide.back.title, width: tile,
+                        isNext: item.back == nil && step == .flip,
+                        matchID: matchID(item, .back), namespace: zoom
+                    )
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(loc("Card \(number)"))
+            .accessibilityValue(item.back == nil ? (step == .flip ? loc("Not scanned yet") : loc("No back")) : "")
+            .accessibilityHint(loc("Shows this card on its own."))
+            // The button above already says the number to VoiceOver.
+            GlassCardCaption(item: item, number: number, speaksNumber: false)
+        }
+    }
+}
+
+/// The card's number, and what Apple Intelligence recognised on it.
+struct GlassCardCaption: View {
+    let item: BatchItem
+    let number: Int
+    var speaksNumber = true
+    @Environment(AppState.self) private var state
+
+    var body: some View {
+        caption(item, number: number)
+    }
+
     private func caption(_ item: BatchItem, number: Int) -> some View {
         HStack(spacing: GlassMetrics.unit) {
-            Text(loc("Card \(number)")).font(.callout)
+            Text(loc("Card \(number)")).font(.callout).accessibilityHidden(!speaksNumber)
             if state.intelligence.policy.recognizeDocuments, let type = item.cardInfo?.documentType {
                 Label {
                     Text(verbatim: type)

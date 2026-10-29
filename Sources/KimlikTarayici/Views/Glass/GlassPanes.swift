@@ -78,7 +78,9 @@ struct GlassScanPreviewPane: View {
             if let part { Image(decorative: part, scale: 1).resizable() }
         }
         .frame(width: rect.width * scale, height: rect.height * scale)
-        .clipShape(.rect(cornerRadius: GlassMetrics.tileRadius))
+        // No more than a card's own corner at this size: the tile's rounding cut into small cards.
+        .clipShape(.rect(cornerRadius: min(GlassMetrics.tileRadius,
+                                           rect.width * scale * CardGeometry.id1CornerRadius / CardGeometry.id1LongSide)))
         .overlay(alignment: .topLeading) {
             Image(systemName: "\(number).circle.fill")
                 .font(.title3)
@@ -98,14 +100,28 @@ struct GlassImageTile: View {
     var ratio = GlassMetrics.cardRatio
     /// The place the next scan fills: its outline takes the accent.
     var isNext = false
+    /// The same id in the grid and in the focused view zooms the tile from one place to the other.
+    var matchID: String?
+    var namespace: Namespace.ID?
 
     var body: some View {
+        matched(content)
+            // Inside the fixed frame, so the zoom can grow and shrink the image, not only move it.
+            .frame(width: width, height: width / ratio)
+    }
+
+    @ViewBuilder
+    private func matched(_ view: some View) -> some View {
+        if let matchID, let namespace { view.matchedGeometryEffect(id: matchID, in: namespace) } else { view }
+    }
+
+    private var content: some View {
         Group {
             if let image {
                 Image(decorative: image, scale: 1)
                     .resizable()
                     .scaledToFit()
-                    .clipShape(.rect(cornerRadius: GlassMetrics.tileRadius))
+                    .clipShape(.rect(cornerRadius: imageRadius))
             } else {
                 Text(placeholder)
                     .font(.callout)
@@ -114,7 +130,11 @@ struct GlassImageTile: View {
                     .background(.quaternary, in: .rect(cornerRadius: GlassMetrics.tileRadius))
             }
         }
-        .frame(width: width, height: width / ratio)
+    }
+
+    /// A card keeps its own standard corner at this size; the tile's larger rounding cut into it.
+    private var imageRadius: CGFloat {
+        ratio == GlassMetrics.cardRatio ? width * CardGeometry.id1CornerRadius / CardGeometry.id1LongSide : GlassMetrics.tileRadius
     }
 }
 
