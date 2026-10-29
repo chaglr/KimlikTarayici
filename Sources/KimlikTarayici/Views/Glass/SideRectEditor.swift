@@ -22,6 +22,8 @@ struct SideRectEditor: View {
                     .frame(width: proxy.size.width, height: proxy.size.height)
                 if let selection { preview(selection, in: proxy.size) }
             }
+            // The image is clipped here, not by the card focus, so the buttons can stand below it.
+            .clipShape(.rect(cornerRadius: GlassMetrics.tileRadius))
             .contentShape(.rect)
             .gesture(DragGesture(minimumDistance: 4).onChanged { value in
                 let (start, end) = (value.startLocation, value.location)
@@ -41,8 +43,13 @@ struct SideRectEditor: View {
                     Button(name) { adjust(adjustment, fit: fit) }
                 }
             }
+            // Under the card, so the buttons never hide what was drawn.
             .overlay(alignment: .bottom) {
-                if let selection { buttons(ZoomState().contentRect(fromView: selection, content: image.pixelSize, in: proxy.size)) }
+                if let selection {
+                    buttons(ZoomState().contentRect(fromView: selection, content: image.pixelSize, in: proxy.size))
+                        // A zero-high frame on the bottom edge: the buttons hang down from it.
+                        .frame(height: 0, alignment: .top)
+                }
             }
         }
         // A new image (a redaction burned in, an undo) makes the old rectangle meaningless.

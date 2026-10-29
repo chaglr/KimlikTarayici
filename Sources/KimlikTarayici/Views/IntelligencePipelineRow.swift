@@ -17,7 +17,7 @@ struct IntelligencePipelineRow: View {
         let label = switch entry.state {
         case .skipped: loc("Skipped")
         case .running: loc("Running")
-        case .done: loc("Done")
+        case .done: loc("Completed")
         case .failed: loc("Failed")
         case .timedOut: loc("Timed out")
         }

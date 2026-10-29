@@ -1075,6 +1075,54 @@
         }
       }
     },
+    "Completed" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamlandı"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgeschlossen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completado"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completato"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltooid"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończono"
+          }
+        }
+      }
+    },
     "Copy only for …" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -24841,13 +24889,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tamamlandı"
+            "value": "Bitti"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abgeschlossen"
+            "value": "Fertig"
           }
         },
         "fr": {
@@ -24859,25 +24907,25 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Completado"
+            "value": "Listo"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Completato"
+            "value": "Fine"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voltooid"
+            "value": "Gereed"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ukończono"
+            "value": "Gotowe"
           }
         }
       }

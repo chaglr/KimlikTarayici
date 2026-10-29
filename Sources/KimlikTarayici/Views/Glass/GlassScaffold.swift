@@ -112,6 +112,8 @@ private struct GlassBottomBar<Buttons: View>: View {
                 : AnyLayout(HStackLayout(spacing: GlassMetrics.unit))
             layout { buttons }
         }
+        // See GlassCardFocus: the step's buttons change without an animation inside their glass container.
+        .transaction { $0.animation = nil }
     }
 
     @ViewBuilder
@@ -130,7 +132,8 @@ extension View {
     /// The system glass button style: tinted for the one main action of a step, plain glass for the rest.
     @ViewBuilder
     func glassStyle(prominent: Bool) -> some View {
-        if prominent { buttonStyle(.glassProminent).foregroundStyle(.secondary) } else { buttonStyle(.glass).foregroundStyle(.secondary) }
+        // The window's grey (see GlassRootView) on the tinted glass was hard to read: the main action is in primary.
+        if prominent { buttonStyle(.glassProminent).foregroundStyle(.primary) } else { buttonStyle(.glass).foregroundStyle(.secondary) }
     }
 }
 
@@ -178,7 +181,7 @@ struct GlassStepButton: View {
     }
 
     private var label: some View {
-        Text(verbatim: title).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity).foregroundStyle(.secondary)
+        Text(verbatim: title).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
     }
 }
 

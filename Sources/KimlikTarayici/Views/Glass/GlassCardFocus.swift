@@ -74,6 +74,9 @@ struct GlassCardFocus: View {
                 .labelStyle(.iconOnly)
                 .glassIconButton()
             }
+            // A glass container whose buttons come and go inside an animation updates twice in a frame (a SwiftUI
+            // fault); its buttons appear without one.
+            .transaction { $0.animation = nil }
             .padding(GlassMetrics.unit * 2)
         }
         .focusable()
@@ -164,7 +167,8 @@ struct GlassCardFocus: View {
                     }
                 }
             }
-            GlassCardCaption(item: item, number: number)
+            // The iPhone editor's buttons stand where the caption is.
+            GlassCardCaption(item: item, number: number).opacity(editor == nil ? 1 : 0)
         }
     }
 
@@ -174,6 +178,9 @@ struct GlassCardFocus: View {
         return Button(title, systemImage: systemImage) { editor = editor == kind ? nil : kind }
             .disabled(state.scanner.isScanning)
             .help(title)
+            // Tinted while on: the toolbar shows symbols only, so the swapped Cancel title is never seen. One style
+            // type either way, so the glass container keeps the same button instead of swapping it (a SwiftUI fault).
+            .buttonStyle(.glass(editor == kind ? .regular.tint(.accentColor) : .regular))
     }
 
     /// The crop editor on the side shown alone: the classic interface's on the Mac, `SideRectEditor` on the iPhone.
@@ -199,12 +206,12 @@ struct GlassCardFocus: View {
             image: image, purpose: kind == .redact ? .redact : .crop,
             resetToken: kind == .redact ? AnyHashable(item.id) : nil, onCrop: apply
         )
+        .clipShape(.rect(cornerRadius: GlassMetrics.tileRadius))
         #else
         let editorView = SideRectEditor(image: image, isRedacting: kind == .redact, onApply: apply)
         #endif
         return editorView
             .frame(width: width, height: width / GlassMetrics.cardRatio)
-            .clipShape(.rect(cornerRadius: GlassMetrics.tileRadius))
             .allowsHitTesting(!state.scanner.isScanning && !redactionPending)
     }
 
