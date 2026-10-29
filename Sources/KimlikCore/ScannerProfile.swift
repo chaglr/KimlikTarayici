@@ -62,4 +62,23 @@ public struct ScannerProfile: Codable, Equatable, Sendable {
         let brands: Set = ["hp", "hewlett", "officejet", "deskjet", "laserjet", "envy", "photosmart", "pagewide", "designjet"]
         return words.contains { brands.contains($0) }
     }
+
+    // MARK: - Saved per scanner
+
+    /// The profile saved for this scanner's UUID in `saved` (JSON by lowercased UUID, as `saving` writes it), or the
+    /// automatic one for its model. A scanner without a UUID cannot have one saved.
+    public static func profile(for capabilities: ScannerCapabilities?, saved: [String: Any]) -> Self {
+        let stored = RememberedScanner.normalizedUUID(capabilities?.uuid).flatMap { saved[$0] as? Data }
+        return stored.flatMap { try? JSONDecoder().decode(Self.self, from: $0) }
+            ?? automatic(makeAndModel: capabilities?.makeAndModel)
+    }
+
+    /// `saved` with `profile` stored for this scanner's UUID, or removed with nil (back to the automatic one);
+    /// unchanged for a scanner without a UUID.
+    public static func saving(_ profile: Self?, for capabilities: ScannerCapabilities?, in saved: [String: Any]) -> [String: Any] {
+        guard let uuid = RememberedScanner.normalizedUUID(capabilities?.uuid) else { return saved }
+        var result = saved
+        result[uuid] = profile.flatMap { try? JSONEncoder().encode($0) }
+        return result
+    }
 }

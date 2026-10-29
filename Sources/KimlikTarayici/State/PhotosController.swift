@@ -176,7 +176,7 @@ final class PhotosController {
         board.status = loc("Photos: scanning a quick preview…")
         let preview = try await scanner.previewImage(client, caps: caps)
         scanner.enter(.locating)
-        let analysis = try await processor.analysePhotos(preview, limits: limits)
+        let analysis = try await processor.analysePhotos(preview, limits: limits, profile: connection.scannerProfile)
         let jobs = PhotoScan.jobs(for: analysis.photos, previewDPI: preview.dpi, capabilities: caps)
         var notes = analysis.warnings.map(\.message)
         if analysis.photos.isEmpty {
@@ -220,9 +220,9 @@ final class PhotosController {
 
 extension ImageProcessor {
     func analysePhotos(
-        _ preview: ScanImage, limits: PhotoSizeLimits
+        _ preview: ScanImage, limits: PhotoSizeLimits, profile: ScannerProfile
     ) async throws -> (photos: [CGRect], warnings: [AutoCrop.GlassWarning]) {
-        try await run { PhotoScan.analyse(preview, limits: limits) }
+        try await run { PhotoScan.analyse(preview, limits: limits, profile: profile) }
     }
 
     /// Decodes a photo scan and, for a region scan, cuts the photo out straight; full resolution throughout.

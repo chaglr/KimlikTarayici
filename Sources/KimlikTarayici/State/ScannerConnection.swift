@@ -58,6 +58,18 @@ final class ScannerConnection {
 
     var scannerCapabilities: ScannerCapabilities? { capabilities?.caps }
 
+    /// Detection and cutting values for the selected scanner: the one saved for its UUID, else the HP OfficeJet 5200's
+    /// for that model and the generic one for any other (or before its capabilities are known).
+    var scannerProfile: ScannerProfile {
+        ScannerProfile.profile(for: capabilities?.caps, saved: defaults.dictionary(forKey: DefaultsKey.scannerProfiles.rawValue) ?? [:])
+    }
+
+    /// Saves a calibrated profile for the selected scanner; nil goes back to the automatic one.
+    func saveScannerProfile(_ profile: ScannerProfile?) {
+        let saved = defaults.dictionary(forKey: DefaultsKey.scannerProfiles.rawValue) ?? [:]
+        defaults.set(ScannerProfile.saving(profile, for: capabilities?.caps, in: saved), for: .scannerProfiles)
+    }
+
     var isManual: Bool { selectedScannerID == Self.manualScannerID }
     var isDemo: Bool { selectedScannerID == Self.demoScannerID }
 
@@ -252,7 +264,8 @@ final class ScannerConnection {
     /// A selected scanner whose address cannot be found counts as offline, not as "still searching".
     private func lookupForMonitor() async -> PrinterMonitor.Lookup {
         do {
-            return .found(try await baseURL(), scannerID: trustID)
+            let url = try await baseURL()
+            return .found(url, scannerID: trustID, makeAndModel: capabilities?.url == url ? capabilities?.caps.makeAndModel : nil)
         } catch ESCLError.identityChanged {
             return .identityChanged
         } catch {}

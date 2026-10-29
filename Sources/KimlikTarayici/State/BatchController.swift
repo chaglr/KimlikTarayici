@@ -221,7 +221,7 @@ final class BatchController {
         board.status = loc("\(pass): scanning a quick preview…")
         let preview = try await scanner.previewImage(client, caps: caps, recent: recent)
         scanner.enter(.locating)
-        let analysis = try await processor.analyse(preview)
+        let analysis = try await processor.analyse(preview, profile: connection.scannerProfile)
         let rects = analysis.cardRects
         // Several objects on the glass are the point here; only the open lid is worth a warning.
         let glassNotes = analysis.warnings.filter { $0 != .severalObjects }.map(\.message)
@@ -249,7 +249,7 @@ final class BatchController {
         RawScanLog.save(pass: pass, preview: preview, rects: rects, scan: data)
         let scan = try await processor.load(data, dpi: Double(dpi))
         let cut = try await processor.extractCards(
-            from: scan, rects: rects, previewDPI: preview.dpi, region: region, expected: expected
+            from: scan, found: (rects, preview.dpi), region: region, expected: expected, profile: connection.scannerProfile
         )
         var notes = glassNotes + Self.edgeNotes(rects, in: preview, cards: cut.map(\.card))
         for (index, card) in cut.map(\.card).enumerated() {

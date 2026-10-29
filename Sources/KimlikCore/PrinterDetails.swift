@@ -183,10 +183,18 @@ public struct PrinterDetails: Sendable, Equatable {
 
     // MARK: - Fetching
 
-    /// HP LEDM first; a device without it (another brand) is asked over IPP.
-    public static func fetch(scannerURL: URL, ippResourcePath: String? = nil) async -> PrinterDetails? {
-        if let status = await HPDeviceInfoClient(baseURL: scannerURL).fetch() { return PrinterDetails(hp: status) }
+    /// An HP device is asked over HP LEDM first, then IPP; any other brand over IPP only. `makeAndModel` nil (not
+    /// known yet) asks as for an HP, then IPP.
+    public static func fetch(scannerURL: URL, ippResourcePath: String? = nil, makeAndModel: String? = nil) async -> PrinterDetails? {
+        if asksLEDM(makeAndModel: makeAndModel), let status = await HPDeviceInfoClient(baseURL: scannerURL).fetch() {
+            return PrinterDetails(hp: status)
+        }
         guard !Task.isCancelled, let host = scannerURL.host(percentEncoded: true) else { return nil }
         return await IPPClient(host: host, resourcePath: ippResourcePath).fetch()
+    }
+
+    /// Whether HP LEDM is worth asking: an HP device, or one whose model is not known yet.
+    static func asksLEDM(makeAndModel: String?) -> Bool {
+        makeAndModel == nil || ScannerProfile.isHP(makeAndModel: makeAndModel)
     }
 }

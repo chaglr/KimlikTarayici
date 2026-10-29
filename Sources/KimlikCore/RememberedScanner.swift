@@ -41,7 +41,7 @@ public struct RememberedScanner: Codable, Equatable, Sendable {
         return !saved.isEmpty && saved.allSatisfy { $0 == $1 && $1 != nil }
     }
 
-    private static func normalizedUUID(_ text: String?) -> String? {
+    static func normalizedUUID(_ text: String?) -> String? {
         guard var text = text?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() else { return nil }
         if text.hasPrefix("urn:uuid:") { text = String(text.dropFirst(9)) }
         return UUID(uuidString: text)?.uuidString.lowercased()

@@ -201,7 +201,7 @@ final class ScanController {
         board.status = loc("\(side.title): scanning a quick preview…")
         let preview = try await previewImage(client, caps: caps, recent: recent)
         enter(.locating)
-        let analysis = try await processor.analyse(preview)
+        let analysis = try await processor.analyse(preview, profile: connection.scannerProfile)
         let count = analysis.cardRects.count
         if side == .front, !allowsSeveral, count >= 2 {
             severalCards = SeveralCardsFound(count: count, cardID: cardID, preview: preview)
@@ -223,7 +223,7 @@ final class ScanController {
         )
         enter(.processing)
         let image = try await processor.load(data, dpi: Double(dpi))
-        try await deck.accept(image, for: side, cardID: cardID)
+        try await deck.accept(image, for: side, cardID: cardID, profile: connection.scannerProfile)
         board.status += " " + deck.guidance
         var notes = analysis.warnings.map(\.message)
         if let cardRect {

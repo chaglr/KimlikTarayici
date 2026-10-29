@@ -74,24 +74,29 @@ final class ImageProcessor: Sendable {
     }
 
     /// One silhouette pass over a whole-glass preview: card rectangle(s) and glass warnings.
-    func analyse(_ preview: ScanImage) async throws -> GlassAnalysis {
-        try await run { AutoCrop.analyse(preview) }
+    func analyse(_ preview: ScanImage, profile: ScannerProfile) async throws -> GlassAnalysis {
+        try await run { AutoCrop.analyse(preview, profile: profile) }
     }
 
     /// Cuts the card out of a scan; `expectedSize` is the other side's measured size, if known.
-    func extractCard(from image: ScanImage, expectedSize: CGSize?) async throws -> (side: SideImage, card: ExtractedCard) {
-        try await run { Self.extract(from: image, expectedSize: expectedSize) }
+    func extractCard(
+        from image: ScanImage, expectedSize: CGSize?, profile: ScannerProfile
+    ) async throws -> (side: SideImage, card: ExtractedCard) {
+        try await run { Self.extract(from: image, expectedSize: expectedSize, profile: profile) }
     }
 
-    /// Cuts every card found in the preview (`rects`) out of a multi-card scan of `region`.
+    /// Cuts every card found in the preview (`found.rects`, at `found.previewDPI`) out of a multi-card scan of `region`.
     /// `expected` holds the size each card should have (the fronts' sizes when scanning backs).
     func extractCards(
-        from scan: ScanImage, rects: [CGRect], previewDPI: Double, region: CGRect, expected: [CGSize?]
+        from scan: ScanImage, found: (rects: [CGRect], previewDPI: Double), region: CGRect, expected: [CGSize?],
+        profile: ScannerProfile
     ) async throws -> [(side: SideImage, card: ExtractedCard)] {
         try await run {
-            let crops = MultiCard.crops(of: rects, previewDPI: previewDPI, from: scan, region: region)
+            let crops = MultiCard.crops(of: found.rects, previewDPI: found.previewDPI, from: scan, region: region, profile: profile)
             return crops.enumerated().map { index, crop in
-                Self.extract(from: crop, expectedSize: index < expected.count ? expected[index] : nil, completesCutEdges: true)
+                Self.extract(
+                    from: crop, expectedSize: index < expected.count ? expected[index] : nil, completesCutEdges: true, profile: profile
+                )
             }
         }
     }
@@ -222,9 +227,9 @@ final class ImageProcessor: Sendable {
     }
 
     private static func extract(
-        from image: ScanImage, expectedSize: CGSize?, completesCutEdges: Bool = false
+        from image: ScanImage, expectedSize: CGSize?, completesCutEdges: Bool = false, profile: ScannerProfile
     ) -> (side: SideImage, card: ExtractedCard) {
-        let card = Deskew.extractCard(from: image, expectedSize: expectedSize, completesCutEdges: completesCutEdges)
+        let card = Deskew.extractCard(from: image, expectedSize: expectedSize, completesCutEdges: completesCutEdges, profile: profile)
         return (makeSide(original: image, current: card.image, cardSize: card.cardSize), card)
     }
 

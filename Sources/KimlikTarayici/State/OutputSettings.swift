@@ -4,6 +4,8 @@ import KimlikCore
 /// Every UserDefaults key the app uses.
 enum DefaultsKey: String {
     case scanner, manualAddress, lastScannerURL
+    /// Calibrated `ScannerProfile`s by scanner UUID.
+    case scannerProfiles
     case brightness, contrast
     case dpi, color, scanIntent, arrangement, fileSizeLimit
     case useAppleIntelligence, recognizeDocuments, suggestFileNames, warnExpired, learnedDocumentTypes

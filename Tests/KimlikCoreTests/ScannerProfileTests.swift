@@ -40,11 +40,48 @@ struct ScannerProfileTests {
         #expect(!ScannerProfile.isHP(makeAndModel: nil))
     }
 
+    /// Printer details: HP LEDM only for an HP (or before the model is known), IPP alone for other brands.
+    @Test func onlyHPDevicesAreAskedOverLEDM() {
+        #expect(PrinterDetails.asksLEDM(makeAndModel: "OfficeJet 5200 All-in-One Printer series"))
+        #expect(PrinterDetails.asksLEDM(makeAndModel: nil))
+        #expect(!PrinterDetails.asksLEDM(makeAndModel: "EPSON ET-2850 Series"))
+        #expect(!PrinterDetails.asksLEDM(makeAndModel: "Beam Scan Demo Scanner"))
+    }
+
     @Test func profilesRoundTripThroughJSON() throws {
         for profile in [ScannerProfile.hpOfficeJet5200, .default] {
             let data = try JSONEncoder().encode(profile)
             #expect(try JSONDecoder().decode(ScannerProfile.self, from: data) == profile)
         }
+    }
+
+    @Test func profilesAreSavedPerScannerUUID() throws {
+        let hp = ScannerCapabilities( // swiftlint:disable:this identifier_name
+            version: "2.63", platenResolutions: [300], maxWidth: 2550, maxHeight: 3508,
+            uuid: "urn:uuid:1C852A4D-B800-1F08-ABCD-0123456789AB", makeAndModel: "OfficeJet 5200 All-in-One Printer series"
+        )
+        let other = ScannerCapabilities(
+            version: "2.63", platenResolutions: [300], maxWidth: 2550, maxHeight: 3508,
+            uuid: "4509A320-00A0-008F-00B6-002507510EEB", makeAndModel: "Canon PIXMA TS5300"
+        )
+        #expect(ScannerProfile.profile(for: hp, saved: [:]) == .hpOfficeJet5200)
+        #expect(ScannerProfile.profile(for: other, saved: [:]) == .default)
+        #expect(ScannerProfile.profile(for: nil, saved: [:]) == .default)
+
+        var calibrated = ScannerProfile.default
+        calibrated.lidLevel = 160
+        calibrated.xScale = 0.997
+        let saved = ScannerProfile.saving(calibrated, for: other, in: [:])
+        #expect(saved.keys.sorted() == ["4509a320-00a0-008f-00b6-002507510eeb"])
+        #expect(ScannerProfile.profile(for: other, saved: saved) == calibrated)
+        // Another scanner keeps its own; a model without a UUID cannot be saved for.
+        #expect(ScannerProfile.profile(for: hp, saved: saved) == .hpOfficeJet5200)
+        let noUUID = ScannerCapabilities(version: "2.63", platenResolutions: [300], maxWidth: 2550, maxHeight: 3508)
+        #expect(ScannerProfile.saving(calibrated, for: noUUID, in: saved).count == 1)
+        // Reset goes back to the automatic profile.
+        #expect(ScannerProfile.saving(nil, for: other, in: saved).isEmpty)
+        // A damaged entry falls back too.
+        #expect(ScannerProfile.profile(for: other, saved: ["4509a320-00a0-008f-00b6-002507510eeb": Data("x".utf8)]) == .default)
     }
 
     /// The demo scanner's grey lid: the HP, whose lid is white, takes it for an open lid; the generic profile reads the

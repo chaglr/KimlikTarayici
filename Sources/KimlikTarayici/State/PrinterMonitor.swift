@@ -45,6 +45,8 @@ final class PrinterMonitor {
     /// Since when the scanner has stopped answering; nil while it answers.
     private(set) var unreachableSince: Date?
     private(set) var baseURL: URL?
+    /// The scanner's make and model, from its capabilities once they are known.
+    private var makeAndModel: String?
     /// Called when the scanner stops answering (not again until it has answered in between).
     var onUnreachable: (@MainActor () -> Void)?
     /// Called when the scanner is ready again after being unreachable for at least `backOnlineThreshold`.
@@ -61,7 +63,8 @@ final class PrinterMonitor {
         case offline
         /// A different device answers at the selected scanner's saved address.
         case identityChanged
-        case found(URL, scannerID: String)
+        /// `makeAndModel` from the scanner's capabilities, nil until they are known: only an HP is asked over LEDM.
+        case found(URL, scannerID: String, makeAndModel: String? = nil)
     }
 
     /// Seconds between checks while a scan is pending or just finished, otherwise, and the longest backoff.
@@ -166,9 +169,10 @@ final class PrinterMonitor {
             unreachableSince = nil
             failures = 0
             lastChecked = .now
-        case .found(let url, let scannerID):
+        case .found(let url, let scannerID, let model):
             selectDetailsDevice(url)
             baseURL = url
+            makeAndModel = model
             await query(url, scannerID: scannerID, epoch: epoch)
         }
     }
@@ -235,10 +239,10 @@ final class PrinterMonitor {
               recovered || detailsChecked.map({ Date.now.timeIntervalSince($0) >= Self.detailsInterval }) ?? true
         else { return }
         detailsChecked = .now
-        let generation = detailsGeneration
+        let generation = detailsGeneration, model = makeAndModel
         detailsTask = Task { [weak self] in
-            // HP LEDM first, IPP for other brands.
-            let info = await PrinterDetails.fetch(scannerURL: url)
+            // HP LEDM first for an HP, IPP for other brands.
+            let info = await PrinterDetails.fetch(scannerURL: url, makeAndModel: model)
             guard let self, !Task.isCancelled, detailsGeneration == generation, baseURL == url else { return }
             if health != .unreachable, health != .searching { deviceInfo = info }
             detailsTask = nil
