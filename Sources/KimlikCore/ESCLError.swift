@@ -19,6 +19,8 @@ public enum ESCLError: LocalizedError {
     case incompleteDocument
     /// A sheet-fed scanner was asked for a scan of its glass, which it does not have.
     case noGlass
+    /// A different device answered at the remembered scanner's saved address; it was not used.
+    case identityChanged
 
     public var errorDescription: String? {
         switch self {
@@ -40,6 +42,10 @@ public enum ESCLError: LocalizedError {
         case .noDocument: loc("The scanner sent no image. Check that the lid is closed and the glass is not empty.")
         case .noGlass: loc("This scanner has no glass, only a feeder. Use Documents to scan pages through the feeder.")
         case .timedOut: loc("The scan timed out.")
+        case .identityChanged: loc("""
+            A different device answers at the scanner's saved address, so it was not used. \
+            Turn the scanner on or choose it again in Settings.
+            """)
         }
     }
 }

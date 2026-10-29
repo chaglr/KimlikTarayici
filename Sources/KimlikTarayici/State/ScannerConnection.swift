@@ -37,6 +37,8 @@ final class ScannerConnection {
 
     /// The selected scanner's capabilities and the address they were read from.
     private var capabilities: (url: URL, caps: ScannerCapabilities)?
+    /// The selected scanner whose saved address answered as another device; reported until it is found or re-chosen.
+    private var mismatchedScannerID: String?
     /// Resolved once per scanner; Bonjour resolution is too costly for every status check.
     private var resolvedBaseURL: URL?
     /// Bumped whenever another scanner or address is chosen: a lookup started before must not store its
@@ -147,6 +149,7 @@ final class ScannerConnection {
         guard let scanner = candidate else {
             // Not announced on the network (asleep or not yet seen): try where it answered last time.
             if let lastKnown { return try await verifiedURL(lastKnown, generation: started) }
+            if let scannerID, scannerID == mismatchedScannerID { throw ESCLError.identityChanged }
             let message = loc("No AirScan scanner found on the network; enter its IP address manually")
             throw ESCLError.unreachable(discovery.problem ?? message)
         }
@@ -220,6 +223,7 @@ final class ScannerConnection {
 
     private func forgetScanner() {
         generation += 1
+        mismatchedScannerID = nil
         capabilities = nil
         // The previous scanner's resolution list must not stay offered for the next one.
         resolutions = ScannerCapabilities.fallback.platenResolutions
@@ -236,7 +240,11 @@ final class ScannerConnection {
 
     /// A selected scanner whose address cannot be found counts as offline, not as "still searching".
     private func lookupForMonitor() async -> PrinterMonitor.Lookup {
-        if let url = try? await baseURL() { return .found(url, scannerID: trustID) }
+        do {
+            return .found(try await baseURL(), scannerID: trustID)
+        } catch ESCLError.identityChanged {
+            return .identityChanged
+        } catch {}
         let selected = isManual || discovery.scanner(matching: selectedScannerID) != nil
         return selected ? .offline : .noScanner
     }
@@ -250,6 +258,7 @@ final class ScannerConnection {
 
     private func rememberURL(_ url: URL, for scannerID: String?, caps: ScannerCapabilities) {
         guard !isManual, !isDemo, let id = scannerID else { return }
+        if mismatchedScannerID == id { mismatchedScannerID = nil }
         defaults.set(RememberedScanner(id: id, url: url, capabilities: caps).stored, for: .lastScannerURL)
     }
 
@@ -266,7 +275,8 @@ final class ScannerConnection {
         guard started == generation else { return try await baseURL() }
         guard scanner.matches(caps) else {
             defaults.set(nil, for: .lastScannerURL)
-            throw ESCLError.unreachable(loc("No AirScan scanner found on the network; enter its IP address manually"))
+            mismatchedScannerID = scanner.id
+            throw ESCLError.identityChanged
         }
         capabilities = (scanner.url, caps)
         rememberURL(scanner.url, for: scanner.id, caps: caps)

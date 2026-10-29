@@ -34,7 +34,6 @@ swift Tools/check-strings.swift
 3. Do a real printer test: a single scan and a multi-card scan.
 5. Decisions for the user:
    - Scan stall timeout: 90 s (`ESCLClient.stallTimeout`), the user decided.
-   - `lastScannerURL`: add a check that the saved scanner's UUID matches its model.
 6. Optional: remove the old Turkish-named .app folder and the scratchpad git worktree (`git worktree prune`).
 
 ## Known pitfalls

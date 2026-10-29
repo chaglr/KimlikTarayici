@@ -277,7 +277,7 @@ private struct GlassStatusButton: View {
         guard differentiateWithoutColor else { return "scanner" }
         switch health {
         case .unreachable: return "wifi.slash"
-        case .problem, .untrusted: return "exclamationmark.triangle"
+        case .problem, .untrusted, .identityChanged: return "exclamationmark.triangle"
         case .searching, .ready, .busy: return "scanner"
         }
     }

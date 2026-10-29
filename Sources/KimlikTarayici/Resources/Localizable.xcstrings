@@ -151,6 +151,54 @@
         }
       }
     },
+    "A different device answers at the scanner's saved address, so it was not used. Turn the scanner on or choose it again in Settings." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarayıcının kayıtlı adresinde farklı bir cihaz yanıt veriyor, bu yüzden kullanılmadı. Tarayıcıyı açın veya Ayarlar'da yeniden seçin."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An der gespeicherten Adresse des Scanners antwortet ein anderes Gerät, daher wurde sie nicht verwendet. Schalte den Scanner ein oder wähle ihn in den Einstellungen erneut aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un autre appareil répond à l'adresse enregistrée du scanner ; elle n'a donc pas été utilisée. Allumez le scanner ou sélectionnez-le à nouveau dans Réglages."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro dispositivo responde en la dirección guardada del escáner, así que no se ha usado. Enciende el escáner o vuelve a elegirlo en Ajustes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un altro dispositivo risponde all'indirizzo salvato dello scanner, quindi non è stato usato. Accendi lo scanner o sceglilo di nuovo in Impostazioni."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op het opgeslagen adres van de scanner antwoordt een ander apparaat, dus het is niet gebruikt. Zet de scanner aan of kies hem opnieuw in Instellingen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pod zapisanym adresem skanera odpowiada inne urządzenie, więc nie został użyty. Włącz skaner lub wybierz go ponownie w Ustawieniach."
+          }
+        }
+      }
+    },
     "Add Pages" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -1071,6 +1119,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skaner demonstracyjny"
+          }
+        }
+      }
+    },
+    "Different Device" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farklı Cihaz"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderes Gerät"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autre appareil"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro dispositivo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivo diverso"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ander apparaat"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inne urządzenie"
           }
         }
       }

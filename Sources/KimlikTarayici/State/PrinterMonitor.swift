@@ -6,7 +6,7 @@ import KimlikCore
 @Observable
 final class PrinterMonitor {
     enum Health: Equatable {
-        case searching, ready, busy, unreachable, problem, untrusted
+        case searching, ready, busy, unreachable, problem, untrusted, identityChanged
 
         var title: String {
             switch self {
@@ -16,6 +16,7 @@ final class PrinterMonitor {
             case .unreachable: loc("Unreachable")
             case .problem: loc("Problem")
             case .untrusted: loc("Certificate Changed")
+            case .identityChanged: loc("Different Device")
             }
         }
 
@@ -33,6 +34,7 @@ final class PrinterMonitor {
                 The scanner's certificate has changed, so the connection was blocked. \
                 If you trust the scanner, forget its saved certificate in Settings.
                 """)
+            case .identityChanged: ESCLError.identityChanged.localizedDescription
             }
         }
     }
@@ -57,6 +59,8 @@ final class PrinterMonitor {
         case noScanner
         /// A scanner is selected but its address cannot be resolved: it is offline.
         case offline
+        /// A different device answers at the selected scanner's saved address.
+        case identityChanged
         case found(URL, scannerID: String)
     }
 
@@ -154,6 +158,14 @@ final class PrinterMonitor {
             health = .searching
         case .offline:
             markUnreachable()
+        case .identityChanged:
+            // Not an outage: something answers there, but it is not this scanner.
+            clearDetails()
+            baseURL = nil
+            health = .identityChanged
+            unreachableSince = nil
+            failures = 0
+            lastChecked = .now
         case .found(let url, let scannerID):
             selectDetailsDevice(url)
             baseURL = url
