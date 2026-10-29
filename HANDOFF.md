@@ -1,6 +1,6 @@
 # Handoff — Beam Scan (repo: KimlikTarayici)
 
-State: see `git log` (main). Green at last run: build, swiftlint (0 violations), `Tools/check-strings.swift`, and 334 tests (`Tools/verify.sh`).
+State: see `git log` (main). Green at last run: build, swiftlint (0 violations), `Tools/check-strings.swift`, and 350 tests (`Tools/verify.sh`).
 
 ## Project
 - Swift 6.2 SwiftPM app for macOS 27+, using SwiftUI and Liquid Glass. It scans ID cards from an HP OfficeJet 5200 over eSCL/AirScan (Bonjour `_uscan._tcp`).
@@ -71,3 +71,11 @@ Not checked in the running Mac app (screen was locked); iPhone simulator empty s
 
 ## Ideas left for the user to decide
 Redaction (black out fields, must also remove the OCR text), "certified true copy" block, Shortcuts/App Intents scan, auto-Trash of old exports, readability (blur/glare) check, append to an existing PDF, front/back pairing repair, a "next customer" clear-all action, per-scanner calibration (above).
+
+## Rounds 2 and 3 (2026-10-29, committed, not pushed)
+- Output sheet stacks on iPhone and at accessibility text sizes; Photos/Documents grid selection, context menu (rotate, move, delete), undoable rotate/move, photo reorder.
+- Clear All (confirmation, not undoable) from the File menu and every tab's done step; deletes private temp files.
+- Readability chips ("May be blurred", "Glare"); blur threshold 0.05 measured on eight real cards (sharp 1.15-5.2).
+- App Intent "Scan Cards to PDF" (fronts only); tried with the real scanner: 8 cards, one A4 page, 43 s.
+- Card focus: manual crop and Redact on the Mac, Swap Back With / No back. Redaction burns pixels, becomes the original (Reset cannot undo it), the text layer is read from the redacted image, save/share wait for it.
+- Open: Redact mode reuses Crop's VoiceOver texts ("Crop area", "Apply Crop"); none of the new controls was tried in the running Mac app (screen locked).
