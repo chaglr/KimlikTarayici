@@ -18,6 +18,8 @@ struct GlassCardFocus: View {
     /// The side shown alone is being edited by drawing on it: a rectangle crops it, or each one blacks out an area.
     @State private var editor: SideEditor?
     private var cropping: Bool { editor != nil }
+    /// A box is being burned in; the next one waits, or it would be drawn on an image about to be replaced and dropped.
+    @State private var redactionPending = false
 
     enum SideEditor { case crop, redact }
 
@@ -191,12 +193,16 @@ struct GlassCardFocus: View {
                 editor = nil
                 Task { await state.batch.crop(item.id, side: side, to: rect, undoManager: undoManager) }
             case .redact:
-                Task { await state.batch.redact(item.id, side: side, [rect], undoManager: undoManager) }
+                redactionPending = true
+                Task {
+                    await state.batch.redact(item.id, side: side, [rect], undoManager: undoManager)
+                    redactionPending = false
+                }
             }
         }
         .frame(width: width, height: width / GlassMetrics.cardRatio)
         .clipShape(.rect(cornerRadius: GlassMetrics.tileRadius))
-        .allowsHitTesting(!state.scanner.isScanning)
+        .allowsHitTesting(!state.scanner.isScanning && !redactionPending)
     }
     #endif
 
