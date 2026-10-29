@@ -78,7 +78,7 @@ L’app identifie chaque carte sur votre Mac ; rien n’est envoyé à l’exté
 
 - Elle lit les zones de lecture automatique (MRZ) des passeports, cartes d’identité et titres de séjour. Les formats TD1, TD2 et TD3 ainsi que les numéros de document longs sont pris en charge. Les chiffres de contrôle sont vérifiés.
 - En l’absence de MRZ (par exemple sur un permis de conduire), le modèle de langage local estime le type de document et le pays si Apple Intelligence est activé.
-- Le type de document apparaît à côté de chaque carte, et un nom de fichier tel que **Personalausweis_DE_2026-10-09** est proposé lors de l’enregistrement. Vous pouvez le modifier dans la fenêtre d’enregistrement.
+- Le type de document apparaît à côté de chaque carte, et un nom de fichier tel que **2026-10-09_Carte-d-identite** est proposé lors de l’enregistrement. Vous pouvez le modifier dans la fenêtre d’enregistrement.
 - En mode multiple, un avertissement apparaît si le verso est identifié comme un type de document différent du recto.
 - Le texte reconnu n’est pas conservé. Seuls le type de document et le pays restent en mémoire tant que l’app est ouverte.
 
@@ -113,7 +113,7 @@ Le panneau de droite (⌥⌘I) affiche l’aperçu A4 et les réglages de sortie
   - **Mode de numérisation:** Automatique, Photo ou Texte et graphiques. Le mode photo préserve au mieux le portrait et les couleurs d’origine.
   - **Luminosité** et **Contraste**, si le scanner les prend en charge, ainsi qu’un bouton de réinitialisation.
 - **Sortie:** Les réglages de page et de fichier décrits ci-dessus.
-- **Modèles:** Types de documents prédéfinis (Personalausweis, Reisepass, Führerschein, Aufenthaltstitel, Gesundheitskarte, Schwerbehindertenausweis) et modèles personnels. Le modèle détermine si le document a un verso. Une confirmation est demandée avant de supprimer vos modèles.
+- **Modèles:** Types de documents prédéfinis pour le **Pays des documents** choisi (par exemple Carte d’identité, Passeport, Permis de conduire, Titre de séjour, Carte Vitale) et modèles personnels. Le modèle détermine si le document a un verso. Une confirmation est demandée avant de supprimer vos modèles.
 
 ## État du scanner
 

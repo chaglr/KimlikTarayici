@@ -78,7 +78,7 @@ Die App erkennt jede Karte auf Ihrem Mac; es wird nichts nach außen gesendet.
 
 - Die maschinenlesbaren Zonen (MRZ) von Reisepässen, Ausweiskarten und Aufenthaltstiteln werden gelesen. Die Formate TD1, TD2 und TD3 sowie lange Dokumentnummern werden unterstützt. Prüfziffern werden überprüft.
 - Fehlt eine MRZ (etwa bei einem Führerschein), schätzt das Sprachmodell auf dem Gerät bei aktiviertem Apple Intelligence den Dokumenttyp und das Land.
-- Neben jeder Karte erscheint der Dokumenttyp. Beim Speichern wird ein Dateiname wie **Personalausweis_DE_2026-10-09** vorgeschlagen. Sie können ihn im Speicherdialog ändern.
+- Neben jeder Karte erscheint der Dokumenttyp. Beim Speichern wird ein Dateiname wie **2026-10-09_Personalausweis** vorgeschlagen. Sie können ihn im Speicherdialog ändern.
 - Bei mehreren Karten erscheint eine Warnung, wenn eine Rückseite als anderer Dokumenttyp als ihre Vorderseite erkannt wird.
 - Erkannter Text wird nicht gespeichert. Nur Dokumenttyp und Land bleiben im Arbeitsspeicher, solange die App geöffnet ist.
 
@@ -113,7 +113,7 @@ Das rechte Panel (⌥⌘I) zeigt die A4-Vorschau und die Ausgabeeinstellungen.
   - **Scanmodus:** Automatisch, Foto oder Text und Grafik. Der Fotomodus erhält das Porträt und die Farben möglichst originalgetreu.
   - **Helligkeit** und **Kontrast**, sofern vom Scanner unterstützt, sowie eine Taste zum Zurücksetzen.
 - **Ausgabe:** Die oben beschriebenen Seiten- und Dateieinstellungen.
-- **Vorlagen:** Vordefinierte Dokumenttypen (Personalausweis, Reisepass, Führerschein, Aufenthaltstitel, Gesundheitskarte, Schwerbehindertenausweis) und eigene Vorlagen. Eine Vorlage legt fest, ob das Dokument eine Rückseite hat. Vor dem Löschen eigener Vorlagen wird eine Bestätigung verlangt.
+- **Vorlagen:** Vordefinierte Dokumenttypen für das gewählte **Dokumentland** (etwa Personalausweis, Reisepass, Führerschein, Aufenthaltstitel, Gesundheitskarte, Schwerbehindertenausweis) und eigene Vorlagen. Eine Vorlage legt fest, ob das Dokument eine Rückseite hat. Vor dem Löschen eigener Vorlagen wird eine Bestätigung verlangt.
 
 ## Scannerstatus
 

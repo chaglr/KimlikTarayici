@@ -78,7 +78,7 @@ De app herkent elke kaart op je Mac; er wordt niets naar buiten verstuurd.
 
 - De machineleesbare zones (MRZ) op paspoorten, identiteitskaarten en verblijfsvergunningen worden gelezen. TD1-, TD2- en TD3-formaten en lange documentnummers worden ondersteund. Controlecijfers worden geverifieerd.
 - Als er geen MRZ is (bijvoorbeeld op een rijbewijs), schat het taalmodel op het apparaat het documenttype en het land in als Apple Intelligence is ingeschakeld.
-- Naast elke kaart verschijnt het documenttype. Bij het bewaren wordt een bestandsnaam zoals **Personalausweis_DE_2026-10-09** voorgesteld. Je kunt de naam wijzigen in het bewaarvenster.
+- Naast elke kaart verschijnt het documenttype. Bij het bewaren wordt een bestandsnaam zoals **2026-10-09_Identiteitskaart** voorgesteld. Je kunt de naam wijzigen in het bewaarvenster.
 - Bij het scannen van meerdere kaarten verschijnt een waarschuwing als een achterkant als een ander documenttype wordt herkend dan de voorkant.
 - Herkende tekst wordt niet opgeslagen. Alleen het documenttype en het land blijven in het geheugen zolang de app open is.
 
@@ -113,7 +113,7 @@ Het paneel rechts (⌥⌘I) toont de A4-voorvertoning en de uitvoerinstellingen.
   - **Scanmodus:** Automatisch, Foto of Tekst en afbeeldingen. De fotomodus houdt de pasfoto en kleuren zo dicht mogelijk bij het origineel.
   - **Helderheid** en **Contrast**, als de scanner deze ondersteunt, en een knop om ze terug te zetten.
 - **Uitvoer:** De hierboven beschreven pagina- en bestandsinstellingen.
-- **Sjablonen:** Ingebouwde documenttypen (Personalausweis, Reisepass, Führerschein, Aufenthaltstitel, Gesundheitskarte, Schwerbehindertenausweis) en je eigen sjablonen. Het sjabloon bepaalt of een document een achterkant heeft. Voordat je eigen sjablonen verwijdert, wordt om bevestiging gevraagd.
+- **Sjablonen:** Ingebouwde documenttypen voor het gekozen **Documentland** (bijvoorbeeld Identiteitskaart, Paspoort, Rijbewijs, Verblijfsdocument, Zorgpas) en je eigen sjablonen. Het sjabloon bepaalt of een document een achterkant heeft. Voordat je eigen sjablonen verwijdert, wordt om bevestiging gevraagd.
 
 ## Scannerstatus
 

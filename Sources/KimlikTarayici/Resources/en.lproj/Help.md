@@ -78,7 +78,7 @@ The app identifies each card on your Mac; nothing is sent elsewhere.
 
 - It reads the machine-readable zones (MRZ) on passports, ID cards and residence permits. TD1, TD2 and TD3 formats and long document numbers are supported. Check digits are verified.
 - If there is no MRZ (for example, on a driving licence), the on-device language model estimates the document type and country when Apple Intelligence is enabled.
-- The document type appears beside each card, and a file name such as **Personalausweis_DE_2026-10-09** is suggested when saving. You can change the name in the save dialog.
+- The document type appears beside each card, and a file name such as **2026-10-09_ID-Card** is suggested when saving. You can change the name in the save dialog.
 - In batch scans, a warning appears if a back is identified as a different document type from its front.
 - Recognized text is not stored. Only the document type and country are kept in memory while the app is open.
 
@@ -113,7 +113,7 @@ The panel on the right (⌥⌘I) shows the A4 preview and output settings.
   - **Scan Mode:** Automatic, Photo or Text and graphics. Photo mode keeps the portrait and colors closest to the original.
   - **Brightness** and **Contrast**, if supported by the scanner, plus a reset button.
 - **Output:** The page and file settings described above.
-- **Templates:** Built-in document types (Personalausweis, Reisepass, Führerschein, Aufenthaltstitel, Gesundheitskarte, Schwerbehindertenausweis) and your own templates. A template determines whether a document has a back. Confirmation is required before deleting your own templates.
+- **Templates:** Built-in document types for the chosen **Document Country** (for example ID Card, Passport, Driver's License, Residence Permit, Health Card) and your own templates. A template determines whether a document has a back. Confirmation is required before deleting your own templates.
 
 ## Scanner status
 

@@ -78,7 +78,7 @@ Uygulama her kartı Mac'inizde tanır, hiçbir şey dışarı gönderilmez.
 
 - Pasaport, kimlik kartı ve oturma izinlerindeki makine okunabilir satırlar (MRZ) okunur. TD1, TD2 ve TD3 biçimleri ile uzun belge numaraları desteklenir. Kontrol basamakları doğrulanır.
 - MRZ yoksa (örneğin ehliyette), Apple Intelligence açıksa cihaz üzerindeki dil modeli belge türünü ve ülkeyi tahmin eder.
-- Sonuçta her kartın yanında belge türü görünür ve kaydederken **Personalausweis_DE_2026-10-09** gibi bir dosya adı önerilir. Adı kaydetme penceresinde değiştirebilirsiniz.
+- Sonuçta her kartın yanında belge türü görünür ve kaydederken **2026-10-09_Kimlik-Karti** gibi bir dosya adı önerilir. Adı kaydetme penceresinde değiştirebilirsiniz.
 - Toplu taramada bir arka yüz, ön yüzünden farklı bir belge türü olarak tanınırsa uyarı gösterilir.
 - Tanınan metin saklanmaz. Sadece belge türü ve ülke, uygulama açıkken bellekte tutulur.
 
@@ -113,7 +113,7 @@ Sağdaki panel (⌥⌘I) A4 önizlemesini ve çıktı ayarlarını gösterir.
   - **Tarama modu:** Otomatik, Fotoğraf veya Metin ve grafik. Fotoğraf modu vesikalığı ve renkleri aslına en yakın tutar.
   - Tarayıcı destekliyorsa **parlaklık** ve **kontrast**, ile bir sıfırlama düğmesi.
 - **Çıktı:** Yukarıda anlatılan sayfa ve dosya ayarları.
-- **Kalıplar:** Hazır belge türleri (Personalausweis, Reisepass, Führerschein, Aufenthaltstitel, Gesundheitskarte, Schwerbehindertenausweis) ve kendi şablonlarınız. Kalıp, belgenin arka yüzü olup olmadığını belirler. Kendi kalıplarınızı silmeden önce onay istenir.
+- **Kalıplar:** Seçilen **Belge Ülkesi** için hazır belge türleri (örneğin Kimlik Kartı, Pasaport, Ehliyet, İkamet İzni) ve kendi şablonlarınız. Kalıp, belgenin arka yüzü olup olmadığını belirler. Kendi kalıplarınızı silmeden önce onay istenir.
 
 ## Tarayıcı durumu
 

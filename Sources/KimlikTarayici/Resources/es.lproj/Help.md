@@ -78,7 +78,7 @@ La app identifica cada tarjeta en tu Mac; no envía nada al exterior.
 
 - Lee las zonas de lectura mecánica (MRZ) de pasaportes, tarjetas de identidad y permisos de residencia. Admite los formatos TD1, TD2 y TD3 y números de documento largos. Verifica los dígitos de control.
 - Si no hay MRZ (por ejemplo, en un permiso de conducir), el modelo de lenguaje del dispositivo estima el tipo de documento y el país cuando Apple Intelligence está activado.
-- El tipo de documento aparece junto a cada tarjeta y, al guardar, se propone un nombre como **Personalausweis_DE_2026-10-09**. Puedes cambiarlo en el cuadro de diálogo de guardado.
+- El tipo de documento aparece junto a cada tarjeta y, al guardar, se propone un nombre como **2026-10-09_DNI**. Puedes cambiarlo en el cuadro de diálogo de guardado.
 - En el escaneo múltiple, aparece un aviso si un reverso se identifica como un tipo de documento distinto del anverso.
 - El texto reconocido no se guarda. Solo se mantienen en memoria el tipo de documento y el país mientras la app está abierta.
 
@@ -113,7 +113,7 @@ El panel derecho (⌥⌘I) muestra la vista previa A4 y los ajustes de salida.
   - **Modo de escaneo:** Automático, Foto o Texto y gráficos. El modo foto conserva el retrato y los colores lo más fielmente posible.
   - **Brillo** y **Contraste**, si el escáner los admite, y un botón para restablecerlos.
 - **Salida:** Los ajustes de página y archivo descritos arriba.
-- **Plantillas:** Tipos de documento predefinidos (Personalausweis, Reisepass, Führerschein, Aufenthaltstitel, Gesundheitskarte, Schwerbehindertenausweis) y tus propias plantillas. La plantilla determina si el documento tiene reverso. Se pide confirmación antes de eliminar tus plantillas.
+- **Plantillas:** Tipos de documento predefinidos para el **País de los documentos** elegido (por ejemplo DNI, Pasaporte, Permiso de conducir, TIE, Tarjeta sanitaria) y tus propias plantillas. La plantilla determina si el documento tiene reverso. Se pide confirmación antes de eliminar tus plantillas.
 
 ## Estado del escáner
 

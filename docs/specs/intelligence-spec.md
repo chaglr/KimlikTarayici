@@ -69,12 +69,13 @@ Put the gating decisions in a pure KimlikCore `RecognitionPolicy` so they can be
 
 ## 4. Auto template
 - When recognition gives a type, autoSelectTemplate is on, and the user has not chosen a template for that
-  card, set the matching built-in template:
-  - idCard: Personalausweis,
-  - passport: Reisepass (no back side),
-  - drivingLicence: Fuehrerschein,
-  - residencePermit: Aufenthaltstitel.
-- Look the templates up by their DocumentTemplate identity, not by display text.
+  card, set the built-in template of the same `DocumentTemplate.Kind` from the document country's set
+  (`DocumentTemplate.builtIn(for:)`):
+  - idCard: Personalausweis (DE), Kimlik Karti (TR), Carte d'identite (FR), DNI (ES), ID Card (generic),
+  - passport: Reisepass, Pasaport, Passeport, Pasaporte, Passport (no back side),
+  - drivingLicence: Fuehrerschein, Ehliyet, Permis de conduire, Permiso de conducir, Driver's License,
+  - residencePermit: Aufenthaltstitel, Ikamet Izni, Titre de sejour, TIE, Residence Permit.
+- Look the templates up by their `kind`, not by display text.
 - Show a short status, e.g. "Recognized as passport. Template set."
 - Never override a manual choice. Keep the mapping as a pure function in KimlikCore.
 

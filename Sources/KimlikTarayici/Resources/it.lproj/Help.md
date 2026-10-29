@@ -78,7 +78,7 @@ L’app identifica ogni tessera sul Mac; nulla viene inviato all’esterno.
 
 - Legge le zone a lettura ottica (MRZ) di passaporti, carte d’identità e permessi di soggiorno. Supporta i formati TD1, TD2 e TD3 e i numeri di documento lunghi. Le cifre di controllo vengono verificate.
 - Se manca la MRZ (ad esempio su una patente), il modello linguistico sul dispositivo stima il tipo di documento e il paese quando Apple Intelligence è attivo.
-- Il tipo di documento appare accanto a ogni tessera e, al salvataggio, viene proposto un nome come **Personalausweis_DE_2026-10-09**. Puoi modificarlo nella finestra di salvataggio.
+- Il tipo di documento appare accanto a ogni tessera e, al salvataggio, viene proposto un nome come **2026-10-09_Carta-d-identita**. Puoi modificarlo nella finestra di salvataggio.
 - Nella scansione multipla appare un avviso se il retro viene identificato come un tipo di documento diverso dal fronte.
 - Il testo riconosciuto non viene conservato. Solo il tipo di documento e il paese restano in memoria finché l’app è aperta.
 
@@ -113,7 +113,7 @@ Il pannello a destra (⌥⌘I) mostra l’anteprima A4 e le impostazioni di outp
   - **Modalità di scansione:** Automatico, Foto oppure Testo e grafica. La modalità foto mantiene il ritratto e i colori il più possibile fedeli all’originale.
   - **Luminosità** e **Contrasto**, se supportati dallo scanner, e un pulsante per ripristinarli.
 - **Output:** Le impostazioni di pagina e file descritte sopra.
-- **Modelli:** Tipi di documento predefiniti (Personalausweis, Reisepass, Führerschein, Aufenthaltstitel, Gesundheitskarte, Schwerbehindertenausweis) e modelli personali. Il modello determina se il documento ha un retro. Prima di eliminare i tuoi modelli viene chiesta conferma.
+- **Modelli:** Tipi di documento predefiniti per il **Paese dei documenti** scelto (ad esempio Carta d’identità, Passaporto, Patente, Permesso di soggiorno, Tessera sanitaria) e modelli personali. Il modello determina se il documento ha un retro. Prima di eliminare i tuoi modelli viene chiesta conferma.
 
 ## Stato dello scanner
 

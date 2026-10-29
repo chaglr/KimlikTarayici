@@ -78,7 +78,7 @@ Aplikacja rozpoznaje każdą kartę na Macu; nic nie jest wysyłane na zewnątrz
 
 - Odczytuje strefy odczytu maszynowego (MRZ) z paszportów, dowodów osobistych i kart pobytu. Obsługuje formaty TD1, TD2 i TD3 oraz długie numery dokumentów. Weryfikuje cyfry kontrolne.
 - Jeśli nie ma MRZ (na przykład na prawie jazdy), model językowy na urządzeniu szacuje typ dokumentu i kraj, gdy Apple Intelligence jest włączone.
-- Obok każdej karty pojawia się typ dokumentu, a przy zapisie proponowana jest nazwa pliku, np. **Personalausweis_DE_2026-10-09**. Możesz ją zmienić w oknie zapisu.
+- Obok każdej karty pojawia się typ dokumentu, a przy zapisie proponowana jest nazwa pliku, np. **2026-10-09_Dowod-osobisty**. Możesz ją zmienić w oknie zapisu.
 - Przy skanowaniu wielu kart pojawia się ostrzeżenie, jeśli tył zostanie rozpoznany jako inny typ dokumentu niż przód.
 - Rozpoznany tekst nie jest przechowywany. W pamięci pozostają tylko typ dokumentu i kraj, dopóki aplikacja jest otwarta.
 
@@ -113,7 +113,7 @@ Panel po prawej (⌥⌘I) pokazuje podgląd A4 i ustawienia wyjściowe.
   - **Tryb skanowania:** Automatycznie, Zdjęcie lub Tekst i grafika. Tryb zdjęć najlepiej zachowuje oryginalny wygląd portretu i kolorów.
   - **Jasność** i **Kontrast**, jeśli skaner je obsługuje, oraz przycisk resetowania.
 - **Wynik:** Opisane powyżej ustawienia strony i pliku.
-- **Szablony:** Wbudowane typy dokumentów (Personalausweis, Reisepass, Führerschein, Aufenthaltstitel, Gesundheitskarte, Schwerbehindertenausweis) i własne szablony. Szablon określa, czy dokument ma tył. Usunięcie własnego szablonu wymaga potwierdzenia.
+- **Szablony:** Wbudowane typy dokumentów dla wybranego **Kraju dokumentów** (np. Dowód osobisty, Paszport, Prawo jazdy, Karta pobytu, Karta EKUZ) i własne szablony. Szablon określa, czy dokument ma tył. Usunięcie własnego szablonu wymaga potwierdzenia.
 
 ## Stan skanera
 

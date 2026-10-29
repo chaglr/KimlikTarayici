@@ -4,8 +4,8 @@ Repo: ~/Developer/KimlikTarayici (Swift 6.2 SwiftPM, macOS 26, SwiftUI). Read HA
 
 ## Goal
 After a card side is extracted, recognise the document on device and use it for:
-a) Suggested file name, e.g. `Personalausweis_DE_2026-10-09`. It pre-fills the existing save panel's
-   default name (see `CardDeck.fileBaseName`, `ExportService`). The user still confirms in the panel.
+a) Suggested file name, e.g. `2026-10-09_Carte-d-identite` (the type in the document's own words). It
+   pre-fills the existing save panel's default name (see `CardDeck.fileBaseName`, `ExportService`). The user still confirms in the panel.
    Nothing is saved silently.
 b) Document-type label on each card in the rail and in the batch list: passport, ID card, driving
    licence, residence permit, or other.
