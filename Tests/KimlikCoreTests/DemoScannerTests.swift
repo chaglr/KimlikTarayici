@@ -65,8 +65,8 @@ struct DemoScannerTests {
         #expect(MultiCard.detectCards(in: backsPreview).count == DemoScanner.names.count, "\(profile): cards found on the backs")
     }
 
-    /// Every sample card lies straight on the glass, front and back, so none may come out turned. Runs the app's
-    /// path: preview, region scan, crops, then cutting each card.
+    /// Every sample card lies straight on the glass, front and back, so none may come out turned or warn as hard to
+    /// read. Runs the app's path: preview, region scan, crops, then cutting each card.
     @Test(arguments: [300, 600])
     func everySampleCardStaysTheWayItLies(dpi: Int) async throws {
         DemoScanner.showsBacks.withLock { $0 = false }
@@ -81,7 +81,10 @@ struct DemoScannerTests {
                 try await client.scanPlaten(dpi: dpi, color: .color, capabilities: caps, region: region), dpi: Double(dpi)
             )
             for (index, crop) in MultiCard.crops(of: rects, previewDPI: 75, from: scan, region: region).enumerated() {
-                #expect(Deskew.extractCard(from: crop).quarterTurns == 0, "\(side), card \(index + 1), \(dpi) dpi")
+                let card = Deskew.extractCard(from: crop)
+                #expect(card.quarterTurns == 0, "\(side), card \(index + 1), \(dpi) dpi")
+                // A clean sample card is readable: the advisory blur and glare check stays quiet.
+                #expect(Readability.issues(of: card.image).isEmpty, "\(side), card \(index + 1), \(dpi) dpi")
             }
         }
     }

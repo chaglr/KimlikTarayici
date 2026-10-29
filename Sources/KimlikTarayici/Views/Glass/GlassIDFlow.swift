@@ -199,17 +199,23 @@ private struct GlassPairGrid: View {
                         image: item.front.thumbnail, placeholder: CardSide.front.title, width: tile,
                         matchID: matchID(item, .front), namespace: zoom
                     )
+                    .overlay(alignment: .bottomLeading) { GlassReadabilityNote(issues: item.front.readability) }
                     GlassImageTile(
                         image: item.back?.thumbnail, placeholder: CardSide.back.title, width: tile,
                         isNext: item.back == nil && step == .flip,
                         matchID: matchID(item, .back), namespace: zoom
                     )
+                    .overlay(alignment: .bottomLeading) { GlassReadabilityNote(issues: item.back?.readability ?? []) }
                 }
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(loc("Card \(number)"))
-            .accessibilityValue(item.back == nil ? (step == .flip ? loc("Not scanned yet") : loc("No back")) : "")
+            .accessibilityValue([
+                item.back == nil ? (step == .flip ? loc("Not scanned yet") : loc("No back")) : "",
+                ReadabilityIssue.spoken(item.front.readability, side: .front),
+                ReadabilityIssue.spoken(item.back?.readability ?? [], side: .back)
+            ].filter { !$0.isEmpty }.joined(separator: " "))
             .accessibilityHint(loc("Shows this card on its own."))
             // The button above already says the number to VoiceOver.
             GlassCardCaption(item: item, number: number, speaksNumber: false)
@@ -244,5 +250,44 @@ struct GlassCardCaption: View {
             }
         }
         .frame(height: GlassMetrics.chipHeight)
+    }
+}
+
+extension ReadabilityIssue {
+    var title: String { self == .blur ? loc("May be blurred") : loc("Glare") }
+    var advice: String {
+        self == .blur
+            ? loc("This side may be blurred. Scan it again if the text is hard to read.")
+            : loc("This side shows glare. Scan it again if the text is hard to read.")
+    }
+
+    /// What VoiceOver hears for a side that may be hard to read ("Front: This side may be blurred. …"), or "".
+    static func spoken(_ issues: Set<Self>, side: CardSide) -> String {
+        issues.isEmpty ? "" : "\(side.title): " + issues.sorted().map(\.advice).joined(separator: " ")
+    }
+}
+
+/// Advisory chips on a card side that may be blurred or show glare. Saving is never blocked; VoiceOver hears the
+/// advice through the side's own accessibility value, so the chips are hidden from it.
+struct GlassReadabilityNote: View {
+    let issues: Set<ReadabilityIssue>
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: GlassMetrics.unit / 2) {
+            ForEach(issues.sorted(), id: \.self) { issue in
+                Label {
+                    Text(issue.title)
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill").symbolRenderingMode(.multicolor)
+                }
+                .font(.caption)
+                .padding(.horizontal, GlassMetrics.unit + 2)
+                .frame(height: GlassMetrics.chipHeight - GlassMetrics.unit)
+                .glassEffect(.regular, in: .capsule)
+                .help(issue.advice)
+            }
+        }
+        .padding(GlassMetrics.unit / 2)
+        .accessibilityHidden(true)
     }
 }

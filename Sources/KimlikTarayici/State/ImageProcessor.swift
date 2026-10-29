@@ -216,11 +216,11 @@ final class ImageProcessor: Sendable {
         return (makeSide(original: image, current: card.image, cardSize: card.cardSize), card)
     }
 
-    /// A side with a fresh thumbnail of `current`.
+    /// A side with a fresh thumbnail and readability check of `current`.
     private static func makeSide(original: ScanImage, current: ScanImage, cardSize: CGSize?) -> SideImage {
         SideImage(
             original: original, current: current, cardSize: cardSize,
-            thumbnail: current.thumbnail(maxPixelSize: thumbnailPixels)
+            thumbnail: current.thumbnail(maxPixelSize: thumbnailPixels), readability: Readability.issues(of: current)
         )
     }
 }

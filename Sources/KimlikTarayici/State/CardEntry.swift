@@ -20,6 +20,8 @@ struct SideImage: Sendable {
     let cardSize: CGSize?
     /// Downsampled `current` for the rail, the batch list and the page preview.
     let thumbnail: CGImage
+    /// Advisory: `current` may be blurred or show glare, so a rescan may read better. Never blocks saving.
+    var readability: Set<ReadabilityIssue> = []
 }
 
 /// One document on the page with its front and optional back.

@@ -117,6 +117,7 @@ struct GlassCardFocus: View {
 
     private func sideButton(_ item: BatchItem, _ side: CardSide, number: Int, width: CGFloat) -> some View {
         let image = side == .front ? item.front.current.cgImage : item.back?.current.cgImage
+        let readability = (side == .front ? item.front : item.back)?.readability ?? []
         return Button {
             change(CardFocus(itemID: item.id, side: focus.side == nil ? side : nil))
         } label: {
@@ -125,6 +126,7 @@ struct GlassCardFocus: View {
                 isNext: image == nil && step == .flip,
                 matchID: Self.matchID(item.id, side), namespace: zoom
             )
+            .overlay(alignment: .bottomLeading) { GlassReadabilityNote(issues: readability) }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -132,7 +134,7 @@ struct GlassCardFocus: View {
         .disabled(image == nil)
         // The number tells VoiceOver which card the arrows and the strip moved to.
         .accessibilityLabel(loc("Card \(number), \(side.title)"))
-        .accessibilityValue(image == nil ? loc("Not scanned yet") : "")
+        .accessibilityValue(image == nil ? loc("Not scanned yet") : readability.sorted().map(\.advice).joined(separator: " "))
         .accessibilityHint(image == nil ? "" : focus.side == nil ? loc("Shows this side on its own.") : loc("Shows both sides."))
     }
 

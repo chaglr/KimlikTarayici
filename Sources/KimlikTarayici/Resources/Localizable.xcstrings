@@ -1219,6 +1219,54 @@
         }
       }
     },
+    "Glare" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parlama"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spiegelung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reflet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reflejo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riflesso"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schittering"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odblask"
+          }
+        }
+      }
+    },
     "Glass" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -1425,6 +1473,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Interfejs"
+          }
+        }
+      }
+    },
+    "May be blurred" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bulanık olabilir"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Möglicherweise unscharf"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peut-être flou"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puede estar borrosa"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potrebbe essere sfocata"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mogelijk onscherp"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Może być nieostra"
           }
         }
       }
@@ -20176,6 +20272,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ten skaner nie udostępnia obrazów JPEG, PNG ani PDF, których potrzebuje Beam Scan."
+          }
+        }
+      }
+    },
+    "This side may be blurred. Scan it again if the text is hard to read." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu yüz bulanık olabilir. Yazı zor okunuyorsa yeniden tarayın."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Seite ist möglicherweise unscharf. Scannen Sie sie erneut, wenn der Text schwer lesbar ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce côté est peut-être flou. Numérisez-le à nouveau si le texte est difficile à lire."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cara puede estar borrosa. Vuelve a escanearla si el texto es difícil de leer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo lato potrebbe essere sfocato. Scansionalo di nuovo se il testo è difficile da leggere."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze zijde is mogelijk onscherp. Scan haar opnieuw als de tekst moeilijk leesbaar is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta strona może być nieostra. Zeskanuj ją ponownie, jeśli tekst jest trudny do odczytania."
+          }
+        }
+      }
+    },
+    "This side shows glare. Scan it again if the text is hard to read." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu yüzde parlama var. Yazı zor okunuyorsa yeniden tarayın."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dieser Seite gibt es eine Spiegelung. Scannen Sie sie erneut, wenn der Text schwer lesbar ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce côté présente un reflet. Numérisez-le à nouveau si le texte est difficile à lire."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cara tiene un reflejo. Vuelve a escanearla si el texto es difícil de leer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo lato presenta un riflesso. Scansionalo di nuovo se il testo è difficile da leggere."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze zijde vertoont schittering. Scan haar opnieuw als de tekst moeilijk leesbaar is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na tej stronie widać odblask. Zeskanuj ją ponownie, jeśli tekst jest trudny do odczytania."
           }
         }
       }
