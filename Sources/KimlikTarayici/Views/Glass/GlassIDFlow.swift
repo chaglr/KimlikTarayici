@@ -59,6 +59,8 @@ struct GlassIDFlow: View {
             if mode == .single, !state.isImporting { state.scanMode = .multi }
         }
         .onChange(of: batch.session.phase) { _, phase in
+            // A new batch or the flip: say what to do next, as the hint pane and the flip grid show it.
+            if phase == .fronts || phase == .backs { AccessibilityNotification.Announcement(phase.instruction).post() }
             guard phase == .choosing else { return }
             // The classic flow asks "one page or separate pages?" in a sheet. Here the answer is one PDF, and the
             // page options live in the output sheet.

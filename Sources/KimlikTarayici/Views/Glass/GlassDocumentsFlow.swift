@@ -34,7 +34,9 @@ struct GlassDocumentsFlow: View {
                     GlassFindingPane().transition(.blurReplace)
                 }
             } else {
-                GlassTileGrid(images: documents.pages.map { ($0.thumbnail ?? $0.image).cgImage }, ratio: Self.ratio)
+                GlassTileGrid(images: documents.pages.map { ($0.thumbnail ?? $0.image).cgImage }, ratio: Self.ratio) {
+                    loc("Page \($0) of \($1)")
+                }
                     .transition(.blurReplace)
             }
         }

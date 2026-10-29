@@ -58,9 +58,12 @@ struct GlassOutputSheet: View {
     private var preview: some View {
         switch mode {
         case .photos:
-            GlassTileGrid(images: state.photos.photos.prefix(4).map(\.thumbnail), ratio: 1.5)
+            GlassTileGrid(images: state.photos.photos.prefix(4).map(\.thumbnail), ratio: 1.5) { number, _ in loc("Photo \(number)") }
         case .documents:
-            GlassTileGrid(images: state.documents.pages.prefix(4).map { ($0.thumbnail ?? $0.image).cgImage }, ratio: 210 / 297)
+            let pages = state.documents.pages.prefix(4).map { ($0.thumbnail ?? $0.image).cgImage }
+            GlassTileGrid(images: pages, ratio: 210 / 297) { number, _ in
+                loc("Page \(number)")
+            }
         default:
             GlassPDFPreview(data: previewPDF)
                 .overlay { if previewPDF == nil { ProgressView() } }

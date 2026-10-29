@@ -1,16 +1,21 @@
 import KimlikCore
 import SwiftUI
 
-/// What the pane shows before anything is scanned: the system's empty-state view, with the type's symbol and what to do.
+/// What the pane shows before anything is scanned: the system's empty-state view, with the type's symbol, what to do,
+/// and the way in from a file.
 struct GlassHintPane: View {
     let mode: ScanMode
     let text: String
+    @Environment(AppState.self) private var state
 
     var body: some View {
         ContentUnavailableView {
             Label(mode.title, systemImage: mode.symbol)
         } description: {
-            Text(text)
+            Text(verbatim: text + "\n" + loc("You can also drop files here."))
+        } actions: {
+            Button("From File", systemImage: "square.and.arrow.down") { state.export.requestFiles() }
+                .disabled(state.scanner.isScanning || state.isImporting)
         }
     }
 }
@@ -143,6 +148,8 @@ struct GlassImageTile: View {
 struct GlassTileGrid: View {
     let images: [CGImage]
     let ratio: CGFloat
+    /// What VoiceOver says for a tile, from its number and the count: "Photo 2", "Page 2 of 5".
+    let label: (Int, Int) -> String
 
     private let gap = GlassMetrics.unit * 2
     private let smallestTile: CGFloat = 96
@@ -175,6 +182,9 @@ struct GlassTileGrid: View {
                 HStack(spacing: gap) {
                     ForEach(start..<min(start + columns, images.count), id: \.self) { index in
                         GlassImageTile(image: images[index], placeholder: "", width: tile, ratio: ratio)
+                            .accessibilityElement()
+                            .accessibilityAddTraits(.isImage)
+                            .accessibilityLabel(Text(verbatim: label(index + 1, images.count)))
                     }
                 }
             }

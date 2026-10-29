@@ -91,6 +91,9 @@ private struct GlassBottomBar<Buttons: View>: View {
         .focusEffectDisabled()
         .padding(.horizontal, GlassMetrics.margin)
         .padding(.vertical, GlassMetrics.unit * 2)
+        .onChange(of: state.board.warning) { _, text in
+            if let text { AccessibilityNotification.Announcement(text).post() }
+        }
     }
 
     private var steps: some View {
@@ -241,6 +244,7 @@ struct GlassCancelButton: View {
         .buttonStyle(.glass)
         .frame(width: GlassStepButton.width)
         .accessibilityLabel(Text("Cancel"))
+        .accessibilityValue(Text(state.scanner.progress.formatted(.percent.precision(.fractionLength(0)))))
     }
 }
 

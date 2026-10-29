@@ -28,7 +28,9 @@ struct GlassPhotosFlow: View {
             switch step {
             case .finding: GlassFindingPane().transition(.blurReplace)
             case .scanning: GlassScanPreviewPane { loc("\($0) photos found.") }.transition(.blurReplace)
-            case .done: GlassTileGrid(images: photos.photos.map(\.thumbnail), ratio: Self.ratio).transition(.blurReplace)
+            case .done:
+                GlassTileGrid(images: photos.photos.map(\.thumbnail), ratio: Self.ratio) { number, _ in loc("Photo \(number)") }
+                    .transition(.blurReplace)
             default: GlassHintPane(mode: .photos, text: PhotosController.instruction).transition(.blurReplace)
             }
         }
