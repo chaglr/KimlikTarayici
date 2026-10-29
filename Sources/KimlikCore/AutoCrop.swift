@@ -165,6 +165,8 @@ public enum AutoCrop {
         var warnings: [GlassWarning] = []
         // A closed lid shows itself all round; an open one shows the dark room along the glass edges. The lid is the
         // profile's, or for a scanner without one the lightest edge of this preview, so a grey lid is not open.
+        // shortcut: an uncalibrated scanner's lid open all round looks like a dark lid and is not reported; calibration
+        // sets `lidLevel`.
         let lid = profile.lidLevel
             ?? Int(Deskew.lidLevel(width: shape.width, height: shape.height) { shape.gray[$1 * shape.width + $0] })
         let band = max(minimumLidBand, shape.width / lidBandDivisor)

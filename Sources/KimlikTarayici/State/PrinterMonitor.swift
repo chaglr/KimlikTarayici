@@ -63,7 +63,7 @@ final class PrinterMonitor {
         case offline
         /// A different device answers at the selected scanner's saved address.
         case identityChanged
-        /// `makeAndModel` from the scanner's capabilities, nil until they are known: only an HP is asked over LEDM.
+        /// `makeAndModel` from the scanner's capabilities, nil until they are known: only a known HP is asked over LEDM.
         case found(URL, scannerID: String, makeAndModel: String? = nil)
     }
 
@@ -172,6 +172,8 @@ final class PrinterMonitor {
         case .found(let url, let scannerID, let model):
             selectDetailsDevice(url)
             baseURL = url
+            // The model arrives with the capabilities, after the first details: an HP is then asked over LEDM at once.
+            if model != makeAndModel { detailsChecked = nil }
             makeAndModel = model
             await query(url, scannerID: scannerID, epoch: epoch)
         }

@@ -38,14 +38,25 @@ struct ScannerProfileTests {
             #expect(!ScannerProfile.isHP(makeAndModel: model), "\(model)")
         }
         #expect(!ScannerProfile.isHP(makeAndModel: nil))
+        // Printer details ask HP LEDM only when this is true, IPP alone otherwise.
+        #expect(!ScannerProfile.isHP(makeAndModel: "Beam Scan Demo Scanner"))
     }
 
-    /// Printer details: HP LEDM only for an HP (or before the model is known), IPP alone for other brands.
-    @Test func onlyHPDevicesAreAskedOverLEDM() {
-        #expect(PrinterDetails.asksLEDM(makeAndModel: "OfficeJet 5200 All-in-One Printer series"))
-        #expect(PrinterDetails.asksLEDM(makeAndModel: nil))
-        #expect(!PrinterDetails.asksLEDM(makeAndModel: "EPSON ET-2850 Series"))
-        #expect(!PrinterDetails.asksLEDM(makeAndModel: "Beam Scan Demo Scanner"))
+    /// The darker outline levels follow a grey lid when asked to: the card stands out by the same margin it would
+    /// from a white lid, instead of the whole grey glass counting as darker than 235.
+    @Test func darkerOutlineLevelFollowsAGreyLid() throws {
+        let width = 400, height = 300
+        let context = try #require(ScanImage.makeContext(width: width, height: height))
+        context.setFillColor(gray: 0.6, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        context.setFillColor(gray: 0.3, alpha: 1)
+        context.fill(CGRect(x: 100, y: 100, width: 160, height: 100))
+        let image = ScanImage(cgImage: try #require(context.makeImage()), dpi: 75)
+        let following = try #require(Deskew.silhouette(of: image, threshold: 235, followsLid: true))
+        let plain = try #require(Deskew.silhouette(of: image, threshold: 235))
+        let share = { (shape: Deskew.Silhouette) in Double(shape.mask.reduce(0) { $0 + Int($1) }) / Double(shape.mask.count) }
+        #expect(abs(share(following) - 160.0 * 100 / Double(width * height)) < 0.03)
+        #expect(share(plain) > 0.9)
     }
 
     @Test func profilesRoundTripThroughJSON() throws {
