@@ -8,15 +8,20 @@ extension BatchController {
     var canRemoveItems: Bool { !scanner.isScanning && (session.phase == .choosing || session.phase == .done) }
 
     /// Turns `sides` of the card a quarter turn clockwise.
-    func rotate(_ itemID: BatchItem.ID, sides: [CardSide]) async {
+    /// Undo turns it back.
+    func rotate(_ itemID: BatchItem.ID, sides: [CardSide], undoManager: UndoManager?) async {
         guard !scanner.isScanning else { return }
+        let before = snapshot
+        let unturned = undoState
         for side in sides { await rotate(itemID, side) }
+        guard undoState != unturned else { return }
+        registerUndo(to: before, named: loc("Rotate 90°"), undoManager: undoManager)
     }
 
     /// Removes the card from the batch and, once saved, from the page; Undo brings it back.
     func remove(_ itemID: BatchItem.ID, undoManager: UndoManager?) {
         guard canRemoveItems, let index = session.items.firstIndex(where: { $0.id == itemID }) else { return }
-        let snapshot = (session: session, cards: deck.cards, selection: deck.selectedCardID)
+        let before = snapshot
         recognition.cancel(itemID)
         session.items.remove(at: index)
         if session.committedCardIDs.indices.contains(index) {
@@ -29,12 +34,7 @@ extension BatchController {
             }
         }
         if session.items.isEmpty { restart() }
-        // Each delete keeps a snapshot of the whole batch; a bounded history keeps memory in check.
-        undoManager?.levelsOfUndo = 20
-        undoManager?.registerUndo(withTarget: self) { target in
-            target.restore(session: snapshot.session, cards: snapshot.cards, selection: snapshot.selection)
-        }
-        undoManager?.setActionName(loc("Delete"))
+        registerUndo(to: before, named: loc("Delete"), undoManager: undoManager)
     }
 
     private func rotate(_ itemID: BatchItem.ID, _ side: CardSide) async {
@@ -56,6 +56,8 @@ extension BatchController {
               // A rescan may have replaced the side meanwhile.
               image(side, of: session.items[index])?.current.cgImage === start.current.cgImage
         else { return }
+        // Saved meanwhile: the deck now holds the unturned copy the PDF is made from, so turn it there.
+        if session.committedCardIDs.indices.contains(index) { return await rotate(itemID, side) }
         if side == .front { session.items[index].front = turned } else { session.items[index].back = turned }
         recognize(side, at: index)
     }

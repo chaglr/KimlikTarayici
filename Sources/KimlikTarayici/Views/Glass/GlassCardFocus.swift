@@ -48,7 +48,7 @@ struct GlassCardFocus: View {
                     // Turns the side shown alone, or both sides when both are shown.
                     Button("Rotate 90°", systemImage: "rotate.right") {
                         let sides = focus.side.map { [$0] } ?? CardSide.allCases
-                        Task { await state.batch.rotate(focus.itemID, sides: sides) }
+                        Task { await state.batch.rotate(focus.itemID, sides: sides, undoManager: undoManager) }
                     }
                     .disabled(state.scanner.isScanning)
                     .help("Rotate 90°")

@@ -32,8 +32,9 @@ Principle: **only macOS 27's own elements. Where there is no native element, not
     `ProgressView`. While the full scan runs, the cards the preview found stand where they lie on the glass, numbered
     with `N.circle.fill`; the scanner lid's white is never shown.
 11. **Output.** Save and Print live only in the output sheet: a `PDFView` of the file that will be written, and a
-    `Form` (ID Cards: layout, size, extra cards, file size; Photos: format; Documents: searchable PDF). Print is for
-    cards only.
+    `Form` (ID Cards: save as one page or separate files, paper, file size, watermark, black and white, PDF password,
+    with the layout chosen from page previews under the form; Photos: format; Documents: searchable PDF, black and
+    white, PDF password). Print is for cards only.
 12. **Scanner.** The main screen shows the connection as one coloured symbol. It opens a floating glass column on the same
     surface as the pane (`safeAreaInset` + `.glassEffect`, no panel of its own, no seam), short enough to need no
     scrolling: a one-line header (symbol, name, state, three icon actions in one `ControlGroup`), the device with its

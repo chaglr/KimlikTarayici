@@ -314,18 +314,48 @@ extension BatchController {
     /// "New Batch Scan": the cards of the last batch leave the page too. Undo brings back both.
     func startOver(undoManager: UndoManager?) {
         guard !scanner.isScanning else { return }
-        let snapshot = (session: session, cards: deck.cards, selection: deck.selectedCardID)
+        let before = snapshot
         deck.remove(deck.cards.map(\.id))
         restart()
-        // Each start over keeps a whole batch of scans; a bounded history keeps memory in check.
-        undoManager?.levelsOfUndo = 20
-        undoManager?.registerUndo(withTarget: self) { target in
-            target.restore(session: snapshot.session, cards: snapshot.cards, selection: snapshot.selection)
-        }
-        undoManager?.setActionName(loc("New Batch Scan"))
+        registerUndo(to: before, named: loc("New Batch Scan"), undoManager: undoManager)
     }
 
-    /// Puts back a batch and its cards that `startOver` removed; recognition cut short starts again.
+    struct Snapshot {
+        let session: BatchSession
+        let cards: [CardEntry]
+        let selection: CardEntry.ID?
+    }
+
+    var snapshot: Snapshot { Snapshot(session: session, cards: deck.cards, selection: deck.selectedCardID) }
+
+    /// The cards and images a whole-batch undo would overwrite.
+    var undoState: BatchUndoState {
+        func identity(_ side: SideImage?) -> ObjectIdentifier? { side.map { ObjectIdentifier($0.current.cgImage) } }
+        return BatchUndoState(
+            phase: session.phase, committed: session.committedCardIDs,
+            items: session.items.map(\.id), cards: deck.cards.map(\.id),
+            images: session.items.flatMap { [identity($0.front), identity($0.back)] }
+                + deck.cards.flatMap { [identity($0.images[.front]), identity($0.images[.back])] }
+        )
+    }
+
+    /// Undo puts `before` back, but only while nothing else changed the batch or its cards: a scan, rotation or
+    /// other edit since would otherwise be thrown away without a word.
+    func registerUndo(to before: Snapshot, named name: String, undoManager: UndoManager?) {
+        let after = undoState
+        // Each entry keeps a snapshot of the whole batch; a bounded history keeps memory in check.
+        undoManager?.levelsOfUndo = 20
+        undoManager?.registerUndo(withTarget: self) { target in
+            guard !target.scanner.isScanning, target.undoState == after else {
+                target.board.status = loc("This change can no longer be undone.")
+                return
+            }
+            target.restore(session: before.session, cards: before.cards, selection: before.selection)
+        }
+        undoManager?.setActionName(name)
+    }
+
+    /// Puts back a batch and its cards from a snapshot; recognition cut short starts again.
     func restore(session: BatchSession, cards: [CardEntry], selection: CardEntry.ID?) {
         guard !scanner.isScanning else { return }
         recognition.cancelAll()
@@ -342,4 +372,13 @@ extension BatchController {
             }
         }
     }
+}
+
+/// See `BatchController.undoState`; images are compared by identity, so an edited side counts as a change.
+struct BatchUndoState: Equatable {
+    let phase: BatchPhase
+    let committed: [UUID]
+    let items: [UUID]
+    let cards: [UUID]
+    let images: [ObjectIdentifier?]
 }
