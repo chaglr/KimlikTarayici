@@ -8,6 +8,17 @@ Beam Scan numérise les cartes d’identité, passeports, anciennes photos et do
 - Au premier lancement, macOS demande l’accès au **Réseau local**. Choisissez **Autoriser**. Vous pouvez activer cet accès plus tard dans Réglages Système › Confidentialité et sécurité › Réseau local.
 - Le scanner est détecté automatiquement ; son nom et son état s’affichent en haut à gauche. Sinon, utilisez **Par adresse IP…** dans Réglages › Scanner › Appareil. Sans port indiqué, les ports habituels (80, 443, 8080) sont essayés. Pour une connexion chiffrée, ajoutez `https://` au début de l’adresse.
 
+### Sur iPhone
+
+- Autorisez l’accès au **Réseau local** lorsque cela vous est demandé. Vous pouvez l’activer plus tard dans Réglages › Confidentialité et sécurité › Réseau local.
+- **Réglages** et **Aide de Beam Scan** se trouvent dans le menu **Plus** en haut à droite, avec **Partager…**. La langue de l’app se choisit dans l’app Réglages, sur la page de Beam Scan.
+- Changez de type avec les onglets en haut ou en balayant le milieu de l’écran. Les raccourcis clavier de cette aide concernent le Mac.
+- La reconnaissance et la création des PDF ont lieu sur l’iPhone. Si vous quittez l’app pendant une numérisation, celle-ci est annulée ; relancez-la à votre retour.
+
+### Scanner de démonstration
+
+Pas de scanner sous la main ? Choisissez **Scanner de démonstration** comme appareil dans le panneau du scanner. Il renvoie des cartes d’exemple intégrées à l’app, ce qui permet d’essayer chaque étape sans matériel. Si aucun scanner n’est trouvé après une dizaine de secondes, **Essayer le scanner de démonstration** apparaît dans le panneau du scanner et sur l’écran vide.
+
 ## Modes de numérisation
 
 Choisissez un mode dans la barre du haut ou le menu **Numérisation**.

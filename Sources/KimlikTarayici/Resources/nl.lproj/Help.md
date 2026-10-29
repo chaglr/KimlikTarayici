@@ -8,6 +8,17 @@ Beam Scan scant identiteitskaarten, paspoorten, oude foto’s en documenten met 
 - Bij de eerste start vraagt macOS toegang tot het **Lokale netwerk**. Kies **Sta toe**. Je kunt de toegang later inschakelen via Systeeminstellingen › Privacy en beveiliging › Lokaal netwerk.
 - De scanner wordt automatisch gevonden. De naam en status verschijnen linksboven. Wordt hij niet gevonden, gebruik dan **Via IP-adres…** onder Instellingen › Scanner › Apparaat. Zonder poortnummer worden de gebruikelijke poorten (80, 443, 8080) geprobeerd. Zet voor een versleutelde verbinding `https://` voor het adres.
 
+### Op de iPhone
+
+- Sta toegang tot het **Lokale netwerk** toe wanneer daarom wordt gevraagd. Je kunt dit later inschakelen via Instellingen › Privacy en beveiliging › Lokaal netwerk.
+- **Instellingen** en **Beam Scan Help** staan in het menu **Meer** rechtsboven, samen met **Delen…**. De taal van de app kies je in de Instellingen-app, op de pagina van Beam Scan.
+- Wissel van type met de tabs bovenaan of door over het midden van het scherm te vegen. De toetscombinaties in deze help zijn voor de Mac.
+- Herkenning en het maken van pdf's gebeuren op de iPhone. Verlaat je de app tijdens het scannen, dan wordt de scan geannuleerd; scan opnieuw als je terug bent.
+
+### Demoscanner
+
+Geen scanner bij de hand? Kies **Demoscanner** als apparaat in het scannerpaneel. Die levert voorbeeldkaarten die in de app zijn ingebouwd, zodat je elke stap zonder hardware kunt proberen. Is er na ongeveer tien seconden geen scanner gevonden, dan verschijnt **Probeer de demoscanner** in het scannerpaneel en op het lege scherm.
+
 ## Scanmodi
 
 Kies een modus in de bovenste balk of het menu **Scannen**.

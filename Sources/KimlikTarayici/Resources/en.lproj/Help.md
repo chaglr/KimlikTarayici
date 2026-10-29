@@ -8,6 +8,17 @@ Beam Scan scans ID cards, passports, old photos and multipage documents using an
 - On first launch, macOS asks for **Local Network** access. Choose **Allow**. You can enable access later in System Settings › Privacy & Security › Local Network.
 - The scanner is found automatically, and its name and status appear at the top left. If it is not found, use **By IP Address…** in Settings › Scanner › Device. If you omit the port, the usual ports (80, 443, 8080) are tried. For an encrypted connection, prefix the address with `https://`.
 
+### On iPhone
+
+- Allow **Local Network** access when asked. You can turn it on later in Settings › Privacy & Security › Local Network.
+- **Settings** and **Beam Scan Help** are in the **More** menu at the top right, together with **Share…**. The app's language is set in the Settings app, on Beam Scan's page.
+- Change the type with the tabs at the top or by swiping across the middle of the screen. The keyboard shortcuts in this help are for the Mac.
+- Recognition and PDF creation happen on the iPhone. If you leave the app during a scan, the scan is canceled; scan again when you are back.
+
+### Demo Scanner
+
+No scanner at hand? Choose **Demo Scanner** as the device in the scanner panel. It returns sample cards built into the app, so every step can be tried without hardware. If no scanner has been found after about ten seconds, **Try the Demo Scanner** appears in the scanner panel and on the empty screen.
+
 ## Scan modes
 
 Choose a mode from the top bar or the **Scan** menu.

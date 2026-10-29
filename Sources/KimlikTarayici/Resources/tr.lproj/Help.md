@@ -8,6 +8,17 @@ Beam Scan, ağdaki bir AirScan (eSCL) tarayıcısıyla kimlik kartlarını, pasa
 - İlk açılışta macOS **Yerel Ağ** izni ister. **İzin Ver**'i seçin. İzni sonradan Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ'dan açabilirsiniz.
 - Tarayıcı otomatik bulunur ve sol üstte adı ve durumu görünür. Bulunamazsa Ayarlar › Tarayıcı › Cihaz bölümünden **IP adresi ile…** seçeneğini kullanın. Port yazmazsanız alışılmış portlar (80, 443, 8080) denenir; şifreli bağlantı için adresin başına `https://` yazın.
 
+### iPhone'da
+
+- İstendiğinde **Yerel Ağ** iznini verin. İzni sonradan Ayarlar › Gizlilik ve Güvenlik › Yerel Ağ'dan açabilirsiniz.
+- **Ayarlar** ve **Beam Scan Yardımı**, sağ üstteki **Daha fazla** menüsünde **Paylaş…** ile birlikte bulunur. Uygulamanın dili Ayarlar uygulamasında, Beam Scan sayfasında seçilir.
+- Türü üstteki sekmelerle ya da ekranın ortasında kaydırarak değiştirin. Bu yardımdaki klavye kısayolları Mac içindir.
+- Tanıma ve PDF oluşturma iPhone'da yapılır. Tarama sırasında uygulamadan çıkarsanız tarama iptal edilir; döndüğünüzde yeniden tarayın.
+
+### Demo Tarayıcı
+
+Elinizde tarayıcı yok mu? Tarayıcı panelinde aygıt olarak **Demo Tarayıcı**'yı seçin. Uygulamaya yerleşik örnek kartlar döndürür; böylece her adımı donanım olmadan deneyebilirsiniz. Yaklaşık on saniye sonra hiçbir tarayıcı bulunamazsa tarayıcı panelinde ve boş ekranda **Demo Tarayıcıyı Dene** görünür.
+
 ## Tarama modları
 
 Modlar üst çubuktan veya **Tara** menüsünden seçilir.

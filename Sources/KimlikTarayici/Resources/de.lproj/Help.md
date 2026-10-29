@@ -8,6 +8,17 @@ Beam Scan scannt Ausweiskarten, Reisepässe, alte Fotos und mehrseitige Dokument
 - Beim ersten Start fragt macOS nach Zugriff auf das **Lokale Netzwerk**. Wählen Sie **Erlauben**. Sie können den Zugriff später unter Systemeinstellungen › Datenschutz & Sicherheit › Lokales Netzwerk aktivieren.
 - Der Scanner wird automatisch gefunden. Sein Name und Status erscheinen oben links. Falls er nicht gefunden wird, wählen Sie unter Einstellungen › Scanner › Gerät die Option **Per IP-Adresse …**. Ohne Portangabe werden die üblichen Ports (80, 443, 8080) versucht. Für eine verschlüsselte Verbindung stellen Sie der Adresse `https://` voran.
 
+### Auf dem iPhone
+
+- Erlauben Sie den Zugriff auf das **Lokale Netzwerk**, wenn danach gefragt wird. Sie können ihn später unter Einstellungen › Datenschutz & Sicherheit › Lokales Netzwerk aktivieren.
+- **Einstellungen** und **Beam-Scan-Hilfe** finden Sie im Menü **Mehr** oben rechts, zusammen mit **Teilen…**. Die Sprache der App wird in der App „Einstellungen“ auf der Seite von Beam Scan gewählt.
+- Wechseln Sie den Typ mit den Tabs oben oder durch Wischen über die Bildschirmmitte. Die Tastaturkurzbefehle in dieser Hilfe gelten für den Mac.
+- Erkennung und PDF-Erstellung laufen auf dem iPhone. Verlassen Sie die App während eines Scans, wird der Scan abgebrochen; scannen Sie nach der Rückkehr erneut.
+
+### Demo-Scanner
+
+Kein Scanner zur Hand? Wählen Sie im Scannerbereich **Demo-Scanner** als Gerät. Er liefert in die App eingebaute Beispielkarten, sodass sich jeder Schritt ohne Hardware ausprobieren lässt. Wurde nach etwa zehn Sekunden kein Scanner gefunden, erscheint **Demo-Scanner ausprobieren** im Scannerbereich und auf dem leeren Bildschirm.
+
 ## Scanmodi
 
 Die Modi wählen Sie in der oberen Leiste oder im Menü **Scannen**.

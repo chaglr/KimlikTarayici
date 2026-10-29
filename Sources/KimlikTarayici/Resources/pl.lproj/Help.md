@@ -8,6 +8,17 @@ Beam Scan skanuje dowody osobiste, paszporty, stare zdjęcia i dokumenty wielost
 - Przy pierwszym uruchomieniu macOS prosi o dostęp do **Sieci lokalnej**. Wybierz **Pozwól**. Dostęp możesz włączyć później w Ustawieniach systemowych › Prywatność i ochrona › Sieć lokalna.
 - Skaner jest wykrywany automatycznie, a jego nazwa i stan pojawiają się w lewym górnym rogu. Jeśli nie zostanie znaleziony, użyj **Według adresu IP…** w Ustawieniach › Skaner › Urządzenie. Jeśli nie podasz portu, sprawdzane są typowe porty (80, 443, 8080). Aby połączenie było szyfrowane, dodaj `https://` na początku adresu.
 
+### Na iPhonie
+
+- Gdy pojawi się prośba, zezwól na dostęp do **Sieci lokalnej**. Dostęp możesz włączyć później w Ustawieniach › Prywatność i ochrona › Sieć lokalna.
+- **Ustawienia** i **Pomoc Beam Scan** znajdują się w menu **Więcej** w prawym górnym rogu, razem z **Udostępnij…**. Język aplikacji wybierasz w aplikacji Ustawienia, na stronie Beam Scan.
+- Zmieniaj typ kartami u góry albo przesuwając palcem przez środek ekranu. Skróty klawiszowe w tej pomocy dotyczą Maca.
+- Rozpoznawanie i tworzenie plików PDF odbywa się na iPhonie. Jeśli opuścisz aplikację podczas skanowania, skanowanie zostanie anulowane; po powrocie zeskanuj ponownie.
+
+### Skaner demonstracyjny
+
+Nie masz pod ręką skanera? Wybierz **Skaner demonstracyjny** jako urządzenie w panelu skanera. Zwraca przykładowe karty wbudowane w aplikację, dzięki czemu każdy krok można wypróbować bez sprzętu. Jeśli po około dziesięciu sekundach nie zostanie znaleziony żaden skaner, w panelu skanera i na pustym ekranie pojawi się **Wypróbuj skaner demonstracyjny**.
+
 ## Tryby skanowania
 
 Wybierz tryb na górnym pasku lub w menu **Skanowanie**.
