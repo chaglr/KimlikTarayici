@@ -160,7 +160,7 @@ extension AppState {
         switch scanMode {
         case .photos: return photos.canSave
         case .documents: return documents.canSave
-        case .single, .multi: return outputCards.contains { !$0.pageImages.isEmpty }
+        case .single, .multi: return batch.redactionsInFlight == 0 && outputCards.contains { !$0.pageImages.isEmpty }
         }
     }
 

@@ -181,10 +181,11 @@ final class ImageProcessor: Sendable {
         }
     }
 
-    /// Black boxes over `pixelRects`; the card's place and size stay as they were.
+    /// Black boxes over `pixelRects`; the card's place and size stay as they were. The redacted image also becomes
+    /// the original, so Reset cannot bring the covered area back.
     func redacted(_ side: SideImage, _ pixelRects: [CGRect]) async -> SideImage? {
         await perform {
-            side.current.redacted(pixelRects).map { Self.makeSide(original: side.original, current: $0, cardSize: side.cardSize) }
+            side.current.redacted(pixelRects).map { Self.makeSide(original: $0, current: $0, cardSize: side.cardSize) }
         }
     }
 

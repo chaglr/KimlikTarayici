@@ -76,7 +76,7 @@ final class AppState {
     var canSave: Bool {
         guard !isImporting else { return false }
         if scanMode == .documents { return documents.canSave }
-        guard !deck.pageImages.isEmpty, !scanner.isScanning else { return false }
+        guard !deck.pageImages.isEmpty, !scanner.isScanning, batch.redactionsInFlight == 0 else { return false }
         return showsPageActions
     }
 

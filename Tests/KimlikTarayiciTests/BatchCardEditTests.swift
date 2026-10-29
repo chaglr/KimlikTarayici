@@ -103,6 +103,9 @@ import Testing
     undo.endUndoGrouping()
     undo.undo()
     #expect(batch.session.items[0].front.current.cgImage === unturned)
+    undo.redo()
+    #expect(batch.session.items[0].front.current.cgImage !== unturned)
+    undo.undo()
     undo.undo()
     #expect(batch.session.items.map(\.id) == itemIDs)
 
@@ -251,4 +254,54 @@ private func tinySide() throws -> SideImage {
     ))
     let image = ScanImage(cgImage: try #require(context.makeImage()), dpi: 300)
     return SideImage(original: image, current: image, cardSize: nil, thumbnail: image.cgImage)
+}
+
+@MainActor
+@Test func redactingASavedCardSkipsAChangedImageAndCannotBeReset() async throws {
+    let suite = "BatchCardEditTests.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+
+    let board = StatusBoard()
+    let settings = OutputSettings(defaults: defaults)
+    let connection = ScannerConnection(defaults: defaults)
+    let deck = CardDeck(board: board, settings: settings)
+    let scanner = ScanController(connection: connection, settings: settings, deck: deck, board: board)
+    let export = ExportService(deck: deck, settings: settings, board: board, defaults: defaults)
+    let batch = BatchController(
+        scanner: scanner, connection: connection, settings: settings, deck: deck, board: board, export: export
+    )
+    func side() throws -> SideImage {
+        let context = try #require(CGContext(
+            data: nil, width: 8, height: 8, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+        ))
+        context.setFillColor(gray: 1, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
+        let image = ScanImage(cgImage: try #require(context.makeImage()), dpi: 300)
+        return SideImage(original: image, current: image, cardSize: nil, thumbnail: image.cgImage)
+    }
+    batch.session.items = [BatchItem(front: try side())]
+    batch.session.phase = .done
+    batch.commitCards()
+    let itemID = batch.session.items[0].id
+    let box = [CGRect(x: 0, y: 0, width: 4, height: 4)]
+
+    // The classic interface changed the deck card: a box drawn on the batch image is not applied to it.
+    let changed = try side()
+    deck.cards[0].images[.front] = changed
+    await batch.redact(itemID, side: .front, box, undoManager: nil)
+    #expect(deck.cards[0].images[.front]?.current.cgImage === changed.current.cgImage)
+    #expect(batch.session.items[0].front.current.cgImage === changed.current.cgImage)
+    #expect(board.status == loc("This side was changed in the meantime. Draw on it again."))
+
+    // On the image shown, the box is burned in, and Reset keeps it.
+    batch.session.items[0].recognition[.front] = CardInfo()
+    await batch.redact(itemID, side: .front, box, undoManager: nil)
+    let redacted = try #require(deck.cards[0].images[.front])
+    #expect(redacted.current.cgImage !== changed.current.cgImage)
+    #expect(redacted.original.cgImage === redacted.current.cgImage)
+    #expect(batch.session.items[0].front.current.cgImage === redacted.current.cgImage)
+    #expect(batch.session.items[0].recognition[.front] == nil)
+    #expect(batch.redactionsInFlight == 0)
 }

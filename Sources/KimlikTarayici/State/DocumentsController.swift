@@ -118,22 +118,33 @@ final class DocumentsController {
     func move(_ id: DocumentPage.ID, by offset: Int, undoManager: UndoManager? = nil) {
         guard canEdit, let index = pages.firstIndex(where: { $0.id == id }), pages.indices.contains(index + offset) else { return }
         pages.swapAt(index, index + offset)
-        undoManager?.registerUndo(withTarget: self) { $0.move(id, by: -offset, undoManager: undoManager) }
+        undoManager?.registerUndo(withTarget: self) { target in
+            guard target.canEdit else {
+                target.board.status = loc("This change can no longer be undone.")
+                return
+            }
+            target.move(id, by: -offset, undoManager: undoManager)
+        }
         // While undoing, the redo entry keeps the name of the original move.
         let original = undoManager?.isUndoing == true ? -offset : offset
         undoManager?.setActionName(original < 0 ? loc("Move Page Earlier") : loc("Move Page Later"))
     }
 
-    /// Gives a page another image; undo puts the previous one back.
-    func setImage(_ id: DocumentPage.ID, _ image: ScanImage, thumbnail: ScanImage?, undoManager: UndoManager? = nil) {
-        guard let index = pages.firstIndex(where: { $0.id == id }) else { return }
+    /// Gives a page another image; undo puts the previous one back. False when the page is gone.
+    @discardableResult
+    func setImage(_ id: DocumentPage.ID, _ image: ScanImage, thumbnail: ScanImage?, undoManager: UndoManager? = nil) -> Bool {
+        guard let index = pages.firstIndex(where: { $0.id == id }) else { return false }
         let previous = pages[index]
         pages[index].image = image
         pages[index].thumbnail = thumbnail
         undoManager?.registerUndo(withTarget: self) { target in
-            guard target.canEdit else { return }
+            guard target.canEdit else {
+                target.board.status = loc("This change can no longer be undone.")
+                return
+            }
             target.setImage(id, previous.image, thumbnail: previous.thumbnail, undoManager: undoManager)
         }
+        return true
     }
 
     func rotate(_ id: DocumentPage.ID, undoManager: UndoManager? = nil) async {
@@ -144,8 +155,8 @@ final class DocumentsController {
             // Undo can insert pages while we await, so indices shift. Re-resolve the page by id after each await.
             guard let rotated = try await scanner.processor.rotateDocument(source) else { return }
             let thumbnail = try await scanner.processor.documentThumbnail(rotated)
-            setImage(id, rotated, thumbnail: thumbnail, undoManager: undoManager)
-            undoManager?.setActionName(loc("Rotate 90°"))
+            // A skipped edit registers nothing, so the name would land on the previous undo entry.
+            if setImage(id, rotated, thumbnail: thumbnail, undoManager: undoManager) { undoManager?.setActionName(loc("Rotate 90°")) }
         } catch { board.present(error) }
     }
 

@@ -20900,6 +20900,54 @@
         }
       }
     },
+    "This side was changed in the meantime. Draw on it again." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu yüz bu arada değiştirildi. Üzerine yeniden çizin."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Seite wurde inzwischen geändert. Zeichnen Sie erneut darauf."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette face a été modifiée entre-temps. Dessinez-y de nouveau."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cara se ha modificado mientras tanto. Vuelva a dibujar sobre ella."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo lato è stato modificato nel frattempo. Disegnaci di nuovo sopra."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze zijde is intussen gewijzigd. Teken er opnieuw op."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta strona została w międzyczasie zmieniona. Narysuj na niej ponownie."
+          }
+        }
+      }
+    },
     "Timed out" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,

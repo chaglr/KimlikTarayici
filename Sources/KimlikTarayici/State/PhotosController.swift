@@ -74,18 +74,21 @@ final class PhotosController {
     func rotate(_ photoID: ScannedPhoto.ID, undoManager: UndoManager? = nil) async {
         guard !scanner.isScanning, let photo = photos.first(where: { $0.id == photoID }),
               let turned = await scanner.processor.rotatedPhoto(photo) else { return }
-        replace(photoID, with: turned, undoManager: undoManager)
-        undoManager?.setActionName(loc("Rotate 90°"))
+        // A skipped replace registers nothing, so the name would land on the previous undo entry.
+        if replace(photoID, with: turned, undoManager: undoManager) { undoManager?.setActionName(loc("Rotate 90°")) }
     }
 
     /// Puts `replacement` in place of a photo, keeping the selection on it; undo puts the photo back.
-    func replace(_ photoID: ScannedPhoto.ID, with replacement: ScannedPhoto, undoManager: UndoManager? = nil) {
-        guard !scanner.isScanning, let index = photos.firstIndex(where: { $0.id == photoID }) else { return }
+    /// False when the photo is gone or a scan is running.
+    @discardableResult
+    func replace(_ photoID: ScannedPhoto.ID, with replacement: ScannedPhoto, undoManager: UndoManager? = nil) -> Bool {
+        guard !scanner.isScanning, let index = photos.firstIndex(where: { $0.id == photoID }) else { return false }
         let previous = photos[index]
         photos[index] = replacement
         if selectedID == photoID { selectedID = replacement.id }
         savedFolder = nil
         undoManager?.registerUndo(withTarget: self) { $0.replace(replacement.id, with: previous, undoManager: undoManager) }
+        return true
     }
 
     /// Moves a photo one place earlier (-1) or later (+1); undoable through `undoManager`.

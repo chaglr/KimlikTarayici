@@ -7,6 +7,8 @@ import KimlikCore
 @Observable
 final class BatchController {
     var session = BatchSession()
+    /// Redactions not yet burned in; saving and sharing wait for them, so no export holds an uncovered side.
+    var redactionsInFlight = 0
 
     let scanner: ScanController
     private let connection: ScannerConnection
@@ -185,15 +187,6 @@ final class BatchController {
         }
     }
 
-    /// Writes one PDF per batch card into `folder`, as the cards are in the list now (with any edits made
-    /// there since); returns the files.
-    func exportSeparatePages(to folder: URL) async -> [URL] {
-        let entries = deck.cards.filter { session.committedCardIDs.contains($0.id) }
-        let files = await export.exportSeparatePages(entries, to: folder)
-        if !files.isEmpty { session.savedFolder = folder }
-        return files
-    }
-
     // MARK: - Private
 
     /// Clean up a batch into one PDF by default. The layout sheet opens only when the user asks ("How to Save?").
@@ -312,6 +305,15 @@ final class BatchController {
 // MARK: - Starting over
 
 extension BatchController {
+    /// Writes one PDF per batch card into `folder`, as the cards are in the list now (with any edits made
+    /// there since); returns the files.
+    func exportSeparatePages(to folder: URL) async -> [URL] {
+        let entries = deck.cards.filter { session.committedCardIDs.contains($0.id) }
+        let files = await export.exportSeparatePages(entries, to: folder)
+        if !files.isEmpty { session.savedFolder = folder }
+        return files
+    }
+
     /// "New Batch Scan": the cards of the last batch leave the page too. Undo brings back both.
     func startOver(undoManager: UndoManager?) {
         guard !scanner.isScanning else { return }
@@ -338,22 +340,6 @@ extension BatchController {
             images: session.items.flatMap { [identity($0.front), identity($0.back)] }
                 + deck.cards.flatMap { [identity($0.images[.front]), identity($0.images[.back])] }
         )
-    }
-
-    /// Undo puts `before` back, but only while nothing else changed the batch or its cards: a scan, rotation or
-    /// other edit since would otherwise be thrown away without a word.
-    func registerUndo(to before: Snapshot, named name: String, undoManager: UndoManager?) {
-        let after = undoState
-        // Each entry keeps a snapshot of the whole batch; a bounded history keeps memory in check.
-        undoManager?.levelsOfUndo = 20
-        undoManager?.registerUndo(withTarget: self) { target in
-            guard !target.scanner.isScanning, target.undoState == after else {
-                target.board.status = loc("This change can no longer be undone.")
-                return
-            }
-            target.restore(session: before.session, cards: before.cards, selection: before.selection)
-        }
-        undoManager?.setActionName(name)
     }
 
     /// Puts back a batch and its cards from a snapshot; recognition cut short starts again.

@@ -46,7 +46,7 @@ Principle: **only macOS 27's own elements. Where there is no native element, not
     Attention only appears when there is something.
 13. **Type and colour.** System semantic text styles and `.primary / .secondary / .tertiary` only; no `.white`, no
     fixed `Color`, no heavy weights in body text. The accent is the system's; status colours are system colours.
-14. **Text.** Every user-visible string is in `Localizable.xcstrings` in all nine languages (`generatesSymbol: false`).
+14. **Text.** Every user-visible string is in `Localizable.xcstrings` in all eight languages (`generatesSymbol: false`).
 
 15. **Scan settings per page kind.** Resolution, colour and scan mode are kept per ID Cards (300 dpi, colour, automatic),
     Photos (600 dpi, colour, photo) and Documents (300 dpi, grey, document). Colour, scan, from file and resolution are one control group (one glass capsule, like the type tabs). Colour is one symbol button (palette in
@@ -57,7 +57,9 @@ Principle: **only macOS 27's own elements. Where there is no native element, not
 18. **Card focus.** Clicking an ID card zooms it out of the grid (`matchedGeometryEffect`; the zoom navigation transition
     does not exist on macOS): front and back as large as the pane allows, the other cards in a row at the bottom. Clicking
     a side shows it alone, clicking again shows both. Round rotate, delete (undoable; the focus moves to the next card) and close buttons at the top right; on the Mac a side shown alone also gets crop, which opens the
-    classic crop editor on it (undoable, the crop sets the measured card size); Escape steps back one level,
+    classic crop editor on it (undoable, the crop sets the measured card size), and Redact, the same editor where each
+    drawn box is burned in black (undoable, the editor stays open for the next box, Reset cannot bring it back). A
+    "Swap Back With…" menu (button menu style) re-pairs the backs on both platforms. Escape steps back one level,
     the arrow keys move between cards. The step's buttons stay as they are. Each column has its name pinned at the top.
     The scanner column's pinned name is its existing one-line header (symbol, device, state, actions), not an extra
     title line, so it still fits without scrolling (rule 12).

@@ -72,6 +72,9 @@ import Testing
     #expect(photos.selectedID == first.id)
     undo.redo()
     #expect(photos.photos.map(\.id) == [turned.id, second.id])
+    // A photo that is gone is not replaced, and nothing is registered to rename.
+    #expect(!photos.replace(UUID(), with: try makePhoto(), undoManager: undo))
+    #expect(makeControllers(defaults).documents.setImage(UUID(), try makeImage(), thumbnail: nil) == false)
 }
 
 @MainActor
