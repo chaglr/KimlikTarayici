@@ -1,4 +1,6 @@
 import Foundation
+import FoundationModels
+import KimlikCore
 
 #if canImport(AppKit)
 import AppKit
@@ -19,5 +21,38 @@ enum Platform {
     static let didResignActive = UIApplication.willResignActiveNotification
     static let didBecomeActive = UIApplication.didBecomeActiveNotification
     static var isActive: Bool { UIApplication.shared.applicationState == .active }
+    #endif
+}
+
+/// Words that name the device or its settings app, so the iPhone never reads "this Mac" or "System Settings".
+enum PlatformText {
+    /// Why Apple Intelligence can or cannot be used.
+    static func intelligenceReason(_ availability: SystemLanguageModel.Availability) -> String {
+        switch availability {
+        case .available: loc("Apple Intelligence is ready")
+        case .unavailable(.appleIntelligenceNotEnabled): intelligenceTurnedOff
+        case .unavailable(.modelNotReady): loc("Apple Intelligence model is still downloading")
+        default: intelligenceNotOnDevice
+        }
+    }
+
+    #if os(macOS)
+    static var intelligenceTurnedOff: String { loc("Apple Intelligence is turned off in System Settings") }
+    static var intelligenceNotOnDevice: String { loc("Apple Intelligence is not available on this Mac") }
+    static var processedOnDevice: String { loc("Processed on this Mac. Nothing leaves the device.") }
+    static var staysOnDevice: String { loc("Everything stays on this Mac. Recognized text is never saved.") }
+    static var openSettings: String { loc("Open System Settings") }
+    static var localNetworkDenied: String {
+        loc("No Local Network access: allow Beam Scan in System Settings › Privacy & Security › Local Network.")
+    }
+    #else
+    static var intelligenceTurnedOff: String { loc("Apple Intelligence is turned off in Settings") }
+    static var intelligenceNotOnDevice: String { loc("Apple Intelligence is not available on this iPhone") }
+    static var processedOnDevice: String { loc("Processed on this iPhone. Nothing leaves the device.") }
+    static var staysOnDevice: String { loc("Everything stays on this iPhone. Recognized text is never saved.") }
+    static var openSettings: String { loc("Open Settings") }
+    static var localNetworkDenied: String {
+        loc("No Local Network access: allow Beam Scan in Settings › Privacy & Security › Local Network.")
+    }
     #endif
 }

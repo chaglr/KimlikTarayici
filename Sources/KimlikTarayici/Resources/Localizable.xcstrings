@@ -445,6 +445,102 @@
         }
       }
     },
+    "Apple Intelligence is not available on this iPhone" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence bu iPhone’da kullanılamıyor"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence ist auf diesem iPhone nicht verfügbar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence n’est pas disponible sur cet iPhone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence no está disponible en este iPhone"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence non è disponibile su questo iPhone"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence is niet beschikbaar op deze iPhone"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence nie jest dostępne na tym iPhonie"
+          }
+        }
+      }
+    },
+    "Apple Intelligence is turned off in Settings" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence Ayarlar’da kapalı"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence ist in den Einstellungen ausgeschaltet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence est désactivé dans Réglages"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence está desactivado en Ajustes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence è disattivato in Impostazioni"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence is uitgeschakeld in Instellingen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence jest wyłączone w Ustawieniach"
+          }
+        }
+      }
+    },
     "Apple Intelligence reads ID and MRZ information and suggests file names on this iPhone. Nothing leaves your device." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -1459,6 +1555,54 @@
         }
       }
     },
+    "Everything stays on this iPhone. Recognized text is never saved." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her şey bu iPhone’da kalır. Tanınan metin asla kaydedilmez."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles bleibt auf diesem iPhone. Erkannter Text wird nie gespeichert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout reste sur cet iPhone. Le texte reconnu n’est jamais enregistré."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo permanece en este iPhone. El texto reconocido nunca se guarda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto resta su questo iPhone. Il testo riconosciuto non viene mai salvato."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles blijft op deze iPhone. Herkende tekst wordt nooit opgeslagen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystko pozostaje na tym iPhonie. Rozpoznany tekst nigdy nie jest zapisywany."
+          }
+        }
+      }
+    },
     "Everything was cleared." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -2257,6 +2401,54 @@
         }
       }
     },
+    "No Local Network access: allow Beam Scan in Settings › Privacy & Security › Local Network." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yerel ağ izni yok: Ayarlar › Gizlilik ve Güvenlik › Yerel Ağ'dan Beam Scan'e izin verin."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Zugriff auf das lokale Netzwerk: Erlauben Sie ihn für Beam Scan unter Einstellungen › Datenschutz & Sicherheit › Lokales Netzwerk."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas d'accès au réseau local : autorisez Beam Scan dans Réglages › Confidentialité et sécurité › Réseau local."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin acceso a la red local: permite Beam Scan en Ajustes › Privacidad y seguridad › Red local."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun accesso alla rete locale: consenti Beam Scan in Impostazioni › Privacy e sicurezza › Rete locale."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen toegang tot lokaal netwerk: sta Beam Scan toe in Instellingen › Privacy en beveiliging › Lokaal netwerk."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak dostępu do sieci lokalnej: zezwól aplikacji Beam Scan w Ustawieniach › Prywatność i ochrona › Sieć lokalna."
+          }
+        }
+      }
+    },
     "No scanner chosen yet. Open Beam Scan and choose your scanner first." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -2553,6 +2745,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zakończ"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar’ı Aç"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen öffnen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Réglages"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Impostazioni"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Instellingen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Ustawienia"
           }
         }
       }
@@ -3219,6 +3459,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dostępna aktualizacja drukarki"
+          }
+        }
+      }
+    },
+    "Processed on this iPhone. Nothing leaves the device." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu iPhone’da işlendi. Cihazdan hiçbir veri çıkmaz."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem iPhone verarbeitet. Keine Daten verlassen das Gerät."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traité sur cet iPhone. Aucune donnée ne quitte l’appareil."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procesado en este iPhone. Ningún dato sale del dispositivo."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elaborato su questo iPhone. Nessun dato lascia il dispositivo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwerkt op deze iPhone. Geen gegevens verlaten het apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przetwarzane na tym iPhonie. Żadne dane nie opuszczają urządzenia."
           }
         }
       }

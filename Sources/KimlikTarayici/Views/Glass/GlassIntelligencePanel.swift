@@ -19,15 +19,7 @@ struct GlassIntelligencePanel: View {
         return loc("Unavailable")
     }
 
-    private var reason: String {
-        switch availability {
-        case .available: loc("Apple Intelligence is ready")
-        case .unavailable(.deviceNotEligible): loc("Apple Intelligence is not available on this Mac")
-        case .unavailable(.appleIntelligenceNotEnabled): loc("Apple Intelligence is turned off in System Settings")
-        case .unavailable(.modelNotReady): loc("Apple Intelligence model is still downloading")
-        @unknown default: loc("Apple Intelligence is not available on this Mac")
-        }
-    }
+    private var reason: String { PlatformText.intelligenceReason(availability) }
 
     var body: some View {
         Form {
@@ -43,7 +35,7 @@ struct GlassIntelligencePanel: View {
             Section {
                 DisclosureGroup("Settings") { IntelligenceOptionRows() }
             } footer: {
-                Text("Processed on this Mac. Nothing leaves the device.")
+                Text(verbatim: PlatformText.processedOnDevice)
             }
         }
         .formStyle(.grouped)

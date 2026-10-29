@@ -82,9 +82,7 @@ final class ScannerDiscovery {
         ScannerService.manualBaseURL(text)
     }
 
-    nonisolated static var permissionMessage: String {
-        loc("No Local Network access: allow Beam Scan in System Settings › Privacy & Security › Local Network.")
-    }
+    nonisolated static var permissionMessage: String { PlatformText.localNetworkDenied }
 
     /// One entry per printer. An HTTPS announcement wins over the plain HTTP one with the same id.
     nonisolated static func preferred(_ byType: [String: [Scanner]]) -> [Scanner] {

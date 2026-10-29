@@ -20,15 +20,7 @@ struct IntelligenceIndicator: View {
         }
     }
 
-    private var reason: String {
-        switch availability {
-        case .available: loc("Apple Intelligence is ready")
-        case .unavailable(.deviceNotEligible): loc("Apple Intelligence is not available on this Mac")
-        case .unavailable(.appleIntelligenceNotEnabled): loc("Apple Intelligence is turned off in System Settings")
-        case .unavailable(.modelNotReady): loc("Apple Intelligence model is still downloading")
-        @unknown default: loc("Apple Intelligence is not available on this Mac")
-        }
-    }
+    private var reason: String { PlatformText.intelligenceReason(availability) }
 
     var body: some View {
         Button { showsPopover.toggle() } label: {
@@ -64,7 +56,7 @@ struct IntelligenceIndicator: View {
             IntelligencePipelineRow(step: .modelClassify, name: loc("Document type"),
                                     compute: loc("Foundation Models · on-device"), icon: "sparkles")
             Divider()
-            Text("Processed on this Mac. Nothing leaves the device.").font(.caption).foregroundStyle(Theme.textSecondary)
+            Text(verbatim: PlatformText.processedOnDevice).font(.caption).foregroundStyle(Theme.textSecondary)
             SettingsLink { Text("Intelligence Settings…") }
                 .simultaneousGesture(TapGesture().onEnded { IntelligenceSettingsNavigation.shared.selectIntelligence = true })
         }

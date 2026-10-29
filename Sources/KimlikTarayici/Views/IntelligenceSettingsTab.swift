@@ -11,38 +11,27 @@ struct IntelligenceSettingsTab: View {
     var body: some View {
         Form {
             Section {
-                Text(availability)
+                Text(verbatim: PlatformText.intelligenceReason(SystemLanguageModel.default.availability))
                 if SystemLanguageModel.default.availability == .unavailable(.appleIntelligenceNotEnabled) {
-                    Button("Open System Settings") {
+                    Button(PlatformText.openSettings) {
+                        #if canImport(AppKit)
                         let address = "x-apple.systempreferences:com.apple.ExtensionsPreferences"
                             + "?extensionPointIdentifier=com.apple.ml-extension"
-                        if let url = URL(string: address) {
-                            #if canImport(AppKit)
-                            NSWorkspace.shared.open(url)
-                            #else
-                            UIApplication.shared.open(url)
-                            #endif
-                        }
+                        if let url = URL(string: address) { NSWorkspace.shared.open(url) }
+                        #else
+                        // iOS opens only the app's own page; Apple Intelligence is one level up from there.
+                        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                        #endif
                     }
                 }
             }
             Section {
                 IntelligenceOptionRows()
             } footer: {
-                Text("Everything stays on this Mac. Recognized text is never saved.")
+                Text(verbatim: PlatformText.staysOnDevice)
             }
         }
         .formStyle(.grouped)
-    }
-
-    private var availability: String {
-        switch SystemLanguageModel.default.availability {
-        case .available: loc("Apple Intelligence is ready")
-        case .unavailable(.appleIntelligenceNotEnabled): loc("Apple Intelligence is turned off in System Settings")
-        case .unavailable(.deviceNotEligible): loc("Apple Intelligence is not available on this Mac")
-        case .unavailable(.modelNotReady): loc("Apple Intelligence model is still downloading")
-        @unknown default: loc("Apple Intelligence is not available on this Mac")
-        }
     }
 }
 
