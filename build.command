@@ -31,8 +31,11 @@ for LPROJ in "$BINDIR"/KimlikTarayici_KimlikTarayici.bundle/Contents/Resources/*
              "$BINDIR"/KimlikTarayici_KimlikTarayici.bundle/*.lproj(N); do
   cp -R "$LPROJ" "$APP/Contents/Resources/"
 done
+# Privacy manifest (UserDefaults only, nothing collected); the iPhone app adds the same file in ../BeamScanIOS/Project.swift.
+cp Resources/PrivacyInfo.xcprivacy "$APP/Contents/Resources/"
 xattr -cr "$APP"
-codesign --force --sign - "$APP"
+# Sandboxed; ad-hoc signed until there is a team.
+codesign --force --sign - --entitlements BeamScan.entitlements "$APP"
 rm -rf "$DEST"
 ditto --norsrc "$APP" "$DEST"
 touch "$DEST"
