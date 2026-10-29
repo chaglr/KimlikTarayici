@@ -6,6 +6,7 @@ import SwiftUI
 struct GlassDocumentsFlow: View {
     @Environment(AppState.self) private var state
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.undoManager) private var undoManager
     @State private var showsOutput = false
 
     private var documents: DocumentsController { state.documents }
@@ -35,10 +36,12 @@ struct GlassDocumentsFlow: View {
                     GlassFindingPane().transition(.blurReplace)
                 }
             } else {
-                GlassTileGrid(images: documents.pages.map { ($0.thumbnail ?? $0.image).cgImage }, ratio: Self.ratio) {
-                    loc("Page \($0) of \($1)")
-                }
-                    .transition(.blurReplace)
+                GlassTileGrid(
+                    images: documents.pages.map { ($0.thumbnail ?? $0.image).cgImage }, ratio: Self.ratio,
+                    label: { loc("Page \($0) of \($1)") },
+                    ids: documents.pages.map(\.id), selection: Bindable(documents).selectedID, actions: tileActions
+                )
+                .transition(.blurReplace)
             }
         }
     }
@@ -64,6 +67,25 @@ struct GlassDocumentsFlow: View {
         Divider()
         Button("From File", systemImage: "square.and.arrow.down") { state.export.requestFiles() }
             .disabled(state.scanner.isScanning || state.isImporting)
+    }
+
+    /// The classic grid's page actions; the delete goes through the window's undoable path.
+    @ViewBuilder
+    private func tileActions(_ index: Int) -> some View {
+        let id = documents.pages[index].id
+        Group {
+            Button(loc("Rotate 90°"), systemImage: "rotate.right") { Task { await documents.rotate(id) } }
+            Button(loc("Move Page Earlier"), systemImage: "arrow.left") { documents.move(id, by: -1) }
+                .disabled(index == 0)
+            Button(loc("Move Page Later"), systemImage: "arrow.right") { documents.move(id, by: 1) }
+                .disabled(index == documents.pages.count - 1)
+            Divider()
+            Button(loc("Delete"), systemImage: "trash", role: .destructive) {
+                documents.selectedID = id
+                state.deleteSelection(undoManager: undoManager)
+            }
+        }
+        .disabled(!documents.canEdit)
     }
 
     private func scan(_ source: ScanInputSource) { Task { await documents.scan(from: source) } }

@@ -105,6 +105,8 @@ struct GlassImageTile: View {
     var ratio = GlassMetrics.cardRatio
     /// The place the next scan fills: its outline takes the accent.
     var isNext = false
+    /// The selected tile's image is outlined in the accent.
+    var isSelected = false
     /// The same id in the grid and in the focused view zooms the tile from one place to the other.
     var matchID: String?
     var namespace: Namespace.ID?
@@ -127,6 +129,9 @@ struct GlassImageTile: View {
                     .resizable()
                     .scaledToFit()
                     .clipShape(.rect(cornerRadius: imageRadius))
+                    .overlay {
+                        if isSelected { RoundedRectangle(cornerRadius: imageRadius).strokeBorder(.tint, lineWidth: 2) }
+                    }
             } else {
                 Text(placeholder)
                     .font(.callout)
@@ -144,12 +149,16 @@ struct GlassImageTile: View {
 }
 
 /// Photos or pages as equal tiles in a centred grid. The tiles get as big as the pane allows; with too many for a
-/// readable size the grid scrolls instead.
-struct GlassTileGrid: View {
+/// readable size the grid scrolls instead. With `ids` and a selection, a click selects a tile and `actions` is the
+/// tile's context menu, given the tile's index.
+struct GlassTileGrid<Actions: View>: View {
     let images: [CGImage]
     let ratio: CGFloat
     /// What VoiceOver says for a tile, from its number and the count: "Photo 2", "Page 2 of 5".
     let label: (Int, Int) -> String
+    var ids: [UUID] = []
+    var selection: Binding<UUID?>?
+    @ViewBuilder var actions: (Int) -> Actions
 
     private let gap = GlassMetrics.unit * 2
     private let smallestTile: CGFloat = 96
@@ -181,13 +190,34 @@ struct GlassTileGrid: View {
             ForEach(starts, id: \.self) { start in
                 HStack(spacing: gap) {
                     ForEach(start..<min(start + columns, images.count), id: \.self) { index in
-                        GlassImageTile(image: images[index], placeholder: "", width: tile, ratio: ratio)
-                            .accessibilityElement()
-                            .accessibilityAddTraits(.isImage)
-                            .accessibilityLabel(Text(verbatim: label(index + 1, images.count)))
+                        self.tile(index, width: tile)
                     }
                 }
             }
         }
+    }
+
+    private func tile(_ index: Int, width: CGFloat) -> some View {
+        let id = ids.indices.contains(index) ? ids[index] : nil
+        let isSelected = id != nil && selection?.wrappedValue == id
+        return GlassImageTile(image: images[index], placeholder: "", width: width, ratio: ratio, isSelected: isSelected)
+            .contentShape(.rect)
+            .onTapGesture { select(id) }
+            .contextMenu { if selection != nil, id != nil { actions(index) } }
+            .accessibilityElement()
+            .accessibilityAddTraits(isSelected ? [.isImage, .isSelected] : .isImage)
+            .accessibilityLabel(Text(verbatim: label(index + 1, images.count)))
+            .accessibilityAction { select(id) }
+    }
+
+    private func select(_ id: UUID?) {
+        if let id, let selection { selection.wrappedValue = id }
+    }
+}
+
+extension GlassTileGrid where Actions == EmptyView {
+    /// A grid that only shows its tiles.
+    init(images: [CGImage], ratio: CGFloat, label: @escaping (Int, Int) -> String) {
+        self.init(images: images, ratio: ratio, label: label) { _ in EmptyView() }
     }
 }

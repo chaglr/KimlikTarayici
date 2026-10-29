@@ -6,6 +6,7 @@ import SwiftUI
 struct GlassPhotosFlow: View {
     @Environment(AppState.self) private var state
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.undoManager) private var undoManager
     @State private var showsOutput = false
 
     private var photos: PhotosController { state.photos }
@@ -30,8 +31,12 @@ struct GlassPhotosFlow: View {
             case .finding: GlassFindingPane().transition(.blurReplace)
             case .scanning: GlassScanPreviewPane { loc("\($0) photos found.") }.transition(.blurReplace)
             case .done:
-                GlassTileGrid(images: photos.photos.map(\.thumbnail), ratio: Self.ratio) { number, _ in loc("Photo \(number)") }
-                    .transition(.blurReplace)
+                GlassTileGrid(
+                    images: photos.photos.map(\.thumbnail), ratio: Self.ratio, label: { number, _ in loc("Photo \(number)") },
+                    ids: photos.photos.map(\.id), selection: Bindable(photos).selectedID,
+                    actions: { tileActions(photos.photos[$0].id) }
+                )
+                .transition(.blurReplace)
             default: GlassHintPane(mode: .photos, text: PhotosController.instruction).transition(.blurReplace)
             }
         }
@@ -48,6 +53,19 @@ struct GlassPhotosFlow: View {
         default:
             GlassStepSplitButton(title: loc("Scan Photos"), isEnabled: photos.canScan, scan: scan)
         }
+    }
+
+    /// The classic grid's Rotate and Remove; the delete goes through the window's undoable path.
+    @ViewBuilder
+    private func tileActions(_ id: ScannedPhoto.ID) -> some View {
+        Group {
+            Button(loc("Rotate 90°"), systemImage: "rotate.right") { Task { await photos.rotate(id) } }
+            Button(loc("Delete"), systemImage: "trash", role: .destructive) {
+                photos.selectedID = id
+                state.deleteSelection(undoManager: undoManager)
+            }
+        }
+        .disabled(state.scanner.isScanning)
     }
 
     private func scan() { Task { await photos.scanPhotos() } }
