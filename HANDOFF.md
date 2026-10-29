@@ -1,6 +1,6 @@
 # Handoff — Beam Scan (repo: KimlikTarayici)
 
-State: see `git log` (main). Green at last run: build, swiftlint (0 violations), `Tools/check-strings.swift`, and 270 tests (`Tools/verify.sh`).
+State: see `git log` (main). Green at last run: build, swiftlint (0 violations), `Tools/check-strings.swift`, and 334 tests (`Tools/verify.sh`).
 
 ## Project
 - Swift 6.2 SwiftPM app for macOS 27+, using SwiftUI and Liquid Glass. It scans ID cards from an HP OfficeJet 5200 over eSCL/AirScan (Bonjour `_uscan._tcp`).
@@ -58,3 +58,16 @@ Idea: replace the guessed edge and scale constants (`ScanTuning.edgeToleranceMil
   `log stream --level debug --predicate 'subsystem == "local.kimliktarayici.app"'`
   and scan one card in the top-left corner (A), in the middle (B) and in the bottom-right corner (C). B gives the scale error, A and C the lost millimetres per edge.
 - Then, only if the numbers are large: a calibration wizard (Settings > Scanner > Calibrate: print sheet, scan sheet, card top-left, card bottom-right), a per-scanner profile, used for pixel-to-mm, the "card touches the edge" warning and region padding.
+
+## Session 2026-10-29: autonomous improvements (committed, not pushed)
+Built from a ranked idea list (product, UX and GPT-6 Astra reviewers), each verified and committed, then cross-reviewed (Claude Swift reviewer, Astra, glass-ui-reviewer) and fixed in 4b6527c.
+- White card detected twice: print inside a card outline no longer grows into a second card (c6937d3).
+- Glass: Cmd-1 kept out of Single mode, step-button tooltips, colorless scanner status symbols, drop overlay only for accepted drops.
+- Undo for New Batch Scan, card delete and rotate; a stale undo is refused with a status note. Save/print/cancel results show as a short notice.
+- VoiceOver labels and announcements; From File button and drop hint in empty panes.
+- Output sheet: Cmd-S/Cmd-P open it, One page / Separate files, opt-in black and white, optional PDF password (memory only), US Letter paper (locale default), opt-in purpose watermark burned into the card pixels and kept out of the OCR layer.
+- Card focus: rotate the shown side and delete the card.
+Not checked in the running Mac app (screen was locked); iPhone simulator empty state looked right in light and dark.
+
+## Ideas left for the user to decide
+Redaction (black out fields, must also remove the OCR text), "certified true copy" block, Shortcuts/App Intents scan, auto-Trash of old exports, readability (blur/glare) check, append to an existing PDF, front/back pairing repair, a "next customer" clear-all action, per-scanner calibration (above).
