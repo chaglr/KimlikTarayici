@@ -34,6 +34,7 @@ struct SettingsView: View {
 
 private struct GeneralSettingsTab: View {
     @Bindable var language: LanguagePreference
+    @Environment(AppState.self) private var state
     @AppStorage(InterfaceStyle.defaultsKey) private var interfaceStyle = InterfaceStyle.default
 
     var body: some View {
@@ -65,6 +66,7 @@ private struct GeneralSettingsTab: View {
                     .transition(.opacity)
                 }
             }
+            Section { DocumentCountryPicker(templates: state.templates) }
         }
         .formStyle(.grouped)
         .animation(.easeInOut(duration: 0.2), value: language.needsRestart)
@@ -133,11 +135,13 @@ private struct OutputSettingsTab: View {
     }
 }
 #else
+import KimlikCore
 import SwiftUI
 
 /// Settings on iPhone, a sheet from the toolbar's menu. iOS keeps an app's language on its own page in Settings.
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppState.self) private var state
 
     var body: some View {
         NavigationStack {
@@ -147,6 +151,7 @@ struct SettingsView: View {
                         Button(PlatformText.openSettings) { Platform.openAppSettings() }
                     }
                 }
+                Section { DocumentCountryPicker(templates: state.templates) }
                 Section {
                     NavigationLink("Apple Intelligence") {
                         IntelligenceSettingsTab().navigationTitle("Apple Intelligence")
@@ -162,3 +167,17 @@ struct SettingsView: View {
     }
 }
 #endif
+
+/// Which country's built-in document templates the app offers, named in the viewer's language.
+struct DocumentCountryPicker: View {
+    @Bindable var templates: TemplateStore
+
+    var body: some View {
+        Picker("Document Country", selection: $templates.country) {
+            ForEach(DocumentTemplate.supportedRegions, id: \.self) { code in
+                Text(verbatim: Locale.current.localizedString(forRegionCode: code) ?? code).tag(code)
+            }
+            Text("Other").tag("")
+        }
+    }
+}

@@ -28,6 +28,11 @@ struct DocumentRecognitionTests {
         #expect(result?.expiry == "120415")
     }
 
+    @Test func germanSingleLetterCodeBecomesThreeLetters() {
+        let german = [identity[0].replacingOccurrences(of: "I<UTO", with: "I<D<<"), identity[1], identity[2]]
+        #expect(MRZParser.parse(german)?.info.country == "DEU")
+    }
+
     @Test func td1WithExtendedDocumentNumber() {
         let lines = [
             "I<UTOD23145890<7349<<<<<<<<<<<",

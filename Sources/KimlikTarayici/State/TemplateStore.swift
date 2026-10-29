@@ -1,21 +1,30 @@
 import Foundation
 import KimlikCore
 
-/// Built-in German document templates plus the ones the user adds; user templates persist across launches.
+/// The document country's built-in templates plus the ones the user adds; both persist across launches.
 @MainActor
 @Observable
 final class TemplateStore {
     private(set) var custom: [DocumentTemplate]
     private let defaults: UserDefaults
     private static let key = "customTemplates"
+    private static let countryKey = "documentCountry"
 
-    init(defaults: UserDefaults = .standard) {
+    /// A region from `DocumentTemplate.supportedRegions`, or "" for the generic set.
+    var country: String {
+        didSet { defaults.set(country, forKey: Self.countryKey) }
+    }
+
+    init(defaults: UserDefaults = .standard, locale: Locale = .current) {
         self.defaults = defaults
         let data = defaults.data(forKey: Self.key) ?? Data()
         custom = (try? JSONDecoder().decode([DocumentTemplate].self, from: data)) ?? []
+        let region = defaults.string(forKey: Self.countryKey) ?? locale.region?.identifier ?? ""
+        country = DocumentTemplate.supportedRegions.contains(region) ? region : ""
     }
 
-    var all: [DocumentTemplate] { DocumentTemplate.builtIn + custom }
+    var builtIn: [DocumentTemplate] { DocumentTemplate.builtIn(for: country) }
+    var all: [DocumentTemplate] { builtIn + custom }
 
     /// Adds a template; returns nil for an empty name or one that already exists.
     @discardableResult

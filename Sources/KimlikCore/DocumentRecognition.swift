@@ -141,7 +141,7 @@ public enum MRZParser {
               let month = Int(expiry.dropFirst(2).prefix(2)), (1...12).contains(month),
               let day = Int(expiry.suffix(2)), (1...31).contains(day) else { return nil }
         let info = CardInfo(documentType: code == "P" ? loc("Passport") : loc("ID card"),
-                            country: country == "D" || country == "DEU" ? "DE" : country,
+                            country: country == "D" ? "DEU" : country,
                             expiry: DocumentExpiry.parse(expiry), hasBack: code == "P" ? false : nil)
         return MRZResult(info: info, expiry: expiry)
     }

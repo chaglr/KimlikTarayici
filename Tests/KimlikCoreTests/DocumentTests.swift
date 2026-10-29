@@ -252,11 +252,38 @@ struct DeskewTests {
 
 @Suite("Document templates")
 struct DocumentTemplateTests {
-    @Test func builtInTemplatesAreGermanASCII() {
-        let names = DocumentTemplate.builtIn.map(\.name)
-        #expect(names.contains("Fuehrerschein") && names.contains("Personalausweis"))
-        #expect(names.allSatisfy { $0.unicodeScalars.allSatisfy(\.isASCII) })
-        #expect(DocumentTemplate.builtIn.first { $0.name == "Reisepass" }?.hasBack == false)
+    @Test(arguments: [
+        ("DE", "Personalausweis_Reisepass_Fuehrerschein_Aufenthaltstitel_Gesundheitskarte_Schwerbehindertenausweis"),
+        ("AT", "Personalausweis_Reisepass_Fuehrerschein_Aufenthaltstitel_Gesundheitskarte_Schwerbehindertenausweis"),
+        ("TR", "Kimlik-Karti_Pasaport_Ehliyet_Ikamet-Izni"),
+        ("FR", "Carte-d-identite_Passeport_Permis-de-conduire_Titre-de-sejour_Carte-Vitale"),
+        ("ES", "DNI_Pasaporte_Permiso-de-conducir_TIE_Tarjeta-sanitaria"),
+        ("IT", "Carta-d-identita_Passaporto_Patente_Permesso-di-soggiorno_Tessera-sanitaria"),
+        ("NL", "Identiteitskaart_Paspoort_Rijbewijs_Verblijfsdocument_Zorgpas"),
+        ("PL", "Dowod-osobisty_Paszport_Prawo-jazdy_Karta-pobytu_Karta-EKUZ"),
+        ("GB", "ID-Card_Passport_Driving-Licence_Residence-Permit_Health-Card"),
+        ("US", "ID-Card_Passport_Driver-s-License_Residence-Permit_Health-Card"),
+        ("BR", "ID-Card_Passport_Driver-s-License_Residence-Permit_Health-Card")
+    ])
+    func builtInSetPerCountry(region: String, fileName: String) {
+        let set = DocumentTemplate.builtIn(for: region)
+        #expect(ASCIIName.fileName(for: set.map(\.name)) == fileName)
+        #expect(set.allSatisfy { $0.name.unicodeScalars.allSatisfy(\.isASCII) })
+        #expect(set.allSatisfy { $0.hasBack == ($0.kind != .passport) })
+        #expect(set.first { $0.kind == .passport }?.hasBack == false)
+    }
+
+    @Test func templatesSavedWithoutKindStillDecode() throws {
+        let saved = Data(#"[{"name":"Blauer Ausweis","hasBack":false}]"#.utf8)
+        let decoded = try JSONDecoder().decode([DocumentTemplate].self, from: saved)
+        #expect(decoded == [DocumentTemplate(name: "Blauer Ausweis", hasBack: false)])
+        #expect(decoded.first?.kind == nil)
+    }
+
+    @Test func otherLettersFoldToASCII() {
+        #expect(ASCIIName.from("Legitymacja szkolna \u{141}\u{F3}d\u{17A}") == "Legitymacja szkolna Lodz")
+        #expect(ASCIIName.from("Carte \u{153}uvre \u{E6} \u{F8}") == "Carte oeuvre ae o")
+        #expect(ASCIIName.from("Tarjeta de residencia \u{F1}") == "Tarjeta de residencia n")
     }
 
     // The German umlauts and sharp s below are intentional test data for the ASCII folding.
