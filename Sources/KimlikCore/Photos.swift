@@ -70,10 +70,10 @@ public enum PhotoScan {
     /// Every photo-sized object in a whole-glass preview, in reading order, plus the glass warnings that matter
     /// here (an open lid; several objects are the point of this mode).
     public static func analyse(
-        _ preview: ScanImage, limits: PhotoSizeLimits = .standard
+        _ preview: ScanImage, limits: PhotoSizeLimits = .standard, profile: ScannerProfile = .hpOfficeJet5200
     ) -> (photos: [CGRect], warnings: [AutoCrop.GlassWarning]) {
         guard let shape = Deskew.silhouette(of: preview) else { return ([], []) }
-        let warnings = AutoCrop.warnings(in: shape).filter { $0 != .severalObjects }
+        let warnings = AutoCrop.warnings(in: shape, profile: profile).filter { $0 != .severalObjects }
         return (photos(in: shape, preview: preview, limits: limits), warnings)
     }
 

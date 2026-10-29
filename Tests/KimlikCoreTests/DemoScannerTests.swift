@@ -40,7 +40,8 @@ struct DemoScannerTests {
     }
 
     /// The same two-sided flow against demo profiles that behave like other brands' scanners: PNG or PDF only,
-    /// Letter glass, no scan regions, previews snapped to another resolution, a grey lid, 200 for a new job.
+    /// Letter glass, no scan regions, previews snapped to another resolution, a grey lid, 200 for a new job. Detection,
+    /// cutting and the glass warnings run with the generic scanner profile, as for any scanner that is not the HP.
     @Test(arguments: DemoScanner.Profile.allCases)
     func twoSidedFlowWorksWithEveryProfile(_ profile: DemoScanner.Profile) async throws {
         DemoScanner.profile.withLock { $0 = profile }
@@ -48,21 +49,40 @@ struct DemoScannerTests {
         DemoScanner.showsBacks.withLock { $0 = false }
         ESCLClient.regionlessScanners.withLock { $0.removeAll() }
         let caps = try await client.capabilities()
+        let scanner = ScannerProfile.automatic(makeAndModel: caps.makeAndModel)
+        #expect(scanner == .default)
 
         let preview = try ImageLoader.load(
             try await client.scanPlaten(dpi: 75, color: .color, capabilities: caps, isPreview: true), dpi: 75
         )
-        let rects = MultiCard.detectCards(in: preview)
+        let rects = MultiCard.detectCards(in: preview, profile: scanner)
         #expect(rects.count == DemoScanner.names.count, "\(profile): cards found on the preview")
+        let analysis = AutoCrop.analyse(preview, profile: scanner)
+        #expect(analysis.cardRects == rects, "\(profile): analysis finds the same cards")
+        // Six cards are several objects; a closed lid, grey or white, is never taken for an open one.
+        #expect(!analysis.warnings.contains(.lidOpen), "\(profile): lid")
+        #expect(analysis.warnings == AutoCrop.glassWarnings(in: preview, profile: scanner), "\(profile): warnings")
         let region = try #require(MultiCard.scanRegion(for: rects, previewDPI: 75))
         let frontsData = try await client.scanPlaten(dpi: 300, color: .color, capabilities: caps, region: region)
         let fronts = try ImageLoader.load(frontsData, dpi: 300)
         #expect(abs(fronts.pixelSize.width - region.width) < 6, "\(profile): region width")
         #expect(abs(fronts.pixelSize.height - region.height) < 6, "\(profile): region height")
+        let crops = MultiCard.crops(of: rects, previewDPI: 75, from: fronts, region: region, profile: scanner)
+        #expect(crops.count == DemoScanner.names.count, "\(profile): crops")
+        for (index, crop) in crops.enumerated() {
+            let card = Deskew.extractCard(from: crop, fixUpsideDown: false, completesCutEdges: true, profile: scanner)
+            #expect(card.foundEdges, "\(profile), card \(index + 1): edges")
+            let size = try #require(card.cardSize, "\(profile), card \(index + 1): size")
+            #expect(abs(size.width - CardGeometry.id1LongSide) < 1, "\(profile), card \(index + 1): width \(size.width)")
+            #expect(abs(size.height - CardGeometry.id1ShortSide) < 1, "\(profile), card \(index + 1): height \(size.height)")
+        }
         // Turning the cards over still works: the next preview shows the backs.
         let backs = try await client.scanPlaten(dpi: 75, color: .color, capabilities: caps, isPreview: true)
         let backsPreview = try ImageLoader.load(backs, dpi: 75)
-        #expect(MultiCard.detectCards(in: backsPreview).count == DemoScanner.names.count, "\(profile): cards found on the backs")
+        #expect(
+            MultiCard.detectCards(in: backsPreview, profile: scanner).count == DemoScanner.names.count,
+            "\(profile): cards found on the backs"
+        )
     }
 
     /// Every sample card lies straight on the glass, front and back, so none may come out turned or warn as hard to

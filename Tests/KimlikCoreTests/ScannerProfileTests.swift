@@ -1,0 +1,79 @@
+import CoreGraphics
+import Foundation
+@testable import KimlikCore
+import Testing
+
+// Behaviour: the values measured on the HP OfficeJet 5200 live in a scanner profile; the HP keeps them exactly, any
+// other scanner gets a generic one, and the lid-open warning follows the lid a scanner really has.
+// Module: KimlikCore, ScannerProfile and AutoCrop.glassWarnings. Instruction: plan step 2, scanner profiles.
+
+@Suite("Scanner profile", .serialized)
+struct ScannerProfileTests {
+    @Test func hpProfileHoldsTodaysConstants() {
+        let hp = ScannerProfile.hpOfficeJet5200 // swiftlint:disable:this identifier_name
+        #expect(hp.frameMillimetres == ScanTuning.glassFrameMillimetres)
+        #expect(hp.id1FitMillimetres == CardGeometry.id1FitMillimetres)
+        #expect(hp.lidLevel == 252)
+        #expect(hp.lidLevel.map { $0 - hp.lidOpenMargin } == ScanTuning.lidOpenMeanGray)
+        #expect(hp.edgeStep == ScanTuning.registrationStep)
+        #expect(hp.sizeTolerance == ScanTuning.registrationSizeTolerance)
+        #expect(hp.xScale == 1 && hp.yScale == 1)
+        // The darker outline levels on a white lid stay what they were.
+        #expect(ScanTuning.shadowFreeOffsets.map { 252 - $0 } == [235, 225, 210, 190])
+    }
+
+    @Test func theHPGetsItsProfileAndOthersTheDefault() {
+        #expect(ScannerProfile.automatic(makeAndModel: "OfficeJet 5200 All-in-One Printer series") == .hpOfficeJet5200)
+        #expect(ScannerProfile.automatic(makeAndModel: "HP OFFICEJET 5200 series") == .hpOfficeJet5200)
+        #expect(ScannerProfile.automatic(makeAndModel: "OfficeJet Pro 9010") == .default)
+        #expect(ScannerProfile.automatic(makeAndModel: "Canon PIXMA TS5300") == .default)
+        #expect(ScannerProfile.automatic(makeAndModel: nil) == .default)
+    }
+
+    @Test func hpDevicesAreRecognisedByBrandOrProductLine() {
+        for model in ["OfficeJet 5200 All-in-One Printer series", "HP LaserJet MFP M140w", "hp ENVY 6000", "DeskJet 2700"] {
+            #expect(ScannerProfile.isHP(makeAndModel: model), "\(model)")
+        }
+        for model in ["Canon PIXMA TS5300", "EPSON ET-2850 Series", "Brother MFC-L2710DW", "WHP-1", ""] {
+            #expect(!ScannerProfile.isHP(makeAndModel: model), "\(model)")
+        }
+        #expect(!ScannerProfile.isHP(makeAndModel: nil))
+    }
+
+    @Test func profilesRoundTripThroughJSON() throws {
+        for profile in [ScannerProfile.hpOfficeJet5200, .default] {
+            let data = try JSONEncoder().encode(profile)
+            #expect(try JSONDecoder().decode(ScannerProfile.self, from: data) == profile)
+        }
+    }
+
+    /// The demo scanner's grey lid: the HP, whose lid is white, takes it for an open lid; the generic profile reads the
+    /// lid from the preview and does not. A really open lid (the dark room all round on a white-lid HP) still warns.
+    @Test func greyLidIsNotAnOpenLidForTheDefaultProfile() throws {
+        // The demo's glass drawn directly, with its grey lid: setting `DemoScanner.profile` would race the demo suite.
+        let glass = try #require(DemoScanner.glass(dpi: 75, gray: false, backs: false, lid: 0.6))
+        let preview = ScanImage(cgImage: glass, dpi: 75)
+        #expect(!AutoCrop.glassWarnings(in: preview, profile: .default).contains(.lidOpen))
+        #expect(!AutoCrop.analyse(preview, profile: .default).warnings.contains(.lidOpen))
+        #expect(AutoCrop.glassWarnings(in: preview, profile: .hpOfficeJet5200).contains(.lidOpen))
+
+        let white = ScanImage(cgImage: try #require(DemoScanner.glass(dpi: 75, gray: false, backs: false)), dpi: 75)
+        for profile in [ScannerProfile.hpOfficeJet5200, .default] {
+            #expect(!AutoCrop.glassWarnings(in: white, profile: profile).contains(.lidOpen))
+        }
+    }
+
+    /// A lid that is white in the middle of one side but dark along the others (lifted at the front) still warns
+    /// with the generic profile: the lid is the lightest edge, and the rest is far darker than it.
+    @Test func liftedLidWarnsForTheDefaultProfile() throws {
+        let width = 620, height = 877
+        let context = try #require(ScanImage.makeContext(width: width, height: height))
+        context.setFillColor(gray: 0.1, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        // White lid over the top two thirds of the glass, the dark room below.
+        context.setFillColor(gray: 0.98, alpha: 1)
+        context.fill(CGRect(x: 0, y: height / 3, width: width, height: height * 2 / 3))
+        let preview = ScanImage(cgImage: try #require(context.makeImage()), dpi: 75)
+        #expect(AutoCrop.glassWarnings(in: preview, profile: .default).contains(.lidOpen))
+    }
+}

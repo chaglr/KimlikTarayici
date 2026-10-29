@@ -9,12 +9,15 @@ extension Deskew {
     /// past a line of shadow (a fall, a rise and another fall) the second one. A side counts when most profiles agree
     /// on one line. With both sides of an axis found, the cut runs along them; with one, the other side lies the ID-1
     /// size away from it; with none (a white card on the white lid), that axis stays as it was.
-    static func registered(_ quad: Quad, in image: ScanImage, millimetre: Double) -> Quad {
+    static func registered(_ quad: Quad, in image: ScanImage, millimetre: Double, profile: ScannerProfile = .hpOfficeJet5200) -> Quad {
         guard let map = GrayMap(image) else { return quad }
         let reach = ScanTuning.registrationMillimetres * millimetre, cornerSkip = 4 * millimetre
         // First the turn: each side found gives the card's angle against the outline's.
         func fit(_ side: OutlineSide) -> EdgeProfile.SideFit? {
-            EdgeProfile.sideFit(in: map, side: (side.start, side.end), outward: side.outward, reach: reach, cornerSkip: cornerSkip)
+            EdgeProfile.sideFit(
+                in: map, side: (side.start, side.end), outward: side.outward, reach: reach, cornerSkip: cornerSkip,
+                step: profile.edgeStep
+            )
         }
         var outline = quad
         let turns = sides(of: outline).compactMap { side -> Double? in
@@ -32,8 +35,9 @@ extension Deskew {
         let right = unit(from: outline.topLeft, to: outline.topRight), down = unit(from: outline.topLeft, to: outline.bottomLeft)
         let width = hypot(outline.topRight.x - outline.topLeft.x, outline.topRight.y - outline.topLeft.y)
         let height = hypot(outline.bottomLeft.x - outline.topLeft.x, outline.bottomLeft.y - outline.topLeft.y)
-        let (minX, maxX) = edges(near: -width / 2, offsets[2], far: width / 2, offsets[3], size: width)
-        let (minY, maxY) = edges(near: -height / 2, offsets[0], far: height / 2, offsets[1], size: height)
+        let tolerance = profile.sizeTolerance
+        let (minX, maxX) = edges(near: -width / 2, far: width / 2, found: (offsets[2], offsets[3]), size: width, tolerance: tolerance)
+        let (minY, maxY) = edges(near: -height / 2, far: height / 2, found: (offsets[0], offsets[1]), size: height, tolerance: tolerance)
         func corner(_ across: Double, _ along: Double) -> CGPoint {
             CGPoint(x: centre.x + right.dx * across + down.dx * along, y: centre.y + right.dy * across + down.dy * along)
         }
@@ -58,11 +62,13 @@ extension Deskew {
 
     /// The two edges of one axis (positions from the centre) from the outline's edges and how far out each real edge
     /// was found. Both found and close to the card's size: both used. Otherwise the one found anchors the other.
-    private static func edges(near: Double, _ nearOffset: Double?, far: Double, _ farOffset: Double?, size: Double)
-        -> (Double, Double) {
+    private static func edges(
+        near: Double, far: Double, found: (near: Double?, far: Double?), size: Double, tolerance: Double
+    ) -> (Double, Double) {
+        let (nearOffset, farOffset) = found
         let measuredNear = nearOffset.map { near - $0 }, measuredFar = farOffset.map { far + $0 }
         switch (measuredNear, measuredFar) {
-        case let (low?, high?) where abs((high - low) - size) <= size * ScanTuning.registrationSizeTolerance:
+        case let (low?, high?) where abs((high - low) - size) <= size * tolerance:
             return (low, high)
         case let (low?, high?):
             // Disagreeing with the card's size: trust the side that moved least.
@@ -125,7 +131,8 @@ enum EdgeProfile {
     /// `ScanTuning.registrationMinimumSupport` of the profiles, and `registrationAgreeingShare` of the edges found,
     /// lie within `ScanTuning.registrationAgreement` pixels of one line.
     static func sideFit(
-        in map: Deskew.GrayMap, side: (start: CGPoint, end: CGPoint), outward: CGVector, reach: Double, cornerSkip: Double
+        in map: Deskew.GrayMap, side: (start: CGPoint, end: CGPoint), outward: CGVector, reach: Double, cornerSkip: Double,
+        step: Double = ScanTuning.registrationStep
     ) -> SideFit? {
         let (start, end) = side
         let length = hypot(end.x - start.x, end.y - start.y)
@@ -143,7 +150,7 @@ enum EdgeProfile {
             }
             guard values.count == offsets.count else { continue }
             profiles += 1
-            if let index = edgeIndex(in: values) { points.append((distance - length / 2, reach - index * 0.5)) }
+            if let index = edgeIndex(in: values, step: step) { points.append((distance - length / 2, reach - index * 0.5)) }
         }
         guard profiles > 0, points.count >= 2 else { return nil }
         // Theil-Sen: the median slope between points well apart, then the median intercept.
@@ -172,12 +179,12 @@ enum EdgeProfile {
 
     /// The card's edge in a profile read from the outside in (half-pixel steps), as a fractional index: the first
     /// steep fall in brightness, or past a line of shadow (fall, rise within 8 px, fall) the second fall.
-    static func edgeIndex(in values: [Double]) -> Double? {
+    static func edgeIndex(in values: [Double], step: Double = ScanTuning.registrationStep) -> Double? {
         // Slope per pixel over one pixel (two half steps), positive where it gets darker going in.
         let fall = values.indices.map { index in
             index < 1 || index > values.count - 2 ? 0 : (values[index - 1] - values[index + 1])
         }
-        let steep = ScanTuning.registrationStep
+        let steep = step
         func peaks(_ sign: Double) -> [Int] {
             fall.indices.dropFirst().dropLast().filter { index in
                 let size = sign * fall[index]

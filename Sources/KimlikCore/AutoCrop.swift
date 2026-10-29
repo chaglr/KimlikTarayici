@@ -35,30 +35,30 @@ public enum AutoCrop {
 
     /// Analyses a whole-glass preview once: the silhouette is computed a single time and the card
     /// rectangle, all card rectangles and the warnings are derived from it.
-    public static func analyse(_ preview: ScanImage) -> GlassAnalysis {
-        let shape = glassSilhouette(of: preview)
-        let card = silhouetteBounds(in: preview, shape: shape) ?? contentBounds(in: preview)
+    public static func analyse(_ preview: ScanImage, profile: ScannerProfile = .hpOfficeJet5200) -> GlassAnalysis {
+        let shape = glassSilhouette(of: preview, profile: profile)
+        let card = silhouetteBounds(in: preview, shape: shape, fit: profile.id1FitMillimetres) ?? contentBounds(in: preview)
             ?? rectangleViaVision(in: preview)
         return GlassAnalysis(
             cardRect: card,
-            cardRects: shape.map { MultiCard.cards(in: $0, preview: preview) } ?? [],
-            warnings: shape.map(warnings(in:)) ?? []
+            cardRects: shape.map { MultiCard.cards(in: $0, preview: preview, fit: profile.id1FitMillimetres) } ?? [],
+            warnings: shape.map { warnings(in: $0, profile: profile) } ?? []
         )
     }
 
     static func silhouetteBounds(in image: ScanImage) -> CGRect? {
-        silhouetteBounds(in: image, shape: glassSilhouette(of: image))
+        silhouetteBounds(in: image, shape: glassSilhouette(of: image), fit: CardGeometry.id1FitMillimetres)
     }
 
-    /// The silhouette of a whole-glass scan without its outer `ScanTuning.glassFrameMillimetres`: the HP OfficeJet
+    /// The silhouette of a whole-glass scan without its outer frame (`ScannerProfile.frameMillimetres`): the HP OfficeJet
     /// 5200 shows the glass frame there as dark lines, and a card near an edge joined them into one blob as big as
     /// the glass (six cards came back as seven, one of them twice).
-    static func glassSilhouette(of image: ScanImage) -> Deskew.Silhouette? {
-        Deskew.silhouette(of: image, borderMillimetres: ScanTuning.glassFrameMillimetres)
+    static func glassSilhouette(of image: ScanImage, profile: ScannerProfile = .hpOfficeJet5200) -> Deskew.Silhouette? {
+        Deskew.silhouette(of: image, borderMillimetres: profile.frameMillimetres)
     }
 
-    private static func silhouetteBounds(in image: ScanImage, shape: Deskew.Silhouette?) -> CGRect? {
-        guard let shape, let quad = Deskew.inkQuad(in: image, shape: shape) else { return nil }
+    private static func silhouetteBounds(in image: ScanImage, shape: Deskew.Silhouette?, fit: Double) -> CGRect? {
+        guard let shape, let quad = Deskew.inkQuad(in: image, shape: shape, fit: fit) else { return nil }
         let box = quad.bounds, size = image.pixelSize
         let rect = CGRect(x: box.minX, y: size.height - box.maxY, width: box.width, height: box.height)
             .intersection(CGRect(origin: .zero, size: size))
@@ -157,13 +157,16 @@ public enum AutoCrop {
     }
 
     /// Problems visible in the low-resolution preview of the whole glass.
-    public static func glassWarnings(in preview: ScanImage) -> [GlassWarning] {
-        Deskew.silhouette(of: preview).map(warnings(in:)) ?? []
+    public static func glassWarnings(in preview: ScanImage, profile: ScannerProfile = .hpOfficeJet5200) -> [GlassWarning] {
+        Deskew.silhouette(of: preview).map { warnings(in: $0, profile: profile) } ?? []
     }
 
-    static func warnings(in shape: Deskew.Silhouette) -> [GlassWarning] {
+    static func warnings(in shape: Deskew.Silhouette, profile: ScannerProfile = .hpOfficeJet5200) -> [GlassWarning] {
         var warnings: [GlassWarning] = []
-        // A closed lid is white all round; an open one shows the dark room along the glass edges.
+        // A closed lid shows itself all round; an open one shows the dark room along the glass edges. The lid is the
+        // profile's, or for a scanner without one the lightest edge of this preview, so a grey lid is not open.
+        let lid = profile.lidLevel
+            ?? Int(Deskew.lidLevel(width: shape.width, height: shape.height) { shape.gray[$1 * shape.width + $0] })
         let band = max(minimumLidBand, shape.width / lidBandDivisor)
         var sum = 0, count = 0
         for y in 0..<shape.height {
@@ -172,7 +175,7 @@ public enum AutoCrop {
                 count += 1
             }
         }
-        if count > 0, sum / count < ScanTuning.lidOpenMeanGray { warnings.append(.lidOpen) }
+        if count > 0, sum / count < lid - profile.lidOpenMargin { warnings.append(.lidOpen) }
         // A second blob at least a quarter the size of the biggest is another card, not dust.
         let sizes = shape.blobSizes.sorted(by: >)
         if !warnings.contains(.lidOpen), sizes.count > 1,

@@ -5,13 +5,13 @@ import Foundation
 public enum MultiCard {
     /// Every card-sized object in a whole-glass preview, as pixel rectangles (top-left origin) in reading
     /// order: top to bottom, and left to right within a row. Dust and small marks are ignored.
-    public static func detectCards(in preview: ScanImage) -> [CGRect] {
+    public static func detectCards(in preview: ScanImage, profile: ScannerProfile = .hpOfficeJet5200) -> [CGRect] {
         // The detection is tuned for glass previews near 75 dpi. A 300 dpi page is measured at a lower
         // resolution and the rectangles are scaled back to the original pixels.
         let factor = min(1, CardGeometry.detectionDPI / preview.dpi)
         let working = factor < 1 ? darkestDownscale(preview, factor: factor) : preview
-        guard let working, let shape = AutoCrop.glassSilhouette(of: working) else { return [] }
-        let rects = cards(in: shape, preview: working)
+        guard let working, let shape = AutoCrop.glassSilhouette(of: working, profile: profile) else { return [] }
+        let rects = cards(in: shape, preview: working, fit: profile.id1FitMillimetres)
         guard factor < 1 else { return rects }
         return rects.map { CGRect(x: $0.minX / factor, y: $0.minY / factor, width: $0.width / factor, height: $0.height / factor) }
     }
@@ -100,13 +100,13 @@ public enum MultiCard {
     /// A card on white paper is often only print and a photo, so its ink can cover little of the card. A blob
     /// therefore counts by the area its box covers (a quarter of a card), and only needs a trace of ink to
     /// tell it from a bare outline; dust has neither.
-    static func cards(in shape: Deskew.Silhouette, preview: ScanImage) -> [CGRect] {
+    static func cards(in shape: Deskew.Silhouette, preview: ScanImage, fit: Double = CardGeometry.id1FitMillimetres) -> [CGRect] {
         let cardArea = CardGeometry.id1LongSide * CardGeometry.id1ShortSide
         let pixelsPerMillimetre = Units.pixelsPerMillimetre(dpi: preview.dpi)
         let previewCardArea = cardArea * pixelsPerMillimetre * pixelsPerMillimetre
         let minimumInk = Int(saturating: cardArea * pixelsPerMillimetre * pixelsPerMillimetre * shape.scale * shape.scale
             * CardGeometry.minimumInkShare)
-        let boxes = mergedFragments(blobBounds(in: shape, preview: preview, minimumWeight: minimumInk), dpi: preview.dpi)
+        let boxes = mergedFragments(blobBounds(in: shape, preview: preview, minimumWeight: minimumInk), dpi: preview.dpi, fit: fit)
             .filter { Double($0.width * $0.height) >= previewCardArea * CardGeometry.minimumAreaShare }
         return readingOrder(boxes)
     }
@@ -115,7 +115,7 @@ public enum MultiCard {
     /// Boxes closer than `fragmentGapMillimetres` are joined while the joined box still fits an ID-1 card, so the
     /// lines of one card become one card and two neighbouring cards never do.
     /// shortcut: a white card lying askew has a box larger than ID-1 and stays in pieces; measure the quad if that bites.
-    static func mergedFragments(_ boxes: [CGRect], dpi: Double) -> [CGRect] {
+    static func mergedFragments(_ boxes: [CGRect], dpi: Double, fit: Double = CardGeometry.id1FitMillimetres) -> [CGRect] {
         let millimetre = Units.pixelsPerMillimetre(dpi: dpi)
         let gap = fragmentGapMillimetres * millimetre
         // A white card's outline can show as a blob of its own with its print as separate blobs inside it. That
@@ -133,7 +133,7 @@ public enum MultiCard {
                     let union = merged[first].box.union(merged[second].box)
                     guard merged[first].box.insetBy(dx: -gap / 2, dy: -gap / 2)
                         .intersects(merged[second].box.insetBy(dx: -gap / 2, dy: -gap / 2)),
-                          fitsID1(union, millimetre: millimetre) else { continue }
+                          fitsID1(union, millimetre: millimetre, fit: fit) else { continue }
                     merged[first] = (union, merged[first].pieces + merged[second].pieces)
                     merged.remove(at: second)
                     joined = true
@@ -143,7 +143,7 @@ public enum MultiCard {
         }
         // The print stops short of a white card's edges, which the preview does not show: give its crop the room of a
         // whole card around the print.
-        let room = 2 * ScanTuning.detectionPaddingMillimetres + CardGeometry.id1FitMillimetres
+        let room = 2 * ScanTuning.detectionPaddingMillimetres + fit
         let long = (CardGeometry.id1LongSide + room) * millimetre, short = (CardGeometry.id1ShortSide + room) * millimetre
         return merged.map { box, pieces in
             guard pieces > 1 else { return box }
@@ -153,8 +153,8 @@ public enum MultiCard {
     }
 
     /// Whether an upright box (detection padding and the ID-1 fit tolerance allowed) holds no more than one ID-1 card.
-    static func fitsID1(_ rect: CGRect, millimetre: Double) -> Bool {
-        let room = 2 * ScanTuning.detectionPaddingMillimetres + CardGeometry.id1FitMillimetres
+    static func fitsID1(_ rect: CGRect, millimetre: Double, fit: Double = CardGeometry.id1FitMillimetres) -> Bool {
+        let room = 2 * ScanTuning.detectionPaddingMillimetres + fit
         return max(rect.width, rect.height) <= (CardGeometry.id1LongSide + room) * millimetre
             && min(rect.width, rect.height) <= (CardGeometry.id1ShortSide + room) * millimetre
     }
@@ -224,14 +224,14 @@ public enum MultiCard {
     /// `paddingMillimetres` of glass around it for `Deskew.extractCard` to work with.
     public static func crops(
         of rects: [CGRect], previewDPI: Double, from scan: ScanImage, region: CGRect,
-        paddingMillimetres: Double = ScanTuning.multiCardCropPaddingMillimetres
+        paddingMillimetres: Double = ScanTuning.multiCardCropPaddingMillimetres, profile: ScannerProfile = .hpOfficeJet5200
     ) -> [ScanImage] {
         let factor = scan.dpi / previewDPI
         let origin = CGPoint(x: region.minX * scan.dpi / Units.esclUnitsPerInch, y: region.minY * scan.dpi / Units.esclUnitsPerInch)
         let pad = paddingMillimetres * scan.dpi / Units.millimetresPerInch
         // Nothing of the glass frame along the left and top edges (where the scan's origin is known): dark on the HP
         // OfficeJet 5200, it joined a card near the edge into an outline the crop's full height.
-        let frame = ScanTuning.glassFrameMillimetres * scan.dpi / Units.millimetresPerInch
+        let frame = profile.frameMillimetres * scan.dpi / Units.millimetresPerInch
         let start = CGPoint(x: max(0, frame - origin.x), y: max(0, frame - origin.y))
         let bounds = CGRect(x: start.x, y: start.y, width: scan.pixelSize.width - start.x, height: scan.pixelSize.height - start.y)
         return rects.compactMap { rect in

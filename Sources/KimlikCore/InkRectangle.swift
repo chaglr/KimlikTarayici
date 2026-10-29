@@ -12,13 +12,13 @@ extension Deskew {
 
     /// The smallest rotated rectangle around the card's dark pixels, in Core Image space.
     /// It needs no edge detection, so busy card backs (tables, holograms) cannot mislead it.
-    static func inkQuad(in image: ScanImage) -> Quad? {
-        silhouette(of: image).flatMap { inkQuad(in: image, shape: $0) }
+    static func inkQuad(in image: ScanImage, fit: Double = CardGeometry.id1FitMillimetres) -> Quad? {
+        silhouette(of: image).flatMap { inkQuad(in: image, shape: $0, fit: fit) }
     }
 
     /// Same as `inkQuad(in:)` for an already computed silhouette of `image`.
-    static func inkQuad(in image: ScanImage, shape: Silhouette) -> Quad? {
-        let points = inkOutline(of: shape, millimetre: Units.pixelsPerMillimetre(dpi: image.dpi) * shape.scale)
+    static func inkQuad(in image: ScanImage, shape: Silhouette, fit: Double = CardGeometry.id1FitMillimetres) -> Quad? {
+        let points = inkOutline(of: shape, millimetre: Units.pixelsPerMillimetre(dpi: image.dpi) * shape.scale, fit: fit)
         guard points.count >= minimumOutlinePoints else { return nil }
 
         /// Extent of the points along the rotated axes `u` (along the card) and `v` (across it).
@@ -74,9 +74,10 @@ extension Deskew {
 
     /// Blank lid scans at ~252; anything below 244 counts, so a pale card is one solid blob and dust
     /// a few millimetres away stays a blob of its own. A 2 px frame at the image border is skipped, or
-    /// `borderMillimetres` when that is wider. `threshold` nil follows the lid this image shows (see `ScanTuning.adapted`).
+    /// `borderMillimetres` when that is wider. `threshold` nil follows the lid this image shows (see `ScanTuning.adapted`);
+    /// so does an explicit one with `followsLid`, keeping its distance below a white lid from the lid this image shows.
     static func silhouette(
-        of image: ScanImage, threshold: UInt8? = nil,
+        of image: ScanImage, threshold: UInt8? = nil, followsLid: Bool = false,
         dilationMillimetres: Double = ScanTuning.dilationMillimetres, borderMillimetres: Double = 0
     ) -> Silhouette? {
         let source = image.cgImage
@@ -98,8 +99,8 @@ extension Deskew {
         let skip = min(max(ScanTuning.silhouetteBorderSkip,
                            Int(saturating: (image.dpi * scale * borderMillimetres / Units.millimetresPerInch).rounded(.up))),
                        min(width, height) / 2)
-        // An explicit threshold keeps the plain "darker than" rule; the default follows the lid.
-        let lid: UInt8 = threshold == nil ? lidLevel(width: width, height: height, skip: skip) { gray[$1 * width + $0] } : 255
+        // An explicit threshold keeps the plain "darker than" rule unless asked to follow the lid; the default follows it.
+        let lid: UInt8 = threshold == nil || followsLid ? lidLevel(width: width, height: height, skip: skip) { gray[$1 * width + $0] } : 255
         let threshold = threshold ?? ScanTuning.silhouetteThreshold
         var mask = [UInt8](repeating: 0, count: width * height)
         for y in skip..<max(skip, height - skip) {
@@ -141,8 +142,8 @@ extension Deskew {
     }
 
     /// Outermost pixel of the card's blobs in every row and column, in full-resolution pixels (y down).
-    private static func inkOutline(of shape: Silhouette, millimetre: Double) -> [CGPoint] {
-        let card = cardLabels(of: shape, millimetre: millimetre)
+    private static func inkOutline(of shape: Silhouette, millimetre: Double, fit: Double) -> [CGPoint] {
+        let card = cardLabels(of: shape, millimetre: millimetre, fit: fit)
         guard !card.isEmpty else { return [] }
         let kept = zip(shape.mask, shape.labels).map { $0 == 1 && card.contains($1) ? UInt8(1) : 0 }
         return outline(of: kept, width: shape.width, height: shape.height).map {
@@ -152,7 +153,7 @@ extension Deskew {
 
     /// The largest blob, and when it is much smaller than a card (a white card on the white lid shows only its lines
     /// of print) the other blobs that still fit one ID-1 card with it. `millimetre` is in working pixels.
-    static func cardLabels(of shape: Silhouette, millimetre: Double) -> Set<Int32> {
+    static func cardLabels(of shape: Silhouette, millimetre: Double, fit: Double = CardGeometry.id1FitMillimetres) -> Set<Int32> {
         guard let largest = shape.largestLabel else { return [] }
         let cardArea = CardGeometry.id1LongSide * CardGeometry.id1ShortSide * millimetre * millimetre
         let dust = Int(cardArea * CardGeometry.minimumInkShare)
@@ -168,7 +169,7 @@ extension Deskew {
         guard var union = boxes[largest], union.width * union.height < cardArea * whiteCardShare else { return [largest] }
         var labels: Set<Int32> = [largest]
         for (label, box) in boxes.sorted(by: { shape.blobSizes[Int($0.key) - 1] > shape.blobSizes[Int($1.key) - 1] })
-        where label != largest && MultiCard.fitsID1(union.union(box), millimetre: millimetre) {
+        where label != largest && MultiCard.fitsID1(union.union(box), millimetre: millimetre, fit: fit) {
             union = union.union(box)
             labels.insert(label)
         }
@@ -304,8 +305,10 @@ extension Deskew.Quad {
     /// stays where it was measured and the card grows over the cut. Cut on both sides of an axis gives nil.
     /// An outline taller than the card shrinks from the bottom: the scanner's light leaves a line of shadow under
     /// every card, and shrinking about the centre cut the top edge and corners and kept that line below.
-    func fittedToID1(millimetre: Double, cutSides: Deskew.CutSides = .zero) -> Self? {
-        guard sizeError(to: CardGeometry.id1, millimetre: millimetre) <= CardGeometry.id1FitMillimetres,
+    func fittedToID1(
+        millimetre: Double, cutSides: Deskew.CutSides = .zero, fit: Double = CardGeometry.id1FitMillimetres
+    ) -> Self? {
+        guard sizeError(to: CardGeometry.id1, millimetre: millimetre) <= fit,
               cutSides.horizontal.magnitude < 2, cutSides.vertical.magnitude < 2 else { return nil }
         let long = CardGeometry.id1LongSide * millimetre, short = CardGeometry.id1ShortSide * millimetre
         let (top, side) = topLength >= sideLength ? (long, short) : (short, long)

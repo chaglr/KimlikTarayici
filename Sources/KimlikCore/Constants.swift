@@ -69,8 +69,9 @@ public enum ScanTuning {
     public static let silhouetteThreshold: UInt8 = 244
     /// Gray level below which a pixel counts as ink when looking for the card's content.
     public static let inkThreshold: UInt8 = 215
-    /// Darker silhouette levels tried for a card's outline, to leave out the pale shadow along its edges.
-    public static let shadowFreeThresholds: [UInt8] = [235, 225, 210, 190]
+    /// Darker silhouette levels tried for a card's outline, to leave out the pale shadow along its edges: gray levels
+    /// below the lid (235, 225, 210 and 190 on a white lid at 252).
+    public static let shadowFreeOffsets = [17, 27, 42, 62]
     /// How far either side of a fitted ID-1 outline its card's real edges are looked for.
     public static let registrationMillimetres = 2.0
     /// Profiles taken across each side.
