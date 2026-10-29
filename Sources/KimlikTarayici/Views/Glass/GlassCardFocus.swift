@@ -178,9 +178,9 @@ struct GlassCardFocus: View {
         return Button(title, systemImage: systemImage) { editor = editor == kind ? nil : kind }
             .disabled(state.scanner.isScanning)
             .help(title)
-            // Tinted while on: the toolbar shows symbols only, so the swapped Cancel title is never seen. One style
-            // type either way, so the glass container keeps the same button instead of swapping it (a SwiftUI fault).
-            .buttonStyle(.glass(editor == kind ? .regular.tint(.accentColor) : .regular))
+            // The symbol is tinted while on: the toolbar shows symbols only, so the swapped Cancel title is never seen.
+            // The glass itself stays as it is; changing its variant inside the container is a SwiftUI fault.
+            .foregroundStyle(editor == kind ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
     }
 
     /// The crop editor on the side shown alone: the classic interface's on the Mac, `SideRectEditor` on the iPhone.
