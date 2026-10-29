@@ -7,7 +7,19 @@ import KimlikCore
 final class StatusBoard {
     /// What Single mode says before the first scan; shown again when the user comes back from another mode.
     static var singleHint: String { loc("Place the card on the glass 3–5 mm away from the edges and click “Scan Next”.") }
-    var status = StatusBoard.singleHint
+    var status = StatusBoard.singleHint {
+        // The next step's status ends the notice of the last result.
+        didSet { if status != notice { notice = nil } }
+    }
+    /// The result of a save, a print or a cancel, shown for a few seconds by the glass interface.
+    var notice: String?
+
+    /// Sets the status to a result worth a short notice of its own.
+    func report(_ message: String) {
+        notice = message
+        status = message
+    }
+
     /// Shown in its own banner until the next scan, so later status messages cannot hide it.
     var warning: String? {
         didSet { if warning == nil { expiredDocuments.removeAll() } }

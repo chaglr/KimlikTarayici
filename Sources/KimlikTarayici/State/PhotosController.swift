@@ -90,7 +90,7 @@ final class PhotosController {
     }
 
     func folderNotChosen() {
-        board.status = loc("No folder chosen. You can try again with “Save Photos…”.")
+        board.report(loc("No folder chosen. You can try again with “Save Photos…”."))
     }
 
     /// Writes every photo into `folder` as `Photo_<date>_<n>`, never overwriting a file; returns the files.
@@ -121,11 +121,11 @@ final class PhotosController {
         }
         if !written.isEmpty {
             savedFolder = folder
-            board.status = loc("Saved: \(written.map(\.lastPathComponent).formatted(.list(type: .and)))")
+            board.report(loc("Saved: \(written.map(\.lastPathComponent).formatted(.list(type: .and)))"))
         }
         if !failures.isEmpty {
             board.warning = loc("Not saved: \(failures.formatted(.list(type: .and)))")
-            if written.isEmpty { board.status = loc("Saving failed.") }
+            if written.isEmpty { board.report(loc("Saving failed.")) }
         }
         return written
     }

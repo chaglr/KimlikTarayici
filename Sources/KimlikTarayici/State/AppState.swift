@@ -139,7 +139,7 @@ final class AppState {
     /// Several cards were found and the user chose neither: nothing is scanned.
     func dismissSeveralCards() {
         scanner.severalCards = nil
-        board.status = loc("Scan canceled.")
+        board.report(loc("Scan canceled."))
     }
 
     func savePDF(fileName: String? = nil) async {

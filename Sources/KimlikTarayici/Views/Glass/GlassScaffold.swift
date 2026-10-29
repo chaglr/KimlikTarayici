@@ -16,9 +16,43 @@ struct GlassScaffold<Pane: View, Buttons: View>: View {
             // inside the pane.
             .clipShape(.rect(cornerRadius: GlassMetrics.paneRadius))
             .glassEffect(.clear, in: .rect(cornerRadius: GlassMetrics.paneRadius))
+            // Over the pane, not in the bottom bar, so the buttons never move for it.
+            .overlay(alignment: .top) { GlassNotice() }
             .padding(.horizontal, GlassMetrics.margin)
             // The system's bottom bar: the step's buttons and the information, in one row.
             .safeAreaBar(edge: .bottom) { GlassBottomBar { buttons } }
+    }
+}
+
+/// The result of a save, a print or a cancel as a short-lived capsule at the top of the pane, like the "3 cards found."
+/// chip. It leaves after a few seconds, or as soon as the next step sets a status of its own.
+private struct GlassNotice: View {
+    @Environment(AppState.self) private var state
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let board = state.board
+        ZStack {
+            if let text = board.notice {
+                Text(verbatim: text)
+                    .font(.callout)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, GlassMetrics.unit * 2)
+                    .frame(minHeight: GlassMetrics.chipHeight)
+                    .glassEffect(.regular, in: .capsule)
+                    .padding(.top, GlassMetrics.unit * 2)
+                    .padding(.horizontal, GlassMetrics.margin)
+                    .transition(.blurReplace)
+            }
+        }
+        .animation(reduceMotion ? nil : .smooth, value: board.notice)
+        .task(id: board.notice) {
+            guard let text = board.notice else { return }
+            AccessibilityNotification.Announcement(text).post()
+            guard (try? await Task.sleep(for: .seconds(4))) != nil, board.notice == text else { return }
+            board.notice = nil
+        }
     }
 }
 

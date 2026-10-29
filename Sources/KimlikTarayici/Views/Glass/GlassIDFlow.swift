@@ -40,6 +40,7 @@ extension GlassStep {
 struct GlassIDFlow: View {
     @Environment(AppState.self) private var state
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.undoManager) private var undoManager
     @State private var showsOutput = false
 
     private var batch: BatchController { state.batch }
@@ -103,10 +104,9 @@ struct GlassIDFlow: View {
         }
     }
 
-    /// A new scan starts clean: the cards of the last one leave the page.
+    /// A new scan starts clean: the cards of the last one leave the page, until Undo brings them back.
     private func newBatch() {
-        state.deck.remove(state.deck.cards.map(\.id))
-        batch.restart()
+        batch.startOver(undoManager: undoManager)
     }
 }
 

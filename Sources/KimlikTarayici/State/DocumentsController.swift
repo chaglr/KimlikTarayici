@@ -141,7 +141,9 @@ final class DocumentsController {
     func finishExport(_ result: Result<URL, any Error>) {
         exportRequest = nil
         switch result {
-        case .success(let url): Finder.reveal([url])
+        case .success(let url):
+            board.report(loc("Saved: \(url.lastPathComponent)"))
+            Finder.reveal([url])
         case .failure(let error): board.present(error)
         }
     }

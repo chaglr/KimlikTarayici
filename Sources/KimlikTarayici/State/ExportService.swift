@@ -106,7 +106,7 @@ final class ExportService {
         case .success(let url):
             defaults.set(url.deletingLastPathComponent(), for: .lastExportFolder)
             let size = Int64(export?.data.count ?? 0).formatted(.byteCount(style: .file))
-            board.status = loc("Saved: \(url.lastPathComponent) — \(size) · \(export?.summary ?? "A4")")
+            board.report(loc("Saved: \(url.lastPathComponent) — \(size) · \(export?.summary ?? "A4")"))
             return url
         case .failure(let error):
             board.present(error)
@@ -131,10 +131,10 @@ final class ExportService {
     /// The print panel closed: say whether the job went out, and warn about paper that does not suit the layout.
     func printFinished(sent: Bool, warnings: [String]) {
         if sent {
-            board.status = loc("Print job sent (A4, \(OutputSettings.fullScale) scale – cards at real size).")
+            board.report(loc("Print job sent (A4, \(OutputSettings.fullScale) scale – cards at real size)."))
             board.warning = warnings.isEmpty ? nil : warnings.joined(separator: "\n")
         } else {
-            board.status = loc("Printing canceled.")
+            board.report(loc("Printing canceled."))
         }
     }
 
@@ -150,7 +150,7 @@ final class ExportService {
 
     /// The folder panel was closed without a choice.
     func folderNotChosen() {
-        board.status = loc("No folder chosen. You can try again with “Save to Folder…”.")
+        board.report(loc("No folder chosen. You can try again with “Save to Folder…”."))
     }
 
     /// One A4 PDF per card in `folder`, named after each card's template; returns the files written so the
@@ -175,12 +175,12 @@ final class ExportService {
             }
         }
         if !written.isEmpty {
-            board.status = loc("Saved: \(written.map(\.lastPathComponent).formatted(.list(type: .and)))")
+            board.report(loc("Saved: \(written.map(\.lastPathComponent).formatted(.list(type: .and)))"))
         }
         if let first = failures.first {
             let names = failures.map(\.name).formatted(.list(type: .and))
             board.warning = loc("Not saved: \(names)") + " " + first.error.localizedDescription
-            if written.isEmpty { board.status = loc("Saving failed.") }
+            if written.isEmpty { board.report(loc("Saving failed.")) }
         }
         return written
     }

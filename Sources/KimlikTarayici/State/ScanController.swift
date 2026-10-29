@@ -113,7 +113,7 @@ final class ScanController {
         do {
             try await work.value
         } catch is CancellationError {
-            board.status = loc("Scan canceled.")
+            board.report(loc("Scan canceled."))
         } catch {
             board.status = loc("Scan failed.")
             board.present(error)

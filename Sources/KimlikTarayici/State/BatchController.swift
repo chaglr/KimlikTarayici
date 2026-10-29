@@ -306,5 +306,40 @@ final class BatchController {
             loc("Turn the cards over in the same place and order and scan the backs again, or click “Continue Anyway”.")
         ].joined(separator: " ")]
     }
+}
 
+// MARK: - Starting over
+
+extension BatchController {
+    /// "New Batch Scan": the cards of the last batch leave the page too. Undo brings back both.
+    func startOver(undoManager: UndoManager?) {
+        guard !scanner.isScanning else { return }
+        let snapshot = (session: session, cards: deck.cards, selection: deck.selectedCardID)
+        deck.remove(deck.cards.map(\.id))
+        restart()
+        // Each start over keeps a whole batch of scans; a bounded history keeps memory in check.
+        undoManager?.levelsOfUndo = 20
+        undoManager?.registerUndo(withTarget: self) { target in
+            target.restore(session: snapshot.session, cards: snapshot.cards, selection: snapshot.selection)
+        }
+        undoManager?.setActionName(loc("New Batch Scan"))
+    }
+
+    /// Puts back a batch and its cards that `startOver` removed; recognition cut short starts again.
+    func restore(session: BatchSession, cards: [CardEntry], selection: CardEntry.ID?) {
+        guard !scanner.isScanning else { return }
+        recognition.cancelAll()
+        self.session = session
+        deck.cards = cards
+        deck.selectedCardID = selection
+        board.warning = nil
+        deck.restartMissingRecognition()
+        // Committed items are recognised through their deck cards.
+        guard session.committedCardIDs.isEmpty, IntelligenceSettings.shared.policy.recognizeDocuments else { return }
+        for index in session.items.indices {
+            for side in [CardSide.front, .back] where session.items[index].recognition[side] == nil {
+                recognize(side, at: index)
+            }
+        }
+    }
 }
