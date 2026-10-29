@@ -40,31 +40,45 @@ public enum PDFComposer {
     /// Writes a single page with each image drawn into its frame (millimetres, top-left origin).
     /// Searchable output performs blocking Vision work; call on ImageProcessor's dispatch queue.
     public static func write(
-        _ images: [ScanImage], layout: PageLayout, to url: URL, limit: FileSizeLimit = .none, searchable: Bool = false
+        _ images: [ScanImage], layout: PageLayout, to url: URL, limit: FileSizeLimit = .none, searchable: Bool = false,
+        grayscale: Bool = false, password: String = ""
     ) throws {
-        try write(pages: [(images, layout)], to: url, limit: limit, searchable: searchable)
+        try write(pages: [(images, layout)], to: url, limit: limit, searchable: searchable, grayscale: grayscale, password: password)
     }
 
-    /// Writes one PDF page per entry; the size limit applies to the whole file.
+    /// Writes one PDF page per entry; the size limit applies to the whole file. `grayscale` embeds single-channel
+    /// images; a non-empty `password` encrypts the file (it opens only with it).
     public static func write(
-        pages: [(images: [ScanImage], layout: PageLayout)], to url: URL, limit: FileSizeLimit = .none, searchable: Bool = false
+        pages: [(images: [ScanImage], layout: PageLayout)], to url: URL, limit: FileSizeLimit = .none, searchable: Bool = false,
+        grayscale: Bool = false, password: String = ""
     ) throws {
         guard let first = pages.first?.layout else { throw PDFComposerError.cannotCreate }
         var mediaBox = CGRect(
             x: 0, y: 0,
             width: first.page.width * pointsPerMillimetre, height: first.page.height * pointsPerMillimetre
         )
-        guard let context = CGContext(url as CFURL, mediaBox: &mediaBox, nil) else { throw PDFComposerError.cannotCreate }
+        let encryption: CFDictionary? = password.isEmpty ? nil : [
+            kCGPDFContextUserPassword: password, kCGPDFContextOwnerPassword: password,
+            // The default is 40 bits; 128 is the most CGPDFContext allows.
+            kCGPDFContextEncryptionKeyLength: 128
+        ] as CFDictionary
+        guard let context = CGContext(url as CFURL, mediaBox: &mediaBox, encryption) else { throw PDFComposerError.cannotCreate }
         defer { context.closePDF() }
         let totalPixels = pages.flatMap(\.images).map { $0.pixelSize.width * $0.pixelSize.height }.reduce(0, +)
+        // Each side gets a share of the budget proportional to its pixel count.
+        let budget: (ScanImage) -> Int? = { image in
+            guard limit != .none else { return nil }
+            let share = image.pixelSize.width * image.pixelSize.height / max(totalPixels, 1)
+            return Int(Double(limit.rawValue - overheadBytes) * share)
+        }
         for page in pages {
-            try draw(page, into: context, totalPixels: totalPixels, limit: limit, searchable: searchable)
+            try draw(page, into: context, budget: budget, searchable: searchable, grayscale: grayscale)
         }
     }
 
     private static func draw(
         _ page: (images: [ScanImage], layout: PageLayout), into context: CGContext,
-        totalPixels: Double, limit: FileSizeLimit, searchable: Bool
+        budget: (ScanImage) -> Int?, searchable: Bool, grayscale: Bool
     ) throws {
         let (images, layout) = page
         var mediaBox = CGRect(
@@ -73,11 +87,8 @@ public enum PDFComposer {
         let box = Data(bytes: &mediaBox, count: MemoryLayout<CGRect>.size)
         context.beginPDFPage([kCGPDFContextMediaBox: box] as CFDictionary)
         for (image, frame) in zip(images, layout.frames) {
-            // Each side gets a share of the budget proportional to its pixel count.
-            let share = image.pixelSize.width * image.pixelSize.height / max(totalPixels, 1)
-            let budget = limit == .none ? nil : Int(Double(limit.rawValue - overheadBytes) * share)
             guard
-                let jpeg = encode(image, budget: budget),
+                let jpeg = encode(image, budget: budget(image), grayscale: grayscale),
                 let provider = CGDataProvider(data: jpeg as CFData),
                 let embedded = CGImage(
                     jpegDataProviderSource: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent
@@ -125,7 +136,11 @@ public enum PDFComposer {
     }
 
     /// Highest JPEG quality that fits `budget`; scales the image down only when even low quality is too big.
-    static func encode(_ image: ScanImage, budget: Int?, prescaled: Bool = false) -> Data? {
+    /// `grayscale` encodes a single-channel JPEG; the image is converted again after each scaling, which draws in RGB.
+    static func encode(_ image: ScanImage, budget: Int?, grayscale: Bool = false, prescaled: Bool = false) -> Data? {
+        guard !grayscale || (image.cgImage.colorSpace?.model == .monochrome && image.cgImage.alphaInfo == .none) else {
+            return image.grayscale().flatMap { encode($0, budget: budget, grayscale: true, prescaled: prescaled) }
+        }
         let best = 0.95, floor = 0.6
         guard let budget, let top = image.jpegData(quality: best), top.count > budget else {
             return image.jpegData(quality: best)
@@ -133,7 +148,7 @@ public enum PDFComposer {
         // Far over budget: search on a downscaled copy instead of re-encoding the full-size image many times.
         if !prescaled, top.count > budget * prescaleOverBudgetFactor,
            let small = image.scaled(by: (Double(budget * prescaleOverBudgetFactor) / Double(top.count)).squareRoot()) {
-            return encode(small, budget: budget, prescaled: true)
+            return encode(small, budget: budget, grayscale: grayscale, prescaled: true)
         }
         if let low = image.jpegData(quality: floor), low.count <= budget {
             var (fits, fitsData, fails) = (floor, low, best)
@@ -152,6 +167,6 @@ public enum PDFComposer {
             if data.count <= budget { (fits, fitted) = (factor, scaled) } else { fails = factor }
         }
         // Then spend what is left of the budget on quality.
-        return fitted.flatMap { encode($0, budget: budget) }
+        return fitted.flatMap { encode($0, budget: budget, grayscale: grayscale) }
     }
 }

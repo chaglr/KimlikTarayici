@@ -1,6 +1,8 @@
 import CoreGraphics
 import Foundation
+import ImageIO
 @testable import KimlikCore
+import PDFKit
 import Testing
 
 private let idCard = CGSize(width: 85.6, height: 53.98)
@@ -285,6 +287,35 @@ struct PDFTests {
         #expect(document.numberOfPages == 1)
         let box = try #require(document.page(at: 1)).getBoxRect(.mediaBox)
         #expect(abs(box.width - 595.28) < 0.5 && abs(box.height - 841.89) < 0.5)
+    }
+
+    @Test func blackAndWhiteIsSingleChannelAndFitsBudget() throws {
+        let side = noiseImage(width: 2000, height: 1260, dpi: 600)
+        let jpeg = try #require(PDFComposer.encode(side, budget: 200_000, grayscale: true))
+        let source = try #require(CGImageSourceCreateWithData(jpeg as CFData, nil))
+        let decoded = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+        #expect(decoded.colorSpace?.numberOfComponents == 1)
+        #expect(jpeg.count <= 200_000)
+        let layout = PageLayout(sizes: [side.sizeInMillimeters, side.sizeInMillimeters], arrangement: .automatic)
+        let url = FileManager.default.temporaryDirectory.appending(path: "idscan-gray-\(UUID()).pdf")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try PDFComposer.write([side, side], layout: layout, to: url, limit: .oneMB, grayscale: true)
+        let bytes = try #require(try url.resourceValues(forKeys: [.fileSizeKey]).fileSize)
+        #expect(bytes > 0 && bytes <= 1_000_000)
+    }
+
+    @Test func passwordEncryptsThePDF() throws {
+        let card = syntheticScan()
+        let layout = PageLayout(sizes: [card.sizeInMillimeters], arrangement: .stacked)
+        let url = FileManager.default.temporaryDirectory.appending(path: "idscan-lock-\(UUID()).pdf")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try PDFComposer.write([card], layout: layout, to: url, password: "s3cret")
+        let document = try #require(PDFDocument(url: url))
+        #expect(document.isEncrypted && document.isLocked)
+        #expect(!document.unlock(withPassword: "wrong"))
+        #expect(document.unlock(withPassword: "s3cret"))
+        try PDFComposer.write([card], layout: layout, to: url)
+        #expect(PDFDocument(url: url)?.isEncrypted == false)
     }
 
     @Test func rasterizedPDFKeepsPhysicalSize() throws {

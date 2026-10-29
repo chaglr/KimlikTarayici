@@ -68,6 +68,7 @@ struct GlassIDFlow: View {
             batch.chooseOnePage()
         }
         .sheet(isPresented: $showsOutput) { GlassOutputSheet() }
+        .outputSheetCommand(canSave: state.canSave, canPrint: state.canSave) { showsOutput = true }
     }
 
     private func pane(_ step: GlassStep) -> some View {

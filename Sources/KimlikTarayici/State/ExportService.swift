@@ -81,7 +81,8 @@ final class ExportService {
         let pages = outputPages
         guard let first = pages.first else { return }
         do {
-            let data = try await processor.pdfData(pages, limit: settings.fileSizeLimit, searchable: false)
+            let data = try await processor.pdfData(pages, limit: settings.fileSizeLimit, searchable: false,
+                                                   grayscale: settings.blackAndWhite, password: settings.pdfPassword)
             let summary = ["A4", pages.count > 1 ? loc("Pages: \(pages.count)") : nil, first.layout.arrangement.title]
             let name = fileName.map(CardDeck.limitedFileBaseName) ?? deck.fileBaseName
             exportRequest = PDFExport(data: data, fileName: name, summary: summary.compactMap(\.self).joined(separator: " · "))
@@ -94,7 +95,8 @@ final class ExportService {
     func previewPDF() async -> Data? {
         let pages = outputPages
         guard !pages.isEmpty else { return nil }
-        return try? await processor.pdfData(pages, limit: settings.fileSizeLimit, searchable: false)
+        // No password: the preview must open without one.
+        return try? await processor.pdfData(pages, limit: settings.fileSizeLimit, searchable: false, grayscale: settings.blackAndWhite)
     }
 
     /// Result of the save panel; returns the saved file so the window can reveal it in Finder.
@@ -120,7 +122,7 @@ final class ExportService {
         guard !pages.isEmpty else { return }
         do {
             // Full quality for paper.
-            let data = try await processor.pdfData(pages, searchable: false)
+            let data = try await processor.pdfData(pages, searchable: false, grayscale: settings.blackAndWhite)
             board.status = loc("Opening the print panel…")
             printRequest = PrintJob(data: data, title: deck.fileBaseName)
         } catch {
@@ -165,7 +167,8 @@ final class ExportService {
             // Write next to the target under a hidden name, then move into place: no half-written PDFs.
             let partial = folder.appending(path: ".\(UUID().uuidString).pdf.part")
             do {
-                try await processor.writePDF([job.page], to: partial, limit: settings.fileSizeLimit, searchable: false)
+                try await processor.writePDF([job.page], to: partial, limit: settings.fileSizeLimit, searchable: false,
+                                             grayscale: settings.blackAndWhite, password: settings.pdfPassword)
                 try FileManager.default.moveItem(at: partial, to: job.url)
                 written.append(job.url)
             } catch {

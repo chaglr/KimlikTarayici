@@ -17,13 +17,15 @@ struct GlassOutputSheet: View {
     @State private var surname = ""
     @State private var givenName = ""
     @State private var documentType = ""
+    /// One PDF per card into a folder instead of one page for all; named per card, so the name fields go.
+    @State private var separateFiles = false
 
     private var mode: ScanMode { state.scanMode }
 
     /// Changes whenever a choice that shapes the page changes, so the preview is built again.
     private var previewKey: String {
         let settings = state.settings
-        return "\(settings.arrangement)|\(settings.fileSizeLimit)"
+        return "\(settings.arrangement)|\(settings.fileSizeLimit)|\(settings.blackAndWhite)"
     }
 
     var body: some View {
@@ -39,7 +41,7 @@ struct GlassOutputSheet: View {
                 }
                 .frame(height: Self.previewSize.height, alignment: .top)
             }
-            if mode.usesCards { nameFields }
+            if mode.usesCards, !separateFiles { nameFields }
             buttons
         }
         .padding(GlassMetrics.margin)
@@ -81,9 +83,18 @@ struct GlassOutputSheet: View {
             }
         case .documents:
             Toggle("Searchable PDF for documents (OCR)", isOn: Bindable(state.settings).searchablePDF)
+            pdfOptions
         default:
             cardOptions
+            pdfOptions
         }
+    }
+
+    /// Colour and password for every PDF; the password is used for saving and sharing, never for printing.
+    @ViewBuilder
+    private var pdfOptions: some View {
+        Toggle("Black and white", isOn: Bindable(state.settings).blackAndWhite)
+        SecureField("PDF password", text: Bindable(state.settings).pdfPassword, prompt: Text("Optional"))
     }
 
     private var pageOptions: OutputSettings.PageOptions {
@@ -93,6 +104,13 @@ struct GlassOutputSheet: View {
     /// The layout is chosen from the page previews under the form (`GlassLayoutChoices`).
     @ViewBuilder
     private var cardOptions: some View {
+        if state.outputCards.count > 1 {
+            Picker("Save as", selection: $separateFiles) {
+                Text("One page").tag(false)
+                Text("Separate files").tag(true)
+            }
+            .pickerStyle(.segmented)
+        }
         Picker("File", selection: Bindable(state.settings).fileSizeLimit) {
             ForEach(FileSizeLimit.allCases) { Text($0.title).tag($0) }
         }
@@ -132,9 +150,13 @@ struct GlassOutputSheet: View {
                 if mode.usesCards {
                     Button("Print") { later { await state.printPage() } }
                         .buttonStyle(.glass)
-                        .disabled(!state.canSave)
+                        .disabled(!state.canSave || separateFiles)
                 }
-                Button(mode == .photos ? "Save Photos…" : "Save PDF") {
+                Button(saveTitle) {
+                    if separateFiles {
+                        later { state.export.requestFolderExport() }
+                        return
+                    }
                     // Read before the sheet closes: its fields go with it.
                     let name = mode.usesCards ? fileName : nil
                     if mode.usesCards { state.intelligence.learn(savedType: documentType, for: state.outputCards) }
@@ -149,6 +171,10 @@ struct GlassOutputSheet: View {
         .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
+    private var saveTitle: LocalizedStringKey {
+        mode == .photos ? "Save Photos…" : separateFiles ? "Save to Folder…" : "Save PDF"
+    }
+
     private var canSave: Bool { mode == .photos ? state.photos.canSave : state.canSave }
 
     private func save(fileName: String?) async {
@@ -161,6 +187,17 @@ struct GlassOutputSheet: View {
             try? await Task.sleep(for: Self.closeDelay)
             await work()
         }
+    }
+}
+
+extension View {
+    /// Lets the Mac's Save and Print commands open the output sheet; iOS has no menu bar.
+    func outputSheetCommand(canSave: Bool, canPrint: Bool, open: @escaping @MainActor () -> Void) -> some View {
+        #if os(macOS)
+        focusedSceneValue(\.outputSheet, OutputSheetCommand(canSave: canSave, canPrint: canPrint, open: open))
+        #else
+        self
+        #endif
     }
 }
 

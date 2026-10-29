@@ -186,17 +186,26 @@ final class ImageProcessor: Sendable {
     }
 
     /// The finished PDF (one page per entry) in memory, e.g. for the save panel or the print system.
-    func pdfData(_ pages: [OutputPage], limit: FileSizeLimit = .none, searchable: Bool = true) async throws -> Data {
+    func pdfData(
+        _ pages: [OutputPage], limit: FileSizeLimit = .none, searchable: Bool = true, grayscale: Bool = false, password: String = ""
+    ) async throws -> Data {
         try await run {
             let url = PrivateTemp.directory.appending(path: "\(UUID().uuidString).pdf")
             defer { try? FileManager.default.removeItem(at: url) }
-            try PDFComposer.write(pages: pages.map { ($0.images, $0.layout) }, to: url, limit: limit, searchable: searchable)
+            try PDFComposer.write(pages: pages.map { ($0.images, $0.layout) }, to: url, limit: limit, searchable: searchable,
+                                  grayscale: grayscale, password: password)
             return try Data(contentsOf: url)
         }
     }
 
-    func writePDF(_ pages: [OutputPage], to url: URL, limit: FileSizeLimit = .none, searchable: Bool = true) async throws {
-        try await run { try PDFComposer.write(pages: pages.map { ($0.images, $0.layout) }, to: url, limit: limit, searchable: searchable) }
+    func writePDF(
+        _ pages: [OutputPage], to url: URL, limit: FileSizeLimit = .none, searchable: Bool = true,
+        grayscale: Bool = false, password: String = ""
+    ) async throws {
+        try await run {
+            try PDFComposer.write(pages: pages.map { ($0.images, $0.layout) }, to: url, limit: limit, searchable: searchable,
+                                  grayscale: grayscale, password: password)
+        }
     }
 
     private static func extract(

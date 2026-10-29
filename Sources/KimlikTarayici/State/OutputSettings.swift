@@ -10,6 +10,7 @@ enum DefaultsKey: String {
     case searchablePDF
     case lastExportFolder
     case saveRawScans
+    case blackAndWhite
 }
 
 extension UserDefaults {
@@ -33,6 +34,10 @@ final class OutputSettings {
     }
 
     var searchablePDF: Bool { didSet { defaults.set(searchablePDF, for: .searchablePDF) } }
+    /// Saved, shared and printed PDFs in gray; recognition still reads the colour scans.
+    var blackAndWhite: Bool { didSet { defaults.set(blackAndWhite, for: .blackAndWhite) } }
+    /// Encrypts saved and shared PDFs when not empty. Held in memory only: never stored, never logged.
+    var pdfPassword = ""
 
     var dpi: Int { didSet { defaults.set(dpi, forKey: key(.dpi)) } }
     var color: ScanColor { didSet { defaults.set(color.rawValue, forKey: key(.color)) } }
@@ -115,6 +120,7 @@ final class OutputSettings {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         searchablePDF = defaults.object(for: .searchablePDF) as? Bool ?? true
+        blackAndWhite = defaults.bool(for: .blackAndWhite)
         brightness = defaults.object(for: .brightness) as? Int
         contrast = defaults.object(for: .contrast) as? Int
         dpi = defaults.object(for: .dpi) as? Int ?? Self.defaultDPI

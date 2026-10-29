@@ -7,8 +7,16 @@ struct SelectionDeletion {
     let action: @MainActor () -> Void
 }
 
+/// The glass interface saves and prints from its output sheet: Save and Print open it instead.
+struct OutputSheetCommand {
+    let canSave: Bool
+    let canPrint: Bool
+    let open: @MainActor () -> Void
+}
+
 extension FocusedValues {
     @Entry var deleteSelection: SelectionDeletion?
+    @Entry var outputSheet: OutputSheetCommand?
     @Entry var appState: AppState?
     @Entry var inspectorVisible: Binding<Bool>?
     @Entry var zoomRouter: ZoomRouter?
@@ -45,6 +53,7 @@ struct AppCommands: Commands {
     @FocusedValue(\.appState) private var state
     @FocusedValue(\.inspectorVisible) private var inspectorVisible
     @FocusedValue(\.zoomRouter) private var zoomRouter
+    @FocusedValue(\.outputSheet) private var outputSheet
 
     private var isScanning: Bool { (state?.scanner.isScanning ?? true) || (state?.isImporting ?? false) }
 
@@ -55,9 +64,11 @@ struct AppCommands: Commands {
                 .disabled(isScanning || state?.scanMode != .single)
         }
         CommandGroup(replacing: .saveItem) {
-            Button("Save as PDF…") { Task { await state?.savePDF() } }
-                .keyboardShortcut("s")
-                .disabled(state?.canSave != true)
+            Button("Save as PDF…") {
+                if let outputSheet { outputSheet.open() } else { Task { await state?.savePDF() } }
+            }
+            .keyboardShortcut("s")
+            .disabled(outputSheet.map { !$0.canSave } ?? (state?.canSave != true))
         }
         CommandGroup(after: .saveItem) {
             Button("From File") { state?.export.requestFiles() }
@@ -72,9 +83,11 @@ struct AppCommands: Commands {
                 .disabled(deleteSelection?.enabled != true)
         }
         CommandGroup(replacing: .printItem) {
-            Button("Print…") { Task { await state?.printPage() } }
-                .keyboardShortcut("p")
-                .disabled(state?.canSave != true || state?.scanMode == .documents)
+            Button("Print…") {
+                if let outputSheet { outputSheet.open() } else { Task { await state?.printPage() } }
+            }
+            .keyboardShortcut("p")
+            .disabled(outputSheet.map { !$0.canPrint } ?? (state?.canSave != true || state?.scanMode == .documents))
         }
         CommandMenu(loc("Scan")) {
             Button(scanTitle) { Task { await runScanStep() } }

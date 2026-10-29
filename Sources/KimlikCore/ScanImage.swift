@@ -93,6 +93,20 @@ public struct ScanImage: @unchecked Sendable {
         return CGImageDestinationFinalize(destination) ? data as Data : nil
     }
 
+    /// The image drawn into a DeviceGray context over paper white: one channel, no alpha.
+    func grayscale() -> ScanImage? {
+        let rect = CGRect(x: 0, y: 0, width: cgImage.width, height: cgImage.height)
+        guard let context = CGContext(
+            data: nil, width: cgImage.width, height: cgImage.height, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue
+        ) else { return nil }
+        // A gray context starts black; transparent card corners must land on white.
+        context.setFillColor(gray: 1, alpha: 1)
+        context.fill(rect)
+        context.draw(cgImage, in: rect)
+        return context.makeImage().map { ScanImage(cgImage: $0, dpi: dpi) }
+    }
+
     /// The image drawn over opaque white (paper). Returns the input unchanged when it has no alpha channel.
     static func flattenedOnWhite(_ image: CGImage) -> CGImage {
         guard image.alphaInfo != .none, image.alphaInfo != .noneSkipFirst, image.alphaInfo != .noneSkipLast else { return image }

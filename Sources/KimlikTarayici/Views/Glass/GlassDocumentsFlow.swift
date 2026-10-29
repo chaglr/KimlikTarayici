@@ -21,6 +21,7 @@ struct GlassDocumentsFlow: View {
         }
         .animation(reduceMotion ? nil : .smooth(duration: 0.4), value: step)
         .sheet(isPresented: $showsOutput) { GlassOutputSheet() }
+        .outputSheetCommand(canSave: documents.canSave, canPrint: false) { showsOutput = true }
     }
 
     /// Pages already scanned stay on the pane while more are added; the scanner reports no preview here.

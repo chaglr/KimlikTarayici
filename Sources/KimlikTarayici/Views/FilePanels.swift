@@ -98,7 +98,10 @@ private struct FilePanels: ViewModifier {
         switch (request, result) {
         case (.folder, .success(let folder)):
             Task {
-                let files = await state.batch.exportSeparatePages(to: folder)
+                // A batch saved as separate pages writes its cards; the glass output sheet writes the cards on the page.
+                let files = state.scanMode == .multi && state.batch.session.layout == .separatePages
+                    ? await state.batch.exportSeparatePages(to: folder)
+                    : await state.export.exportSeparatePages(state.outputCards, to: folder)
                 if !files.isEmpty { Finder.reveal(files) }
             }
         case (.photosFolder, .success(let folder)):

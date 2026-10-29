@@ -132,7 +132,8 @@ final class DocumentsController {
         defer { isExporting = false }
         do {
             let output = pages.map { OutputPage(layout: Documents.layout(for: $0.image), images: [$0.image]) }
-            let data = try await scanner.processor.pdfData(output, searchable: settings.searchablePDF)
+            let data = try await scanner.processor.pdfData(output, searchable: settings.searchablePDF,
+                                                           grayscale: settings.blackAndWhite, password: settings.pdfPassword)
             exportRequest = PDFExport(data: data, fileName: "Documents_" + Date.now.formatted(.iso8601.year().month().day()),
                                       summary: loc("Documents"))
         } catch { board.present(error) }

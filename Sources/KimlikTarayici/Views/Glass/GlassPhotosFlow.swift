@@ -21,6 +21,7 @@ struct GlassPhotosFlow: View {
         }
         .animation(reduceMotion ? nil : .smooth(duration: 0.4), value: step)
         .sheet(isPresented: $showsOutput) { GlassOutputSheet() }
+        .outputSheetCommand(canSave: photos.canSave, canPrint: false) { showsOutput = true }
     }
 
     private func pane(_ step: GlassStep) -> some View {
