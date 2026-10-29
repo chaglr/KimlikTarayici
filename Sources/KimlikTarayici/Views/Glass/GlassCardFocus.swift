@@ -54,6 +54,7 @@ struct GlassCardFocus: View {
                     }
                     .disabled(state.scanner.isScanning || cropping)
                     .help("Rotate 90°")
+                    pairingMenu
                     #if os(macOS)
                     // Only a side shown alone is large enough to draw on.
                     if focus.side != nil {
@@ -97,6 +98,34 @@ struct GlassCardFocus: View {
         // With a side column open the arrows belong to it, not to the cards behind it.
         .onKeyPress(.leftArrow) { move(by: -1) }
         .onKeyPress(.rightArrow) { move(by: 1) }
+    }
+
+    /// Fixes a back the backs pass paired with the wrong front: swap it with another card's, or take it off.
+    @ViewBuilder private var pairingMenu: some View {
+        let items = state.batch.session.items
+        if let item = items.first(where: { $0.id == focus.itemID }), items.contains(where: { $0.back != nil }) {
+            Menu {
+                Section(loc("Swap Back With…")) {
+                    ForEach(Array(items.enumerated()), id: \.element.id) { index, other in
+                        if other.id != item.id {
+                            Button(loc("Card \(index + 1)")) {
+                                state.batch.swapBacks(item.id, with: other.id, undoManager: undoManager)
+                            }
+                            .disabled(item.back == nil && other.back == nil)
+                        }
+                    }
+                }
+                Button(loc("No back"), systemImage: "xmark.rectangle") {
+                    state.batch.removeBack(item.id, undoManager: undoManager)
+                }
+                .disabled(item.back == nil)
+            } label: {
+                Label(loc("Swap Back With…"), systemImage: "arrow.left.arrow.right")
+            }
+            .menuIndicator(.hidden)
+            .disabled(!state.batch.canRemoveItems || cropping)
+            .help(loc("Swap Back With…"))
+        }
     }
 
     /// Removes the card and moves on to the next one, or closes the focus when none is left.

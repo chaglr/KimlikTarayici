@@ -173,3 +173,82 @@ import Testing
     #expect(batch.session.items[1].front.current.cgImage === uncropped)
     #expect(deck.cards.first { $0.id == cardID }?.images[.front]?.current.cgImage === uncropped)
 }
+
+@MainActor
+@Test func swappingAndRemovingBacksKeepsTheSavedCardsInStepAndUndoes() throws {
+    let suite = "BatchCardEditTests.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let (batch, deck) = makeBatch(defaults: defaults)
+    let side = tinySide
+    let backA = try side(), backB = try side()
+    batch.session.items = [
+        BatchItem(front: try side(), back: backA), BatchItem(front: try side(), back: backB), BatchItem(front: try side())
+    ]
+    let itemIDs = batch.session.items.map(\.id)
+
+    // While the backs are still to come the pairing is by order, so nothing changes.
+    batch.session.phase = .backs
+    batch.swapBacks(itemIDs[0], with: itemIDs[1], undoManager: nil)
+    #expect(batch.session.items[0].back?.current.cgImage === backA.current.cgImage)
+
+    batch.session.phase = .done
+    batch.commitCards()
+    func backs() -> [CGImage?] {
+        batch.session.committedCardIDs.map { id in deck.cards.first { $0.id == id }?.images[.back]?.current.cgImage }
+    }
+    let undo = UndoManager()
+    undo.groupsByEvent = false
+
+    undo.beginUndoGrouping()
+    batch.swapBacks(itemIDs[0], with: itemIDs[1], undoManager: undo)
+    undo.endUndoGrouping()
+    #expect(batch.session.items[0].back?.current.cgImage === backB.current.cgImage)
+    #expect(batch.session.items[1].back?.current.cgImage === backA.current.cgImage)
+    #expect(backs()[0] === backB.current.cgImage && backs()[1] === backA.current.cgImage)
+
+    // The third card had no back: it takes card 1's, which is then front only on the page.
+    undo.beginUndoGrouping()
+    batch.swapBacks(itemIDs[0], with: itemIDs[2], undoManager: undo)
+    undo.endUndoGrouping()
+    #expect(batch.session.items[0].back == nil && backs()[0] == nil)
+    #expect(deck.cards.first { $0.id == batch.session.committedCardIDs[0] }?.backless == true)
+    #expect(backs()[2] === backB.current.cgImage)
+    #expect(deck.cards.first { $0.id == batch.session.committedCardIDs[2] }?.backless == false)
+
+    undo.beginUndoGrouping()
+    batch.removeBack(itemIDs[1], undoManager: undo)
+    undo.endUndoGrouping()
+    #expect(batch.session.items[1].back == nil && backs()[1] == nil)
+
+    undo.undo()
+    undo.undo()
+    undo.undo()
+    #expect(batch.session.items[0].back?.current.cgImage === backA.current.cgImage)
+    #expect(batch.session.items[1].back?.current.cgImage === backB.current.cgImage)
+    #expect(batch.session.items[2].back == nil)
+    #expect(backs()[0] === backA.current.cgImage && backs()[1] === backB.current.cgImage && backs()[2] == nil)
+}
+
+@MainActor
+private func makeBatch(defaults: UserDefaults) -> (BatchController, CardDeck) {
+    let board = StatusBoard()
+    let settings = OutputSettings(defaults: defaults)
+    let connection = ScannerConnection(defaults: defaults)
+    let deck = CardDeck(board: board, settings: settings)
+    let scanner = ScanController(connection: connection, settings: settings, deck: deck, board: board)
+    let export = ExportService(deck: deck, settings: settings, board: board, defaults: defaults)
+    let batch = BatchController(
+        scanner: scanner, connection: connection, settings: settings, deck: deck, board: board, export: export
+    )
+    return (batch, deck)
+}
+
+private func tinySide() throws -> SideImage {
+    let context = try #require(CGContext(
+        data: nil, width: 4, height: 4, bitsPerComponent: 8, bytesPerRow: 0,
+        space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue
+    ))
+    let image = ScanImage(cgImage: try #require(context.makeImage()), dpi: 300)
+    return SideImage(original: image, current: image, cardSize: nil, thumbnail: image.cgImage)
+}

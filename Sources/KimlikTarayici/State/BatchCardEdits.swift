@@ -1,7 +1,7 @@
 import Foundation
 import KimlikCore
 
-/// Rotating, cropping and removing one batch card from the card focus. Once the batch is saved, its cards also live in the
+/// Rotating, cropping, re-pairing and removing one batch card from the card focus. Once the batch is saved, its cards also live in the
 /// deck (`committedCardIDs`, in the same order as `session.items`), and both are kept in step.
 extension BatchController {
     /// Removing a card while the backs are still to come would pair the backs with the wrong fronts.
@@ -50,6 +50,48 @@ extension BatchController {
         }
         if session.items.isEmpty { restart() }
         registerUndo(to: before, named: loc("Delete"), undoManager: undoManager)
+    }
+
+    /// Exchanges the backs of two cards the backs pass paired by the wrong order; a card without a back takes the
+    /// other's, which is then left without one. Undo pairs them as before.
+    func swapBacks(_ itemID: BatchItem.ID, with otherID: BatchItem.ID, undoManager: UndoManager?) {
+        guard canRemoveItems, itemID != otherID,
+              let first = session.items.firstIndex(where: { $0.id == itemID }),
+              let second = session.items.firstIndex(where: { $0.id == otherID }),
+              session.items[first].back != nil || session.items[second].back != nil else { return }
+        let before = snapshot
+        let firstBack = (session.items[first].back, session.items[first].recognition[.back])
+        setBack(at: first, session.items[second].back, info: session.items[second].recognition[.back])
+        setBack(at: second, firstBack.0, info: firstBack.1)
+        registerUndo(to: before, named: loc("Swap Backs"), undoManager: undoManager)
+    }
+
+    /// Takes the back off a card that has none of its own ("No back"); the page then shows its front only.
+    /// Undo puts the back on again.
+    func removeBack(_ itemID: BatchItem.ID, undoManager: UndoManager?) {
+        guard canRemoveItems, let index = session.items.firstIndex(where: { $0.id == itemID }),
+              session.items[index].back != nil else { return }
+        let before = snapshot
+        setBack(at: index, nil, info: nil)
+        registerUndo(to: before, named: loc("No back"), undoManager: undoManager)
+    }
+
+    /// Sets the back of the item at `index` and, once saved, of its deck card, with the recognition that belongs to it.
+    private func setBack(at index: Int, _ back: SideImage?, info: CardInfo?) {
+        let itemID = session.items[index].id
+        recognition.cancel(itemID, side: .back)
+        session.items[index].back = back
+        session.items[index].recognition[.back] = info
+        if session.committedCardIDs.indices.contains(index),
+           let card = deck.cards.firstIndex(where: { $0.id == session.committedCardIDs[index] }) {
+            deck.cards[card].images[.back] = back
+            deck.cards[card].recognition[.back] = info
+            deck.cards[card].backless = back == nil
+            // A reading still running belonged to the old back and is dropped; the moved back is read again.
+            deck.restartMissingRecognition()
+        } else if back != nil, info == nil {
+            recognize(.back, at: index)
+        }
     }
 
     /// Edits one side: a saved card in the deck (`inDeck`, on its selected card), otherwise the batch item (`image`).
