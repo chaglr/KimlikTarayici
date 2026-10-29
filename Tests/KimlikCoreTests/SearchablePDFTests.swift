@@ -64,6 +64,26 @@ struct SearchablePDFTests {
         #expect(!text.localizedCaseInsensitiveContains("bank"))
     }
 
+    /// A redacted line is gone from the pixels, so the text layer, read from the same image, cannot hold it.
+    @Test func redactedTextStaysOutOfTextLayer() async throws {
+        let data = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Data, any Error>) in
+            DispatchQueue(label: "searchable-pdf-redact-test").async {
+                do {
+                    let image = try Self.textImage(lines: ["Alpha visible line", "Bravo secret 4711"])
+                    // The second line sits in the lower half (top-left origin).
+                    let redacted = try #require(image.redacted([CGRect(x: 0, y: 200, width: 1200, height: 200)]))
+                    let url = FileManager.default.temporaryDirectory.appending(path: "redact-\(UUID().uuidString).pdf")
+                    defer { try? FileManager.default.removeItem(at: url) }
+                    try PDFComposer.write([redacted], layout: Documents.layout(for: redacted), to: url, searchable: true)
+                    continuation.resume(returning: try Data(contentsOf: url))
+                } catch { continuation.resume(throwing: error) }
+            }
+        }
+        let text = try #require(PDFDocument(data: data)?.string)
+        #expect(text.contains("Alpha"), "Extracted: \(text)")
+        #expect(!text.contains("Bravo") && !text.contains("4711"), "Extracted: \(text)")
+    }
+
     private static let text = "Searchable document example"
 
     private static func composePDFs() throws -> [Data] {
@@ -81,7 +101,7 @@ struct SearchablePDFTests {
         return [searchable, try Data(contentsOf: url)]
     }
 
-    private static func textImage() throws -> ScanImage {
+    private static func textImage(lines: [String] = [text]) throws -> ScanImage {
         let context = try #require(CGContext(
             data: nil, width: 1200, height: 400, bitsPerComponent: 8, bytesPerRow: 0,
             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
@@ -89,12 +109,15 @@ struct SearchablePDFTests {
         context.setFillColor(CGColor(gray: 1, alpha: 1))
         context.fill(CGRect(x: 0, y: 0, width: 1200, height: 400))
         let font = CTFontCreateWithName("Helvetica" as CFString, 56, nil)
-        let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [
-            NSAttributedString.Key(kCTFontAttributeName as String): font,
-            NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(gray: 0, alpha: 1)
-        ]))
-        context.textPosition = CGPoint(x: 60, y: 180)
-        CTLineDraw(line, context)
+        for (index, string) in lines.enumerated() {
+            let line = CTLineCreateWithAttributedString(NSAttributedString(string: string, attributes: [
+                NSAttributedString.Key(kCTFontAttributeName as String): font,
+                NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(gray: 0, alpha: 1)
+            ]))
+            // One line sits in the middle; two take the upper and the lower half.
+            context.textPosition = CGPoint(x: 60, y: lines.count == 1 ? 180 : 280 - 200 * index)
+            CTLineDraw(line, context)
+        }
         return ScanImage(cgImage: try #require(context.makeImage()), dpi: 300)
     }
 }

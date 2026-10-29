@@ -15,8 +15,11 @@ struct GlassCardFocus: View {
     @Environment(GlassPanels.self) private var panels
     @Environment(\.undoManager) private var undoManager
     @FocusState private var takesKeys: Bool
-    /// The side shown alone is in the crop editor: drag a rectangle (or use the keys) to crop it.
-    @State private var cropping = false
+    /// The side shown alone is being edited by drawing on it: a rectangle crops it, or each one blacks out an area.
+    @State private var editor: SideEditor?
+    private var cropping: Bool { editor != nil }
+
+    enum SideEditor { case crop, redact }
 
     private let innerGap = GlassMetrics.unit
     private let stripTile: CGFloat = 96
@@ -58,9 +61,8 @@ struct GlassCardFocus: View {
                     #if os(macOS)
                     // Only a side shown alone is large enough to draw on.
                     if focus.side != nil {
-                        Button(cropping ? loc("Cancel") : loc("Crop"), systemImage: "crop") { cropping.toggle() }
-                            .disabled(state.scanner.isScanning)
-                            .help(cropping ? loc("Cancel") : loc("Crop"))
+                        editorButton(.crop, title: loc("Crop"), systemImage: "crop")
+                        editorButton(.redact, title: loc("Redact"), systemImage: "rectangle.inset.filled")
                     }
                     #endif
                     Button("Delete", systemImage: "trash", action: remove)
@@ -79,15 +81,15 @@ struct GlassCardFocus: View {
         .focused($takesKeys)
         .onAppear { takesKeys = true; panels.showsCardFocus = true }
         .onDisappear { panels.showsCardFocus = false }
-        .onChange(of: focus) { cropping = false }
+        .onChange(of: focus) { editor = nil }
         // The crop editor may hold the keys; when it goes, they come back here.
-        .onChange(of: cropping) { _, isCropping in if !isCropping { takesKeys = true } }
+        .onChange(of: editor) { _, editor in if editor == nil { takesKeys = true } }
         // A closing side column hands the keys back, or Escape and the arrows would go nowhere.
         .onChange(of: panels.isOpen) { _, isOpen in if !isOpen { takesKeys = true } }
         // An open side column has no keys of its own, so Escape closes it first.
         .closesOnEscape {
             if cropping {
-                cropping = false
+                editor = nil
             } else if panels.isOpen {
                 panels.showsScanner = false
                 panels.showsIntelligence = false
@@ -156,8 +158,8 @@ struct GlassCardFocus: View {
             HStack(spacing: innerGap) {
                 ForEach(sides) { side in
                     #if os(macOS)
-                    if cropping, let image = (side == .front ? item.front : item.back)?.current {
-                        cropEditor(item, side, image: image, width: fit.tile)
+                    if let editor, let image = (side == .front ? item.front : item.back)?.current {
+                        sideEditor(editor, item, side, image: image, width: fit.tile)
                     } else {
                         sideButton(item, side, number: number, width: fit.tile)
                     }
@@ -171,11 +173,26 @@ struct GlassCardFocus: View {
     }
 
     #if os(macOS)
-    /// The classic interface's crop editor on the side shown alone; a drawn rectangle crops it and ends the editing.
-    private func cropEditor(_ item: BatchItem, _ side: CardSide, image: ScanImage, width: CGFloat) -> some View {
-        CropImageView(image: image) { rect in
-            cropping = false
-            Task { await state.batch.crop(item.id, side: side, to: rect, undoManager: undoManager) }
+    /// Switches the editor on, or off when it is the one already on; the other editor gives way.
+    private func editorButton(_ kind: SideEditor, title: String, systemImage: String) -> some View {
+        let title = editor == kind ? loc("Cancel") : title
+        return Button(title, systemImage: systemImage) { editor = editor == kind ? nil : kind }
+            .disabled(state.scanner.isScanning)
+            .help(title)
+    }
+
+    /// The classic interface's crop editor on the side shown alone. Cropping: a drawn rectangle crops it and ends the
+    /// editing. Redacting: each rectangle becomes a black box, and the editor stays for the next one.
+    private func sideEditor(_ kind: SideEditor, _ item: BatchItem, _ side: CardSide, image: ScanImage, width: CGFloat) -> some View {
+        // Redacting keeps the zoom while each box replaces the image.
+        CropImageView(image: image, resetToken: kind == .redact ? AnyHashable(item.id) : nil) { rect in
+            switch kind {
+            case .crop:
+                editor = nil
+                Task { await state.batch.crop(item.id, side: side, to: rect, undoManager: undoManager) }
+            case .redact:
+                Task { await state.batch.redact(item.id, side: side, [rect], undoManager: undoManager) }
+            }
         }
         .frame(width: width, height: width / GlassMetrics.cardRatio)
         .clipShape(.rect(cornerRadius: GlassMetrics.tileRadius))

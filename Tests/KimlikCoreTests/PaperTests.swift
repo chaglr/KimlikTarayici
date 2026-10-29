@@ -38,4 +38,33 @@ struct PaperTests {
         #expect(marked.dpi == card.dpi)
         #expect(marked.jpegData(quality: 0.95) != card.jpegData(quality: 0.95))
     }
+
+    /// Boxes are drawn with a top-left origin: the one near the top blacks out the top only, and one past the edge is clipped.
+    @Test func redactionBlacksOutOnlyTheBoxes() throws {
+        let (width, height) = (200, 100)
+        let context = try #require(ScanImage.makeContext(width: width, height: height))
+        context.setFillColor(CGColor(red: 1, green: 0.5, blue: 0.25, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        let card = ScanImage(cgImage: try #require(context.makeImage()), dpi: 300)
+        let boxes = [CGRect(x: 10, y: 5, width: 40, height: 20), CGRect(x: 180, y: 90, width: 50, height: 50)]
+        let redacted = try #require(card.redacted(boxes))
+        #expect(redacted.pixelSize == card.pixelSize)
+        #expect(redacted.dpi == card.dpi)
+        // Rows start at the top; RGBA bytes.
+        let bytes = try #require(redacted.cgImage.dataProvider?.data as Data?)
+        let rowBytes = redacted.cgImage.bytesPerRow
+        func pixel(_ x: Int, _ y: Int) -> [UInt8] { Array(bytes[(y * rowBytes + x * 4)..<(y * rowBytes + x * 4 + 4)]) }
+        let black: [UInt8] = [0, 0, 0, 255]
+        let original = pixel(100, 50)
+        #expect(original != black)
+        #expect(pixel(10, 5) == black)
+        #expect(pixel(49, 24) == black)
+        #expect(pixel(199, 99) == black)
+        #expect(pixel(30, 15) == black)
+        // The same spot mirrored vertically, and the pixels just beside the box, keep their colour.
+        #expect(pixel(30, height - 1 - 15) == original)
+        #expect(pixel(50, 15) == original)
+        #expect(pixel(30, 25) == original)
+        #expect(pixel(179, 99) == original)
+    }
 }

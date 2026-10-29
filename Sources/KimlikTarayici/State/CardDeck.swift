@@ -229,6 +229,13 @@ final class CardDeck {
         board.status = loc("Cropped by hand. Check both sides before saving the PDF.")
     }
 
+    func redact(_ side: CardSide, _ pixelRects: [CGRect]) async {
+        // Like a crop, the boxes were drawn on the image shown now.
+        let shown = image(for: side)?.cgImage
+        guard await edit(side, expecting: shown, { await $0.redacted($1, pixelRects) }) else { return }
+        board.status = loc("Redacted. The covered area is black in the PDF and left out of its text.")
+    }
+
     /// Replaces a side of the selected card with an edited copy made off the main actor. Edits run one after
     /// another, each on the result of the one before. `expecting`: the edit is skipped unless the side still
     /// shows this image when its turn comes.

@@ -288,4 +288,21 @@ extension ScanImage {
         }
         return context.makeImage().map { ScanImage(cgImage: $0, dpi: dpi) }
     }
+
+    /// `pixelRects` (top-left origin) burned in as opaque black boxes; same size and dpi. The covered pixels are gone,
+    /// so text recognition on the result cannot read them.
+    public func redacted(_ pixelRects: [CGRect]) -> ScanImage? {
+        let width = cgImage.width, height = cgImage.height
+        guard let context = Self.makeContext(width: width, height: height) else { return nil }
+        let bounds = CGRect(x: 0, y: 0, width: width, height: height)
+        context.draw(cgImage, in: bounds)
+        context.setFillColor(CGColor(gray: 0, alpha: 1))
+        for rect in pixelRects {
+            let box = rect.integral.intersection(bounds)
+            guard !box.isEmpty else { continue }
+            // CGContext has a bottom-left origin.
+            context.fill(CGRect(x: box.minX, y: CGFloat(height) - box.maxY, width: box.width, height: box.height))
+        }
+        return context.makeImage().map { ScanImage(cgImage: $0, dpi: dpi) }
+    }
 }

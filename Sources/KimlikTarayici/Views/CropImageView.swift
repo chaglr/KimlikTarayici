@@ -9,12 +9,14 @@ import SwiftUI
 /// The callback receives the selection in image pixel coordinates (top-left origin).
 struct CropImageView: View {
     let image: ScanImage
+    /// Changes reset the zoom; nil resets it whenever the image changes.
+    var resetToken: AnyHashable?
     let onCrop: (CGRect) -> Void
 
     var body: some View {
         ZoomableCanvas(
             contentSize: image.pixelSize,
-            resetToken: AnyHashable(ObjectIdentifier(image.cgImage)),
+            resetToken: resetToken ?? AnyHashable(ObjectIdentifier(image.cgImage)),
             onSelect: onCrop,
             describeSelection: describe
         ) { _ in

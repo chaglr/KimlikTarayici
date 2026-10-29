@@ -1,8 +1,8 @@
 import Foundation
 import KimlikCore
 
-/// Rotating, cropping, re-pairing and removing one batch card from the card focus. Once the batch is saved, its cards also live in the
-/// deck (`committedCardIDs`, in the same order as `session.items`), and both are kept in step.
+/// Rotating, cropping, redacting, re-pairing and removing one batch card from the card focus. Once the batch is saved,
+/// its cards also live in the deck (`committedCardIDs`, in the same order as `session.items`), and both are kept in step.
 extension BatchController {
     /// Removing a card while the backs are still to come would pair the backs with the wrong fronts.
     var canRemoveItems: Bool { !scanner.isScanning && (session.phase == .choosing || session.phase == .done) }
@@ -31,6 +31,17 @@ extension BatchController {
         guard undoState != uncropped, session.items.contains(where: { $0.id == itemID }) else { return }
         board.status = loc("Cropped by hand. Check both sides before saving the PDF.")
         registerUndo(to: before, named: loc("Crop"), undoManager: undoManager)
+    }
+
+    /// Covers `pixelRects` of `side`, drawn on the image shown now, with black boxes. Undo brings the uncovered side back.
+    func redact(_ itemID: BatchItem.ID, side: CardSide, _ pixelRects: [CGRect], undoManager: UndoManager?) async {
+        guard !scanner.isScanning else { return }
+        let before = snapshot
+        let unredacted = undoState
+        await edit(itemID, side, inDeck: { await $0.redact(side, pixelRects) }, image: { await $0.redacted($1, pixelRects) })
+        guard undoState != unredacted, session.items.contains(where: { $0.id == itemID }) else { return }
+        board.status = loc("Redacted. The covered area is black in the PDF and left out of its text.")
+        registerUndo(to: before, named: loc("Redact"), undoManager: undoManager)
     }
 
     /// Removes the card from the batch and, once saved, from the page; Undo brings it back.

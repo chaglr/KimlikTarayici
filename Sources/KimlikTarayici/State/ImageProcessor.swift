@@ -181,6 +181,13 @@ final class ImageProcessor: Sendable {
         }
     }
 
+    /// Black boxes over `pixelRects`; the card's place and size stay as they were.
+    func redacted(_ side: SideImage, _ pixelRects: [CGRect]) async -> SideImage? {
+        await perform {
+            side.current.redacted(pixelRects).map { Self.makeSide(original: side.original, current: $0, cardSize: side.cardSize) }
+        }
+    }
+
     func restored(_ side: SideImage) async -> SideImage {
         await perform { Self.makeSide(original: side.original, current: side.original, cardSize: side.cardSize) }
     }
