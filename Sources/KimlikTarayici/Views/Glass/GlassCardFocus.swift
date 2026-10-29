@@ -60,13 +60,11 @@ struct GlassCardFocus: View {
                     .disabled(state.scanner.isScanning || cropping)
                     .help("Rotate 90°")
                     pairingMenu
-                    #if os(macOS)
                     // Only a side shown alone is large enough to draw on.
                     if focus.side != nil {
                         editorButton(.crop, title: loc("Crop"), systemImage: "crop")
                         editorButton(.redact, title: loc("Redact"), systemImage: "rectangle.inset.filled")
                     }
-                    #endif
                     Button("Delete", systemImage: "trash", action: remove)
                         .disabled(!state.batch.canRemoveItems)
                         .help("Delete")
@@ -159,22 +157,17 @@ struct GlassCardFocus: View {
         return VStack(spacing: 0) {
             HStack(spacing: innerGap) {
                 ForEach(sides) { side in
-                    #if os(macOS)
                     if let editor, let image = (side == .front ? item.front : item.back)?.current {
                         sideEditor(editor, item, side, image: image, width: fit.tile)
                     } else {
                         sideButton(item, side, number: number, width: fit.tile)
                     }
-                    #else
-                    sideButton(item, side, number: number, width: fit.tile)
-                    #endif
                 }
             }
             GlassCardCaption(item: item, number: number)
         }
     }
 
-    #if os(macOS)
     /// Switches the editor on, or off when it is the one already on; the other editor gives way.
     private func editorButton(_ kind: SideEditor, title: String, systemImage: String) -> some View {
         let title = editor == kind ? loc("Cancel") : title
@@ -183,14 +176,11 @@ struct GlassCardFocus: View {
             .help(title)
     }
 
-    /// The classic interface's crop editor on the side shown alone. Cropping: a drawn rectangle crops it and ends the
-    /// editing. Redacting: each rectangle becomes a black box, and the editor stays for the next one.
+    /// The crop editor on the side shown alone: the classic interface's on the Mac, `SideRectEditor` on the iPhone.
+    /// Cropping: a drawn rectangle crops it and ends the editing. Redacting: each rectangle becomes a black box, and
+    /// the editor stays for the next one.
     private func sideEditor(_ kind: SideEditor, _ item: BatchItem, _ side: CardSide, image: ScanImage, width: CGFloat) -> some View {
-        // Redacting keeps the zoom while each box replaces the image.
-        CropImageView(
-            image: image, purpose: kind == .redact ? .redact : .crop,
-            resetToken: kind == .redact ? AnyHashable(item.id) : nil
-        ) { rect in
+        let apply = { (rect: CGRect) in
             switch kind {
             case .crop:
                 editor = nil
@@ -203,11 +193,20 @@ struct GlassCardFocus: View {
                 }
             }
         }
-        .frame(width: width, height: width / GlassMetrics.cardRatio)
-        .clipShape(.rect(cornerRadius: GlassMetrics.tileRadius))
-        .allowsHitTesting(!state.scanner.isScanning && !redactionPending)
+        #if os(macOS)
+        // Redacting keeps the zoom while each box replaces the image.
+        let editorView = CropImageView(
+            image: image, purpose: kind == .redact ? .redact : .crop,
+            resetToken: kind == .redact ? AnyHashable(item.id) : nil, onCrop: apply
+        )
+        #else
+        let editorView = SideRectEditor(image: image, isRedacting: kind == .redact, onApply: apply)
+        #endif
+        return editorView
+            .frame(width: width, height: width / GlassMetrics.cardRatio)
+            .clipShape(.rect(cornerRadius: GlassMetrics.tileRadius))
+            .allowsHitTesting(!state.scanner.isScanning && !redactionPending)
     }
-    #endif
 
     private func sideButton(_ item: BatchItem, _ side: CardSide, number: Int, width: CGFloat) -> some View {
         let image = side == .front ? item.front.current.cgImage : item.back?.current.cgImage

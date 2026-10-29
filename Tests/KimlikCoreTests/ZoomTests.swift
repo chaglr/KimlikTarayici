@@ -86,6 +86,15 @@ private func close(_ lhs: CGFloat, _ rhs: CGFloat, _ tolerance: CGFloat = 1e-6) 
         #expect(close(rect.width, 100) && close(rect.height, 40))
     }
 
+    @Test func cropRectOnPillarboxedPortraitImage() {
+        // The iPhone editor: a portrait 600x1000 image fitted into 500x400 sits at x 130...370, 0.4 points per pixel.
+        let portrait = CGSize(width: 600, height: 1000)
+        let rect = ZoomState().contentRect(
+            fromView: CGRect(x: 150, y: 40, width: 80, height: 120), content: portrait, in: view
+        )
+        #expect(close(rect.minX, 50) && close(rect.minY, 100) && close(rect.width, 200) && close(rect.height, 300))
+    }
+
     @Test func cropRectIsClippedToImage() {
         let rect = ZoomState().contentRect(
             fromView: CGRect(x: -50, y: 0, width: 700, height: 500), content: content, in: view
