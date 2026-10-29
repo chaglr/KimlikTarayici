@@ -16,7 +16,8 @@ extension BatchController {
         for side in sides {
             await edit(itemID, side, inDeck: { await $0.rotate(side) }, image: { await $0.rotated($1) })
         }
-        guard undoState != unturned else { return }
+        // Clear All meanwhile empties the session; its undo would bring the cleared cards back.
+        guard undoState != unturned, session.items.contains(where: { $0.id == itemID }) else { return }
         registerUndo(to: before, named: loc("Rotate 90°"), undoManager: undoManager)
     }
 
@@ -27,7 +28,7 @@ extension BatchController {
         let before = snapshot
         let uncropped = undoState
         await edit(itemID, side, inDeck: { await $0.crop(side, to: pixelRect) }, image: { await $0.cropped($1, to: pixelRect) })
-        guard undoState != uncropped else { return }
+        guard undoState != uncropped, session.items.contains(where: { $0.id == itemID }) else { return }
         board.status = loc("Cropped by hand. Check both sides before saving the PDF.")
         registerUndo(to: before, named: loc("Crop"), undoManager: undoManager)
     }

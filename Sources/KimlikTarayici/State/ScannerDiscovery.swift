@@ -48,6 +48,12 @@ final class ScannerDiscovery {
         }
     }
 
+    /// Stops browsing; the browsers hold this object, so a short-lived discovery must call it.
+    func stop() {
+        for browser in browsers.values { browser.cancel() }
+        browsers = [:]
+    }
+
     /// The scanner a remembered selection refers to, also after its instance name changed.
     func scanner(matching stored: String?) -> Scanner? {
         guard let stored else { return nil }

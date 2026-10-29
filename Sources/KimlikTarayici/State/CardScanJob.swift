@@ -25,6 +25,14 @@ enum CardScanJob {
         let batch = BatchController(
             scanner: scanner, connection: connection, settings: settings, deck: deck, board: board, export: export
         )
+        // Browse briefly, so a scanner whose address changed since it was remembered is still found.
+        connection.discovery.start()
+        defer { connection.discovery.stop() }
+        if !connection.isManual, !connection.isDemo {
+            for _ in 0..<30 where connection.discovery.scanner(matching: connection.selectedScannerID) == nil {
+                try await Task.sleep(for: .milliseconds(100))
+            }
+        }
         await connection.refreshCapabilities()
         settings.adopt(resolutions: connection.resolutions)
         do {

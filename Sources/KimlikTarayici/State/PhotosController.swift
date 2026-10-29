@@ -21,6 +21,8 @@ final class PhotosController {
     var format = PhotoFormat.jpeg
     /// Where the photos were saved last; nil until saved.
     private(set) var savedFolder: URL?
+    /// True while photos are written to a folder; Clear All waits for it.
+    private(set) var isSaving = false
     private(set) var scanDate = Date.now
 
     private let scanner: ScanController
@@ -103,6 +105,8 @@ final class PhotosController {
     /// Writes every photo into `folder` as `Photo_<date>_<n>`, never overwriting a file; returns the files.
     func save(to folder: URL) async -> [URL] {
         guard canSave else { return [] }
+        isSaving = true
+        defer { isSaving = false }
         let scoped = folder.startAccessingSecurityScopedResource()
         defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
         let format = format

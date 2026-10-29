@@ -48,8 +48,10 @@ extension AppState {
         undoManager?.setActionName(loc("Delete"))
     }
 
-    /// Clear All waits for scans, imports, page edits, exports and a share being prepared.
-    var canClearAll: Bool { acceptsDrops && !isPreparingShare }
+    /// Clear All waits for scans, imports, page edits, exports, an open save panel and a share being prepared.
+    var canClearAll: Bool {
+        acceptsDrops && !isPreparingShare && !export.isBusy && export.exportRequest == nil && !photos.isSaving
+    }
 
     /// "Clear All", for privacy at a front desk: cancels recognition and removes every ID card, photo and document
     /// page, the undo history (its entries hold the removed images) and the private temporary files except the

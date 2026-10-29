@@ -263,7 +263,7 @@ extension ReadabilityIssue {
 
     /// What VoiceOver hears for a side that may be hard to read ("Front: This side may be blurred. …"), or "".
     static func spoken(_ issues: Set<Self>, side: CardSide) -> String {
-        issues.isEmpty ? "" : "\(side.title): " + issues.sorted().map(\.advice).joined(separator: " ")
+        issues.isEmpty ? "" : loc("\(side.title): \(issues.sorted().map(\.advice).joined(separator: " "))")
     }
 }
 
@@ -273,18 +273,20 @@ struct GlassReadabilityNote: View {
     let issues: Set<ReadabilityIssue>
 
     var body: some View {
-        VStack(alignment: .leading, spacing: GlassMetrics.unit / 2) {
-            ForEach(issues.sorted(), id: \.self) { issue in
-                Label {
-                    Text(issue.title)
-                } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill").symbolRenderingMode(.multicolor)
+        GlassEffectContainer {
+            VStack(alignment: .leading, spacing: GlassMetrics.unit / 2) {
+                ForEach(issues.sorted(), id: \.self) { issue in
+                    Label {
+                        Text(issue.title)
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill").symbolRenderingMode(.multicolor)
+                    }
+                    .font(.caption)
+                    .padding(.horizontal, GlassMetrics.unit + 2)
+                    .frame(height: GlassMetrics.chipHeight - GlassMetrics.unit)
+                    .glassEffect(.regular, in: .capsule)
+                    .help(issue.advice)
                 }
-                .font(.caption)
-                .padding(.horizontal, GlassMetrics.unit + 2)
-                .frame(height: GlassMetrics.chipHeight - GlassMetrics.unit)
-                .glassEffect(.regular, in: .capsule)
-                .help(issue.advice)
             }
         }
         .padding(GlassMetrics.unit / 2)

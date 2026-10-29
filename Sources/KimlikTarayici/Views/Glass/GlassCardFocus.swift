@@ -57,9 +57,9 @@ struct GlassCardFocus: View {
                     #if os(macOS)
                     // Only a side shown alone is large enough to draw on.
                     if focus.side != nil {
-                        Button(cropping ? "Cancel" : "Crop", systemImage: "crop") { cropping.toggle() }
+                        Button(cropping ? loc("Cancel") : loc("Crop"), systemImage: "crop") { cropping.toggle() }
                             .disabled(state.scanner.isScanning)
-                            .help(cropping ? "Cancel" : "Crop")
+                            .help(cropping ? loc("Cancel") : loc("Crop"))
                     }
                     #endif
                     Button("Delete", systemImage: "trash", action: remove)

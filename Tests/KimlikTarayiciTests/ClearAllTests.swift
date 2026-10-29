@@ -46,6 +46,16 @@ import Testing
     #expect(FileManager.default.fileExists(atPath: share.appending(path: "Scan.pdf").path(percentEncoded: false)))
 }
 
+@MainActor
+@Test func clearAllWaitsForTheSavePanel() {
+    let state = AppState()
+    #expect(state.canClearAll)
+    state.export.exportRequest = PDFExport(data: Data("card".utf8), fileName: "Scan", summary: "")
+    #expect(!state.canClearAll)
+    state.export.exportRequest = nil
+    #expect(state.canClearAll)
+}
+
 private func makeImage() throws -> ScanImage {
     let context = try #require(CGContext(
         data: nil, width: 4, height: 4, bitsPerComponent: 8, bytesPerRow: 0,

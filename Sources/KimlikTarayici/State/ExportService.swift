@@ -18,6 +18,8 @@ final class ExportService {
         didSet { if let importRequest { pendingImport = importRequest } }
     }
     private(set) var pendingImport: ImportRequest?
+    /// True while a PDF is built for saving or printing, or cards are written to a folder; Clear All waits for it.
+    private(set) var isBusy = false
 
     private let deck: CardDeck
     private let settings: OutputSettings
@@ -79,6 +81,8 @@ final class ExportService {
     /// Builds the PDF off the main actor, then asks the window for a place to save it; `fileName` is the name the
     /// save sheet built (`Surname_Name_Date_Type`), else the deck's own.
     func savePDF(fileName: String? = nil) async {
+        isBusy = true
+        defer { isBusy = false }
         do {
             if let export = try await pagePDF(fileName: fileName) { exportRequest = export }
         } catch {
@@ -128,6 +132,8 @@ final class ExportService {
     func printPage() async {
         let pages = outputPages
         guard !pages.isEmpty else { return }
+        isBusy = true
+        defer { isBusy = false }
         do {
             // Full quality for paper.
             let data = try await processor.pdfData(pages, searchable: false, grayscale: settings.blackAndWhite,
@@ -167,6 +173,8 @@ final class ExportService {
     /// One PDF per card in `folder`, named after each card's template; returns the files written so the
     /// window can reveal them in Finder.
     func exportSeparatePages(_ cards: [CardEntry], to folder: URL) async -> [URL] {
+        isBusy = true
+        defer { isBusy = false }
         let scoped = folder.startAccessingSecurityScopedResource()
         defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
         let jobs = pageJobs(cards, in: folder)
