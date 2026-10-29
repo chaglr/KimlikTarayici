@@ -46,7 +46,7 @@ struct PageSetPreview: View {
                 .animation(.easeOut(duration: 0.15), value: isHovering)
                 .help("Click to enlarge")
                 .accessibilityLabel("Enlarge page preview")
-                .accessibilityValue(loc("Page \(current + 1) of \(pages.count)"))
+                .accessibilityValue(loc("Page \(current + 1) of \(pages.count)") + ", " + loc("\(page.sides.count) cards"))
                 .sheet(isPresented: $showsSheet) {
                     PageZoomSheet(layout: page.layout, images: page.sides.map(\.current.cgImage))
                 }

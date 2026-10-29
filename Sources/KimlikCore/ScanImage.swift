@@ -262,6 +262,8 @@ extension ScanImage {
         guard let context = Self.makeContext(width: width, height: height) else { return nil }
         let bounds = CGRect(x: 0, y: 0, width: width, height: height)
         context.draw(cgImage, in: bounds)
+        // Only over the card's own pixels: no gray fragments in the transparent rounded corners.
+        context.setBlendMode(.sourceAtop)
         let pixelsPerMM = Units.pixelsPerMillimetre(dpi: dpi)
         let font = CTFontCreateWithName("Helvetica-Bold" as CFString, Self.watermarkTextHeight * pixelsPerMM, nil)
         let line = CTLineCreateWithAttributedString(NSAttributedString(string: text + "     ", attributes: [
