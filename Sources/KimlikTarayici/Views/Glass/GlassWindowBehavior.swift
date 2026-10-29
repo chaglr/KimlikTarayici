@@ -97,15 +97,23 @@ struct ClearAllConfirmation: ViewModifier {
     @Environment(\.undoManager) private var undoManager
 
     func body(content: Content) -> some View {
-        content.confirmationDialog(
-            Text(verbatim: loc("Clear all scans?")), isPresented: Bindable(state).confirmsClearAll
-        ) {
-            Button(loc("Clear All"), role: .destructive) { state.clearAll(undoManager: undoManager) }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(verbatim: loc(
-                "All ID cards, photos and document pages are removed, and the app’s temporary files are deleted. This cannot be undone."
-            ))
-        }
+        let title = Text(verbatim: loc("Clear all scans?"))
+        #if os(macOS)
+        content.confirmationDialog(title, isPresented: Bindable(state).confirmsClearAll) { actions } message: { message }
+        #else
+        // Opened from a menu, a confirmation dialog is a popover on iPhone, which drops its title and Cancel.
+        content.alert(title, isPresented: Bindable(state).confirmsClearAll) { actions } message: { message }
+        #endif
+    }
+
+    @ViewBuilder private var actions: some View {
+        Button(loc("Clear All"), role: .destructive) { state.clearAll(undoManager: undoManager) }
+        Button("Cancel", role: .cancel) {}
+    }
+
+    private var message: Text {
+        Text(verbatim: loc(
+            "All ID cards, photos and document pages are removed, and the app’s temporary files are deleted. This cannot be undone."
+        ))
     }
 }
