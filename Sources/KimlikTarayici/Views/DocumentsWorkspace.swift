@@ -1,13 +1,11 @@
 #if os(macOS)
 import KimlikCore
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct DocumentsWorkspace: View {
     @Environment(AppState.self) private var state
 
     @FocusState private var hasFocus: Bool
-    @State private var picksExistingPDF = false
     @Environment(\.undoManager) private var undoManager
 
     var body: some View {
@@ -57,7 +55,7 @@ struct DocumentsWorkspace: View {
                     .buttonStyle(.glassProminent)
                     .tint(Theme.primaryGlass)
                     .disabled(!state.documents.canSave)
-                Button("Add to Existing PDF…") { picksExistingPDF = true }
+                Button("Add to Existing PDF…") { state.export.importRequest = .existingPDF }
                     .buttonStyle(.glass)
                     .disabled(!state.documents.canSave)
                 Spacer(minLength: 8)
@@ -73,20 +71,6 @@ struct DocumentsWorkspace: View {
             guard state.canDeleteSelection else { return .ignored }
             state.deleteSelection(undoManager: undoManager)
             return .handled
-        }
-        .fileExporter(
-            isPresented: Binding(get: { state.documents.exportRequest != nil },
-                                 set: { if !$0 { state.documents.exportRequest = nil } }),
-            document: state.documents.exportRequest.map { PDFFile(data: $0.data) }, contentType: .pdf,
-            defaultFilename: state.documents.exportRequest?.fileName,
-            onCompletion: state.documents.finishExport
-        )
-        .fileDialogDefaultDirectory(state.documents.exportFolder)
-        .fileImporter(isPresented: $picksExistingPDF, allowedContentTypes: [.pdf]) { result in
-            switch result {
-            case .success(let url): Task { await state.documents.addToExistingPDF(url) }
-            case .failure(let error): state.board.present(error)
-            }
         }
     }
 

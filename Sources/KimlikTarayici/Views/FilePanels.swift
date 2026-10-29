@@ -46,7 +46,15 @@ private struct FilePanels: ViewModifier {
             ) { result in
                 if let url = state.export.finishExport(result) { Finder.reveal([url]) }
             }
-            .fileDialogDefaultDirectory(state.export.exportFolder)
+            .fileExporter(
+                isPresented: present(state.documents, \.exportRequest),
+                document: state.documents.exportRequest.map { PDFFile(data: $0.data) },
+                contentType: .pdf,
+                defaultFilename: state.documents.exportRequest?.fileName,
+                onCompletion: state.documents.finishExport
+            )
+            .fileDialogDefaultDirectory(state.documents.exportFolder ?? state.export.exportFolder)
+            .fileImporter(isPresented: isRequest(.existingPDF), allowedContentTypes: [.pdf]) { handleExistingPDF($0) }
             .fileImporter(
                 isPresented: isRequest(.folder, .photosFolder),
                 allowedContentTypes: [.folder]
@@ -80,7 +88,7 @@ private struct FilePanels: ViewModifier {
         switch state.export.importRequest {
         case .folder: Text("Each card will be saved to this folder as its own PDF.")
         case .photosFolder: Text("Each photo will be saved to this folder as its own file.")
-        case .files, nil: nil
+        case .files, .existingPDF, nil: nil
         }
     }
 
@@ -88,6 +96,14 @@ private struct FilePanels: ViewModifier {
         state.export.importRequest = nil
         switch result {
         case .success(let urls): state.startImport(urls)
+        case .failure(let error): state.board.present(error)
+        }
+    }
+
+    private func handleExistingPDF(_ result: Result<URL, any Error>) {
+        state.export.importRequest = nil
+        switch result {
+        case .success(let url): Task { await state.documents.addToExistingPDF(url) }
         case .failure(let error): state.board.present(error)
         }
     }

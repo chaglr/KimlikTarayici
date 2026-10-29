@@ -67,6 +67,8 @@ struct GlassDocumentsFlow: View {
         Divider()
         Button("From File", systemImage: "square.and.arrow.down") { state.export.requestFiles() }
             .disabled(state.scanner.isScanning || state.isImporting)
+        Button(loc("Add to Existing PDF…"), systemImage: "doc.badge.plus") { state.export.importRequest = .existingPDF }
+            .disabled(!documents.canSave)
         Divider()
         Button(loc("Clear All…")) { state.confirmsClearAll = true }
             .disabled(!state.canClearAll)

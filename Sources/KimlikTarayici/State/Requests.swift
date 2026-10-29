@@ -37,4 +37,6 @@ enum ImportRequest: Equatable {
     case files
     case folder
     case photosFolder
+    /// A PDF that the documents' pages are added to, in a new file.
+    case existingPDF
 }
