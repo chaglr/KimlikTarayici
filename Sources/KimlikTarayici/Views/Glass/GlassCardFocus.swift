@@ -52,7 +52,7 @@ struct GlassCardFocus: View {
                         let sides = focus.side.map { [$0] } ?? CardSide.allCases
                         Task { await state.batch.rotate(focus.itemID, sides: sides, undoManager: undoManager) }
                     }
-                    .disabled(state.scanner.isScanning)
+                    .disabled(state.scanner.isScanning || cropping)
                     .help("Rotate 90°")
                     #if os(macOS)
                     // Only a side shown alone is large enough to draw on.
@@ -79,6 +79,8 @@ struct GlassCardFocus: View {
         .onAppear { takesKeys = true; panels.showsCardFocus = true }
         .onDisappear { panels.showsCardFocus = false }
         .onChange(of: focus) { cropping = false }
+        // The crop editor may hold the keys; when it goes, they come back here.
+        .onChange(of: cropping) { _, isCropping in if !isCropping { takesKeys = true } }
         // A closing side column hands the keys back, or Escape and the arrows would go nowhere.
         .onChange(of: panels.isOpen) { _, isOpen in if !isOpen { takesKeys = true } }
         // An open side column has no keys of its own, so Escape closes it first.
