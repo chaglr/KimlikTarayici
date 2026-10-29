@@ -22,8 +22,9 @@ public enum Readability {
     /// Grey standard deviation (0...255) a tile needs to say anything about sharpness.
     static let minimumTileContrast = 20.0
     static let minimumContrastedTiles = 4
-    /// 90th percentile of the per-tile Laplacian-to-grey variance ratio below this reads as blurred.
-    static let blurredBelow = 0.02
+    /// 90th percentile of the per-tile Laplacian-to-grey variance ratio below this reads as blurred. Measured on eight
+    /// real 300 dpi cards: sharp 1.15-5.2, Gaussian blur of sigma 2 px 0.045-0.48, sigma 4 px 0.009-0.045.
+    static let blurredBelow = 0.05
     /// A glare blob covers at least this share of the measured area, at most `largestGlare`, and fills half its box.
     static let smallestGlare = 0.02
     static let largestGlare = 0.35
