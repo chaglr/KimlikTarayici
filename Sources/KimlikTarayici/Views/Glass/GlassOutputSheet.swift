@@ -29,24 +29,52 @@ struct GlassOutputSheet: View {
         return "\(settings.arrangement)|\(settings.paper)|\(settings.fileSizeLimit)|\(settings.blackAndWhite)|\(settings.watermark)"
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    #endif
+
+    /// A phone, or text too large for the side-by-side sheet: everything goes in one scrolling column.
+    private var isStacked: Bool {
+        #if os(iOS)
+        if sizeClass == .compact { return true }
+        #endif
+        return typeSize.isAccessibilitySize
+    }
+
+    private var showsLayout: Bool { mode.usesCards && pageOptions.showsLayout }
+    private var showsNames: Bool { mode.usesCards && !separateFiles }
+
     var body: some View {
         VStack(spacing: GlassMetrics.margin) {
-            HStack(alignment: .top, spacing: GlassMetrics.margin) {
-                preview.frame(width: Self.previewSize.width, height: Self.previewSize.height)
-                // The layout previews share the form's column, so the sheet stays as tall as the page preview.
-                VStack(spacing: GlassMetrics.unit) {
-                    Form { options }
-                        .formStyle(.grouped)
-                        .scrollContentBackground(.hidden)
-                    if mode.usesCards, pageOptions.showsLayout { GlassLayoutChoices() }
+            if isStacked {
+                // One Form scrolls the preview, choices and name together; a Form inside a ScrollView has no height.
+                Form {
+                    Section { previewBox.frame(maxWidth: .infinity) }
+                    Section { options }
+                    if showsLayout { Section { GlassLayoutChoices() } }
+                    if showsNames { Section { nameFields } }
                 }
-                .frame(height: Self.previewSize.height, alignment: .top)
+                .formStyle(.grouped)
+                .scrollContentBackground(.hidden)
+            } else {
+                HStack(alignment: .top, spacing: GlassMetrics.margin) {
+                    previewBox
+                    // The layout previews share the form's column, so the sheet stays as tall as the page preview.
+                    VStack(spacing: GlassMetrics.unit) {
+                        Form { options }
+                            .formStyle(.grouped)
+                            .scrollContentBackground(.hidden)
+                        if showsLayout { GlassLayoutChoices() }
+                    }
+                    .frame(height: Self.previewSize.height, alignment: .top)
+                }
+                if showsNames { nameFields }
             }
-            if mode.usesCards, !separateFiles { nameFields }
             buttons
         }
         .padding(GlassMetrics.margin)
-        .frame(width: 620)
+        .frame(width: isStacked ? nil : 620)
         .foregroundStyle(.secondary)
         .onAppear { documentType = CardDeck.documentTypes(of: state.outputCards) }
         .task(id: previewKey) {
@@ -59,6 +87,10 @@ struct GlassOutputSheet: View {
     }
 
     // MARK: - Preview
+
+    private var previewBox: some View {
+        preview.frame(width: Self.previewSize.width, height: Self.previewSize.height)
+    }
 
     @ViewBuilder
     private var preview: some View {
@@ -129,7 +161,9 @@ struct GlassOutputSheet: View {
     /// `Surname_Name_Date_Type`: the parts the user fills in here, with the scan date between them.
     private var nameFields: some View {
         VStack(alignment: .leading, spacing: GlassMetrics.unit) {
-            HStack(spacing: GlassMetrics.unit) {
+            let fields = isStacked ? AnyLayout(VStackLayout(spacing: GlassMetrics.unit))
+                : AnyLayout(HStackLayout(spacing: GlassMetrics.unit))
+            fields {
                 TextField("Surname", text: $surname)
                 TextField("Given name", text: $givenName)
                 TextField("Document type", text: $documentType)
