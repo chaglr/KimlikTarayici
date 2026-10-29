@@ -41,6 +41,13 @@ struct KnownDocumentsTests {
         #expect(KnownDocuments.match(["PASZPORT"]) == "Paszport")
     }
 
+    @Test func theTitlePrintedFirstWins() {
+        #expect(KnownDocuments.match(["PASSPORT PASSEPORT PASAPORTE", "UNITED STATES OF AMERICA"]) == "Passport")
+        #expect(KnownDocuments.match(["PASSPORT", "PASSEPORT"]) == "Passport")
+        #expect(KnownDocuments.match(["PASAPORTE PASSPORT PASSEPORT"]) == "Pasaporte")
+        #expect(KnownDocuments.match(["PERSONALAUSWEIS IDENTITY CARD CARTE D'IDENTIT\u{C9}"]) == "Personalausweis")
+    }
+
     @Test func otherCountriesBanksMatch() {
         #expect(KnownDocuments.paymentCard(["BNP PARIBAS", "VISA"]) == "BNP Paribas Visa")
         #expect(KnownDocuments.paymentCard(["mBank", "Mastercard"]) == "mBank Mastercard")

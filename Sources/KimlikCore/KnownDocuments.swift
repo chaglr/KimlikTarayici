@@ -2,10 +2,9 @@ import Foundation
 
 /// Titles of common cards, found in the card's text with a few OCR mistakes allowed. A match names the card at
 /// once and spelt right (a misread "FUERBERSCHEIN" still reads as the driving licence); the on-device model is
-/// asked only about other cards. National titles come before the English ones printed beside them.
+/// asked only about other cards. The title printed first wins over the translations printed after it.
 public enum KnownDocuments {
-    /// Titles per country, so additions stay local; the first match in this order wins. French and English come
-    /// last because EU documents print them beside the national title ("PASSAPORTO PASSPORT PASSEPORT").
+    /// Titles per country, so additions stay local.
     static let titlesByCountry: KeyValuePairs<String, [String]> = [
         "DE": [
             "Kinderreisepass", "Reisepass", "Personalausweis", "F\u{FC}hrerschein", "Aufenthaltstitel",
@@ -84,14 +83,15 @@ public enum KnownDocuments {
         let lineWords = lines.map { $0.split { !$0.isLetter && !$0.isNumber }.map { fold(String($0)) } }
         let titleParts = titles.map { $0.split { !$0.isLetter && !$0.isNumber }.map { fold(String($0)) } }
         let exact = Set(titleParts.map { $0.joined() })
-        for (title, parts) in zip(titles, titleParts) {
-            let target = parts.joined()
-            let allowed = target.count / 6
-            for words in lineWords where words.count >= parts.count {
-                for start in 0...(words.count - parts.count) {
+        // The title printed first wins ("PASSPORT PASSEPORT PASAPORTE" is a passport in English); list order
+        // only breaks ties at one position ("Carte nationale d'identite" before "Carte d'identite").
+        for words in lineWords {
+            for start in words.indices {
+                for (title, parts) in zip(titles, titleParts) where start + parts.count <= words.count {
+                    let target = parts.joined()
                     let read = words[start..<start + parts.count].joined()
                     // A misread never takes text that is exactly another title: "PASAPORTE" is not "Pasaport".
-                    if read == target || (!exact.contains(read) && distance(read, target) <= allowed) {
+                    if read == target || (!exact.contains(read) && distance(read, target) <= target.count / 6) {
                         return title
                     }
                 }
