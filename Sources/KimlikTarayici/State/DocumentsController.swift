@@ -15,6 +15,8 @@ final class DocumentsController {
     private(set) var isEditing = false
     private(set) var isExporting = false
     var exportRequest: PDFExport?
+    /// The save panel's starting folder: the picked PDF's folder while adding to it, else the panel's default.
+    private(set) var exportFolder: URL?
     private let scanner: ScanController
     private let connection: ScannerConnection
     private let settings: OutputSettings
@@ -165,16 +167,44 @@ final class DocumentsController {
         isExporting = true
         defer { isExporting = false }
         do {
-            let output = pages.map { OutputPage(layout: Documents.layout(for: $0.image), images: [$0.image]) }
-            let data = try await scanner.processor.pdfData(output, searchable: settings.searchablePDF,
-                                                           grayscale: settings.blackAndWhite, password: settings.pdfPassword)
+            let data = try await pagesPDF(password: settings.pdfPassword)
+            exportFolder = nil
             exportRequest = PDFExport(data: data, fileName: "Documents_" + Date.now.formatted(.iso8601.year().month().day()),
                                       summary: loc("Documents"))
         } catch { board.present(error) }
     }
 
+    /// Saves a new PDF holding the pages of `source` and then the scanned pages; `source` itself is only read.
+    func addToExistingPDF(_ source: URL) async {
+        guard canSave else { return }
+        isExporting = true
+        defer { isExporting = false }
+        do {
+            let existing = try Self.read(source)
+            let scans = try await pagesPDF(password: "")
+            let password = settings.pdfPassword
+            let data = try await scanner.processor.run { try PDFMerge.combined(existing, then: scans, password: password) }
+            exportFolder = source.deletingLastPathComponent()
+            exportRequest = PDFExport(data: data, fileName: loc("\(source.deletingPathExtension().lastPathComponent) + scans"),
+                                      summary: loc("Documents"))
+        } catch { board.present(error) }
+    }
+
+    private static func read(_ url: URL) throws -> Data {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        return try Data(contentsOf: url)
+    }
+
+    private func pagesPDF(password: String) async throws -> Data {
+        let output = pages.map { OutputPage(layout: Documents.layout(for: $0.image), images: [$0.image]) }
+        return try await scanner.processor.pdfData(output, searchable: settings.searchablePDF,
+                                                   grayscale: settings.blackAndWhite, password: password)
+    }
+
     func finishExport(_ result: Result<URL, any Error>) {
         exportRequest = nil
+        exportFolder = nil
         switch result {
         case .success(let url):
             board.report(loc("Saved: \(url.lastPathComponent)"))

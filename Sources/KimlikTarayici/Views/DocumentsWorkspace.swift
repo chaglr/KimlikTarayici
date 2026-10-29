@@ -1,11 +1,13 @@
 #if os(macOS)
 import KimlikCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct DocumentsWorkspace: View {
     @Environment(AppState.self) private var state
 
     @FocusState private var hasFocus: Bool
+    @State private var picksExistingPDF = false
     @Environment(\.undoManager) private var undoManager
 
     var body: some View {
@@ -55,6 +57,9 @@ struct DocumentsWorkspace: View {
                     .buttonStyle(.glassProminent)
                     .tint(Theme.primaryGlass)
                     .disabled(!state.documents.canSave)
+                Button("Add to Existing PDF…") { picksExistingPDF = true }
+                    .buttonStyle(.glass)
+                    .disabled(!state.documents.canSave)
                 Spacer(minLength: 8)
             }
             .disabled(!state.documents.canEdit)
@@ -76,6 +81,13 @@ struct DocumentsWorkspace: View {
             defaultFilename: state.documents.exportRequest?.fileName,
             onCompletion: state.documents.finishExport
         )
+        .fileDialogDefaultDirectory(state.documents.exportFolder)
+        .fileImporter(isPresented: $picksExistingPDF, allowedContentTypes: [.pdf]) { result in
+            switch result {
+            case .success(let url): Task { await state.documents.addToExistingPDF(url) }
+            case .failure(let error): state.board.present(error)
+            }
+        }
     }
 
     private func pageTile(_ page: DocumentPage, index: Int) -> some View {
