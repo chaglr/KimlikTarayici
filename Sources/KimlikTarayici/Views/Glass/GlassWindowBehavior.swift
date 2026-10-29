@@ -60,6 +60,7 @@ struct GlassWindowBehavior: ViewModifier {
                 }
             }
             .background(SharingPresenter(urls: Bindable(state).shareURLs))
+            .modifier(ClearAllConfirmation())
     }
 
     /// What the Mac's menu commands read from the focused scene; iOS has no menu bar.
@@ -86,6 +87,25 @@ struct GlassWindowBehavior: ViewModifier {
         let deadline = Date.now.addingTimeInterval(1)
         while state.scanner.isScanning, Date.now < deadline {
             RunLoop.current.run(mode: .default, before: Date.now.addingTimeInterval(0.02))
+        }
+    }
+}
+
+/// Confirms "Clear All" (File menu, or the step button's menu in the glass interface) before anything is removed.
+struct ClearAllConfirmation: ViewModifier {
+    @Environment(AppState.self) private var state
+    @Environment(\.undoManager) private var undoManager
+
+    func body(content: Content) -> some View {
+        content.confirmationDialog(
+            Text(verbatim: loc("Clear all scans?")), isPresented: Bindable(state).confirmsClearAll
+        ) {
+            Button(loc("Clear All"), role: .destructive) { state.clearAll(undoManager: undoManager) }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(verbatim: loc(
+                "All ID cards, photos and document pages are removed, and the app’s temporary files are deleted. This cannot be undone."
+            ))
         }
     }
 }

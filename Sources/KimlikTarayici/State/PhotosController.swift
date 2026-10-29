@@ -83,6 +83,13 @@ final class PhotosController {
         savedFolder = nil
     }
 
+    /// Clear All: every photo leaves.
+    func removeAll() {
+        photos = []
+        selectedID = nil
+        savedFolder = nil
+    }
+
     /// Asks the window for the folder that receives one file per photo.
     func requestSave() {
         guard canSave else { return }

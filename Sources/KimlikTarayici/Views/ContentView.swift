@@ -110,6 +110,7 @@ struct ContentView: View {
             action: { state.deleteSelection(undoManager: undoManager) }
         ))
         .background(SharingPresenter(urls: Bindable(state).shareURLs))
+        .modifier(ClearAllConfirmation())
     }
 
     private var modeWorkspace: some View {

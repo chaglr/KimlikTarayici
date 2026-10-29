@@ -76,6 +76,9 @@ struct AppCommands: Commands {
                 .disabled(state?.scanner.isScanning != false || state?.isImporting != false)
             Button("Share…") { Task { await state?.prepareShare() } }
                 .disabled(state?.canShare != true)
+            Divider()
+            Button(loc("Clear All…")) { state?.confirmsClearAll = true }
+                .disabled(state?.canClearAll != true)
         }
         CommandGroup(after: .pasteboard) {
             Button("Delete") { deleteSelection?.action() }

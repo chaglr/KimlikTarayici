@@ -123,12 +123,16 @@ extension View {
 }
 
 /// A button of a step. Every one is the same width, so the one or two of a step mirror about the axis. With
-/// `startOver` it is a split button whose menu discards the scan in progress, so a step keeps its two buttons.
+/// `startOver` it is a split button whose menu discards the scan in progress, so a step keeps its two buttons; the
+/// menu also offers "Clear All…".
 struct GlassStepButton: View {
+    @Environment(AppState.self) private var state
     let title: String
     var isPrimary = false
     var isEnabled = true
     var startOver: (() -> Void)?
+    /// Makes it a split button whose menu offers "Clear All…" even without `startOver`.
+    var offersClearAll = false
     let action: () -> Void
 
     /// The width of every step button.
@@ -136,9 +140,11 @@ struct GlassStepButton: View {
 
     var body: some View {
         Group {
-            if let startOver {
+            if startOver != nil || offersClearAll {
                 Menu {
-                    Button(loc("New Batch Scan"), action: startOver)
+                    if let startOver { Button(loc("New Batch Scan"), action: startOver) }
+                    Button(loc("Clear All…")) { state.confirmsClearAll = true }
+                        .disabled(!state.canClearAll)
                 } label: {
                     label
                 } primaryAction: {

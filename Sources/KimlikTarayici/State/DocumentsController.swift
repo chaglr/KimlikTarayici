@@ -107,6 +107,13 @@ final class DocumentsController {
         pages.removeAll { $0.id == id }
     }
 
+    /// Clear All: every page leaves.
+    func removeAll() {
+        guard canEdit else { return }
+        pages = []
+        selectedID = nil
+    }
+
     func move(_ id: DocumentPage.ID, by offset: Int) {
         guard canEdit, let index = pages.firstIndex(where: { $0.id == id }), pages.indices.contains(index + offset) else { return }
         pages.swapAt(index, index + offset)

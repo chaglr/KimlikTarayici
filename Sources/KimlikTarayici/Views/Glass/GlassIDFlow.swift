@@ -102,7 +102,7 @@ struct GlassIDFlow: View {
                 Task { await batch.runStep() }
             }
         case .done:
-            GlassStepButton(title: batch.stepTitle, action: newBatch)
+            GlassStepButton(title: batch.stepTitle, offersClearAll: true, action: newBatch)
             GlassStepButton(title: loc("Save PDF"), isPrimary: true, isEnabled: state.canSave) { showsOutput = true }
         }
     }

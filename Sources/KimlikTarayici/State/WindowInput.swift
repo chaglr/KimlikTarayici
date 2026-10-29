@@ -48,6 +48,28 @@ extension AppState {
         undoManager?.setActionName(loc("Delete"))
     }
 
+    /// Clear All waits for scans, imports, page edits, exports and a share being prepared.
+    var canClearAll: Bool { acceptsDrops && !isPreparingShare }
+
+    /// "Clear All", for privacy at a front desk: cancels recognition and removes every ID card, photo and document
+    /// page, the undo history (its entries hold the removed images) and the private temporary files except the
+    /// latest share's. Deliberately not undoable.
+    func clearAll(undoManager: UndoManager?, temporaryFolder: URL = PrivateTemp.directory) {
+        guard canClearAll else { return }
+        scanner.severalCards = nil
+        batch.restart()
+        deck.remove(deck.cards.map(\.id))
+        deck.cardAwaitingTemplate = nil
+        photos.removeAll()
+        documents.removeAll()
+        scanner.processor.cancelRecognition()
+        IntelligenceActivity.shared.reset()
+        undoManager?.removeAllActions()
+        PrivateTemp.removeContents(of: temporaryFolder, keeping: lastShareFolder)
+        board.warning = nil
+        board.report(loc("Everything was cleared."))
+    }
+
     /// Whether a drop can start an import now; the drop target and its highlight share this check.
     var acceptsDrops: Bool { !isImporting && documents.canEdit }
 
@@ -145,6 +167,7 @@ extension AppState {
         isPreparingShare = true
         defer { isPreparingShare = false }
         let folder = PrivateTemp.directory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        lastShareFolder = folder
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             var urls: [URL] = []

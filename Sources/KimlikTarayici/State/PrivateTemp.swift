@@ -26,6 +26,15 @@ enum PrivateTemp {
         try? FileManager.default.removeItem(at: directory)
     }
 
+    /// Clear All: deletes everything inside `folder` except `keeping` (a share folder a sharing service may still
+    /// read). The folder itself stays, since `directory` is created only once per launch.
+    static func removeContents(of folder: URL = directory, keeping: URL? = nil) {
+        let manager = FileManager.default
+        let kept = keeping?.standardizedFileURL
+        let items = (try? manager.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        for item in items where item.standardizedFileURL != kept { try? manager.removeItem(at: item) }
+    }
+
     /// Removes folders whose owning process has ended, and folders not named after a process ID (older versions).
     private static func removeStaleFolders(except own: pid_t) {
         let manager = FileManager.default

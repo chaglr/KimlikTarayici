@@ -10,6 +10,10 @@ final class AppState {
     /// The running import, so Cancel can stop it (see `startImport`).
     var importTask: Task<Void, Never>?
     var shareURLs: [URL] = []
+    /// The folder of the latest share; a sharing service may still read it, so Clear All keeps it.
+    var lastShareFolder: URL?
+    /// Asks the window to confirm "Clear All" (the view shows the dialog).
+    var confirmsClearAll = false
     let intelligence = IntelligenceSettings.shared
     let board = StatusBoard()
     let settings = OutputSettings()
