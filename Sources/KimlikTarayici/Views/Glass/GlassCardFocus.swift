@@ -15,6 +15,8 @@ struct GlassCardFocus: View {
     @Environment(GlassPanels.self) private var panels
     @Environment(\.undoManager) private var undoManager
     @FocusState private var takesKeys: Bool
+    /// The side shown alone is in the crop editor: drag a rectangle (or use the keys) to crop it.
+    @State private var cropping = false
 
     private let innerGap = GlassMetrics.unit
     private let stripTile: CGFloat = 96
@@ -52,6 +54,14 @@ struct GlassCardFocus: View {
                     }
                     .disabled(state.scanner.isScanning)
                     .help("Rotate 90°")
+                    #if os(macOS)
+                    // Only a side shown alone is large enough to draw on.
+                    if focus.side != nil {
+                        Button(cropping ? "Cancel" : "Crop", systemImage: "crop") { cropping.toggle() }
+                            .disabled(state.scanner.isScanning)
+                            .help(cropping ? "Cancel" : "Crop")
+                    }
+                    #endif
                     Button("Delete", systemImage: "trash", action: remove)
                         .disabled(!state.batch.canRemoveItems)
                         .help("Delete")
@@ -68,11 +78,14 @@ struct GlassCardFocus: View {
         .focused($takesKeys)
         .onAppear { takesKeys = true; panels.showsCardFocus = true }
         .onDisappear { panels.showsCardFocus = false }
+        .onChange(of: focus) { cropping = false }
         // A closing side column hands the keys back, or Escape and the arrows would go nowhere.
         .onChange(of: panels.isOpen) { _, isOpen in if !isOpen { takesKeys = true } }
         // An open side column has no keys of its own, so Escape closes it first.
         .closesOnEscape {
-            if panels.isOpen {
+            if cropping {
+                cropping = false
+            } else if panels.isOpen {
                 panels.showsScanner = false
                 panels.showsIntelligence = false
             } else {
@@ -92,7 +105,7 @@ struct GlassCardFocus: View {
     }
 
     private func move(by step: Int) -> KeyPress.Result {
-        guard !panels.isOpen else { return .ignored }
+        guard !panels.isOpen, !cropping else { return .ignored }
         change(focus.moved(by: step, in: state.batch.session.items.map(\.id)))
         return .handled
     }
@@ -109,11 +122,34 @@ struct GlassCardFocus: View {
         )
         return VStack(spacing: 0) {
             HStack(spacing: innerGap) {
-                ForEach(sides) { side in sideButton(item, side, number: number, width: fit.tile) }
+                ForEach(sides) { side in
+                    #if os(macOS)
+                    if cropping, let image = (side == .front ? item.front : item.back)?.current {
+                        cropEditor(item, side, image: image, width: fit.tile)
+                    } else {
+                        sideButton(item, side, number: number, width: fit.tile)
+                    }
+                    #else
+                    sideButton(item, side, number: number, width: fit.tile)
+                    #endif
+                }
             }
             GlassCardCaption(item: item, number: number)
         }
     }
+
+    #if os(macOS)
+    /// The classic interface's crop editor on the side shown alone; a drawn rectangle crops it and ends the editing.
+    private func cropEditor(_ item: BatchItem, _ side: CardSide, image: ScanImage, width: CGFloat) -> some View {
+        CropImageView(image: image) { rect in
+            cropping = false
+            Task { await state.batch.crop(item.id, side: side, to: rect, undoManager: undoManager) }
+        }
+        .frame(width: width, height: width / GlassMetrics.cardRatio)
+        .clipShape(.rect(cornerRadius: GlassMetrics.tileRadius))
+        .allowsHitTesting(!state.scanner.isScanning)
+    }
+    #endif
 
     private func sideButton(_ item: BatchItem, _ side: CardSide, number: Int, width: CGFloat) -> some View {
         let image = side == .front ? item.front.current.cgImage : item.back?.current.cgImage

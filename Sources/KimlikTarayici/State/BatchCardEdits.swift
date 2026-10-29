@@ -1,7 +1,7 @@
 import Foundation
 import KimlikCore
 
-/// Rotating and removing one batch card from the card focus. Once the batch is saved, its cards also live in the
+/// Rotating, cropping and removing one batch card from the card focus. Once the batch is saved, its cards also live in the
 /// deck (`committedCardIDs`, in the same order as `session.items`), and both are kept in step.
 extension BatchController {
     /// Removing a card while the backs are still to come would pair the backs with the wrong fronts.
@@ -13,9 +13,23 @@ extension BatchController {
         guard !scanner.isScanning else { return }
         let before = snapshot
         let unturned = undoState
-        for side in sides { await rotate(itemID, side) }
+        for side in sides {
+            await edit(itemID, side, inDeck: { await $0.rotate(side) }, image: { await $0.rotated($1) })
+        }
         guard undoState != unturned else { return }
         registerUndo(to: before, named: loc("Rotate 90°"), undoManager: undoManager)
+    }
+
+    /// Crops `side` of the card to `pixelRect`, drawn on the image shown now; its size becomes the measured card size.
+    /// Undo brings the uncropped side back.
+    func crop(_ itemID: BatchItem.ID, side: CardSide, to pixelRect: CGRect, undoManager: UndoManager?) async {
+        guard !scanner.isScanning else { return }
+        let before = snapshot
+        let uncropped = undoState
+        await edit(itemID, side, inDeck: { await $0.crop(side, to: pixelRect) }, image: { await $0.cropped($1, to: pixelRect) })
+        guard undoState != uncropped else { return }
+        board.status = loc("Cropped by hand. Check both sides before saving the PDF.")
+        registerUndo(to: before, named: loc("Crop"), undoManager: undoManager)
     }
 
     /// Removes the card from the batch and, once saved, from the page; Undo brings it back.
@@ -37,13 +51,17 @@ extension BatchController {
         registerUndo(to: before, named: loc("Delete"), undoManager: undoManager)
     }
 
-    private func rotate(_ itemID: BatchItem.ID, _ side: CardSide) async {
+    /// Edits one side: a saved card in the deck (`inDeck`, on its selected card), otherwise the batch item (`image`).
+    private func edit(
+        _ itemID: BatchItem.ID, _ side: CardSide, inDeck: (CardDeck) async -> Void,
+        image change: (ImageProcessor, SideImage) async -> SideImage?
+    ) async {
         guard let index = session.items.firstIndex(where: { $0.id == itemID }) else { return }
         if session.committedCardIDs.indices.contains(index) {
             // A saved card is edited in the deck, which the PDF is made from; the batch shows its result.
             let cardID = session.committedCardIDs[index]
             deck.selectedCardID = cardID
-            await deck.rotate(side)
+            await inDeck(deck)
             guard let card = deck.cards.first(where: { $0.id == cardID }),
                   let index = session.items.firstIndex(where: { $0.id == itemID }) else { return }
             if let front = card.images[.front] { session.items[index].front = front }
@@ -51,14 +69,16 @@ extension BatchController {
             return
         }
         guard let start = image(side, of: session.items[index]),
-              let turned = await scanner.processor.rotated(start),
+              let edited = await change(scanner.processor, start),
               let index = session.items.firstIndex(where: { $0.id == itemID }),
               // A rescan may have replaced the side meanwhile.
               image(side, of: session.items[index])?.current.cgImage === start.current.cgImage
         else { return }
-        // Saved meanwhile: the deck now holds the unturned copy the PDF is made from, so turn it there.
-        if session.committedCardIDs.indices.contains(index) { return await rotate(itemID, side) }
-        if side == .front { session.items[index].front = turned } else { session.items[index].back = turned }
+        // Saved meanwhile: the deck now holds the unedited copy the PDF is made from, so edit it there.
+        if session.committedCardIDs.indices.contains(index) {
+            return await edit(itemID, side, inDeck: inDeck, image: change)
+        }
+        if side == .front { session.items[index].front = edited } else { session.items[index].back = edited }
         recognize(side, at: index)
     }
 

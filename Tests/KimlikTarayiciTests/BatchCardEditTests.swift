@@ -116,3 +116,60 @@ import Testing
     #expect(batch.session.items.map(\.id) == newFronts)
     #expect(board.status == loc("This change can no longer be undone."))
 }
+
+@MainActor
+@Test func croppingABatchSideKeepsTheSavedCardInStepMeasuresItAndUndoes() async throws {
+    let suite = "BatchCardEditTests.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+
+    let board = StatusBoard()
+    let settings = OutputSettings(defaults: defaults)
+    let connection = ScannerConnection(defaults: defaults)
+    let deck = CardDeck(board: board, settings: settings)
+    let scanner = ScanController(connection: connection, settings: settings, deck: deck, board: board)
+    let export = ExportService(deck: deck, settings: settings, board: board, defaults: defaults)
+    let batch = BatchController(
+        scanner: scanner, connection: connection, settings: settings, deck: deck, board: board, export: export
+    )
+
+    func side() throws -> SideImage {
+        let context = try #require(CGContext(
+            data: nil, width: 1200, height: 800, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue
+        ))
+        let image = ScanImage(cgImage: try #require(context.makeImage()), dpi: 300)
+        return SideImage(original: image, current: image, cardSize: nil, thumbnail: image.cgImage)
+    }
+    // An ID-1 card is 85.6 × 54 mm, about 1011 × 638 pixels at 300 dpi.
+    let rect = CGRect(x: 50, y: 40, width: 1011, height: 638)
+
+    batch.session.items = [BatchItem(front: try side()), BatchItem(front: try side())]
+    batch.session.phase = .done
+    let itemIDs = batch.session.items.map(\.id)
+
+    // Not saved yet: the batch item itself is cropped and measured.
+    await batch.crop(itemIDs[0], side: .front, to: rect, undoManager: nil)
+    let unsaved = batch.session.items[0].front
+    #expect(unsaved.current.pixelSize == CGSize(width: 1011, height: 638))
+    let size = try #require(unsaved.cardSize)
+    #expect(abs(size.width - 85.6) < 0.5 && abs(size.height - 54) < 0.5)
+
+    // Saved: the deck card is cropped, the batch shows the same image, and Undo brings both back.
+    batch.commitCards()
+    let cardID = batch.session.committedCardIDs[1]
+    let uncropped = batch.session.items[1].front.current.cgImage
+    let undo = UndoManager()
+    undo.groupsByEvent = false
+    undo.beginUndoGrouping()
+    await batch.crop(itemIDs[1], side: .front, to: rect, undoManager: undo)
+    undo.endUndoGrouping()
+    let card = try #require(deck.cards.first { $0.id == cardID })
+    #expect(card.images[.front]?.current.pixelSize == CGSize(width: 1011, height: 638))
+    #expect(batch.session.items[1].front.current.cgImage === card.images[.front]?.current.cgImage)
+    #expect(batch.session.items[1].front.cardSize != nil)
+
+    undo.undo()
+    #expect(batch.session.items[1].front.current.cgImage === uncropped)
+    #expect(deck.cards.first { $0.id == cardID }?.images[.front]?.current.cgImage === uncropped)
+}
