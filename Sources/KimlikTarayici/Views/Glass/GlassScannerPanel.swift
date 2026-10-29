@@ -26,7 +26,7 @@ struct GlassScannerPanel: View {
         .scrollContentBackground(.hidden)
         .foregroundStyle(.secondary)
         // The one-line header is the column's pinned name (rule 18); a separate title line would make it scroll (rule 12).
-        .safeAreaBar(edge: .top) {
+        .pinnedOnTop {
             header.padding(.horizontal, GlassMetrics.margin).padding(.top, GlassMetrics.unit * 2)
         }
         .closesOnEscape { panels.showsScanner = false }

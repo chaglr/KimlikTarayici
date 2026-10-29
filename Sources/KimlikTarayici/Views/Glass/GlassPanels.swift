@@ -19,7 +19,7 @@ struct GlassPanelTitle: ViewModifier {
     let title: String
 
     func body(content: Content) -> some View {
-        content.safeAreaBar(edge: .top) {
+        content.pinnedOnTop {
             Text(verbatim: title)
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(.primary)
@@ -28,5 +28,18 @@ struct GlassPanelTitle: ViewModifier {
                 .padding(.horizontal, GlassMetrics.margin)
                 .padding(.top, GlassMetrics.unit * 2)
         }
+    }
+}
+
+extension View {
+    /// A bar above a side column's form. On iPhone the column is a sheet, where `safeAreaBar`'s scroll edge ran
+    /// UIKit into an observation feedback loop and the sheet stayed empty; a plain inset does not.
+    @ViewBuilder
+    func pinnedOnTop(@ViewBuilder _ bar: () -> some View) -> some View {
+        #if os(macOS)
+        safeAreaBar(edge: .top, content: bar)
+        #else
+        safeAreaInset(edge: .top, spacing: 0, content: bar)
+        #endif
     }
 }
