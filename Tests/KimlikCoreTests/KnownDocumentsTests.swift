@@ -27,6 +27,33 @@ struct KnownDocumentsTests {
         #expect(KnownDocuments.paymentCard(["Gesundheitskarte", "AOK"]) == nil)
     }
 
+    @Test func otherCountriesTitlesMatch() {
+        #expect(KnownDocuments.match(["CARTE NATIONALE D'IDENTIT\u{C9}", "IDENTITY CARD"]) == "Carte nationale d'identit\u{E9}")
+        #expect(KnownDocuments.match(["DOWOD OSOBISTY", "RZECZPOSPOLITA POLSKA"]) == "Dow\u{F3}d osobisty")
+        #expect(KnownDocuments.match(["PRAWO JAZDY"]) == "Prawo jazdy")
+        #expect(KnownDocuments.match(["PASSAPORTO", "PASSPORT", "PASSEPORT"]) == "Passaporto")
+        #expect(KnownDocuments.match(["DRIVER LICENSE", "CALIFORNIA"]) == "Driver License")
+    }
+
+    @Test func aMisreadNeverTakesAnotherExactTitle() {
+        #expect(KnownDocuments.match(["PASAPORTE", "PASSPORT"]) == "Pasaporte")
+        #expect(KnownDocuments.match(["PASAPORT", "PASSPORT"]) == "Pasaport")
+        #expect(KnownDocuments.match(["PASZPORT"]) == "Paszport")
+    }
+
+    @Test func otherCountriesBanksMatch() {
+        #expect(KnownDocuments.paymentCard(["BNP PARIBAS", "VISA"]) == "BNP Paribas Visa")
+        #expect(KnownDocuments.paymentCard(["mBank", "Mastercard"]) == "mBank Mastercard")
+        #expect(KnownDocuments.paymentCard(["Intesa Sanpaolo", "Bancomat"]) == "Intesa Sanpaolo Bancomat")
+        #expect(KnownDocuments.paymentCard(["Rabobank", "V PAY"]) == "Rabobank V PAY")
+        #expect(KnownDocuments.paymentCard(["Bank of America", "VISA"]) == "Bank of America Visa")
+    }
+
+    @Test func everyCountryKeepsItsOwnList() {
+        #expect(KnownDocuments.titlesByCountry.map(\.key) == ["DE", "TR", "ES", "IT", "NL", "PL", "FR", "GB/US"])
+        #expect(KnownDocuments.banksByCountry.allSatisfy { !$0.value.isEmpty })
+    }
+
     @Test func distanceCountsEdits() {
         #expect(KnownDocuments.distance("fuhrerschein", "furberschein") == 2)
         #expect(KnownDocuments.distance("", "abc") == 3)
