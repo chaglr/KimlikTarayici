@@ -45,9 +45,43 @@ struct SearchablePDFTests {
         #expect(pdf.string?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != false)
     }
 
+    /// The watermark is burned into the pixels, but the OCR layer is read from the clean image.
+    @Test func watermarkStaysOutOfTextLayer() async throws {
+        let watermark = "Copy only for the bank"
+        let data = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Data, any Error>) in
+            DispatchQueue(label: "searchable-pdf-watermark-test").async {
+                do {
+                    let image = try Self.textImage()
+                    let url = FileManager.default.temporaryDirectory.appending(path: "watermark-\(UUID().uuidString).pdf")
+                    defer { try? FileManager.default.removeItem(at: url) }
+                    try PDFComposer.write([image], layout: Documents.layout(for: image), to: url, searchable: true, watermark: watermark)
+                    continuation.resume(returning: try Data(contentsOf: url))
+                } catch { continuation.resume(throwing: error) }
+            }
+        }
+        let text = try #require(PDFDocument(data: data)?.string)
+        #expect(text.contains(Self.text), "Extracted: \(text)")
+        #expect(!text.localizedCaseInsensitiveContains("bank"))
+    }
+
     private static let text = "Searchable document example"
 
     private static func composePDFs() throws -> [Data] {
+        let image = try textImage()
+        let url = FileManager.default.temporaryDirectory.appending(path: "searchable-\(UUID().uuidString).pdf")
+        defer { try? FileManager.default.removeItem(at: url) }
+        _ = try DocumentRecognition.recognizedLines(image)
+        let layouts = [
+            Documents.layout(for: image),
+            PageLayout(cards: [[image.sizeInMillimeters]], arrangement: .automatic)
+        ]
+        try PDFComposer.write(pages: layouts.map { ([image], $0) }, to: url, searchable: true)
+        let searchable = try Data(contentsOf: url)
+        try PDFComposer.write([image], layout: layouts[0], to: url, searchable: false)
+        return [searchable, try Data(contentsOf: url)]
+    }
+
+    private static func textImage() throws -> ScanImage {
         let context = try #require(CGContext(
             data: nil, width: 1200, height: 400, bitsPerComponent: 8, bytesPerRow: 0,
             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
@@ -61,17 +95,6 @@ struct SearchablePDFTests {
         ]))
         context.textPosition = CGPoint(x: 60, y: 180)
         CTLineDraw(line, context)
-        let image = ScanImage(cgImage: try #require(context.makeImage()), dpi: 300)
-        let url = FileManager.default.temporaryDirectory.appending(path: "searchable-\(UUID().uuidString).pdf")
-        defer { try? FileManager.default.removeItem(at: url) }
-        _ = try DocumentRecognition.recognizedLines(image)
-        let layouts = [
-            Documents.layout(for: image),
-            PageLayout(cards: [[image.sizeInMillimeters]], arrangement: .automatic)
-        ]
-        try PDFComposer.write(pages: layouts.map { ([image], $0) }, to: url, searchable: true)
-        let searchable = try Data(contentsOf: url)
-        try PDFComposer.write([image], layout: layouts[0], to: url, searchable: false)
-        return [searchable, try Data(contentsOf: url)]
+        return ScanImage(cgImage: try #require(context.makeImage()), dpi: 300)
     }
 }

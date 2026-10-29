@@ -11,6 +11,7 @@ struct GlassOutputSheet: View {
     private static let previewSize = CGSize(width: 232, height: 328)
     /// Save and Print wait for the sheet to close: a panel cannot open over a closing sheet.
     private static let closeDelay = Duration.milliseconds(250)
+    private static let previewDelay = Duration.milliseconds(300)
 
     @State private var previewPDF: Data?
     // The holder's name lives only while the sheet is open: it is never stored.
@@ -25,7 +26,7 @@ struct GlassOutputSheet: View {
     /// Changes whenever a choice that shapes the page changes, so the preview is built again.
     private var previewKey: String {
         let settings = state.settings
-        return "\(settings.arrangement)|\(settings.fileSizeLimit)|\(settings.blackAndWhite)"
+        return "\(settings.arrangement)|\(settings.paper)|\(settings.fileSizeLimit)|\(settings.blackAndWhite)|\(settings.watermark)"
     }
 
     var body: some View {
@@ -50,6 +51,9 @@ struct GlassOutputSheet: View {
         .onAppear { documentType = CardDeck.documentTypes(of: state.outputCards) }
         .task(id: previewKey) {
             guard mode.usesCards else { return }
+            // Typing in the watermark field changes the key per keystroke; a new key cancels this wait.
+            try? await Task.sleep(for: Self.previewDelay)
+            guard !Task.isCancelled else { return }
             previewPDF = await state.export.previewPDF()
         }
     }
@@ -111,9 +115,13 @@ struct GlassOutputSheet: View {
             }
             .pickerStyle(.segmented)
         }
+        Picker("Paper", selection: Bindable(state.settings).paper) {
+            ForEach(Paper.allCases) { Text(verbatim: $0.title).tag($0) }
+        }
         Picker("File", selection: Bindable(state.settings).fileSizeLimit) {
             ForEach(FileSizeLimit.allCases) { Text($0.title).tag($0) }
         }
+        TextField("Watermark", text: Bindable(state.settings).watermarkText, prompt: Text("Copy only for …"))
     }
 
     // MARK: - File name
@@ -246,7 +254,7 @@ private struct GlassLayoutChoices: View {
 
     /// The first page in miniature: white paper with each side's thumbnail at its frame.
     private func page(_ page: (layout: PageLayout, sides: [SideImage])?) -> some View {
-        let paper = page?.layout.page ?? PageLayout.a4
+        let paper = page?.layout.page ?? state.settings.paper.size
         let scale = pageHeight / paper.height
         return ZStack(alignment: .topLeading) {
             Rectangle().fill(.white)

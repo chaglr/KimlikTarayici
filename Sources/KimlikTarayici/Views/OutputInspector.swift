@@ -12,7 +12,7 @@ struct OutputInspector: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     if !(state.scanMode == .multi && state.batch.session.layout == .separatePages) {
-                        PanelSection(title: loc("A4 page")) {
+                        PanelSection(title: loc("Page")) {
                             PageSetPreview(pages: state.outputPreviewPages)
                                 .frame(maxHeight: 300)
                                 .frame(maxWidth: .infinity)
@@ -131,7 +131,7 @@ struct OutputInspector: View {
             Task { await state.savePDF() }
         } label: {
             Label {
-                Text("Save A4 PDF…")
+                Text("Save PDF…")
             } icon: {
                 Image(systemName: "square.and.arrow.down").font(.system(size: 15, weight: .medium))
             }

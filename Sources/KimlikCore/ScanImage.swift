@@ -1,4 +1,5 @@
 import CoreGraphics
+import CoreText
 import Foundation
 import ImageIO
 
@@ -247,4 +248,42 @@ public enum ImageLoader {
 
 private extension Double {
     var nonZero: Double? { self > 0 ? self : nil }
+}
+
+extension ScanImage {
+    /// Text height and the spacing of the repeated lines, in millimetres, so the mark looks the same at any dpi.
+    private static let watermarkTextHeight = 4.0
+    private static let watermarkLineSpacing = 14.0
+
+    /// `text` burned into the pixels: repeated diagonal lines in semi-transparent gray, which also survives black and
+    /// white. Same size and dpi, so the card keeps its place on the page.
+    public func watermarked(_ text: String) -> ScanImage? {
+        let width = cgImage.width, height = cgImage.height
+        guard let context = Self.makeContext(width: width, height: height) else { return nil }
+        let bounds = CGRect(x: 0, y: 0, width: width, height: height)
+        context.draw(cgImage, in: bounds)
+        let pixelsPerMM = Units.pixelsPerMillimetre(dpi: dpi)
+        let font = CTFontCreateWithName("Helvetica-Bold" as CFString, Self.watermarkTextHeight * pixelsPerMM, nil)
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: text + "     ", attributes: [
+            NSAttributedString.Key(kCTFontAttributeName as String): font,
+            NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(gray: 0.35, alpha: 0.35)
+        ]))
+        let lineWidth = max(CTLineGetTypographicBounds(line, nil, nil, nil), 1)
+        // Rotate about the centre, then cover the whole diagonal: the image's diagonal bounds every rotated row.
+        let diagonal = hypot(Double(width), Double(height))
+        context.translateBy(x: bounds.midX, y: bounds.midY)
+        context.rotate(by: .pi / 6)
+        context.textMatrix = .identity
+        let spacing = Self.watermarkLineSpacing * pixelsPerMM
+        for (row, y) in stride(from: -diagonal / 2, through: diagonal / 2, by: spacing).enumerated() {
+            // Every other row shifts by half a line, so the text does not form columns.
+            var x = -diagonal / 2 - (row.isMultiple(of: 2) ? 0 : lineWidth / 2)
+            while x < diagonal / 2 {
+                context.textPosition = CGPoint(x: x, y: y)
+                CTLineDraw(line, context)
+                x += lineWidth
+            }
+        }
+        return context.makeImage().map { ScanImage(cgImage: $0, dpi: dpi) }
+    }
 }

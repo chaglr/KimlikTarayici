@@ -11,6 +11,7 @@ enum DefaultsKey: String {
     case lastExportFolder
     case saveRawScans
     case blackAndWhite
+    case paper
 }
 
 extension UserDefaults {
@@ -38,6 +39,13 @@ final class OutputSettings {
     var blackAndWhite: Bool { didSet { defaults.set(blackAndWhite, for: .blackAndWhite) } }
     /// Encrypts saved and shared PDFs when not empty. Held in memory only: never stored, never logged.
     var pdfPassword = ""
+    /// What the copy is for ("Copy only for …"); burned into every card image when not empty. Held in memory only.
+    var watermarkText = ""
+    /// The mark drawn into the cards: the text and today's date, or empty for none.
+    var watermark: String {
+        let text = watermarkText.trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty ? "" : text + " · " + Date.now.formatted(date: .numeric, time: .omitted)
+    }
 
     var dpi: Int { didSet { defaults.set(dpi, forKey: key(.dpi)) } }
     var color: ScanColor { didSet { defaults.set(color.rawValue, forKey: key(.color)) } }
@@ -91,6 +99,8 @@ final class OutputSettings {
         color = ScanColor(rawValue: defaults.string(forKey: key(.color)) ?? "") ?? preset.color
         scanIntent = ScanIntent(rawValue: defaults.string(forKey: key(.scanIntent)) ?? "") ?? preset.intent
     }
+    /// Paper the card pages are laid out, saved and printed on.
+    var paper: Paper { didSet { defaults.set(paper.rawValue, for: .paper) } }
     var arrangement: Arrangement { didSet { defaults.set(arrangement.rawValue, for: .arrangement) } }
     var fileSizeLimit: FileSizeLimit { didSet { defaults.set(fileSizeLimit.rawValue, for: .fileSizeLimit) } }
 
@@ -127,6 +137,7 @@ final class OutputSettings {
         color = ScanColor(rawValue: defaults.string(for: .color) ?? "") ?? .color
         scanIntent = ScanIntent(rawValue: defaults.string(for: .scanIntent) ?? "") ?? .automatic
         arrangement = Arrangement(rawValue: defaults.string(for: .arrangement) ?? "") ?? .automatic
+        paper = Paper(rawValue: defaults.string(for: .paper) ?? "") ?? .default(for: .current)
         fileSizeLimit = FileSizeLimit(rawValue: defaults.object(for: .fileSizeLimit) as? Int ?? -1) ?? .twoMB
     }
 

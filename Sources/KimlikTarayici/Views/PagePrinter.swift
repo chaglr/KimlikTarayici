@@ -38,7 +38,7 @@ enum PagePrinter {
         operation.showsPrintPanel = true
         operation.showsProgressPanel = true
         let sent = operation.run()
-        return Outcome(sent: sent, warnings: sent ? warnings(for: operation.printInfo) : [])
+        return Outcome(sent: sent, warnings: sent ? warnings(for: operation.printInfo, expected: paper) : [])
     }
 
     #else
@@ -58,15 +58,16 @@ enum PagePrinter {
     #endif
 
     #if canImport(AppKit)
-    private static func warnings(for info: NSPrintInfo) -> [String] {
+    /// `expected` is the PDF's page size in points: the paper the layout was made for (A4 or Letter).
+    private static func warnings(for info: NSPrintInfo, expected: CGSize) -> [String] {
         var notes: [String] = []
         let paper = info.paperSize
-        let widthMM = paper.width / pointsPerMillimetre
-        let heightMM = paper.height / pointsPerMillimetre
-        let isA4 = abs(min(widthMM, heightMM) - 210) < 2 && abs(max(widthMM, heightMM) - 297) < 2
-        if !isA4 {
-            let size = "\(Int(widthMM.rounded())) × \(Int(heightMM.rounded()))"
-            notes.append(loc("The paper is \(size) mm, not A4: the cards may be cut off or misplaced."))
+        func sides(_ size: CGSize) -> [Double] { [size.width, size.height].map { $0 / pointsPerMillimetre }.sorted() }
+        func text(_ size: CGSize) -> String {
+            "\(Int((size.width / pointsPerMillimetre).rounded())) × \(Int((size.height / pointsPerMillimetre).rounded()))"
+        }
+        if zip(sides(paper), sides(expected)).contains(where: { abs($0 - $1) >= 2 }) {
+            notes.append(loc("The paper is \(text(paper)) mm, not \(text(expected)) mm: the cards may be cut off or misplaced."))
         }
         let area = info.imageablePageBounds
         let margin = max(area.minX, area.minY, paper.width - area.maxX, paper.height - area.maxY) / pointsPerMillimetre

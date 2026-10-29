@@ -157,6 +157,54 @@
         }
       }
     },
+    "All cards in one PDF: front on the left, back on the right, one below the other; cards that do not fit on the page go on the next page." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm kartlar tek PDF'te: ön yüz solda, arka yüz sağda, alt alta; sayfaya sığmayanlar sonraki sayfaya geçer."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Karten in einem PDF: Vorderseite links, Rückseite rechts, untereinander; was nicht auf die Seite passt, kommt auf die nächste Seite."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les cartes dans un seul PDF : recto à gauche, verso à droite, les unes sous les autres ; celles qui ne tiennent pas sur la page passent à la page suivante."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las tarjetas en un solo PDF: anverso a la izquierda, reverso a la derecha, una debajo de otra; las que no caben en la página pasan a la siguiente."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutte le tessere in un unico PDF: fronte a sinistra, retro a destra, una sotto l'altra; quelle che non entrano nella pagina passano a quella successiva."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle kaarten in één pdf: voorkant links, achterkant rechts, onder elkaar; wat niet op de pagina past, gaat naar de volgende pagina."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie karty w jednym pliku PDF: przód po lewej, tył po prawej, jedna pod drugą; karty, które nie mieszczą się na stronie, trafiają na następną stronę."
+          }
+        }
+      }
+    },
     "Apple Intelligence reads ID and MRZ information and suggests file names on this iPhone. Nothing leaves your device." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -547,6 +595,54 @@
         }
       }
     },
+    "Copy only for …" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca … için kopya"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopie nur für …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copie uniquement pour …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia solo para …"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia solo per …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopie alleen voor …"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopia tylko dla …"
+          }
+        }
+      }
+    },
     "Demo Scanner" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -591,6 +687,150 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skaner demonstracyjny"
+          }
+        }
+      }
+    },
+    "Each card in its own PDF. I'll ask for each card's type in turn; every file is named after its type." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her kart kendi PDF'inde. Kartların türünü sırayla soracağım; her dosya o türün adını alır."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Karte in einem eigenen PDF. Der Typ jeder Karte wird nacheinander abgefragt; jede Datei erhält den Namen ihres Typs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque carte dans son propre PDF. Le type de chaque carte vous sera demandé tour à tour ; chaque fichier porte le nom de son type."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada tarjeta en su propio PDF. Te preguntaré el tipo de cada tarjeta por orden; cada archivo llevará el nombre de su tipo."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni tessera nel proprio PDF. Ti chiederò il tipo di ogni tessera, una alla volta; ogni file prenderà il nome del suo tipo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke kaart in een eigen pdf. Ik vraag per kaart naar het type; elk bestand krijgt de naam van dat type."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każda karta w osobnym PDF. Zapytam po kolei o typ każdej karty; każdy plik otrzyma nazwę swojego typu."
+          }
+        }
+      }
+    },
+    "Each card will be saved to this folder as its own PDF." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her kart bu klasöre ayrı bir PDF olarak kaydedilecek."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Karte wird als eigenes PDF in diesem Ordner gesichert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque carte sera enregistrée dans ce dossier dans son propre PDF."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada tarjeta se guardará en esta carpeta como un PDF independiente."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni tessera verrà salvata in questa cartella come PDF separato."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke kaart wordt in deze map als aparte pdf bewaard."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każda karta zostanie zachowana w tym folderze jako osobny PDF."
+          }
+        }
+      }
+    },
+    "Enlarge page preview" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sayfa önizlemesini büyüt"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seitenvorschau vergrößern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrandir l'aperçu de la page"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ampliar la vista previa de la página"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingrandisci l'anteprima della pagina"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergroot de paginavoorvertoning"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiększ podgląd strony"
           }
         }
       }
@@ -1549,6 +1789,54 @@
         }
       }
     },
+    "Paper" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kâğıt"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papier"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papier"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papel"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carta"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papier"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papier"
+          }
+        }
+      }
+    },
     "Previous" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -1927,6 +2215,54 @@
         }
       }
     },
+    "Print job sent (%@, %@ scale – cards at real size)." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazdırma işi gönderildi (%@, %@ ölçek – kartlar gerçek boyutta)."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druckauftrag gesendet (%@, %@ Skalierung – Karten in Originalgröße)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impression envoyée (%@, échelle %@ – cartes en taille réelle)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trabajo de impresión enviado (%@, escala %@ – tarjetas a tamaño real)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stampa inviata (%@, scala %@ – tessere a grandezza reale)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afdruktaak verstuurd (%@, schaal %@ – kaarten op ware grootte)."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wysłano zadanie drukowania (%@, skala %@ – karty w rzeczywistym rozmiarze)."
+          }
+        }
+      }
+    },
     "Printer update available" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -1971,6 +2307,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dostępna aktualizacja drukarki"
+          }
+        }
+      }
+    },
+    "Save PDF…" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF Kaydet…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF sichern …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer le PDF…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar PDF…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva PDF…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaar pdf…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowaj PDF…"
           }
         }
       }
@@ -16378,6 +16762,54 @@
         }
       }
     },
+    "Show/hide the preview panel (⌥⌘I)" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önizleme panelini göster/gizle (⌥⌘I)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschau ein-/ausblenden (⌥⌘I)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher/masquer le panneau d'aperçu (⌥⌘I)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar/ocultar el panel de vista previa (⌥⌘I)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra/nascondi il pannello di anteprima (⌥⌘I)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voorvertoningspaneel tonen/verbergen (⌥⌘I)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż/ukryj panel podglądu (⌥⌘I)"
+          }
+        }
+      }
+    },
     "Shows both sides." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -17410,6 +17842,54 @@
         }
       }
     },
+    "The cards were scaled down to fit on %@." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartlar %@ kâğıda sığmak için küçültüldü."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Karten wurden verkleinert, damit sie auf %@ passen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les cartes ont été réduites pour tenir sur une page %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las tarjetas se han reducido para que quepan en un %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tessere sono state ridotte per stare in un %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De kaarten zijn verkleind zodat ze op %@ passen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karty pomniejszono, aby zmieściły się na %@."
+          }
+        }
+      }
+    },
     "The cards were scaled down to fit on A4." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -17994,6 +18474,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nie można ukończyć operacji"
+          }
+        }
+      }
+    },
+    "The paper is %@ mm, not %@ mm: the cards may be cut off or misplaced." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kâğıt %2$@ mm değil, %1$@ mm: kartlar kesilebilir veya yanlış yerleşebilir."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Papier ist %@ mm groß, nicht %@ mm: Die Karten können abgeschnitten oder verschoben sein."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le papier fait %@ mm, pas %@ mm : les cartes peuvent être coupées ou mal placées."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El papel mide %@ mm, no %@ mm: las tarjetas pueden quedar cortadas o mal colocadas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La carta è %@ mm, non %@ mm: le tessere possono risultare tagliate o fuori posto."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het papier is %@ mm, niet %@ mm: de kaarten kunnen worden afgesneden of verschuiven."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papier ma %@ mm, a nie %@ mm: karty mogą zostać obcięte lub przesunięte."
           }
         }
       }
@@ -19766,6 +20294,54 @@
         }
       }
     },
+    "US Letter" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US Letter"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US Letter"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US Letter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carta (EE. UU.)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lettera USA"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US Letter"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "US Letter"
+          }
+        }
+      }
+    },
     "Unlimited (best quality)" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -20110,6 +20686,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uwaga: rozmiar nie zgadza się z drugą stroną (oczekiwano %@); sprawdź przycięcie."
+          }
+        }
+      }
+    },
+    "Watermark" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filigran"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wasserzeichen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filigrane"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marca de agua"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filigrana"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watermerk"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znak wodny"
           }
         }
       }

@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 
 public enum Arrangement: String, CaseIterable, Identifiable, Sendable {
     case automatic, stacked, sideBySide
@@ -14,16 +15,33 @@ public enum Arrangement: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// The cards spread over as many A4 pages as needed. Cards always stay at their real size: a page takes as many
+/// Paper the card pages are laid out on.
+public enum Paper: String, CaseIterable, Identifiable, Sendable {
+    case a4, letter
+
+    public var id: Self { self }
+
+    /// Size in millimetres, portrait.
+    public var size: CGSize { self == .a4 ? PageLayout.a4 : PageLayout.letter }
+
+    public var title: String { self == .a4 ? "A4" : loc("US Letter") }
+
+    /// Letter where the region measures in US units, A4 everywhere else.
+    public static func `default`(for locale: Locale) -> Paper {
+        locale.measurementSystem == .us ? .letter : .a4
+    }
+}
+
+/// The cards spread over as many pages as needed. Cards always stay at their real size: a page takes as many
 /// as fit, and the rest continue on the next page.
 public struct PagePlan: Sendable, Equatable {
     public let pages: [PageLayout]
     /// How many cards each page holds, in order.
     public let cardCounts: [Int]
 
-    public init(cards: [[CGSize]], arrangement: Arrangement) {
+    public init(cards: [[CGSize]], arrangement: Arrangement, page: CGSize = PageLayout.a4) {
         func layout(_ group: Range<Int>) -> PageLayout {
-            PageLayout(cards: Array(cards[group]), arrangement: arrangement)
+            PageLayout(cards: Array(cards[group]), arrangement: arrangement, page: page)
         }
         var pages: [PageLayout] = [], counts: [Int] = []
         var start = 0
@@ -53,6 +71,8 @@ public struct PagePlan: Sendable, Equatable {
 
 public struct PageLayout: Sendable, Equatable {
     public static let a4 = CGSize(width: 210, height: 297)
+    /// US Letter, 8.5 × 11 in.
+    public static let letter = CGSize(width: 215.9, height: 279.4)
     /// Default page margin in millimetres.
     public static let defaultMargin = 10.0
     /// Default gap in millimetres between documents.

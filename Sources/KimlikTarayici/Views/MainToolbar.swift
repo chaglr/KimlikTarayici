@@ -106,7 +106,7 @@ private struct InspectorToggleButton: View {
         Button("Preview", systemImage: "sidebar.right") { isOn.toggle() }
             .disabled(!isAvailable)
             .accessibilityAddTraits(isOn ? .isSelected : [])
-            .help("Show/hide the A4 preview panel (⌥⌘I)")
+            .help("Show/hide the preview panel (⌥⌘I)")
     }
 }
 #endif

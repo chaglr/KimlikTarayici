@@ -41,16 +41,18 @@ public enum PDFComposer {
     /// Searchable output performs blocking Vision work; call on ImageProcessor's dispatch queue.
     public static func write(
         _ images: [ScanImage], layout: PageLayout, to url: URL, limit: FileSizeLimit = .none, searchable: Bool = false,
-        grayscale: Bool = false, password: String = ""
+        grayscale: Bool = false, password: String = "", watermark: String = ""
     ) throws {
-        try write(pages: [(images, layout)], to: url, limit: limit, searchable: searchable, grayscale: grayscale, password: password)
+        try write(pages: [(images, layout)], to: url, limit: limit, searchable: searchable, grayscale: grayscale, password: password,
+                  watermark: watermark)
     }
 
     /// Writes one PDF page per entry; the size limit applies to the whole file. `grayscale` embeds single-channel
-    /// images; a non-empty `password` encrypts the file (it opens only with it).
+    /// images; a non-empty `password` encrypts the file (it opens only with it). A non-empty `watermark` is burned into
+    /// every image before encoding; the OCR text layer is read from the clean image, so it never contains the mark.
     public static func write(
         pages: [(images: [ScanImage], layout: PageLayout)], to url: URL, limit: FileSizeLimit = .none, searchable: Bool = false,
-        grayscale: Bool = false, password: String = ""
+        grayscale: Bool = false, password: String = "", watermark: String = ""
     ) throws {
         guard let first = pages.first?.layout else { throw PDFComposerError.cannotCreate }
         var mediaBox = CGRect(
@@ -71,14 +73,19 @@ public enum PDFComposer {
             let share = image.pixelSize.width * image.pixelSize.height / max(totalPixels, 1)
             return Int(Double(limit.rawValue - overheadBytes) * share)
         }
+        let jpeg: (ScanImage) -> Data? = { image in
+            // Never fall back to the clean image: an unmarked copy is exactly what the watermark is meant to prevent.
+            guard let marked = watermark.isEmpty ? image : image.watermarked(watermark) else { return nil }
+            return encode(marked, budget: budget(image), grayscale: grayscale)
+        }
         for page in pages {
-            try draw(page, into: context, budget: budget, searchable: searchable, grayscale: grayscale)
+            try draw(page, into: context, jpeg: jpeg, searchable: searchable)
         }
     }
 
     private static func draw(
         _ page: (images: [ScanImage], layout: PageLayout), into context: CGContext,
-        budget: (ScanImage) -> Int?, searchable: Bool, grayscale: Bool
+        jpeg: (ScanImage) -> Data?, searchable: Bool
     ) throws {
         let (images, layout) = page
         var mediaBox = CGRect(
@@ -88,7 +95,7 @@ public enum PDFComposer {
         context.beginPDFPage([kCGPDFContextMediaBox: box] as CFDictionary)
         for (image, frame) in zip(images, layout.frames) {
             guard
-                let jpeg = encode(image, budget: budget(image), grayscale: grayscale),
+                let jpeg = jpeg(image),
                 let provider = CGDataProvider(data: jpeg as CFData),
                 let embedded = CGImage(
                     jpegDataProviderSource: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent

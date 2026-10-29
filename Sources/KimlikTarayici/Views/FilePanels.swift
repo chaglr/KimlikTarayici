@@ -78,7 +78,7 @@ private struct FilePanels: ViewModifier {
 
     private var folderMessage: Text? {
         switch state.export.importRequest {
-        case .folder: Text("Each card will be saved to this folder as its own A4 PDF.")
+        case .folder: Text("Each card will be saved to this folder as its own PDF.")
         case .photosFolder: Text("Each photo will be saved to this folder as its own file.")
         case .files, nil: nil
         }

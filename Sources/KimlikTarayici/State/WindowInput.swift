@@ -161,7 +161,8 @@ extension AppState {
                     let pages = zip(plan.pages, plan.split([card.pageImages])).map(OutputPage.init)
                     let url = folder.appending(path: "Card_\(index + 1).pdf")
                     try await scanner.processor.writePDF(pages, to: url, limit: settings.fileSizeLimit, searchable: false,
-                                                         grayscale: settings.blackAndWhite, password: settings.pdfPassword)
+                                                         grayscale: settings.blackAndWhite, password: settings.pdfPassword,
+                                                         watermark: settings.watermark)
                     urls.append(url)
                 }
             } else {
@@ -177,7 +178,8 @@ extension AppState {
                 // Only documents get the OCR text layer; ID card PDFs stay image-only.
                 let searchable = scanMode == .documents && settings.searchablePDF
                 try await scanner.processor.writePDF(pages, to: url, limit: settings.fileSizeLimit, searchable: searchable,
-                                                     grayscale: settings.blackAndWhite, password: settings.pdfPassword)
+                                                     grayscale: settings.blackAndWhite, password: settings.pdfPassword,
+                                                     watermark: scanMode == .documents ? "" : settings.watermark)
                 urls = [url]
             }
             shareURLs = urls

@@ -26,7 +26,7 @@ struct PageSetPreview: View {
             } else if let page = pages[safe: current] {
                 Button { showsSheet = true } label: {
                     PageSheetContent(layout: page.layout, images: page.sides.map(\.thumbnail))
-                        .aspectRatio(PageLayout.a4.width / PageLayout.a4.height, contentMode: .fit)
+                        .aspectRatio(page.layout.page.width / page.layout.page.height, contentMode: .fit)
                         .overlay(alignment: .bottomTrailing) {
                             if isHovering {
                                 Image(systemName: "magnifyingglass")
@@ -45,8 +45,8 @@ struct PageSetPreview: View {
                 .onHover { isHovering = $0 }
                 .animation(.easeOut(duration: 0.15), value: isHovering)
                 .help("Click to enlarge")
-                .accessibilityLabel("Enlarge A4 preview")
-                .accessibilityValue(loc("A4 page, \(page.sides.count) cards"))
+                .accessibilityLabel("Enlarge page preview")
+                .accessibilityValue(loc("Page \(current + 1) of \(pages.count)"))
                 .sheet(isPresented: $showsSheet) {
                     PageZoomSheet(layout: page.layout, images: page.sides.map(\.current.cgImage))
                 }
@@ -120,7 +120,7 @@ struct PageZoomSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("A4 Preview").font(.headline)
+                Text("Preview").font(.headline)
                 Spacer()
                 Text("Pinch or ⌘ + scroll  ·  Double-click: zoom").font(.callout).foregroundStyle(Theme.textSecondary)
                 Button("Close") { dismiss() }
@@ -128,7 +128,7 @@ struct PageZoomSheet: View {
             }
             .padding(.horizontal, 20).padding(.vertical, 14)
             ZoomableCanvas(
-                contentSize: CGSize(width: PageLayout.a4.width, height: PageLayout.a4.height),
+                contentSize: layout?.page ?? PageLayout.a4,
                 resetToken: AnyHashable(0)
             ) { _ in
                 PageSheetContent(layout: layout, images: images)

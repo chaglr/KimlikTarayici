@@ -36,13 +36,14 @@ final class ExportService {
         self.defaults = defaults
     }
 
-    /// The loaded cards spread over A4 pages, always at real size; cards that do not fit continue on the next page.
+    /// The loaded cards spread over pages of the chosen paper, always at real size; cards that do not fit continue on the next page.
     var plan: PagePlan { plan(for: deck.cardsOnPage) }
 
-    /// `cards` spread over A4 pages under `arrangement` (the current one by default), each at the size it was
+    /// `cards` spread over pages of the chosen paper under `arrangement` (the current one by default), each at the size it was
     /// scanned at.
     func plan(for cards: [CardEntry], arrangement: Arrangement? = nil) -> PagePlan {
-        PagePlan(cards: cards.map { $0.pageImages.map(\.sizeInMillimeters) }, arrangement: arrangement ?? settings.arrangement)
+        PagePlan(cards: cards.map { $0.pageImages.map(\.sizeInMillimeters) }, arrangement: arrangement ?? settings.arrangement,
+                 page: settings.paper.size)
     }
 
     /// The preview's pages with the sides placed on each (thumbnails for the small page).
@@ -66,7 +67,7 @@ final class ExportService {
     var overflowNote: String? {
         let plan = plan
         if plan.pages.count > 1 { return loc("Pages: \(plan.pages.count)") }
-        if let scale = plan.pages.first?.scale, scale < 1 { return loc("The cards were scaled down to fit on A4.") }
+        if let scale = plan.pages.first?.scale, scale < 1 { return loc("The cards were scaled down to fit on \(settings.paper.title).") }
         return nil
     }
 
@@ -82,8 +83,9 @@ final class ExportService {
         guard let first = pages.first else { return }
         do {
             let data = try await processor.pdfData(pages, limit: settings.fileSizeLimit, searchable: false,
-                                                   grayscale: settings.blackAndWhite, password: settings.pdfPassword)
-            let summary = ["A4", pages.count > 1 ? loc("Pages: \(pages.count)") : nil, first.layout.arrangement.title]
+                                                   grayscale: settings.blackAndWhite, password: settings.pdfPassword,
+                                                   watermark: settings.watermark)
+            let summary = [settings.paper.title, pages.count > 1 ? loc("Pages: \(pages.count)") : nil, first.layout.arrangement.title]
             let name = fileName.map(CardDeck.limitedFileBaseName) ?? deck.fileBaseName
             exportRequest = PDFExport(data: data, fileName: name, summary: summary.compactMap(\.self).joined(separator: " · "))
         } catch {
@@ -96,7 +98,8 @@ final class ExportService {
         let pages = outputPages
         guard !pages.isEmpty else { return nil }
         // No password: the preview must open without one.
-        return try? await processor.pdfData(pages, limit: settings.fileSizeLimit, searchable: false, grayscale: settings.blackAndWhite)
+        return try? await processor.pdfData(pages, limit: settings.fileSizeLimit, searchable: false, grayscale: settings.blackAndWhite,
+                                            watermark: settings.watermark)
     }
 
     /// Result of the save panel; returns the saved file so the window can reveal it in Finder.
@@ -108,7 +111,7 @@ final class ExportService {
         case .success(let url):
             defaults.set(url.deletingLastPathComponent(), for: .lastExportFolder)
             let size = Int64(export?.data.count ?? 0).formatted(.byteCount(style: .file))
-            board.report(loc("Saved: \(url.lastPathComponent) — \(size) · \(export?.summary ?? "A4")"))
+            board.report(loc("Saved: \(url.lastPathComponent) — \(size) · \(export?.summary ?? settings.paper.title)"))
             return url
         case .failure(let error):
             board.present(error)
@@ -122,7 +125,8 @@ final class ExportService {
         guard !pages.isEmpty else { return }
         do {
             // Full quality for paper.
-            let data = try await processor.pdfData(pages, searchable: false, grayscale: settings.blackAndWhite)
+            let data = try await processor.pdfData(pages, searchable: false, grayscale: settings.blackAndWhite,
+                                                   watermark: settings.watermark)
             board.status = loc("Opening the print panel…")
             printRequest = PrintJob(data: data, title: deck.fileBaseName)
         } catch {
@@ -133,7 +137,7 @@ final class ExportService {
     /// The print panel closed: say whether the job went out, and warn about paper that does not suit the layout.
     func printFinished(sent: Bool, warnings: [String]) {
         if sent {
-            board.report(loc("Print job sent (A4, \(OutputSettings.fullScale) scale – cards at real size)."))
+            board.report(loc("Print job sent (\(settings.paper.title), \(OutputSettings.fullScale) scale – cards at real size)."))
             board.warning = warnings.isEmpty ? nil : warnings.joined(separator: "\n")
         } else {
             board.report(loc("Printing canceled."))
@@ -145,7 +149,7 @@ final class ExportService {
         importRequest = .files
     }
 
-    /// Asks the window for the folder that receives one A4 PDF per card.
+    /// Asks the window for the folder that receives one PDF per card.
     func requestFolderExport() {
         importRequest = .folder
     }
@@ -155,7 +159,7 @@ final class ExportService {
         board.report(loc("No folder chosen. You can try again with “Save to Folder…”."))
     }
 
-    /// One A4 PDF per card in `folder`, named after each card's template; returns the files written so the
+    /// One PDF per card in `folder`, named after each card's template; returns the files written so the
     /// window can reveal them in Finder.
     func exportSeparatePages(_ cards: [CardEntry], to folder: URL) async -> [URL] {
         let scoped = folder.startAccessingSecurityScopedResource()
@@ -168,7 +172,8 @@ final class ExportService {
             let partial = folder.appending(path: ".\(UUID().uuidString).pdf.part")
             do {
                 try await processor.writePDF([job.page], to: partial, limit: settings.fileSizeLimit, searchable: false,
-                                             grayscale: settings.blackAndWhite, password: settings.pdfPassword)
+                                             grayscale: settings.blackAndWhite, password: settings.pdfPassword,
+                                             watermark: settings.watermark)
                 try FileManager.default.moveItem(at: partial, to: job.url)
                 written.append(job.url)
             } catch {
@@ -204,7 +209,8 @@ final class ExportService {
         }
         return zip(cards, names).map { entry, name in
             let images = entry.pageImages
-            let layout = PageLayout(cards: [images.map(\.sizeInMillimeters)], arrangement: settings.arrangement)
+            let layout = PageLayout(cards: [images.map(\.sizeInMillimeters)], arrangement: settings.arrangement,
+                                    page: settings.paper.size)
             return PageJob(page: OutputPage(layout: layout, images: images), url: folder.appending(path: name + ".pdf"))
         }
     }

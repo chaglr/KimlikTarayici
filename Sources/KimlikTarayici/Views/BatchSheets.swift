@@ -46,7 +46,7 @@ private struct BatchLayoutChoiceView: View {
                 ) { state.batch.chooseOnePage() }
                 ChoiceTile(
                     title: loc("Separate pages"), systemImage: "doc.on.doc",
-                    detail: loc("Each card in its own A4 PDF. I'll ask for each card's type in turn; every file is named after its type."),
+                    detail: loc("Each card in its own PDF. I'll ask for each card's type in turn; every file is named after its type."),
                     note: nil
                 ) { state.batch.chooseSeparatePages() }
             }
@@ -61,7 +61,7 @@ private struct BatchLayoutChoiceView: View {
     private var onePageDetail: String {
         loc("""
             All cards in one PDF: front on the left, back on the right, one below the other; \
-            cards that do not fit on A4 go on the next page.
+            cards that do not fit on the page go on the next page.
             """)
     }
 
