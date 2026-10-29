@@ -101,7 +101,7 @@ struct SideRectEditor: View {
                 selection = nil
                 onApply(pixelRect)
             }
-            .buttonStyle(.glassProminent)
+            .glassStyle(prominent: true)
             // The Mac ignores rectangles this small too: they are a slip, not a selection.
             .disabled(pixelRect.width <= 10 || pixelRect.height <= 10)
             .accessibilityLabel(isRedacting ? loc("Apply Redaction") : loc("Apply Crop"))
