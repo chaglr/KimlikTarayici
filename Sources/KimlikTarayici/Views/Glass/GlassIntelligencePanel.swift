@@ -49,7 +49,6 @@ struct GlassIntelligencePanel: View {
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
         .modifier(GlassPanelTitle(title: "Apple Intelligence"))
-        .frame(width: GlassScannerPanel.width)
         .closesOnEscape { panels.showsIntelligence = false }
         .takesKeysOnAppear()
     }

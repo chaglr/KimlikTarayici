@@ -29,10 +29,7 @@ struct GlassRootView: View {
                 }
                 .modifier(GlassWindowChrome())
                 .navigationTitle("Beam Scan")
-                .frame(
-                    minWidth: Self.minimumSize.width + (panels.isOpen ? GlassScannerPanel.width + GlassMetrics.margin : 0),
-                    minHeight: Self.minimumSize.height
-                )
+                .modifier(GlassMinimumSize(panelIsOpen: panels.isOpen))
         }
         .environment(panels)
         .modifier(GlassWindowBehavior())
@@ -45,6 +42,23 @@ struct GlassRootView: View {
         case .documents: GlassDocumentsFlow()
         case .single, .multi: GlassIDFlow()
         }
+    }
+}
+
+/// The smallest Mac window, wider while a column is open. A phone's screen is its size: a minimum wider than the
+/// screen pushed the pane past its margins, and an open sheet added the column's width and unwrapped the text.
+private struct GlassMinimumSize: ViewModifier {
+    let panelIsOpen: Bool
+
+    func body(content: Content) -> some View {
+        #if os(macOS)
+        content.frame(
+            minWidth: GlassRootView.minimumSize.width + (panelIsOpen ? GlassScannerPanel.width + GlassMetrics.margin : 0),
+            minHeight: GlassRootView.minimumSize.height
+        )
+        #else
+        content
+        #endif
     }
 }
 
@@ -114,6 +128,8 @@ private struct GlassColumns: ViewModifier {
             .safeAreaInset(edge: .trailing, spacing: 0) {
                 if panels.showsIntelligence {
                     GlassIntelligencePanel()
+                        // The column's width, as the scanner's; on iPhone the sheet is the screen's width.
+                        .frame(width: GlassScannerPanel.width)
                         .clipShape(.rect(cornerRadius: GlassMetrics.paneRadius))
                         .glassEffect(.clear, in: .rect(cornerRadius: GlassMetrics.paneRadius))
                         .padding(.trailing, GlassMetrics.margin)
