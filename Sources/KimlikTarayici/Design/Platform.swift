@@ -21,6 +21,11 @@ enum Platform {
     static let didResignActive = UIApplication.willResignActiveNotification
     static let didBecomeActive = UIApplication.didBecomeActiveNotification
     static var isActive: Bool { UIApplication.shared.applicationState == .active }
+
+    /// The app's own page in Settings, where iOS keeps its language and permissions.
+    static func openAppSettings() {
+        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+    }
     #endif
 }
 

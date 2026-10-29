@@ -62,16 +62,43 @@ private struct GlassMinimumSize: ViewModifier {
     }
 }
 
-/// Share, where a Mac puts it. Importing a file lives on the Scan button, and Settings in the app menu (⌘,).
+/// Share, where a Mac puts it. Importing a file lives on the Scan button, and Settings in the app menu (⌘,). An iPhone
+/// has no app menu, so there the same slot is one menu: Share, Settings and Help, the last two as sheets (rule 5).
 private struct GlassShareButton: View {
     @Environment(AppState.self) private var state
+    @State private var showsSettings = false
+    @State private var showsHelp = false
 
     var body: some View {
+        #if os(macOS)
+        share.help("Share…")
+        #else
+        Menu {
+            share
+            Button("Settings", systemImage: "gearshape") { showsSettings = true }
+            Button("Beam Scan Help", systemImage: "questionmark.circle") { showsHelp = true }
+        } label: {
+            Label("More", systemImage: "ellipsis")
+        }
+        .sheet(isPresented: $showsSettings) { SettingsView() }
+        .sheet(isPresented: $showsHelp) {
+            NavigationStack {
+                HelpView()
+                    .navigationTitle("Beam Scan Help")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) { Button("Done") { showsHelp = false } }
+                    }
+            }
+        }
+        #endif
+    }
+
+    private var share: some View {
         Button { Task { await state.prepareShare() } } label: {
             Label("Share…", systemImage: "square.and.arrow.up")
         }
         .disabled(!state.canShare)
-        .help("Share…")
     }
 }
 

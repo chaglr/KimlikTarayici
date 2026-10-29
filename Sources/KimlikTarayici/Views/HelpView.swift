@@ -19,7 +19,9 @@ struct HelpView: View {
         }
         .foregroundStyle(Theme.textPrimary)
         .background(Theme.background)
+        #if os(macOS)
         .frame(minWidth: 520, minHeight: 420)
+        #endif
     }
 
     /// The help in the app's language, else English, else Turkish (the first language it was written in).

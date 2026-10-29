@@ -17,7 +17,8 @@ Principle: **only macOS 27's own elements. Where there is no native element, not
 4. **Type switch.** System tabs picker in the toolbar's principal slot, all three types visible. Icons only (the system's default for the tabs);
    the titles are the accessibility labels.
 5. **Toolbar.** Tabs (principal) and Share (trailing). No mini/normal switch: the window is resized by hand. Placement is
-   the system's.
+   the system's. The iPhone has no app menu, so its Share slot is a single More menu: Share, Settings and Help, the last
+   two opening as sheets.
 6. **Grid.** 8 pt unit, 24 pt margin, step buttons 176 pt wide. Everything under the pane sits on the window's vertical
    axis; two buttons of one step are equally wide. Cards, photos and pages sit in a centred grid of equal tiles
    (`PairGridFit`).

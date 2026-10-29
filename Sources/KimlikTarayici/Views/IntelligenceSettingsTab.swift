@@ -1,7 +1,5 @@
 #if canImport(AppKit)
 import AppKit
-#else
-import UIKit
 #endif
 import FoundationModels
 import KimlikCore
@@ -20,7 +18,7 @@ struct IntelligenceSettingsTab: View {
                         if let url = URL(string: address) { NSWorkspace.shared.open(url) }
                         #else
                         // iOS opens only the app's own page; Apple Intelligence is one level up from there.
-                        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                        Platform.openAppSettings()
                         #endif
                     }
                 }

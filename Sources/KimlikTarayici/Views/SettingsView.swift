@@ -132,4 +132,33 @@ private struct OutputSettingsTab: View {
         .formStyle(.grouped)
     }
 }
+#else
+import SwiftUI
+
+/// Settings on iPhone, a sheet from the toolbar's menu. iOS keeps an app's language on its own page in Settings.
+struct SettingsView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("General") {
+                    LabeledContent("Language") {
+                        Button(PlatformText.openSettings) { Platform.openAppSettings() }
+                    }
+                }
+                Section {
+                    NavigationLink("Apple Intelligence") {
+                        IntelligenceSettingsTab().navigationTitle("Apple Intelligence")
+                    }
+                }
+            }
+            .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+        }
+    }
+}
 #endif
