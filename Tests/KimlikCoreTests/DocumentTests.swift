@@ -145,7 +145,7 @@ struct DeskewTests {
     }
 
     @Test func wordScoreSeparatesWordsFromUpsideDownJunk() {
-        #expect(TextOrientation.wordScore(["BUNDESREPUBLIK", "Stadt Karlsruhe", "28.10.40"]) == 14 + 5 + 9 + 8)
+        #expect(TextOrientation.wordScore(["BUNDESREPUBLIK", "Stadt Musterort", "01.01.40"]) == 14 + 5 + 9 + 8)
         #expect(TextOrientation.wordScore(["AM", "C1E", "29.02.26", "10."]) == 8 + 2)
         // Sideways text: two-letter scraps, nothing a word.
         #expect(TextOrientation.wordScore(["> Lll Ln", "iJ w rn", "LU", "Q Ln <"]) == 3)

@@ -33,7 +33,7 @@ public enum ScannerService {
     }
 
     /// A stable id for the scanner: the TXT `UUID` (lowercased) when announced, otherwise the service name.
-    /// Instance names can change (HP appends a suffix such as "[7F5AB4]"), the UUID does not.
+    /// Instance names can change (HP appends a suffix such as "[1A2B3C]"), the UUID does not.
     public static func identifier(txt: [String: String], name: String) -> String {
         let uuid = txt.first { $0.key.lowercased() == "uuid" }?.value.trimmingCharacters(in: .whitespaces) ?? ""
         return uuid.isEmpty ? name : uuid.lowercased()
@@ -83,7 +83,7 @@ public enum ScannerService {
         return ["http://" + trimmed, "https://" + trimmed].compactMap(manualBaseURL) + [typed]
     }
 
-    /// The name without a bracketed suffix or a Bonjour rename number: "HP OfficeJet Pro 8020 [7F5AB4]" and
+    /// The name without a bracketed suffix or a Bonjour rename number: "HP OfficeJet Pro 8020 [1A2B3C]" and
     /// "Canon MF650C (2)" → "HP OfficeJet Pro 8020", "Canon MF650C".
     public static func baseName(_ name: String) -> String {
         var base = (name.components(separatedBy: " [").first ?? name).trimmingCharacters(in: .whitespaces)

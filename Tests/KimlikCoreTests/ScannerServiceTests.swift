@@ -14,9 +14,9 @@ struct ScannerServiceTests {
     }
 
     @Test func parsesLengthPrefixedTXTRecord() throws {
-        let parsed = ScannerService.parseTXT(txt(["txtvers=1", "rs=eSCL", "UUID=1C852A4D-B800-1F08-ABCD-000000000000", "flag", "rs=other"]))
+        let parsed = ScannerService.parseTXT(txt(["txtvers=1", "rs=eSCL", "UUID=1C852A4D-B800-1F08-ABCD-0123456789AB", "flag", "rs=other"]))
         #expect(try #require(parsed["rs"]) == "eSCL")
-        #expect(try #require(parsed["uuid"]) == "1C852A4D-B800-1F08-ABCD-000000000000")
+        #expect(try #require(parsed["uuid"]) == "1C852A4D-B800-1F08-ABCD-0123456789AB")
         #expect(try #require(parsed["flag"]).isEmpty)
         #expect(parsed["txtvers"] == "1")
     }
@@ -52,7 +52,7 @@ struct ScannerServiceTests {
     }
 
     @Test func remembersScannerAcrossRenamedInstances() throws {
-        let candidates = [(id: "uuid-1", name: "HP OfficeJet Pro 8020 [7F5AB4]"), (id: "Canon", name: "Canon")]
+        let candidates = [(id: "uuid-1", name: "HP OfficeJet Pro 8020 [1A2B3C]"), (id: "Canon", name: "Canon")]
         #expect(try #require(ScannerService.match(stored: "uuid-1", in: candidates)) == "uuid-1")
         #expect(try #require(ScannerService.match(stored: "UUID-1", in: candidates)) == "uuid-1")
         #expect(try #require(ScannerService.match(stored: "HP OfficeJet Pro 8020 [4A1E8B]", in: candidates)) == "uuid-1")
@@ -69,7 +69,7 @@ struct ScannerServiceTests {
 
     @Test func ambiguousBaseNameMatchesNoPrinter() throws {
         // Two printers of the same model: a plain model name must not pick one of them silently.
-        let twins = [(id: "uuid-a", name: "HP OfficeJet Pro 8020 [7F5AB4]"), (id: "uuid-b", name: "HP OfficeJet Pro 8020 [4A1E8B]")]
+        let twins = [(id: "uuid-a", name: "HP OfficeJet Pro 8020 [1A2B3C]"), (id: "uuid-b", name: "HP OfficeJet Pro 8020 [4A1E8B]")]
         #expect(ScannerService.match(stored: "HP OfficeJet Pro 8020", in: twins) == nil)
         #expect(try #require(ScannerService.match(stored: "HP OfficeJet Pro 8020 [4A1E8B]", in: twins)) == "uuid-b")
     }

@@ -22,7 +22,7 @@ struct ScannerVarietyTests {
 
     @Test func bonjourRenameNumberIsNotPartOfTheName() {
         #expect(ScannerService.baseName("Canon MF650C (2)") == "Canon MF650C")
-        #expect(ScannerService.baseName("HP OfficeJet Pro 8020 [7F5AB4]") == "HP OfficeJet Pro 8020")
+        #expect(ScannerService.baseName("HP OfficeJet Pro 8020 [1A2B3C]") == "HP OfficeJet Pro 8020")
         #expect(ScannerService.baseName("EPSON ET-2850 Series") == "EPSON ET-2850 Series")
     }
 

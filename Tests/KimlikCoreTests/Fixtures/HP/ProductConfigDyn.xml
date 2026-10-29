@@ -120,10 +120,10 @@
 			<dd:EnableDisable>enabled</dd:EnableDisable>
 			<dd:ResourceURI>http://192.168.1.20</dd:ResourceURI>
 			<dd:ResourceURI>http://192.168.223.1</dd:ResourceURI>
-			<dd:ResourceURI>http://[2001:db8:0:0:0000:00ff:fe00:0001]</dd:ResourceURI>
-			<dd:ResourceURI>http://[2001:db8:0:0::7258]</dd:ResourceURI>
-			<dd:ResourceURI>http://[fe80::0000:00ff:fe00:0001]</dd:ResourceURI>
-			<dd:ResourceURI>http://[fe80::0000:00ff:fe00:0002]</dd:ResourceURI>
+			<dd:ResourceURI></dd:ResourceURI>
+			<dd:ResourceURI></dd:ResourceURI>
+			<dd:ResourceURI></dd:ResourceURI>
+			<dd:ResourceURI></dd:ResourceURI>
 			<prdcfgdyn:LanguageConfiguration>
 				<prdcfgdyn:LanguageSource>browser</prdcfgdyn:LanguageSource>
 				<prdcfgdyn:Language>en</prdcfgdyn:Language>
