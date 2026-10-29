@@ -8,7 +8,11 @@ import SwiftUI
 /// Keyboard: arrows move, ⇧ + arrows resize, Return applies, Escape cancels.
 /// The callback receives the selection in image pixel coordinates (top-left origin).
 struct CropImageView: View {
+    /// What a drawn rectangle does; only changes what VoiceOver says.
+    enum Purpose { case crop, redact }
+
     let image: ScanImage
+    var purpose = Purpose.crop
     /// Changes reset the zoom; nil resets it whenever the image changes.
     var resetToken: AnyHashable?
     let onCrop: (CGRect) -> Void
@@ -18,7 +22,9 @@ struct CropImageView: View {
             contentSize: image.pixelSize,
             resetToken: resetToken ?? AnyHashable(ObjectIdentifier(image.cgImage)),
             onSelect: onCrop,
-            describeSelection: describe
+            describeSelection: describe,
+            applyActionName: purpose == .crop ? loc("Apply Crop") : loc("Apply Redaction"),
+            cancelActionName: purpose == .crop ? loc("Cancel Crop") : loc("Cancel Redaction")
         ) { _ in
             Image(decorative: image.cgImage, scale: 1)
                 .resizable()
@@ -36,7 +42,10 @@ struct CropImageView: View {
         }
         let (left, top) = (millimetres(rect.minX), millimetres(rect.minY))
         let (width, height) = (millimetres(rect.width), millimetres(rect.height))
-        return loc("Crop area: \(left) from left, \(top) from top, \(width) wide, \(height) tall")
+        return switch purpose {
+        case .crop: loc("Crop area: \(left) from left, \(top) from top, \(width) wide, \(height) tall")
+        case .redact: loc("Redact area: \(left) from left, \(top) from top, \(width) wide, \(height) tall")
+        }
     }
 }
 #endif

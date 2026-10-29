@@ -187,7 +187,10 @@ struct GlassCardFocus: View {
     /// editing. Redacting: each rectangle becomes a black box, and the editor stays for the next one.
     private func sideEditor(_ kind: SideEditor, _ item: BatchItem, _ side: CardSide, image: ScanImage, width: CGFloat) -> some View {
         // Redacting keeps the zoom while each box replaces the image.
-        CropImageView(image: image, resetToken: kind == .redact ? AnyHashable(item.id) : nil) { rect in
+        CropImageView(
+            image: image, purpose: kind == .redact ? .redact : .crop,
+            resetToken: kind == .redact ? AnyHashable(item.id) : nil
+        ) { rect in
             switch kind {
             case .crop:
                 editor = nil

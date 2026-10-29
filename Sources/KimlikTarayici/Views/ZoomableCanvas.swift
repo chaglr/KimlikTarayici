@@ -20,6 +20,9 @@ struct ZoomableCanvas<Content: View>: View {
     var onSelect: ((CGRect) -> Void)?
     /// Describes a crop rectangle in content coordinates for VoiceOver; defaults to percentages of the content.
     var describeSelection: ((CGRect) -> String)?
+    /// VoiceOver names of the apply and cancel actions for a keyboard selection.
+    var applyActionName = loc("Apply Crop")
+    var cancelActionName = loc("Cancel Crop")
     @ViewBuilder let content: (CGSize) -> Content
 
     @State private var zoom = ZoomState()
@@ -321,8 +324,8 @@ extension ZoomableCanvas {
             Button(loc("Make Taller")) { adjustCrop(.taller) }
             Button(loc("Make Shorter")) { adjustCrop(.shorter) }
             if keyboardCrop != nil {
-                Button(loc("Apply Crop")) { applyKeyboardCrop() }
-                Button(loc("Cancel Crop")) { keyboardCrop = nil }
+                Button(applyActionName) { applyKeyboardCrop() }
+                Button(cancelActionName) { keyboardCrop = nil }
             }
         }
     }

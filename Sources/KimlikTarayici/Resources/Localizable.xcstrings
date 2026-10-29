@@ -349,6 +349,54 @@
         }
       }
     },
+    "Apply Redaction" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karartmayı uygula"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schwärzung anwenden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appliquer le masquage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplicar tachado"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applica oscuramento"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwartmaken toepassen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastosuj zaczernienie"
+          }
+        }
+      }
+    },
     "Automatic updates are off" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -489,6 +537,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Czarno-białe"
+          }
+        }
+      }
+    },
+    "Cancel Redaction" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karartmayı iptal et"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schwärzung abbrechen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler le masquage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar tachado"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla oscuramento"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwartmaken annuleren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj zaczernianie"
           }
         }
       }
@@ -2931,6 +3027,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zaczernij"
+          }
+        }
+      }
+    },
+    "Redact area: %@ from left, %@ from top, %@ wide, %@ tall" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karartma alanı: soldan %@, yukarıdan %@, genişlik %@, yükseklik %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schwärzungsbereich: %@ von links, %@ von oben, %@ breit, %@ hoch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone de masquage : %@ depuis la gauche, %@ depuis le haut, %@ de large, %@ de haut"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Área de tachado: %@ desde la izquierda, %@ desde arriba, %@ de ancho, %@ de alto"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Area da oscurare: %@ da sinistra, %@ dall'alto, larga %@, alta %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwartmaakgebied: %@ van links, %@ van boven, %@ breed, %@ hoog"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obszar zaczernienia: %@ od lewej, %@ od góry, szerokość %@, wysokość %@"
           }
         }
       }
