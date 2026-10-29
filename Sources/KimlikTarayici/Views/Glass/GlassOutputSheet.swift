@@ -1,4 +1,5 @@
 import KimlikCore
+import PDFKit
 import SwiftUI
 
 /// Where a scan becomes a file: a preview and the few choices that shape it, then Save (and Print for cards). The same
@@ -14,6 +15,8 @@ struct GlassOutputSheet: View {
     private static let previewDelay = Duration.milliseconds(300)
 
     @State private var previewPDF: Data?
+    /// The preview shows the first page; the phone says when more follow.
+    @State private var previewPageCount = 0
     // The holder's name lives only while the sheet is open: it is never stored.
     @State private var surname = ""
     @State private var givenName = ""
@@ -50,7 +53,15 @@ struct GlassOutputSheet: View {
             if isStacked {
                 // One Form scrolls the preview, choices and name together; a Form inside a ScrollView has no height.
                 Form {
-                    Section { previewBox.frame(maxWidth: .infinity) }
+                    Section {
+                        previewBox.frame(maxWidth: .infinity)
+                            .accessibilityValue(previewPageCount > 1 ? loc("Pages: \(previewPageCount)") : "")
+                        if previewPageCount > 1 {
+                            // VoiceOver hears the count on the preview itself.
+                            Text(loc("Pages: \(previewPageCount)")).font(.footnote).frame(maxWidth: .infinity)
+                                .accessibilityHidden(true)
+                        }
+                    }
                     Section { options }
                     if showsLayout { Section { GlassLayoutChoices() } }
                     if showsNames { Section { nameFields } }
@@ -83,6 +94,7 @@ struct GlassOutputSheet: View {
             try? await Task.sleep(for: Self.previewDelay)
             guard !Task.isCancelled else { return }
             previewPDF = await state.export.previewPDF()
+            previewPageCount = previewPDF.flatMap(PDFDocument.init(data:))?.pageCount ?? 0
         }
     }
 
