@@ -180,17 +180,18 @@ final class DocumentsController {
         isExporting = true
         defer { isExporting = false }
         do {
-            let existing = try Self.read(source)
-            let scans = try await pagesPDF(password: "")
             let password = settings.pdfPassword
-            let data = try await scanner.processor.run { try PDFMerge.combined(existing, then: scans, password: password) }
+            // Encrypted like a normal save, so the scans never sit unencrypted in the temp folder.
+            let scans = try await pagesPDF(password: password)
+            // Off the main actor: the picked file may be large or on a slow volume.
+            let data = try await scanner.processor.run { try PDFMerge.combined(Self.read(source), then: scans, password: password) }
             exportFolder = source.deletingLastPathComponent()
             exportRequest = PDFExport(data: data, fileName: loc("\(source.deletingPathExtension().lastPathComponent) + scans"),
                                       summary: loc("Documents"))
         } catch { board.present(error) }
     }
 
-    private static func read(_ url: URL) throws -> Data {
+    private nonisolated static func read(_ url: URL) throws -> Data {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         return try Data(contentsOf: url)

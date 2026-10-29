@@ -25,11 +25,22 @@ struct SideRectEditor: View {
             .contentShape(.rect)
             .gesture(DragGesture(minimumDistance: 4).onChanged { value in
                 let (start, end) = (value.startLocation, value.location)
-                selection = CGRect(
+                let drawn = CGRect(
                     x: min(start.x, end.x), y: min(start.y, end.y),
                     width: abs(end.x - start.x), height: abs(end.y - start.y)
                 ).intersection(fit)
+                // A drag wholly outside the image (e.g. in a pillarbox) gives a null rect, which is no selection.
+                selection = drawn.isEmpty ? nil : drawn
             })
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(loc("Scanned image"))
+            .accessibilityAddTraits(.isImage)
+            // VoiceOver and Switch Control cannot drag: the Mac's keyboard crop steps start and shape the rectangle.
+            .accessibilityActions {
+                ForEach(Self.adjustments, id: \.0) { name, adjustment in
+                    Button(name) { adjust(adjustment, fit: fit) }
+                }
+            }
             .overlay(alignment: .bottom) {
                 if let selection { buttons(ZoomState().contentRect(fromView: selection, content: image.pixelSize, in: proxy.size)) }
             }
@@ -57,8 +68,25 @@ struct SideRectEditor: View {
         }
     }
 
+    private static let adjustments: [(String, CropAdjustment)] = [
+        (loc("Move Left"), .moveLeft), (loc("Move Right"), .moveRight), (loc("Move Up"), .moveUp),
+        (loc("Move Down"), .moveDown), (loc("Make Wider"), .wider), (loc("Make Narrower"), .narrower),
+        (loc("Make Taller"), .taller), (loc("Make Shorter"), .shorter)
+    ]
+
+    /// One keyboard crop step on the selection, which starts as the Mac's centered default when there is none.
+    private func adjust(_ adjustment: CropAdjustment, fit: CGRect) {
+        let unit = selection.map {
+            CGRect(x: ($0.minX - fit.minX) / fit.width, y: ($0.minY - fit.minY) / fit.height,
+                   width: $0.width / fit.width, height: $0.height / fit.height)
+        }
+        let next = (unit.map { KeyboardCrop(rect: $0) } ?? KeyboardCrop()).adjusted(adjustment, fine: false).rect
+        selection = CGRect(x: fit.minX + next.minX * fit.width, y: fit.minY + next.minY * fit.height,
+                           width: next.width * fit.width, height: next.height * fit.height)
+    }
+
     private func buttons(_ pixelRect: CGRect) -> some View {
-        HStack(spacing: GlassMetrics.unit) {
+        GlassEffectContainer(spacing: GlassMetrics.unit) { HStack(spacing: GlassMetrics.unit) {
             Button(loc("Cancel")) { selection = nil }
                 .buttonStyle(.glass)
                 .accessibilityLabel(isRedacting ? loc("Cancel Redaction") : loc("Cancel Crop"))
@@ -70,7 +98,7 @@ struct SideRectEditor: View {
             // The Mac ignores rectangles this small too: they are a slip, not a selection.
             .disabled(pixelRect.width <= 10 || pixelRect.height <= 10)
             .accessibilityLabel(isRedacting ? loc("Apply Redaction") : loc("Apply Crop"))
-        }
+        } }
         .padding(GlassMetrics.unit)
     }
 }

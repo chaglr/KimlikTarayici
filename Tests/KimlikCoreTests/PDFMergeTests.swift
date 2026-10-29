@@ -38,6 +38,13 @@ struct PDFMergeTests {
         #expect(document.pageCount == 2)
     }
 
+    @Test func appendedPagesOpenWithThePassword() throws {
+        let merged = try PDFMerge.combined(pdf(widths: [100]), then: pdf(widths: [200], password: "secret"), password: "secret")
+        let document = try #require(PDFDocument(data: merged))
+        #expect(document.unlock(withPassword: "secret"))
+        #expect(document.pageCount == 2)
+    }
+
     @Test func lockedSourceIsRefused() throws {
         #expect(throws: PDFMergeError.locked) {
             try PDFMerge.combined(pdf(widths: [100], password: "secret"), then: pdf(widths: [200]))

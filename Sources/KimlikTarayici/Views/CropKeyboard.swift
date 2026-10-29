@@ -1,5 +1,6 @@
 #if os(macOS)
 import AppKit
+#endif
 import KimlikCore
 import SwiftUI
 
@@ -29,6 +30,7 @@ enum CropAdjustment: CaseIterable {
     }
 }
 
+#if os(macOS)
 /// Focus, key handling and VoiceOver exposure for the crop canvas (split out to keep its `body` type-checkable).
 struct KeyboardCropSupport<Actions: View>: ViewModifier {
     var isFocused: FocusState<Bool>.Binding
@@ -52,6 +54,8 @@ struct KeyboardCropSupport<Actions: View>: ViewModifier {
             .accessibilityActions { actions() }
     }
 }
+
+#endif
 
 /// Crop rectangle driven by the keyboard, in normalized (0...1) content coordinates, top-left origin.
 struct KeyboardCrop: Equatable, Sendable {
@@ -90,6 +94,7 @@ struct KeyboardCrop: Equatable, Sendable {
     }
 }
 
+#if os(macOS)
 /// Observes scroll-wheel events while the pointer is over the owning view, without taking hits.
 struct ScrollWheelZoom: NSViewRepresentable {
     let isActive: Bool

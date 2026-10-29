@@ -56,8 +56,8 @@ Principle: **only macOS 27's own elements. Where there is no native element, not
     the right, from its button at the right edge. Only one is open at a time.
 18. **Card focus.** Clicking an ID card zooms it out of the grid (`matchedGeometryEffect`; the zoom navigation transition
     does not exist on macOS): front and back as large as the pane allows, the other cards in a row at the bottom. Clicking
-    a side shows it alone, clicking again shows both. Round rotate, delete (undoable; the focus moves to the next card) and close buttons at the top right; on the Mac a side shown alone also gets crop, which opens the
-    classic crop editor on it (undoable, the crop sets the measured card size), and Redact, the same editor where each
+    a side shows it alone, clicking again shows both. Round rotate, delete (undoable; the focus moves to the next card) and close buttons at the top right; a side shown alone also gets crop on both platforms, which opens the
+    classic crop editor on it on the Mac and `SideRectEditor` on the iPhone (undoable, the crop sets the measured card size), and Redact, the same editor where each
     drawn box is burned in black (undoable, the editor stays open for the next box, Reset cannot bring it back). A
     "Swap Back With…" menu (button menu style) re-pairs the backs on both platforms. Escape steps back one level,
     the arrow keys move between cards. The step's buttons stay as they are. Each column has its name pinned at the top.
@@ -71,3 +71,6 @@ Principle: **only macOS 27's own elements. Where there is no native element, not
 - The split scan button is the system's menu with a primary action; it sizes itself to its title, so it can differ from
   a plain step button by a few points.
 - The toolbar places its items itself, so the top band is not an exact mirror.
+- iOS has no native rectangle picker, so `SideRectEditor` is the one place an editor draws: the dimmed outside and tinted
+  frame while cropping, the black box that previews a redaction. VoiceOver shapes the rectangle with the Mac's keyboard
+  crop steps as actions.
