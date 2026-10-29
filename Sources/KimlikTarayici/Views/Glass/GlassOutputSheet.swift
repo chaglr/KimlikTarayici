@@ -130,7 +130,10 @@ struct GlassOutputSheet: View {
     @ViewBuilder
     private var pdfOptions: some View {
         Toggle("Black and white", isOn: Bindable(state.settings).blackAndWhite)
-        SecureField("PDF password", text: Bindable(state.settings).pdfPassword, prompt: Text("Optional"))
+        // An iOS Form shows a field's prompt, not its label; LabeledContent shows the label on both platforms.
+        LabeledContent("PDF password") {
+            SecureField("PDF password", text: Bindable(state.settings).pdfPassword, prompt: Text("Optional")).labelsHidden()
+        }
     }
 
     private var pageOptions: OutputSettings.PageOptions {
@@ -153,7 +156,9 @@ struct GlassOutputSheet: View {
         Picker("File", selection: Bindable(state.settings).fileSizeLimit) {
             ForEach(FileSizeLimit.allCases) { Text($0.title).tag($0) }
         }
-        TextField("Watermark", text: Bindable(state.settings).watermarkText, prompt: Text("Copy only for …"))
+        LabeledContent("Watermark") {
+            TextField("Watermark", text: Bindable(state.settings).watermarkText, prompt: Text("Copy only for …")).labelsHidden()
+        }
     }
 
     // MARK: - File name
@@ -183,34 +188,41 @@ struct GlassOutputSheet: View {
 
     // MARK: - Buttons
 
+    /// One row while the titles fit; stacked full width when a language makes them wrap (German on an iPhone).
     private var buttons: some View {
         GlassEffectContainer(spacing: GlassMetrics.unit) {
-            HStack(spacing: GlassMetrics.unit) {
-                Button("Cancel") { dismiss() }
-                    .buttonStyle(.glass)
-                    .keyboardShortcut(.cancelAction)
-                if mode.usesCards {
-                    Button("Print") { later { await state.printPage() } }
-                        .buttonStyle(.glass)
-                        .disabled(!state.canSave || separateFiles)
-                }
-                Button(saveTitle) {
-                    if separateFiles {
-                        later { state.export.requestFolderExport() }
-                        return
-                    }
-                    // Read before the sheet closes: its fields go with it.
-                    let name = mode.usesCards ? fileName : nil
-                    if mode.usesCards { state.intelligence.learn(savedType: documentType, for: state.outputCards) }
-                    later { await save(fileName: name) }
-                }
-                    .buttonStyle(.glassProminent)
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(!canSave)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: GlassMetrics.unit) { buttonItems }.fixedSize()
+                VStack(spacing: GlassMetrics.unit) { buttonItems }.buttonSizing(.flexible)
             }
             .controlSize(.large)
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
+    }
+
+    @ViewBuilder
+    private var buttonItems: some View {
+        Button("Cancel") { dismiss() }
+            .buttonStyle(.glass)
+            .keyboardShortcut(.cancelAction)
+        if mode.usesCards {
+            Button("Print") { later { await state.printPage() } }
+                .buttonStyle(.glass)
+                .disabled(!state.canSave || separateFiles)
+        }
+        Button(saveTitle) {
+            if separateFiles {
+                later { state.export.requestFolderExport() }
+                return
+            }
+            // Read before the sheet closes: its fields go with it.
+            let name = mode.usesCards ? fileName : nil
+            if mode.usesCards { state.intelligence.learn(savedType: documentType, for: state.outputCards) }
+            later { await save(fileName: name) }
+        }
+            .glassStyle(prominent: true)
+            .keyboardShortcut(.defaultAction)
+            .disabled(!canSave)
     }
 
     private var saveTitle: LocalizedStringKey {
@@ -249,6 +261,8 @@ private struct GlassLayoutChoices: View {
     @Environment(AppState.self) private var state
 
     private let pageHeight: CGFloat = 120
+    /// An A4 page's width at `pageHeight`; a wider paper (US Letter) is scaled to it, so three fit an iPhone row.
+    private let pageWidth: CGFloat = 85
 
     var body: some View {
         HStack(alignment: .top, spacing: GlassMetrics.unit * 2) {
@@ -289,7 +303,7 @@ private struct GlassLayoutChoices: View {
     /// The first page in miniature: white paper with each side's thumbnail at its frame.
     private func page(_ page: (layout: PageLayout, sides: [SideImage])?) -> some View {
         let paper = page?.layout.page ?? state.settings.paper.size
-        let scale = pageHeight / paper.height
+        let scale = min(pageHeight / paper.height, pageWidth / paper.width)
         return ZStack(alignment: .topLeading) {
             Rectangle().fill(.white)
             if let page {
@@ -301,7 +315,10 @@ private struct GlassLayoutChoices: View {
                 }
             }
         }
-        .frame(width: paper.width * scale, height: pageHeight, alignment: .topLeading)
+        .frame(width: paper.width * scale, height: paper.height * scale, alignment: .topLeading)
+        // Matches the page preview, which the PDF draws in grey.
+        .grayscale(state.settings.blackAndWhite ? 1 : 0)
+        .frame(height: pageHeight, alignment: .bottom)
         .shadow(color: .black.opacity(0.25), radius: 1)
     }
 }
