@@ -21,7 +21,7 @@ enum PagePrinter {
 
     #if canImport(AppKit)
     @MainActor
-    static func print(_ pdf: Data, jobTitle: String) throws -> Outcome {
+    static func print(_ pdf: Data, jobTitle: String) async throws -> Outcome {
         guard let document = PDFDocument(data: pdf), let first = document.page(at: 0) else {
             throw PDFComposerError.cannotCreate
         }
@@ -42,9 +42,9 @@ enum PagePrinter {
     }
 
     #else
-    /// The system print sheet for the PDF; iOS reports no result back, so a job counts as sent once the sheet opened.
+    /// The system print sheet for the PDF; returns once it closes, sent only when the job went to a printer.
     @MainActor
-    static func print(_ pdf: Data, jobTitle: String) throws -> Outcome {
+    static func print(_ pdf: Data, jobTitle: String) async throws -> Outcome {
         guard PDFDocument(data: pdf) != nil else { throw PDFComposerError.cannotCreate }
         let info = UIPrintInfo(dictionary: nil)
         info.outputType = .general
@@ -52,8 +52,31 @@ enum PagePrinter {
         let controller = UIPrintInteractionController.shared
         controller.printInfo = info
         controller.printingItem = pdf
-        controller.present(animated: true)
-        return Outcome(sent: true, warnings: [])
+        controller.delegate = PrintParent.shared
+        let sent = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Bool, any Error>) in
+            controller.present(animated: true) { _, completed, error in
+                if let error { continuation.resume(throwing: error) } else { continuation.resume(returning: completed) }
+            }
+        }
+        return Outcome(sent: sent, warnings: [])
+    }
+
+    /// Hands UIKit a controller that is still on screen; left alone it picks the output sheet that just closed.
+    @MainActor
+    private final class PrintParent: NSObject, UIPrintInteractionControllerDelegate {
+        static let shared = PrintParent()
+
+        func printInteractionControllerParentViewController(
+            _ printInteractionController: UIPrintInteractionController
+        ) -> UIViewController? {
+            let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            let window = scenes.first { $0.activationState == .foregroundActive }?.keyWindow ?? scenes.first?.keyWindow
+            var controller = window?.rootViewController
+            while let presented = controller?.presentedViewController, !presented.isBeingDismissed {
+                controller = presented
+            }
+            return controller
+        }
     }
     #endif
 

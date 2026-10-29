@@ -73,11 +73,13 @@ private struct FilePanels: ViewModifier {
             .onChange(of: state.export.printRequest?.id) {
                 guard let job = state.export.printRequest else { return }
                 state.export.printRequest = nil
-                do {
-                    let outcome = try PagePrinter.print(job.data, jobTitle: job.title)
-                    state.export.printFinished(sent: outcome.sent, warnings: outcome.warnings)
-                } catch {
-                    state.board.present(error)
+                Task {
+                    do {
+                        let outcome = try await PagePrinter.print(job.data, jobTitle: job.title)
+                        state.export.printFinished(sent: outcome.sent, warnings: outcome.warnings)
+                    } catch {
+                        state.board.present(error)
+                    }
                 }
             }
     }
