@@ -150,7 +150,7 @@ struct GlassCardFocus: View {
         let fit = PairGridFit.best(
             count: 1, size: room,
             metrics: .init(
-                ratio: GlassMetrics.cardRatio, gap: 0, caption: GlassMetrics.chipHeight, maxTile: 1200,
+                ratio: GlassMetrics.cardRatio, gap: 0, caption: GlassMetrics.chipHeight, maxTile: GlassMetrics.focusTileMaximum,
                 tilesPerCell: sides.count, innerGap: innerGap
             )
         )

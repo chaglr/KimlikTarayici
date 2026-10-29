@@ -74,6 +74,8 @@ struct AppCommands: Commands {
             Button("From File") { state?.export.requestFiles() }
                 .keyboardShortcut("i")
                 .disabled(state?.scanner.isScanning != false || state?.isImporting != false)
+            Button(loc("Add to Existing PDF…")) { state?.export.importRequest = .existingPDF }
+                .disabled(isScanning || state?.scanMode != .documents || state?.documents.canSave != true)
             Button("Share…") { Task { await state?.prepareShare() } }
                 .disabled(state?.canShare != true)
             Divider()

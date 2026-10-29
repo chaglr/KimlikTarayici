@@ -30,7 +30,7 @@ struct GlassFindingPane: View {
             Text(state.board.status)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
-                .frame(maxWidth: 380)
+                .frame(maxWidth: GlassMetrics.statusTextWidth)
         }
         .padding(GlassMetrics.margin)
     }
@@ -170,7 +170,7 @@ struct GlassTileGrid<Actions: View>: View {
             )
             let fit = PairGridFit.best(
                 count: images.count, size: space,
-                metrics: .init(ratio: ratio, gap: gap, caption: 0, maxTile: 260, tilesPerCell: 1)
+                metrics: .init(ratio: ratio, gap: gap, caption: 0, maxTile: GlassMetrics.gridTileMaximum, tilesPerCell: 1)
             )
             if fit.tile >= smallestTile {
                 grid(columns: fit.columns, tile: fit.tile).frame(width: proxy.size.width, height: proxy.size.height)

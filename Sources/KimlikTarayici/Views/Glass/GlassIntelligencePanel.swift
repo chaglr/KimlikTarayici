@@ -89,6 +89,8 @@ struct GlassIntelligencePanel: View {
                                     }
                                     .font(.footnote)
                                     .foregroundStyle(DocumentExpiry.isExpired(expiry) ? .orange : .secondary)
+                                    // The triangle and colour alone do not reach VoiceOver.
+                                    .accessibilityValue(DocumentExpiry.isExpired(expiry) ? Text("Expired") : Text(verbatim: ""))
                                 }
                             }
                         } label: {

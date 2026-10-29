@@ -23,6 +23,14 @@ enum GlassMetrics {
     /// The narrowest the bottom bar's one row goes: twice the left group, the widest step buttons, and the gaps
     /// (2 x 144 + 176 + 2 x 24).
     static let bottomRowMinimum: CGFloat = 560
+    /// The largest a grid tile grows, so a few cards or pages do not fill a wide window.
+    static let gridTileMaximum: CGFloat = 260
+    /// The largest a card side grows in the card focus.
+    static let focusTileMaximum: CGFloat = 1200
+    /// The widest a centred status line runs before it wraps.
+    static let statusTextWidth: CGFloat = 380
+    /// The widest a centred warning runs before it wraps.
+    static let warningTextWidth: CGFloat = 480
     static let paneRadius: CGFloat = 24
     static let tileRadius: CGFloat = 12
     /// Width over height of an ID-1 card.

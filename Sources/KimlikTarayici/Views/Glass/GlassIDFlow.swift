@@ -155,7 +155,8 @@ private struct GlassPairGrid: View {
             let fit = PairGridFit.best(
                 count: items.count, size: space,
                 metrics: .init(
-                    ratio: GlassMetrics.cardRatio, gap: gap, caption: GlassMetrics.chipHeight, maxTile: 260, innerGap: innerGap
+                    ratio: GlassMetrics.cardRatio, gap: gap, caption: GlassMetrics.chipHeight,
+                    maxTile: GlassMetrics.gridTileMaximum, innerGap: innerGap
                 )
             )
             if fit.tile >= smallestTile {

@@ -109,7 +109,7 @@ private struct GlassBottomBar<Buttons: View>: View {
                 .font(.callout)
                 .foregroundStyle(.orange)
                 .multilineTextAlignment(.center)
-                .frame(maxWidth: 480)
+                .frame(maxWidth: GlassMetrics.warningTextWidth)
         }
     }
 }
@@ -249,6 +249,7 @@ struct GlassCancelButton: View {
         .controlSize(.large)
         .buttonStyle(.glass)
         .frame(width: GlassStepButton.width)
+        .help(Text("Cancel"))
         .accessibilityLabel(Text("Cancel"))
         .accessibilityValue(Text(state.scanner.progress.formatted(.percent.precision(.fractionLength(0)))))
     }
