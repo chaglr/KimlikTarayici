@@ -34,7 +34,7 @@ struct GlassPhotosFlow: View {
                 GlassTileGrid(
                     images: photos.photos.map(\.thumbnail), ratio: Self.ratio, label: { number, _ in loc("Photo \(number)") },
                     ids: photos.photos.map(\.id), selection: Bindable(photos).selectedID,
-                    actions: { tileActions(photos.photos[$0].id) }
+                    actions: tileActions
                 )
                 .transition(.blurReplace)
             default: GlassHintPane(mode: .photos, text: PhotosController.instruction).transition(.blurReplace)
@@ -55,11 +55,17 @@ struct GlassPhotosFlow: View {
         }
     }
 
-    /// The classic grid's Rotate and Remove; the delete goes through the window's undoable path.
+    /// Rotate, reorder and delete, all undoable through the window's undo manager.
     @ViewBuilder
-    private func tileActions(_ id: ScannedPhoto.ID) -> some View {
+    private func tileActions(_ index: Int) -> some View {
+        let id = photos.photos[index].id
         Group {
-            Button(loc("Rotate 90°"), systemImage: "rotate.right") { Task { await photos.rotate(id) } }
+            Button(loc("Rotate 90°"), systemImage: "rotate.right") { Task { await photos.rotate(id, undoManager: undoManager) } }
+            Button(loc("Move Photo Earlier"), systemImage: "arrow.left") { photos.move(id, by: -1, undoManager: undoManager) }
+                .disabled(index == 0)
+            Button(loc("Move Photo Later"), systemImage: "arrow.right") { photos.move(id, by: 1, undoManager: undoManager) }
+                .disabled(index == photos.photos.count - 1)
+            Divider()
             Button(loc("Delete"), systemImage: "trash", role: .destructive) {
                 photos.selectedID = id
                 state.deleteSelection(undoManager: undoManager)

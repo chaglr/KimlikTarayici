@@ -74,10 +74,10 @@ struct GlassDocumentsFlow: View {
     private func tileActions(_ index: Int) -> some View {
         let id = documents.pages[index].id
         Group {
-            Button(loc("Rotate 90°"), systemImage: "rotate.right") { Task { await documents.rotate(id) } }
-            Button(loc("Move Page Earlier"), systemImage: "arrow.left") { documents.move(id, by: -1) }
+            Button(loc("Rotate 90°"), systemImage: "rotate.right") { Task { await documents.rotate(id, undoManager: undoManager) } }
+            Button(loc("Move Page Earlier"), systemImage: "arrow.left") { documents.move(id, by: -1, undoManager: undoManager) }
                 .disabled(index == 0)
-            Button(loc("Move Page Later"), systemImage: "arrow.right") { documents.move(id, by: 1) }
+            Button(loc("Move Page Later"), systemImage: "arrow.right") { documents.move(id, by: 1, undoManager: undoManager) }
                 .disabled(index == documents.pages.count - 1)
             Divider()
             Button(loc("Delete"), systemImage: "trash", role: .destructive) {

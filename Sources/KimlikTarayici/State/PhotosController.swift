@@ -70,13 +70,34 @@ final class PhotosController {
         }
     }
 
-    /// Turns one photo a quarter turn clockwise.
-    func rotate(_ photoID: ScannedPhoto.ID) async {
+    /// Turns one photo a quarter turn clockwise; undoable through `undoManager`.
+    func rotate(_ photoID: ScannedPhoto.ID, undoManager: UndoManager? = nil) async {
         guard !scanner.isScanning, let photo = photos.first(where: { $0.id == photoID }),
               let turned = await scanner.processor.rotatedPhoto(photo) else { return }
-        guard let index = photos.firstIndex(where: { $0.id == photoID }) else { return }
-        photos[index] = turned
+        replace(photoID, with: turned, undoManager: undoManager)
+        undoManager?.setActionName(loc("Rotate 90°"))
+    }
+
+    /// Puts `replacement` in place of a photo, keeping the selection on it; undo puts the photo back.
+    func replace(_ photoID: ScannedPhoto.ID, with replacement: ScannedPhoto, undoManager: UndoManager? = nil) {
+        guard !scanner.isScanning, let index = photos.firstIndex(where: { $0.id == photoID }) else { return }
+        let previous = photos[index]
+        photos[index] = replacement
+        if selectedID == photoID { selectedID = replacement.id }
         savedFolder = nil
+        undoManager?.registerUndo(withTarget: self) { $0.replace(replacement.id, with: previous, undoManager: undoManager) }
+    }
+
+    /// Moves a photo one place earlier (-1) or later (+1); undoable through `undoManager`.
+    func move(_ photoID: ScannedPhoto.ID, by offset: Int, undoManager: UndoManager? = nil) {
+        guard !scanner.isScanning, let index = photos.firstIndex(where: { $0.id == photoID }),
+              photos.indices.contains(index + offset) else { return }
+        photos.swapAt(index, index + offset)
+        savedFolder = nil
+        undoManager?.registerUndo(withTarget: self) { $0.move(photoID, by: -offset, undoManager: undoManager) }
+        // While undoing, the redo entry keeps the name of the original move.
+        let original = undoManager?.isUndoing == true ? -offset : offset
+        undoManager?.setActionName(original < 0 ? loc("Move Photo Earlier") : loc("Move Photo Later"))
     }
 
     func remove(_ photoID: ScannedPhoto.ID) {
