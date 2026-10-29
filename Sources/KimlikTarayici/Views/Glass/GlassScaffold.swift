@@ -76,14 +76,9 @@ private struct GlassBottomBar<Buttons: View>: View {
                 }
                 // Equal thirds need room: below this width the row would lean to one side, so it wraps instead.
                 .frame(minWidth: GlassMetrics.bottomRowMinimum)
-                VStack(spacing: GlassMetrics.unit * 2) {
-                    steps
-                    HStack(spacing: GlassMetrics.margin) {
-                        GlassStatusButton()
-                        GlassImportButton()
-                        GlassIntelligenceButton()
-                    }
-                }
+                narrowRow(steps)
+                // A step button beside the scan capsule is wider than an iPhone: the two stack, the main one below.
+                narrowRow(steps(stacked: true))
             }
         }
         .controlSize(.large)
@@ -97,14 +92,25 @@ private struct GlassBottomBar<Buttons: View>: View {
     }
 
     private var steps: some View {
-        // A step button beside the scan capsule is wider than an iPhone: the two stack there, the main one below.
-        ViewThatFits(in: .horizontal) {
-            GlassEffectContainer(spacing: GlassMetrics.unit) {
-                HStack(spacing: GlassMetrics.unit) { buttons }
+        steps(stacked: false)
+    }
+
+    private func narrowRow(_ steps: some View) -> some View {
+        VStack(spacing: GlassMetrics.unit * 2) {
+            steps
+            HStack(spacing: GlassMetrics.margin) {
+                GlassStatusButton()
+                GlassImportButton()
+                GlassIntelligenceButton()
             }
-            GlassEffectContainer(spacing: GlassMetrics.unit) {
-                VStack(spacing: GlassMetrics.unit) { buttons }
-            }
+        }
+    }
+
+    private func steps(stacked: Bool) -> some View {
+        GlassEffectContainer(spacing: GlassMetrics.unit) {
+            let layout = stacked ? AnyLayout(VStackLayout(spacing: GlassMetrics.unit))
+                : AnyLayout(HStackLayout(spacing: GlassMetrics.unit))
+            layout { buttons }
         }
     }
 
@@ -141,8 +147,12 @@ struct GlassStepButton: View {
     var offersClearAll = false
     let action: () -> Void
 
-    /// The width of every step button.
+    /// The width of every step button. Two must fit side by side on a 402 pt iPhone inside the 24 pt margins.
+    #if os(macOS)
     static let width: CGFloat = 176
+    #else
+    static let width: CGFloat = 168
+    #endif
 
     var body: some View {
         Group {
@@ -168,7 +178,7 @@ struct GlassStepButton: View {
     }
 
     private var label: some View {
-        Text(verbatim: title).lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity).foregroundStyle(.secondary)
+        Text(verbatim: title).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity).foregroundStyle(.secondary)
     }
 }
 
