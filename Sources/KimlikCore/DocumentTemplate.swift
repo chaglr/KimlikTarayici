@@ -31,10 +31,17 @@ public struct DocumentTemplate: Codable, Hashable, Identifiable, Sendable {
     /// The built-in templates of one country (ISO region code such as "DE"), in that country's own words.
     public static func builtIn(for region: String) -> [DocumentTemplate] {
         switch region.uppercased() {
-        case "DE", "AT", "CH":
+        case "DE":
             [.init("Personalausweis", .idCard), .init("Reisepass", .passport), .init("F\u{FC}hrerschein", .drivingLicence),
              .init("Aufenthaltstitel", .residencePermit), .init("Gesundheitskarte", .healthCard),
              .init("Schwerbehindertenausweis", .disabilityCard)]
+        case "AT":
+            [.init("Personalausweis", .idCard), .init("Reisepass", .passport), .init("F\u{FC}hrerschein", .drivingLicence),
+             .init("Aufenthaltstitel", .residencePermit), .init("e-card", .healthCard),
+             .init("Behindertenpass", .disabilityCard)]
+        case "CH":
+            [.init("Identit\u{E4}tskarte", .idCard), .init("Pass", .passport), .init("F\u{FC}hrerausweis", .drivingLicence),
+             .init("Ausl\u{E4}nderausweis", .residencePermit), .init("Versichertenkarte", .healthCard)]
         case "TR":
             [.init("Kimlik Kart\u{131}", .idCard), .init("Pasaport", .passport), .init("Ehliyet", .drivingLicence),
              .init("\u{130}kamet \u{130}zni", .residencePermit)]

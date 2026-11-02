@@ -254,7 +254,8 @@ struct DeskewTests {
 struct DocumentTemplateTests {
     @Test(arguments: [
         ("DE", "Personalausweis_Reisepass_Fuehrerschein_Aufenthaltstitel_Gesundheitskarte_Schwerbehindertenausweis"),
-        ("AT", "Personalausweis_Reisepass_Fuehrerschein_Aufenthaltstitel_Gesundheitskarte_Schwerbehindertenausweis"),
+        ("AT", "Personalausweis_Reisepass_Fuehrerschein_Aufenthaltstitel_e-card_Behindertenpass"),
+        ("CH", "Identitaetskarte_Pass_Fuehrerausweis_Auslaenderausweis_Versichertenkarte"),
         ("TR", "Kimlik-Karti_Pasaport_Ehliyet_Ikamet-Izni"),
         ("FR", "Carte-d-identite_Passeport_Permis-de-conduire_Titre-de-sejour_Carte-Vitale"),
         ("ES", "DNI_Pasaporte_Permiso-de-conducir_TIE_Tarjeta-sanitaria"),
