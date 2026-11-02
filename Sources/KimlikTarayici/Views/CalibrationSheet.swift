@@ -28,10 +28,7 @@ struct CalibrationSheet: View {
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(calibration.result == nil ? "Cancel" : "Discard") {
-                        state.scanner.cancel()
-                        dismiss()
-                    }
+                    Button(calibration.result == nil ? "Cancel" : "Discard") { dismiss() }
                 }
                 if calibration.result != nil {
                     ToolbarItem(placement: .confirmationAction) {
@@ -46,6 +43,8 @@ struct CalibrationSheet: View {
         #if os(macOS)
         .frame(width: 440, height: 420)
         #endif
+        // However the sheet closes (Cancel, or a swipe down on iPhone), a calibration scan still running stops.
+        .onDisappear { state.scanner.cancel() }
     }
 
     private var stepSection: some View {
