@@ -39,6 +39,8 @@ public enum DemoScanner {
     }
 
     static let profile = Mutex(Profile.standard)
+    /// A made-up, fixed UUID, so a calibration of the demo scanner can be saved like any other.
+    static let uuid = "00000000-0000-4000-8000-0000000000de"
 
     static var glassSize: (width: Int, height: Int) {
         profile.withLock { $0 } == .letterGlass ? (2550, Glass.letterHeightUnits) : (2550, Glass.a4HeightUnits)
@@ -62,6 +64,7 @@ public enum DemoScanner {
         xmlns:pwg="http://www.pwg.org/schemas/2010/12/sm">
           <pwg:Version>2.63</pwg:Version>
           <pwg:MakeAndModel>Beam Scan Demo Scanner</pwg:MakeAndModel>
+          <scan:UUID>\(uuid)</scan:UUID>
           <scan:Platen>
             <scan:PlatenInputCaps>
               <scan:MinWidth>8</scan:MinWidth>
