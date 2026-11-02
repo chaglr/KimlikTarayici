@@ -97,11 +97,13 @@ public enum Calibration {
         let reach = edgeReachMillimetres * millimetre
         var falls: [Double] = []
         // Distance in millimetres of each side's edge from the image's left or top edge.
+        func fit(_ side: Side, step: Double) -> EdgeProfile.SideFit? {
+            EdgeProfile.sideFit(in: map, side: (side.start, side.end), outward: side.outward, reach: reach,
+                                cornerSkip: cornerSkipMillimetres * millimetre, step: step)
+        }
         let found = sides.map { side -> Double? in
-            guard let fit = EdgeProfile.sideFit(
-                in: map, side: (side.start, side.end), outward: side.outward, reach: reach,
-                cornerSkip: cornerSkipMillimetres * millimetre, step: profile.edgeStep
-            ) else { return nil }
+            // Edges softer than the profile's step are looked for again at the lowest step calibration may set.
+            guard let fit = fit(side, step: profile.edgeStep) ?? fit(side, step: lowestEdgeStep) else { return nil }
             let edge = CGPoint(x: (side.start.x + side.end.x) / 2 + side.outward.dx * fit.offset,
                                y: (side.start.y + side.end.y) / 2 + side.outward.dy * fit.offset)
             falls.append(contentsOf: steepestFalls(in: map, side: side, at: fit.offset, millimetre: millimetre))

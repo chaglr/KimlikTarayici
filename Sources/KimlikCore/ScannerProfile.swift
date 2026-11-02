@@ -15,7 +15,8 @@ public struct ScannerProfile: Codable, Equatable, Sendable {
     public var edgeStep: Double
     /// How far (share of the size) two found sides may lie from the ID-1 size apart and still both be used.
     public var sizeTolerance: Double
-    /// Measured size over true size on each axis; 1 draws cards at their real size. Measured by calibration.
+    /// Measured size over true size on each axis, from calibration. Shown in its summary only: detection and cutting
+    /// do not read it, so a scaled scan is not corrected.
     public var xScale: Double
     public var yScale: Double
 

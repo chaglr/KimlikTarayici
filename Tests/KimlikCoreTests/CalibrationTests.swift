@@ -121,6 +121,29 @@ struct CalibrationTests {
         #expect(step(60) == ScanTuning.registrationStep)
     }
 
+    @Test func edgesSofterThanTheProfileStepAreStillFoundAndLowerIt() throws {
+        let millimetre = Self.millimetre
+        let width = Int(130 * millimetre), height = Int(100 * millimetre)
+        let context = try #require(ScanImage.makeContext(width: width, height: height))
+        context.setFillColor(gray: 0.98, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        // A pale card whose edge falls at most 10 gray levels per pixel: softer than the default step of 12.
+        let card = CGRect(x: 6 * millimetre, y: 40 * millimetre, width: 85.6 * millimetre, height: 53.98 * millimetre)
+        var gray = 0.98
+        for (inset, fall) in [3.0, 6, 9, 10, 9, 6, 3].enumerated() {
+            gray -= fall / 255
+            context.setFillColor(gray: gray, alpha: 1)
+            context.fill(card.insetBy(dx: Double(inset), dy: Double(inset)))
+        }
+        let image = ScanImage(cgImage: try #require(context.makeImage()), dpi: Self.dpi)
+        let found = try #require(Calibration.card(in: image, corner: .topLeft, profile: .default))
+        let left = try #require(found.left), right = try #require(found.right)
+        #expect(abs(right - left - 85.6) < 1, "\(left) \(right)")
+        let glass = Calibration.Glass(lidLevel: 250, frameMillimetres: [:])
+        let result = Calibration.result(glass: glass, topLeft: found, bottomRight: found, base: .default)
+        #expect(result.profile.edgeStep == Calibration.lowestEdgeStep)
+    }
+
     /// The demo glass always holds six sample cards: every step still gives a result, so the wizard can be walked.
     @Test func demoGlassWalksEveryStep() throws {
         let image = ScanImage(cgImage: try #require(DemoScanner.glass(dpi: 150, gray: false, backs: false)), dpi: 150)
