@@ -10,6 +10,7 @@ struct GlassScannerPanel: View {
     @Environment(\.openURL) private var openURL
     @State private var confirmsForgetting = false
     @State private var showsAdjustments = false
+    @State private var showsCalibration = false
 
     static let width: CGFloat = 320
 
@@ -31,6 +32,7 @@ struct GlassScannerPanel: View {
         }
         .closesOnEscape { panels.showsScanner = false }
         .takesKeysOnAppear()
+        .sheet(isPresented: $showsCalibration) { CalibrationSheet(state: state) }
         .confirmationDialog("Forget Saved Certificate", isPresented: $confirmsForgetting) {
             Button("Forget Saved Certificate", role: .destructive) {
                 ScannerTLS.forgetPin(scannerID: state.connection.trustID)
@@ -104,6 +106,10 @@ struct GlassScannerPanel: View {
         }
         if connection.offersDemoScanner {
             Button("Try the Demo Scanner") { connection.selectedScannerID = ScannerConnection.demoScannerID }
+        }
+        // A scanner without a built-in profile cuts with generic values until it is calibrated.
+        if connection.suggestsCalibration {
+            Button("Calibrate…") { showsCalibration = true }.disabled(state.scanner.isScanning)
         }
         if connection.isManual {
             LabeledContent("IP address") { ManualAddressField(connection: connection) }

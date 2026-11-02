@@ -73,6 +73,11 @@ public struct ScannerProfile: Codable, Equatable, Sendable {
             ?? automatic(makeAndModel: capabilities?.makeAndModel)
     }
 
+    /// Whether `saved` holds a profile for this scanner's UUID.
+    public static func isSaved(for capabilities: ScannerCapabilities?, in saved: [String: Any]) -> Bool {
+        RememberedScanner.normalizedUUID(capabilities?.uuid).map { saved[$0] != nil } ?? false
+    }
+
     /// `saved` with `profile` stored for this scanner's UUID, or removed with nil (back to the automatic one);
     /// unchanged for a scanner without a UUID.
     public static func saving(_ profile: Self?, for capabilities: ScannerCapabilities?, in saved: [String: Any]) -> [String: Any] {

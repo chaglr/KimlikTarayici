@@ -142,6 +142,15 @@ public enum Calibration {
 
     // MARK: - Result
 
+    /// `base` with the empty glass's lid level and frame: what the card placements are measured with.
+    public static func measuring(base: ScannerProfile, glass: Glass) -> ScannerProfile {
+        var profile = base
+        profile.lidLevel = glass.lidLevel
+        let frame = (glass.frameMillimetres.values.max() ?? 0) + frameMarginMillimetres
+        profile.frameMillimetres = (frame * 10).rounded(.up) / 10
+        return profile
+    }
+
     /// A calibrated profile and what was measured for it.
     public struct Result: Sendable, Equatable {
         public var profile: ScannerProfile
@@ -170,10 +179,7 @@ public enum Calibration {
         lost[.right] = bottomRight.left.map { max(0, $0 + width - bottomRight.glass.width) }
         lost[.bottom] = bottomRight.top.map { max(0, $0 + height - bottomRight.glass.height) }
 
-        var profile = base
-        profile.lidLevel = glass.lidLevel
-        let frame = (glass.frameMillimetres.values.max() ?? 0) + frameMarginMillimetres
-        profile.frameMillimetres = (frame * 10).rounded(.up) / 10
+        var profile = measuring(base: base, glass: glass)
         profile.xScale = xScale ?? base.xScale
         profile.yScale = yScale ?? base.yScale
         let falls = cards.compactMap(\.edgeFall).sorted()

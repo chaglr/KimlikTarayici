@@ -61,13 +61,29 @@ final class ScannerConnection {
     /// Detection and cutting values for the selected scanner: the one saved for its UUID, else the HP OfficeJet 5200's
     /// for that model and the generic one for any other (or before its capabilities are known).
     var scannerProfile: ScannerProfile {
-        ScannerProfile.profile(for: capabilities?.caps, saved: defaults.dictionary(forKey: DefaultsKey.scannerProfiles.rawValue) ?? [:])
+        ScannerProfile.profile(for: capabilities?.caps, saved: savedProfiles)
     }
 
     /// Saves a calibrated profile for the selected scanner; nil goes back to the automatic one.
     func saveScannerProfile(_ profile: ScannerProfile?) {
-        let saved = defaults.dictionary(forKey: DefaultsKey.scannerProfiles.rawValue) ?? [:]
-        defaults.set(ScannerProfile.saving(profile, for: capabilities?.caps, in: saved), for: .scannerProfiles)
+        defaults.set(ScannerProfile.saving(profile, for: capabilities?.caps, in: savedProfiles), for: .scannerProfiles)
+        profileRevision += 1
+    }
+
+    /// Bumped by every save, so views reading the saved profiles update; defaults are not observed.
+    private var profileRevision = 0
+    private var savedProfiles: [String: Any] {
+        _ = profileRevision
+        return defaults.dictionary(forKey: DefaultsKey.scannerProfiles.rawValue) ?? [:]
+    }
+
+    /// A calibration is saved for the selected scanner.
+    var hasSavedProfile: Bool { ScannerProfile.isSaved(for: capabilities?.caps, in: savedProfiles) }
+    /// The selected scanner reports a UUID, so a calibration can be saved for it.
+    var canCalibrate: Bool { capabilities?.caps.uuid != nil }
+    /// Worth suggesting a calibration: the scanner can keep one, has none, and no built-in profile fits its model.
+    var suggestsCalibration: Bool {
+        canCalibrate && !hasSavedProfile && ScannerProfile.automatic(makeAndModel: capabilities?.caps.makeAndModel) == .default
     }
 
     var isManual: Bool { selectedScannerID == Self.manualScannerID }

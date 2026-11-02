@@ -75,6 +75,7 @@ private struct GeneralSettingsTab: View {
 
 private struct ScannerSettingsTab: View {
     @Environment(AppState.self) private var state
+    @State private var showsCalibration = false
 
     var body: some View {
         @Bindable var connection = state.connection
@@ -111,9 +112,11 @@ private struct ScannerSettingsTab: View {
             ScannerAdjustmentControls()
             Text("Photo keeps the card's portrait and colors closest to the original. Not every scanner offers every mode.")
                 .font(.caption).foregroundStyle(Theme.textSecondary)
+            ScannerCalibrationRow(showsWizard: $showsCalibration)
         }
         .formStyle(.grouped)
         .disabled(state.scanner.isScanning)
+        .sheet(isPresented: $showsCalibration) { CalibrationSheet(state: state) }
     }
 }
 
@@ -142,6 +145,7 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppState.self) private var state
+    @State private var showsCalibration = false
 
     var body: some View {
         NavigationStack {
@@ -157,7 +161,10 @@ struct SettingsView: View {
                         IntelligenceSettingsTab().navigationTitle("Apple Intelligence")
                     }
                 }
+                Section("Scanner") { ScannerCalibrationRow(showsWizard: $showsCalibration) }
+                    .disabled(state.scanner.isScanning)
             }
+            .sheet(isPresented: $showsCalibration) { CalibrationSheet(state: state) }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
