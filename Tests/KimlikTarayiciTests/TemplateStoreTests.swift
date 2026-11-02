@@ -34,4 +34,14 @@ struct TemplateStoreTests {
         #expect(reopened.all.first?.name == "Identiteitskaart")
         #expect(reopened.all.last?.name == "Library Card")
     }
+
+    @Test func customNamedLikeABuiltInIsHiddenWhileThatBuiltInShows() {
+        let store = TemplateStore(defaults: freshDefaults(), locale: Locale(identifier: "de_DE"))
+        store.add(name: "Passport", hasBack: true)
+        store.country = "US"
+        #expect(Set(store.all.map(\.id)).count == store.all.count)
+        #expect(store.all.filter { $0.name == "Passport" }.first?.hasBack == false)
+        store.country = "DE"
+        #expect(store.all.last?.name == "Passport")
+    }
 }

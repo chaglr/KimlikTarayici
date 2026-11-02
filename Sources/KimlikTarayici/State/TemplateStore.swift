@@ -24,7 +24,12 @@ final class TemplateStore {
     }
 
     var builtIn: [DocumentTemplate] { DocumentTemplate.builtIn(for: country) }
-    var all: [DocumentTemplate] { builtIn + custom }
+    /// A custom template named like a built-in one (added under another country, or before built-ins had that name)
+    /// stays saved but is hidden while that built-in shows: names are the ids.
+    var all: [DocumentTemplate] {
+        let names = Set(builtIn.map { $0.name.lowercased() })
+        return builtIn + custom.filter { !names.contains($0.name.lowercased()) }
+    }
 
     /// Adds a template; returns nil for an empty name or one that already exists.
     @discardableResult
