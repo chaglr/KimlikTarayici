@@ -112,6 +112,8 @@ private struct GlassBottomBar<Buttons: View>: View {
                 : AnyLayout(HStackLayout(spacing: GlassMetrics.unit))
             layout { buttons }
         }
+        // One height for every step, so the bar and the pane above it do not jump between steps.
+        .frame(minHeight: stacked ? nil : GlassMetrics.controlHeight)
         // See GlassCardFocus: the step's buttons change without an animation inside their glass container.
         .transaction { $0.animation = nil }
     }
@@ -132,8 +134,7 @@ extension View {
     /// The system glass button style: tinted for the one main action of a step, plain glass for the rest.
     @ViewBuilder
     func glassStyle(prominent: Bool) -> some View {
-        // The window's grey (see GlassRootView) on the tinted glass was hard to read: the main action is in primary.
-        if prominent { buttonStyle(.glassProminent).foregroundStyle(.primary) } else { buttonStyle(.glass).foregroundStyle(.secondary) }
+        if prominent { buttonStyle(.glassProminent) } else { buttonStyle(.glass) }
     }
 }
 
@@ -175,12 +176,16 @@ struct GlassStepButton: View {
                 } primaryAction: {
                     action()
                 }
+                // Without it the menu draws its own bezel and the prominent glass never reaches it.
+                .menuStyle(.button)
             } else {
                 Button(action: action) { label }
             }
         }
         .controlSize(.large)
         .glassStyle(prominent: isPrimary)
+        // A menu sizes itself to its title unless told to fill the width it gets.
+        .buttonSizing(.flexible)
         .frame(width: Self.width)
         .disabled(!isEnabled)
         .help(Text(verbatim: title))
@@ -203,12 +208,10 @@ struct GlassStepSplitButton: View {
     var body: some View {
         HStack(spacing: 0) {
             GlassColorToggle()
-            Divider().frame(height: GlassMetrics.unit * 2.5)
             Button(action: scan) { Image(systemName: "doc.viewfinder").font(GlassMetrics.scanSymbolFont).frame(width: Self.segment) }
                 .disabled(!isEnabled)
                 .help(Text(verbatim: title))
                 .accessibilityLabel(Text(verbatim: title))
-            Divider().frame(height: GlassMetrics.unit * 2.5)
             GlassResolutionButton()
         }
         // The three have the same width and one capsule of glass behind them, like the type tabs.
@@ -249,11 +252,12 @@ struct GlassStepMenu<Content: View>: View {
             content
         } label: {
             Text(verbatim: title).lineLimit(GlassStepButton.lines).multilineTextAlignment(.center).minimumScaleFactor(0.7)
-                .foregroundStyle(.secondary).frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity)
         }
         .menuStyle(.button)
         .controlSize(.large)
-        .buttonStyle(.glass)
+        .glassStyle(prominent: false)
+        .buttonSizing(.flexible)
         .frame(width: GlassStepButton.width)
         .help(Text(verbatim: title))
     }
@@ -266,7 +270,15 @@ struct GlassCancelButton: View {
     var body: some View {
         Button(role: .cancel) { state.scanner.cancel() } label: {
             Label {
-                Text(state.scanner.progress.formatted(.percent.precision(.fractionLength(0)))).monospacedDigit()
+                if isProcessing {
+                    // Cutting out the cards can take many seconds after the transfer: a spinner, not a stuck 100 %.
+                    HStack(spacing: GlassMetrics.unit) {
+                        ProgressView().controlSize(.small)
+                        Text(verbatim: value).lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                } else {
+                    Text(verbatim: value).monospacedDigit()
+                }
             } icon: {
                 Image(systemName: "xmark")
             }
@@ -278,7 +290,13 @@ struct GlassCancelButton: View {
         .frame(width: GlassStepButton.width)
         .help(Text("Cancel"))
         .accessibilityLabel(Text("Cancel"))
-        .accessibilityValue(Text(state.scanner.progress.formatted(.percent.precision(.fractionLength(0)))))
+        .accessibilityValue(Text(verbatim: value))
+    }
+
+    private var isProcessing: Bool { state.scanner.phase == .processing }
+
+    private var value: String {
+        isProcessing ? ScanPhase.processing.title : state.scanner.progress.formatted(.percent.precision(.fractionLength(0)))
     }
 }
 
@@ -358,7 +376,8 @@ private struct GlassResolutionButton: View {
 
     var body: some View {
         Button { isOpen.toggle() } label: {
-            Text(verbatim: "\(state.scanner.effectiveDPI)").font(GlassMetrics.symbolFont).foregroundStyle(.primary)
+            Text(verbatim: "\(state.scanner.effectiveDPI) dpi").font(GlassMetrics.symbolFont).foregroundStyle(.primary)
+                .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, GlassMetrics.unit)
                 .frame(width: GlassStepSplitButton.segment)
         }
         .disabled(state.scanner.isScanning)

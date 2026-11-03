@@ -159,7 +159,8 @@ struct AppCommands: Commands {
         case .single: await state.scanNext()
         case .multi: await state.batch.runStep()
         case .photos: await state.photos.scanPhotos()
-        case .documents: await state.documents.scan()
+        // A scanner without an A4 feeder scans the glass, as the glass interface offers it then.
+        case .documents: await state.documents.scan(from: state.connection.canScanFeeder ? .feeder : .platen)
         }
     }
 }

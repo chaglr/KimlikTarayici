@@ -43,3 +43,17 @@ import Testing
     connection.selectedScannerID = ScannerConnection.demoScannerID
     #expect(!connection.offersDemoScanner)
 }
+
+/// The demo has only glass, so Documents stops offering the feeder once its capabilities are read, not before.
+@MainActor
+@Test func demoScannerOffersNoFeeder() async throws {
+    let suite = "DemoConnectionTests.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let connection = ScannerConnection(defaults: defaults)
+
+    connection.selectedScannerID = ScannerConnection.demoScannerID
+    #expect(connection.canScanFeeder)
+    await connection.refreshCapabilities()
+    #expect(!connection.canScanFeeder)
+}

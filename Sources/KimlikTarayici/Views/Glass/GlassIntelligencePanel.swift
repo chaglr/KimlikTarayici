@@ -12,13 +12,6 @@ struct GlassIntelligencePanel: View {
 
     private var availability: SystemLanguageModel.Availability { SystemLanguageModel.default.availability }
 
-    private var status: String {
-        if activity.isWorking { return loc("Working") }
-        if !state.intelligence.policy.useAppleIntelligence { return loc("Off") }
-        if case .available = availability { return loc("Ready") }
-        return loc("Unavailable")
-    }
-
     private var reason: String { PlatformText.intelligenceReason(availability) }
 
     var body: some View {
@@ -55,9 +48,8 @@ struct GlassIntelligencePanel: View {
             Text(verbatim: state.intelligence.policy.useAppleIntelligence ? reason : loc("Off"))
                 .font(.callout).foregroundStyle(.secondary).lineLimit(2)
             Spacer(minLength: 0)
-            if activity.isWorking { ProgressView().controlSize(.small) } else {
-                Text(verbatim: status).font(.footnote).foregroundStyle(.secondary)
-            }
+            // The row above already says the state in words, so only work in progress gets its own mark.
+            if activity.isWorking { ProgressView().controlSize(.small).accessibilityLabel(Text(verbatim: loc("Working"))) }
         }
     }
 

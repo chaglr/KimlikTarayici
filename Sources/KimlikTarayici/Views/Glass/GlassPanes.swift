@@ -1,21 +1,27 @@
 import KimlikCore
 import SwiftUI
 
-/// What the pane shows before anything is scanned: the system's empty-state view, with the type's symbol, what to do,
-/// and the way in from a file.
+/// What the pane shows before anything is scanned: the system's empty-state view, with the type's symbol, the short
+/// instruction as its title and the details under it. From File is the round button in the bottom bar, not repeated here.
 struct GlassHintPane: View {
     let mode: ScanMode
+    let title: String
     let text: String
     @Environment(AppState.self) private var state
 
+    /// The details under the cards' and photos' title.
+    static var spacing: String { loc("Keep them 1 cm apart and 3–5 mm in from the edges.") }
+
     var body: some View {
         ContentUnavailableView {
-            Label(mode.title, systemImage: mode.symbol)
+            Label(title, systemImage: mode.symbol)
         } description: {
+            #if os(macOS)
             Text(verbatim: text + "\n" + loc("You can also drop files here."))
+            #else
+            Text(verbatim: text)
+            #endif
         } actions: {
-            Button("From File", systemImage: "square.and.arrow.down") { state.export.requestFiles() }
-                .disabled(state.scanner.isScanning || state.isImporting)
             if state.connection.offersDemoScanner {
                 Button("Try the Demo Scanner", systemImage: "scanner") {
                     state.connection.selectedScannerID = ScannerConnection.demoScannerID
@@ -94,7 +100,6 @@ struct GlassScanPreviewPane: View {
         .overlay(alignment: .topLeading) {
             Image(systemName: "\(number).circle.fill")
                 .font(.title3)
-                .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(.tint)
                 .padding(GlassMetrics.unit)
         }
@@ -147,9 +152,14 @@ struct GlassImageTile: View {
         }
     }
 
-    /// A card keeps its own standard corner at this size; the tile's larger rounding cut into it.
+    /// A card keeps its own standard corner at this size; the tile's larger rounding cut into it. A page gets a
+    /// sheet of paper's small corner, not a card's.
     private var imageRadius: CGFloat {
-        ratio == GlassMetrics.cardRatio ? width * CardGeometry.id1CornerRadius / CardGeometry.id1LongSide : GlassMetrics.tileRadius
+        switch ratio {
+        case GlassMetrics.cardRatio: width * CardGeometry.id1CornerRadius / CardGeometry.id1LongSide
+        case GlassMetrics.pageRatio: GlassMetrics.unit / 2
+        default: GlassMetrics.tileRadius
+        }
     }
 }
 
@@ -159,6 +169,7 @@ struct GlassImageTile: View {
 struct GlassTileGrid<Actions: View>: View {
     let images: [CGImage]
     let ratio: CGFloat
+    var maxTile = GlassMetrics.gridTileMaximum
     /// What VoiceOver says for a tile, from its number and the count: "Photo 2", "Page 2 of 5".
     let label: (Int, Int) -> String
     var ids: [UUID] = []
@@ -175,7 +186,7 @@ struct GlassTileGrid<Actions: View>: View {
             )
             let fit = PairGridFit.best(
                 count: images.count, size: space,
-                metrics: .init(ratio: ratio, gap: gap, caption: 0, maxTile: GlassMetrics.gridTileMaximum, tilesPerCell: 1)
+                metrics: .init(ratio: ratio, gap: gap, caption: 0, maxTile: maxTile, tilesPerCell: 1)
             )
             if fit.tile >= smallestTile {
                 grid(columns: fit.columns, tile: fit.tile).frame(width: proxy.size.width, height: proxy.size.height)

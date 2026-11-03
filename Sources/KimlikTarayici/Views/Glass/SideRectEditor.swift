@@ -45,11 +45,18 @@ struct SideRectEditor: View {
             }
             // Under the card, so the buttons never hide what was drawn.
             .overlay(alignment: .bottom) {
-                if let selection {
-                    buttons(ZoomState().contentRect(fromView: selection, content: image.pixelSize, in: proxy.size))
-                        // A zero-high frame on the bottom edge: the buttons hang down from it.
-                        .frame(height: 0, alignment: .top)
+                Group {
+                    if let selection {
+                        buttons(ZoomState().contentRect(fromView: selection, content: image.pixelSize, in: proxy.size))
+                    } else {
+                        Text(GlassCardFocus.editorHint(redacting: isRedacting))
+                            .font(.callout)
+                            .multilineTextAlignment(.center)
+                            .padding(GlassMetrics.unit)
+                    }
                 }
+                // A zero-high frame on the bottom edge: the buttons or the hint hang down from it.
+                .frame(height: 0, alignment: .top)
             }
         }
         // A new image (a redaction burned in, an undo) makes the old rectangle meaningless.

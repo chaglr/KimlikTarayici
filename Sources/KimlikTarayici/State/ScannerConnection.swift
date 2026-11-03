@@ -57,6 +57,9 @@ final class ScannerConnection {
     }
 
     var scannerCapabilities: ScannerCapabilities? { capabilities?.caps }
+    /// False once the scanner is known to have no feeder that takes A4 (`Documents.validateFeeder`); while its
+    /// capabilities are unknown the feeder stays offered.
+    var canScanFeeder: Bool { capabilities.map { (try? Documents.validateFeeder($0.caps)) != nil } ?? true }
 
     /// Detection and cutting values for the selected scanner: the one saved for its UUID, else the HP OfficeJet 5200's
     /// for that model and the generic one for any other (or before its capabilities are known).

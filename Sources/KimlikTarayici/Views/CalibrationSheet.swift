@@ -7,6 +7,7 @@ struct CalibrationSheet: View {
     @Environment(AppState.self) private var state
     @Environment(\.dismiss) private var dismiss
     @State private var calibration: CalibrationController
+    @State private var showsDetails = false
 
     init(state: AppState) {
         _calibration = State(initialValue: CalibrationController(scanner: state.scanner, connection: state.connection, board: state.board))
@@ -41,7 +42,8 @@ struct CalibrationSheet: View {
             }
         }
         #if os(macOS)
-        .frame(width: 440, height: 420)
+        // A step is a few lines; the summary scrolls once its details are open.
+        .frame(width: 440, height: calibration.result == nil ? 300 : 380)
         #endif
         // However the sheet closes (Cancel, or a swipe down on iPhone), a calibration scan still running stops.
         .onDisappear { state.scanner.cancel() }
@@ -58,6 +60,8 @@ struct CalibrationSheet: View {
                 ProgressView(value: min(max(scanner.progress, 0), 1))
             } else {
                 Button("Scan") { Task { await calibration.scan() } }
+                    .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.defaultAction)
             }
         } header: {
             Text(title)
@@ -82,6 +86,19 @@ struct CalibrationSheet: View {
 
     @ViewBuilder
     private func summary(_ result: Calibration.Result) -> some View {
+        // In plain words first; the measured values are for the curious and for support.
+        Section {
+            Text("The scanner is measured. Save to cut cards on it with these values.")
+            LabeledContent("Largest hidden edge") {
+                Text(verbatim: result.lostMillimetres.values.max().map(millimetres) ?? "–")
+            }
+            DisclosureGroup("Details", isExpanded: $showsDetails) {}
+        }
+        if showsDetails { details(result) }
+    }
+
+    @ViewBuilder
+    private func details(_ result: Calibration.Result) -> some View {
         Section {
             LabeledContent("Lid Level") { Text(verbatim: result.profile.lidLevel.map(String.init) ?? "–") }
             LabeledContent("Edge Step") { Text(result.profile.edgeStep, format: .number.precision(.fractionLength(0...1))) }

@@ -21,10 +21,15 @@ Principle: **only macOS 27's own elements. Where there is no native element, not
    two opening as sheets.
 6. **Grid.** 8 pt unit, 24 pt margin, step buttons 176 pt wide. Everything under the pane sits on the window's vertical
    axis; two buttons of one step are equally wide. Cards, photos and pages sit in a centred grid of equal tiles
-   (`PairGridFit`).
+   (`PairGridFit`); when two column counts give the same tile size, the one with fewer rows wins. Pages may grow larger
+   than photos so their text stays readable.
 7. **Bottom bar.** `safeAreaBar(edge: .bottom)`, one row: the connection and colour/resolution on the left half, the
-   step's buttons exactly on the axis, Apple Intelligence on the right half. Under 560 pt it wraps to two rows.
-8. **Steps.** At most two buttons, the main one on the right and prominent. Scanning and delivering are separate steps.
+   step's buttons exactly on the axis, Apple Intelligence on the right half. Under 560 pt of pane width it wraps to two
+   rows; at 860 pt that happens while a side column is open (the pane is then about 470 pt wide, measured from a
+   screenshot). The step row
+   keeps one height in every step. One layout in all three tabs: where a step shows the scan capsule, it is the left
+   control (or alone on the axis), and the step's text buttons sit to its right.
+8. **Steps.** At most two buttons, the main one on the right and prominent (the scan capsule stays on the left, rule 7). Scanning and delivering are separate steps.
    ID: ready, finding, scanning, flip or mismatch, done (the batch logic: the count is found, backs are paired in
    order, one PDF by default). Photos: ready, finding, scanning, done. Documents: ready, scanning, done.
    Every type's done step offers "Clear All…" (confirmed, not undoable) in a step button's menu: ID Cards on the
@@ -32,12 +37,15 @@ Principle: **only macOS 27's own elements. Where there is no native element, not
    has it too, without a keyboard shortcut, since it cannot be undone.
 9. **Source.** The scan button is a round symbol button (its title is the tooltip), with From File as a round button
    beside it. Dropping files on the window stays.
-10. **Scanned content.** `Image` with the system's corner clipping; the empty state is `ContentUnavailableView` or
-    `ProgressView`. While the full scan runs, the cards the preview found stand where they lie on the glass, numbered
+10. **Scanned content.** `Image` with the system's corner clipping (a card its own scaled corner, a page a paper's small
+    one); the empty state is `ContentUnavailableView` or `ProgressView`. The empty state's title is the short
+    instruction, not the tab's name, and it has no action of its own besides "Try the Demo Scanner" (From File is the
+    round button, rule 9). While the full scan runs, the cards the preview found stand where they lie on the glass, numbered
     with `N.circle.fill`; the scanner lid's white is never shown.
 11. **Output.** Save and Print live only in the output sheet: a `PDFView` of the file that will be written, and a
-    `Form` (ID Cards: save as one page or separate files, paper, file size, watermark, black and white, PDF password,
-    with the layout chosen from page previews under the form; Photos: format; Documents: searchable PDF, black and
+    `Form` (ID Cards: save as one PDF or separate files, paper, file size, watermark, black and white, PDF password,
+    with the layout chosen from page previews in a full-width row under the preview and the form, each a glass button
+    tinted while chosen; Photos: format; Documents: searchable PDF, black and
     white, PDF password). Print is for cards only.
 12. **Scanner.** The main screen shows the connection as one coloured symbol. It opens a floating glass column on the same
     surface as the pane (`safeAreaInset` + `.glassEffect`, no panel of its own, no seam), short enough to need no
@@ -50,7 +58,7 @@ Principle: **only macOS 27's own elements. Where there is no native element, not
 14. **Text.** Every user-visible string is in `Localizable.xcstrings` in all eight languages (`generatesSymbol: false`).
 
 15. **Scan settings per page kind.** Resolution, colour and scan mode are kept per ID Cards (300 dpi, colour, automatic),
-    Photos (600 dpi, colour, photo) and Documents (300 dpi, grey, document). Colour, scan, from file and resolution are one control group (one glass capsule, like the type tabs). Colour is one symbol button (palette in
+    Photos (600 dpi, colour, photo) and Documents (300 dpi, grey, document). Colour, scan and resolution are one control group (one glass capsule, like the type tabs); From File is the separate round button of rule 9. Colour is one symbol button (palette in
     colour, half-filled circle in grey); resolution is a button saying "300 dpi" that opens the system's sliding tabs.
 16. **Tooltips.** Every symbol-only control has its name as the tooltip.
 17. **Columns.** The scanner column opens on the left, from the status button at the left edge; Apple Intelligence on
@@ -59,7 +67,8 @@ Principle: **only macOS 27's own elements. Where there is no native element, not
     does not exist on macOS): front and back as large as the pane allows, the other cards in a row at the bottom. Clicking
     a side shows it alone, clicking again shows both. Round rotate, delete (undoable; the focus moves to the next card) and close buttons at the top right (on the iPhone rotate, swap back and delete share one More menu so the row fits 402 pt); a side shown alone also gets crop on both platforms, which opens the
     classic crop editor on it on the Mac and `SideRectEditor` on the iPhone (undoable, the crop sets the measured card size), and Redact, the same editor where each
-    drawn box is burned in black (undoable, the editor stays open for the next box, Reset cannot bring it back). A
+    drawn box is burned in black (undoable, the editor stays open for the next box, Reset cannot bring it back). While either is on, one line under the card says what to drag (where the caption was; on the iPhone until a
+    rectangle is drawn and its buttons take that place). A
     "Swap Back With…" menu (button menu style) re-pairs the backs on both platforms. Escape steps back one level,
     the arrow keys move between cards. The step's buttons stay as they are. Each column has its name pinned at the top.
     The scanner column's pinned name is its existing one-line header (symbol, device, state, actions), not an extra

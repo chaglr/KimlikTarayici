@@ -247,7 +247,7 @@ struct ZoomableCanvas<Content: View>: View {
                 .disabled(state.scale <= ZoomState.minScale)
             Text(Double(state.scale).formatted(.percent.precision(.fractionLength(0))))
                 .font(.caption.weight(.semibold).monospacedDigit())
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(.primary)
                 .frame(minWidth: 46)
             controlButton("plus", label: loc("Zoom In"), help: loc("Zoom In (⌘+)")) { step(1.5, size: size) }
                 .disabled(state.scale >= ZoomState.maxScale)
@@ -259,7 +259,7 @@ struct ZoomableCanvas<Content: View>: View {
             .disabled(!state.isZoomed)
         }
         .padding(.horizontal, 6).padding(.vertical, 4)
-        .themeGlass(in: .capsule)
+        .glassEffect(.regular, in: .capsule)
     }
 
     private func controlButton(_ symbol: String, label: String, help: String, action: @escaping () -> Void) -> some View {

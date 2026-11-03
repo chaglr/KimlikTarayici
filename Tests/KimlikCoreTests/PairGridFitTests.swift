@@ -61,6 +61,23 @@ struct PairGridFitTests {
         #expect(fit(4, 1400, 500).columns > 1)
     }
 
+    private func photos(_ count: Int, _ width: CGFloat, _ height: CGFloat) -> PairGridFit.Result {
+        PairGridFit.best(
+            count: count, size: CGSize(width: width, height: height),
+            metrics: .init(ratio: 1.5, gap: gap, caption: 0, maxTile: 260, tilesPerCell: 1)
+        )
+    }
+
+    @Test func atTheLargestSizeFewerRowsWin() {
+        // 2 and 3 columns both reach 260 pt: two rows of three, not three rows of two.
+        #expect(photos(6, 1000, 800) == .init(columns: 3, tile: 260))
+    }
+
+    @Test func equalRowsKeepTheFewerColumns() {
+        // 3, 4 and 5 columns all give two rows at 260 pt: 3 + 3, never 5 + 1.
+        #expect(photos(6, 1380, 800).columns == 3)
+    }
+
     @Test func nothingFitsNothing() {
         #expect(fit(0, 800, 600).tile == 0)
         #expect(fit(3, 0, 600).tile == 0)

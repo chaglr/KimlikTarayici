@@ -74,7 +74,9 @@ struct GlassIDFlow: View {
     private func pane(_ step: GlassStep) -> some View {
         ZStack {
             switch step {
-            case .ready: GlassHintPane(mode: .single, text: BatchPhase.fronts.instruction).transition(.blurReplace)
+            case .ready:
+                GlassHintPane(mode: .single, title: loc("Place the cards face down on the glass"), text: GlassHintPane.spacing)
+                    .transition(.blurReplace)
             case .finding: GlassFindingPane().transition(.blurReplace)
             case .scanning: GlassScanPreviewPane { loc("\($0) cards found.") }.transition(.blurReplace)
             case .flip, .mismatch, .done: GlassPairGrid(step: step).transition(.blurReplace)

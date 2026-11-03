@@ -37,7 +37,9 @@ struct GlassPhotosFlow: View {
                     actions: tileActions
                 )
                 .transition(.blurReplace)
-            default: GlassHintPane(mode: .photos, text: PhotosController.instruction).transition(.blurReplace)
+            default:
+                GlassHintPane(mode: .photos, title: loc("Place the photos face down on the glass"), text: GlassHintPane.spacing)
+                    .transition(.blurReplace)
             }
         }
     }

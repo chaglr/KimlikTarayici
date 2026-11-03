@@ -35,6 +35,8 @@ enum GlassMetrics {
     static let tileRadius: CGFloat = 12
     /// Width over height of an ID-1 card.
     static let cardRatio: CGFloat = 85.6 / 53.98
+    /// Width over height of an A4 page, portrait.
+    static let pageRatio: CGFloat = 210 / 297
 }
 
 extension View {

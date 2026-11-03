@@ -19,8 +19,6 @@ struct GlassRootView: View {
             workspace
                 .modifier(GlassSwipeModes())
                 .modifier(GlassColumns())
-                // The soft grey of the system's secondary label for every text, instead of the near-white of the primary.
-                .foregroundStyle(.secondary)
                 .animation(.smooth(duration: 0.4), value: panels.showsScanner)
                 .animation(.smooth(duration: 0.4), value: panels.showsIntelligence)
                 .toolbar {

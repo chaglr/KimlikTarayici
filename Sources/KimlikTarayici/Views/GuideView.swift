@@ -34,8 +34,9 @@ struct GuideView: View {
     var body: some View {
         VStack(spacing: 24) {
             Image(systemName: symbols[navigation.page])
-                .font(.system(size: 56))
-                .foregroundStyle(Theme.accent)
+                .font(.largeTitle)
+                .imageScale(.large)
+                .foregroundStyle(.tint)
                 .accessibilityHidden(true)
             Text(verbatim: loc(titles[navigation.page]))
                 .font(.largeTitle.bold())
@@ -45,15 +46,11 @@ struct GuideView: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 460)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 8) {
-                ForEach(0..<GuideNavigation.pageCount, id: \.self) { page in
-                    Circle()
-                        .fill(page == navigation.page ? Theme.accent : Theme.textSecondary.opacity(0.3))
-                        .frame(width: 8, height: 8)
-                }
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: loc("Page") + " \(navigation.page + 1)/\(GuideNavigation.pageCount)"))
+            Text(verbatim: "\(navigation.page + 1)/\(GuideNavigation.pageCount)")
+                .font(.footnote)
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(Text(verbatim: loc("Page") + " \(navigation.page + 1)/\(GuideNavigation.pageCount)"))
             HStack {
                 Button("Previous") { changePage(forward: false) }
                     .buttonStyle(.glass)
@@ -63,12 +60,10 @@ struct GuideView: View {
                     Text(verbatim: navigation.isLastPage ? loc("Finish") : loc("Next"))
                 }
                     .buttonStyle(.glassProminent)
-                    .tint(Theme.primaryGlass)
                     .keyboardShortcut(.defaultAction)
             }
         }
         .modifier(GuideFrame())
-        .foregroundStyle(Theme.textPrimary)
         .background(Theme.background)
         .focusable()
         .focused($hasKeyboardFocus)

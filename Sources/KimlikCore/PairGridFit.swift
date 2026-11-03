@@ -39,6 +39,7 @@ public enum PairGridFit {
         let (ratio, gap, caption) = (metrics.ratio, metrics.gap, metrics.caption)
         guard count > 0, size.width > 0, size.height > 0, ratio > 0 else { return Result(columns: 1, tile: 0) }
         var best = Result(columns: 1, tile: 0)
+        var bestRows = Int.max
         for columns in 1...count {
             let rows = (count + columns - 1) / columns
             let tiles = metrics.tilesPerCell * columns
@@ -46,7 +47,12 @@ public enum PairGridFit {
             let byWidth = (size.width - gaps) / CGFloat(tiles)
             let byHeight = ((size.height - CGFloat(rows - 1) * gap) / CGFloat(rows) - caption) * ratio
             let tile = max(0, min(byWidth, byHeight, metrics.maxTile))
-            if tile > best.tile { best = Result(columns: columns, tile: tile) }
+            // At the same size (both at `maxTile`) fewer rows win: a wide window shows 3 + 3, not 2 + 2 + 2. Equal rows
+            // keep the fewer columns, so it never becomes 5 + 1.
+            if tile > best.tile || (tile == best.tile && tile > 0 && rows < bestRows) {
+                best = Result(columns: columns, tile: tile)
+                bestRows = rows
+            }
         }
         return best
     }

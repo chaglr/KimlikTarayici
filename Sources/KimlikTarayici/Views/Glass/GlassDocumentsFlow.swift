@@ -10,8 +10,10 @@ struct GlassDocumentsFlow: View {
     @State private var showsOutput = false
 
     private var documents: DocumentsController { state.documents }
-    /// A4, portrait.
-    private static let ratio: CGFloat = 210 / 297
+    private var canScanFeeder: Bool { state.connection.canScanFeeder }
+    private static let ratio = GlassMetrics.pageRatio
+    /// Larger than a photo's: a page is tall and its text has to stay readable in a large window.
+    private static let pageTileMaximum: CGFloat = 400
 
     var body: some View {
         let step = GlassStep.collection(state, isEmpty: documents.pages.isEmpty)
@@ -30,15 +32,20 @@ struct GlassDocumentsFlow: View {
         ZStack {
             if documents.pages.isEmpty {
                 if step == .ready {
-                    GlassHintPane(mode: .documents, text: loc("Load the paper face up in the feeder, or scan a single page on the glass."))
-                        .transition(.blurReplace)
+                    // A scanner without an A4 feeder is told to use the glass before a scan fails, not after.
+                    GlassHintPane(
+                        mode: .documents,
+                        title: canScanFeeder ? loc("Load the pages face up in the feeder") : loc("Place the page face down on the glass"),
+                        text: canScanFeeder ? loc("Or scan a single page on the glass.") : DocumentsError.noFeeder.localizedDescription
+                    )
+                    .transition(.blurReplace)
                 } else {
                     GlassFindingPane().transition(.blurReplace)
                 }
             } else {
                 GlassTileGrid(
                     images: documents.pages.map { ($0.thumbnail ?? $0.image).cgImage }, ratio: Self.ratio,
-                    label: { loc("Page \($0) of \($1)") },
+                    maxTile: Self.pageTileMaximum, label: { loc("Page \($0) of \($1)") },
                     ids: documents.pages.map(\.id), selection: Bindable(documents).selectedID, actions: tileActions
                 )
                 .transition(.blurReplace)
@@ -55,14 +62,16 @@ struct GlassDocumentsFlow: View {
             GlassStepMenu(title: loc("Add Pages")) { scanMenu }
             GlassStepButton(title: loc("Save PDF"), isPrimary: true, isEnabled: documents.canSave) { showsOutput = true }
         default:
-            GlassStepButton(title: loc("Scan Glass Page"), isEnabled: documents.canEdit) { scan(.platen) }
-            GlassStepSplitButton(title: loc("Scan Feeder"), isEnabled: documents.canEdit) { scan(.feeder) }
+            // The capsule comes first in every tab, the step's text button after it (as in Photos).
+            GlassStepSplitButton(title: loc("Scan Feeder"), isEnabled: documents.canEdit && canScanFeeder) { scan(.feeder) }
+            // Without a feeder the glass is the step's one way to scan, so it becomes the main action.
+            GlassStepButton(title: loc("Scan Glass Page"), isPrimary: !canScanFeeder, isEnabled: documents.canEdit) { scan(.platen) }
         }
     }
 
     @ViewBuilder
     private var scanMenu: some View {
-        Button(loc("Scan Feeder")) { scan(.feeder) }
+        Button(loc("Scan Feeder")) { scan(.feeder) }.disabled(!canScanFeeder)
         Button(loc("Scan Glass Page")) { scan(.platen) }
         Divider()
         Button("From File", systemImage: "square.and.arrow.down") { state.export.requestFiles() }

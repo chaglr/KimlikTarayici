@@ -188,8 +188,16 @@ struct GlassCardFocus: View {
                     }
                 }
             }
-            // The iPhone editor's buttons stand where the caption is.
-            GlassCardCaption(item: item, number: number).opacity(editor == nil ? 1 : 0)
+            // The iPhone editor's hint and buttons stand where the caption is; on the Mac the hint does.
+            ZStack {
+                GlassCardCaption(item: item, number: number).opacity(editor == nil ? 1 : 0)
+                #if os(macOS)
+                if let editor {
+                    Text(Self.editorHint(redacting: editor == .redact))
+                        .font(.callout).lineLimit(2).multilineTextAlignment(.center)
+                }
+                #endif
+            }
         }
     }
 
@@ -271,7 +279,6 @@ struct GlassCardFocus: View {
                         )
                         .overlay(alignment: .topLeading) {
                             Image(systemName: "\(index + 1).circle.fill")
-                                .symbolRenderingMode(.hierarchical)
                                 .foregroundStyle(.tint)
                                 .padding(GlassMetrics.unit / 2)
                         }
@@ -290,5 +297,12 @@ struct GlassCardFocus: View {
         .scrollClipDisabled()
         .frame(height: stripTile / GlassMetrics.cardRatio)
         .padding(.bottom, GlassMetrics.unit * 2)
+    }
+}
+
+extension GlassCardFocus {
+    /// What to do once crop or redact is on: nothing on the card says it.
+    static func editorHint(redacting: Bool) -> String {
+        redacting ? loc("Drag across an area to black it out.") : loc("Drag across the card to crop it.")
     }
 }

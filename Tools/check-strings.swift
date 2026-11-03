@@ -258,7 +258,7 @@ let germanScalars: Set<UInt32> = [0xF6, 0xFC, 0xD6, 0xDC]
 /// Files with German test data (template names, ASCII folding): only the non-German Turkish letters count there.
 let germanFixtureFiles: Set = ["Sources/KimlikCore/DocumentTemplate.swift", "Tests/KimlikCoreTests/DocumentTests.swift"]
 let checkedExtensions: Set = ["swift", "sh", "command", "yml", "yaml", "md", "plist"]
-let skippedDirectories: Set = [".build", ".git", ".swiftpm"]
+let skippedDirectories: Set = [".build", ".git", ".swiftpm", ".design-shots"]
 
 let walker = FileManager.default.enumerator(at: root, includingPropertiesForKeys: [.isDirectoryKey])
 var checkedFiles = 0

@@ -14,11 +14,11 @@ struct SettingsView: View {
             Tab(loc("Scanner"), systemImage: "scanner", value: "scanner") { ScannerSettingsTab() }
             Tab(loc("Intelligence"), systemImage: "sparkles", value: "intelligence") { IntelligenceSettingsTab() }
             Tab(loc("Output"), systemImage: "doc.text", value: "output") { OutputSettingsTab() }
-            Tab(loc("Templates"), systemImage: "line.3.horizontal", value: "templates") {
+            Tab(loc("Templates"), systemImage: "person.text.rectangle", value: "templates") {
                 ScrollView { TemplateManagerContent().padding(20) }
             }
         }
-        .frame(width: 520, height: 440)
+        .frame(minWidth: 520, minHeight: 440)
         .tint(Theme.accent)
         .onAppear { selectRequestedTab() }
         .onChange(of: navigation.selectIntelligence) { _, _ in selectRequestedTab() }

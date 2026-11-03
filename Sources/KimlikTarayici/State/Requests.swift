@@ -1,17 +1,27 @@
 import Foundation
 import KimlikCore
 
-/// An error shown to the user in an alert: "The operation could not be completed" with the underlying reason.
+/// An error shown to the user in an alert: the reason's first sentence is the title, so it says what happened, and the
+/// rest (often what to do) is the message.
 struct AppError: LocalizedError, Identifiable {
     let id = UUID()
-    let reason: String
+    let title: String
+    let message: String
 
     init(_ error: any Error) {
-        reason = error.localizedDescription
+        let text = error.localizedDescription
+        var first: Range<String.Index>?
+        text.enumerateSubstrings(in: text.startIndex..., options: [.bySentences, .substringNotRequired]) { _, range, _, stop in
+            first = range
+            stop = true
+        }
+        let end = first?.upperBound ?? text.endIndex
+        title = String(text[..<end]).trimmingCharacters(in: .whitespacesAndNewlines)
+        message = String(text[end...]).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    var errorDescription: String? { loc("The operation could not be completed") }
-    var failureReason: String? { reason }
+    var errorDescription: String? { title }
+    var failureReason: String? { message }
 }
 
 /// A finished PDF waiting for the user to pick where it goes (the view shows the save panel).

@@ -21,7 +21,7 @@ struct GlassOutputSheet: View {
     @State private var surname = ""
     @State private var givenName = ""
     @State private var documentType = ""
-    /// One PDF per card into a folder instead of one page for all; named per card, so the name fields go.
+    /// One PDF per card into a folder instead of one PDF for all; named per card, so the name fields go.
     @State private var separateFiles = false
 
     private var mode: ScanMode { state.scanMode }
@@ -58,7 +58,7 @@ struct GlassOutputSheet: View {
                             .accessibilityValue(previewPageCount > 1 ? loc("Pages: \(previewPageCount)") : "")
                         if previewPageCount > 1 {
                             // VoiceOver hears the count on the preview itself.
-                            Text(loc("Pages: \(previewPageCount)")).font(.footnote).frame(maxWidth: .infinity)
+                            Text(loc("Pages: \(previewPageCount)")).font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity)
                                 .accessibilityHidden(true)
                         }
                     }
@@ -71,22 +71,19 @@ struct GlassOutputSheet: View {
             } else {
                 HStack(alignment: .top, spacing: GlassMetrics.margin) {
                     previewBox
-                    // The layout previews share the form's column, so the sheet stays as tall as the page preview.
-                    VStack(spacing: GlassMetrics.unit) {
-                        Form { options }
-                            .formStyle(.grouped)
-                            .scrollContentBackground(.hidden)
-                        if showsLayout { GlassLayoutChoices() }
-                    }
-                    .frame(height: Self.previewSize.height, alignment: .top)
+                    // The form gets the page preview's full height, so every row shows without scrolling.
+                    Form { options }
+                        .formStyle(.grouped)
+                        .scrollContentBackground(.hidden)
+                        .frame(height: Self.previewSize.height, alignment: .top)
                 }
+                if showsLayout { GlassLayoutChoices() }
                 if showsNames { nameFields }
             }
             buttons
         }
         .padding(GlassMetrics.margin)
         .frame(width: isStacked ? nil : 620)
-        .foregroundStyle(.secondary)
         .onAppear { documentType = CardDeck.documentTypes(of: state.outputCards) }
         .task(id: previewKey) {
             guard mode.usesCards else { return }
@@ -111,7 +108,7 @@ struct GlassOutputSheet: View {
             GlassTileGrid(images: state.photos.photos.prefix(4).map(\.thumbnail), ratio: 1.5) { number, _ in loc("Photo \(number)") }
         case .documents:
             let pages = state.documents.pages.prefix(4).map { ($0.thumbnail ?? $0.image).cgImage }
-            GlassTileGrid(images: pages, ratio: 210 / 297) { number, _ in
+            GlassTileGrid(images: pages, ratio: GlassMetrics.pageRatio) { number, _ in
                 loc("Page \(number)")
             }
         default:
@@ -157,7 +154,7 @@ struct GlassOutputSheet: View {
     private var cardOptions: some View {
         if state.outputCards.count > 1 {
             Picker("Save as", selection: $separateFiles) {
-                Text("One page").tag(false)
+                Text("One PDF").tag(false)
                 Text("Separate files").tag(true)
             }
             .pickerStyle(.segmented)
@@ -188,6 +185,7 @@ struct GlassOutputSheet: View {
             .textFieldStyle(.roundedBorder)
             Text(verbatim: fileName + ".pdf")
                 .font(.caption)
+                .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .truncationMode(.middle)
         }
@@ -268,7 +266,7 @@ extension View {
 }
 
 /// The page layouts side by side, each drawn with the cards where they would land on its first page; a click picks
-/// that layout.
+/// that layout. Each is a system glass button, tinted while chosen, like the round controls that are on.
 private struct GlassLayoutChoices: View {
     @Environment(AppState.self) private var state
 
@@ -277,9 +275,11 @@ private struct GlassLayoutChoices: View {
     private let pageWidth: CGFloat = 85
 
     var body: some View {
-        HStack(alignment: .top, spacing: GlassMetrics.unit * 2) {
-            ForEach(Arrangement.allCases) { arrangement in
-                choice(arrangement, pages: state.export.previewPages(for: state.outputCards, arrangement: arrangement))
+        GlassEffectContainer(spacing: GlassMetrics.unit * 2) {
+            HStack(alignment: .top, spacing: GlassMetrics.unit * 2) {
+                ForEach(Arrangement.allCases) { arrangement in
+                    choice(arrangement, pages: state.export.previewPages(for: state.outputCards, arrangement: arrangement))
+                }
             }
         }
     }
@@ -291,24 +291,20 @@ private struct GlassLayoutChoices: View {
         } label: {
             VStack(spacing: GlassMetrics.unit) {
                 page(pages.first)
-                    .padding(GlassMetrics.unit / 2)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: GlassMetrics.unit / 2)
-                            .strokeBorder(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear), lineWidth: 2)
-                    }
+                // Two lines kept for every title, so the page counts under them line up.
                 Text(arrangement.title)
                     .font(.caption)
-                    .foregroundStyle(isSelected ? .primary : .secondary)
                     .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(2, reservesSpace: true)
                 if pages.count > 1 {
                     Text(loc("Pages: \(pages.count)")).font(.caption2)
                 }
             }
+            .padding(.vertical, GlassMetrics.unit)
             .frame(maxWidth: .infinity)
-            .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .glassStyle(prominent: isSelected)
+        .buttonBorderShape(.roundedRectangle(radius: GlassMetrics.tileRadius))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -331,6 +327,5 @@ private struct GlassLayoutChoices: View {
         // Matches the page preview, which the PDF draws in grey.
         .grayscale(state.settings.blackAndWhite ? 1 : 0)
         .frame(height: pageHeight, alignment: .bottom)
-        .shadow(color: .black.opacity(0.25), radius: 1)
     }
 }
