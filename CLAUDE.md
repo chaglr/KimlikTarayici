@@ -1,4 +1,4 @@
-# Beam Scan (repo: KimlikTarayici)
+# Beam Scan (GitHub: chaglr/BeamScan, local folder and package: KimlikTarayici)
 
 Swift 6.2 SwiftPM app for macOS 27+ (SwiftUI, Liquid Glass). Scans ID cards from an HP OfficeJet 5200 over eSCL/AirScan (Bonjour `_uscan._tcp`) and lays them out on one A4 PDF.
 
@@ -34,6 +34,6 @@ Tools/verify.sh                 # one line: lint, build, tests, strings
 - Running Vision on the cooperative pool deadlocks. Use the `ImageProcessor` actor, which has a custom serial executor.
 
 ## Git
-Remote is the private repo `chaglr/KimlikTarayici` (SSH). Commit locally when asked; push only on request.
+Remote is the public repo `chaglr/BeamScan` (SSH, MIT licence; renamed from KimlikTarayici). Commit locally when asked; push only on request.
 
 See `HANDOFF.md` for current state and open tasks.
