@@ -15,11 +15,10 @@ struct SettingsView: View {
             Tab(loc("Intelligence"), systemImage: "sparkles", value: "intelligence") { IntelligenceSettingsTab() }
             Tab(loc("Output"), systemImage: "doc.text", value: "output") { OutputSettingsTab() }
             Tab(loc("Templates"), systemImage: "person.text.rectangle", value: "templates") {
-                ScrollView { TemplateManagerContent().padding(20) }
+                Form { Section { TemplateManagerContent() } }.formStyle(.grouped)
             }
         }
         .frame(minWidth: 520, minHeight: 440)
-        .tint(Theme.accent)
         .onAppear { selectRequestedTab() }
         .onChange(of: navigation.selectIntelligence) { _, _ in selectRequestedTab() }
     }
@@ -44,8 +43,6 @@ private struct GeneralSettingsTab: View {
                     Text("Glass").tag(InterfaceStyle.glass)
                     Text("Classic").tag(InterfaceStyle.classic)
                 }
-            }
-            Section {
                 Picker("Language", selection: $language.selection) {
                     ForEach(AppLanguage.allCases) { option in
                         if let name = option.nativeName {
@@ -65,8 +62,8 @@ private struct GeneralSettingsTab: View {
                     }
                     .transition(.opacity)
                 }
+                DocumentCountryPicker(templates: state.templates)
             }
-            Section { DocumentCountryPicker(templates: state.templates) }
         }
         .formStyle(.grouped)
         .animation(.easeInOut(duration: 0.2), value: language.needsRestart)

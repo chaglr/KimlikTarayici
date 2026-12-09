@@ -64,7 +64,10 @@ final class CalibrationController {
             let profile = Calibration.measuring(base: base, glass: glass)
             let card = try await processor.run { Calibration.card(in: image, corner: corner, profile: profile) }
             guard let card else {
-                problem = loc("No ID card found in that corner. Press the card lengthwise into the corner and scan again.")
+                // Named as the sheet names it (see CalibrationGuide): the scanner's marked corner, then its opposite.
+                problem = step == .topLeft
+                    ? loc("No ID card found in the marked corner. Press the card into that corner as shown and scan again.")
+                    : loc("No ID card found in the opposite corner. Press the card into that corner as shown and scan again.")
                 return
             }
             if step == .topLeft {

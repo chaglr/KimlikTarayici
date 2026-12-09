@@ -28,6 +28,14 @@ struct IntelligenceSettingsTab: View {
             } footer: {
                 Text(verbatim: PlatformText.staysOnDevice)
             }
+            // Where each step ran and how long it took; the glass column shows only how it went.
+            Section("Last Recognition") {
+                IntelligencePipelineRow(step: .visionOCR, name: loc("Text recognition"),
+                                        compute: loc("Vision · Neural Engine"), icon: "text.viewfinder")
+                IntelligencePipelineRow(step: .mrzParse, name: loc("MRZ check"), compute: loc("CPU"), icon: "checkmark.shield")
+                IntelligencePipelineRow(step: .modelClassify, name: loc("Document type"),
+                                        compute: loc("Foundation Models · on-device"), icon: "sparkles")
+            }
         }
         .formStyle(.grouped)
     }

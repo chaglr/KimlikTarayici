@@ -185,11 +185,26 @@ public enum DocumentRecognition {
         public let boundingBox: CGRect
     }
 
+    /// Reads a small blank image once. The first accurate read of a fresh install builds Vision's text model, which
+    /// took 57 s (CPU or not) while every later read takes 0.3 s, and other reads wait for it meanwhile; done at
+    /// launch, it is ready by the first card. Blocking Vision work: call only on ImageProcessor's dispatch queue.
+    public static func warmUp() {
+        guard let context = CGContext(data: nil, width: 64, height: 64, bitsPerComponent: 8, bytesPerRow: 0,
+                                      space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)
+        else { return }
+        context.setFillColor(gray: 1, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: 64, height: 64))
+        guard let blank = context.makeImage() else { return }
+        let request = VNRecognizeTextRequest.onCPU()
+        request.recognitionLevel = .accurate
+        try? VNImageRequestHandler(cgImage: blank, options: [:]).perform([request])
+    }
+
     /// Blocking Vision work: call only on ImageProcessor's dispatch queue.
     public static func recognizedLines(_ image: ScanImage, languageCorrection: Bool = true) throws -> [TextLine] {
         let pixels = image.pixelSize
         let working = image.scaled(by: min(1, 2000 / max(pixels.width, pixels.height, 1))) ?? image
-        let request = VNRecognizeTextRequest()
+        let request = VNRecognizeTextRequest.onCPU()
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = languageCorrection
         request.automaticallyDetectsLanguage = true

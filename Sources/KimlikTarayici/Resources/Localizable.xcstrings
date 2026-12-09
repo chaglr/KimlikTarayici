@@ -49,6 +49,54 @@
         }
       }
     },
+    "%@ across, %@ down" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ yatay, %@ dikey"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ horizontal, %@ vertikal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ horizontalement, %@ verticalement"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ en horizontal, %@ en vertical"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ in orizzontale, %@ in verticale"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ horizontaal, %@ verticaal"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ w poziomie, %@ w pionie"
+          }
+        }
+      }
+    },
     "%@: %@" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -445,6 +493,54 @@
         }
       }
     },
+    "An ID card in the marked corner of the glass." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camın işaretli köşesinde bir kimlik kartı."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Ausweiskarte in der markierten Ecke des Glases."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une carte d’identité dans le coin marqué de la vitre."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una tarjeta de identidad en la esquina marcada del cristal."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una tessera nell’angolo segnato del vetro."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een identiteitskaart in de gemarkeerde hoek van de glasplaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karta identyfikacyjna w oznaczonym rogu szyby."
+          }
+        }
+      }
+    },
     "Apple Intelligence is not available on this iPhone" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -781,14 +877,62 @@
         }
       }
     },
-    "Bottom-Right Corner" : {
+    "Bottom-left corner" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sağ Alt Köşe"
+            "value" : "Sol alt köşe"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecke unten links"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coin inférieur gauche"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esquina inferior izquierda"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angolo in basso a sinistra"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linkeronderhoek"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lewy dolny róg"
+          }
+        }
+      }
+    },
+    "Bottom-right corner" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağ alt köşe"
           }
         },
         "de" : {
@@ -1213,6 +1357,54 @@
         }
       }
     },
+    "Choose the folder once; Save PDF then saves straight into it." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klasörü bir kez seçin; PDF Kaydet bundan sonra doğrudan buraya kaydeder."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wählen Sie den Ordner einmal; „PDF speichern“ speichert danach direkt dort."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez le dossier une fois ; Enregistrer le PDF y enregistrera ensuite directement."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elija la carpeta una vez; Guardar PDF guardará después directamente en ella."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli la cartella una volta; Salva PDF salverà poi direttamente lì."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies de map één keer; PDF opslaan slaat daarna direct daarin op."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz folder raz; Zapisz PDF będzie potem zapisywać prosto do niego."
+          }
+        }
+      }
+    },
     "Classic" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -1459,6 +1651,102 @@
         }
       }
     },
+    "Continue" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devam"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ga door"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dalej"
+          }
+        }
+      }
+    },
+    "Copy" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopyala"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiuj"
+          }
+        }
+      }
+    },
     "Copy only for …" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -1551,6 +1839,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Przytnij"
+          }
+        }
+      }
+    },
+    "Crop…" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kırp…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuschneiden …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recadrer…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recortar…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritaglia…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bijsnijden…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytnij…"
+          }
+        }
+      }
+    },
+    "Cut" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kes"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausschneiden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couper"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cortar"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taglia"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knip"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wytnij"
           }
         }
       }
@@ -1987,6 +2371,54 @@
         }
       }
     },
+    "Each page will be saved to this folder as its own file." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her sayfa bu klasöre ayrı bir dosya olarak kaydedilecek."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Seite wird in diesem Ordner als eigene Datei gesichert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque page sera enregistrée dans ce dossier dans son propre fichier."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada página se guardará en esta carpeta como un archivo propio."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni pagina verrà salvata in questa cartella come file a sé."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke pagina wordt in deze map als eigen bestand bewaard."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każda strona zostanie zapisana w tym folderze jako osobny plik."
+          }
+        }
+      }
+    },
     "Edge Step" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -2223,6 +2655,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wszystko zostało wyczyszczone."
+          }
+        }
+      }
+    },
+    "File Name" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya adı"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateiname"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom du fichier"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre del archivo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome del file"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestandsnaam"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwa pliku"
+          }
+        }
+      }
+    },
+    "Fill the page" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sayfayı doldur"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite füllen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplir la page"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llenar la página"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riempi la pagina"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagina vullen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wypełnij stronę"
           }
         }
       }
@@ -2521,6 +3049,54 @@
         }
       }
     },
+    "ID" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kimlik"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausweise"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identité"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identidad"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identità"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID's"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tożsamość"
+          }
+        }
+      }
+    },
     "ID Card" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -2571,6 +3147,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dowód osobisty"
+          }
+        }
+      }
+    },
+    "ID Cards, Photos and Documents" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kimlik Kartları, Fotoğraflar ve Belgeler"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausweise, Fotos und Dokumente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cartes d’identité, photos et documents"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documentos de identidad, fotos y documentos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carte d’identità, foto e documenti"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID-kaarten, foto’s en documenten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dowody, zdjęcia i dokumenty"
+          }
+        }
+      }
+    },
+    "If that side comes out cut off, move the card 3–5 mm in from the edge and scan again." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O taraf kesik çıkarsa kartı kenardan 3–5 mm içeri alıp yeniden tarayın."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falls diese Seite abgeschnitten ist, schieben Sie die Karte 3–5 mm vom Rand weg und scannen Sie erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si ce côté est coupé, éloignez la carte de 3–5 mm du bord et numérisez à nouveau."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si ese lado sale cortado, separa la tarjeta 3–5 mm del borde y vuelve a escanear."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se quel lato risulta tagliato, sposta la tessera di 3–5 mm verso l'interno e ripeti la scansione."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als die kant is afgesneden, leg de kaart 3–5 mm van de rand en scan opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli ta strona zostanie obcięta, odsuń kartę 3–5 mm od krawędzi i zeskanuj ponownie."
           }
         }
       }
@@ -2773,6 +3445,54 @@
         }
       }
     },
+    "Last Recognition" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son tanıma"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Erkennung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière reconnaissance"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último reconocimiento"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultimo riconoscimento"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laatste herkenning"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnie rozpoznanie"
+          }
+        }
+      }
+    },
     "Lid Level" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -2913,6 +3633,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utracona krawędź"
+          }
+        }
+      }
+    },
+    "MRZ not valid" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MRZ geçersiz"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MRZ ungültig"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MRZ non valide"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MRZ no válida"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MRZ non valida"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MRZ ongeldig"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieprawidłowa strefa MRZ"
+          }
+        }
+      }
+    },
+    "Marked Corner" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İşaretli Köşe"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markierte Ecke"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coin marqué"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esquina marcada"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angolo segnato"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemarkeerde hoek"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oznaczony róg"
           }
         }
       }
@@ -3115,50 +3931,50 @@
         }
       }
     },
-    "Move the card into the opposite corner, pressed against both edges, and close the lid." : {
+    "Move the card diagonally into the opposite corner, as shown, against both edges, and close the lid." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kartı karşı köşeye, iki kenara da dayayarak taşıyın ve kapağı kapatın."
+            "value" : "Kartı resimdeki gibi çapraz olarak karşı köşeye, iki kenara da dayayarak taşıyın ve kapağı kapatın."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schieben Sie die Karte in die gegenüberliegende Ecke, an beide Kanten angelegt, und schließen Sie den Deckel."
+            "value" : "Schieben Sie die Karte wie abgebildet diagonal in die gegenüberliegende Ecke, an beide Kanten gedrückt, und schließen Sie den Deckel."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déplacez la carte dans le coin opposé, contre les deux bords, et fermez le capot."
+            "value" : "Déplacez la carte en diagonale dans le coin opposé, comme illustré, contre les deux bords, et fermez le capot."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mueve la tarjeta a la esquina opuesta, apoyada contra ambos bordes, y cierra la tapa."
+            "value" : "Mueve la tarjeta en diagonal a la esquina opuesta, como se muestra, contra ambos bordes, y cierra la tapa."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sposta la tessera nell’angolo opposto, contro entrambi i bordi, e chiudi il coperchio."
+            "value" : "Sposta la tessera in diagonale nell’angolo opposto, come mostrato, contro entrambi i bordi, e chiudi il coperchio."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schuif de kaart naar de tegenoverliggende hoek, tegen beide randen, en sluit de klep."
+            "value" : "Schuif de kaart zoals afgebeeld diagonaal naar de tegenoverliggende hoek, tegen beide randen, en sluit de klep."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przesuń kartę do przeciwległego rogu, dociskając ją do obu krawędzi, i zamknij pokrywę."
+            "value" : "Przesuń kartę jak na rysunku po przekątnej do przeciwległego rogu, do obu krawędzi, i zamknij pokrywę."
           }
         }
       }
@@ -3259,6 +4075,54 @@
         }
       }
     },
+    "New Scan" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni Tarama"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Scan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle numérisation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo escaneo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuova scansione"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuwe scan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowe skanowanie"
+          }
+        }
+      }
+    },
     "Next: %@" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -3313,50 +4177,98 @@
         }
       }
     },
-    "No ID card found in that corner. Press the card lengthwise into the corner and scan again." : {
+    "No ID card found in the marked corner. Press the card into that corner as shown and scan again." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O köşede kimlik kartı bulunamadı. Kartı yatay olarak köşeye dayayıp yeniden tarayın."
+            "value" : "İşaretli köşede kimlik kartı bulunamadı. Kartı resimdeki gibi o köşeye dayayın ve yeniden tarayın."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In dieser Ecke wurde keine Ausweiskarte gefunden. Legen Sie die Karte quer in die Ecke und scannen Sie erneut."
+            "value" : "Keine Ausweiskarte in der markierten Ecke gefunden. Legen Sie die Karte wie abgebildet in diese Ecke und scannen Sie erneut."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune carte trouvée dans ce coin. Placez la carte à l’horizontale contre le coin et numérisez à nouveau."
+            "value" : "Aucune carte d’identité dans le coin marqué. Placez la carte dans ce coin comme illustré et numérisez à nouveau."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se encontró ninguna tarjeta en esa esquina. Coloca la tarjeta en horizontal contra la esquina y vuelve a escanear."
+            "value" : "No se encontró ninguna tarjeta en la esquina marcada. Coloca la tarjeta en esa esquina como se muestra y vuelve a escanear."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nessuna tessera trovata in quell’angolo. Appoggia la tessera in orizzontale nell’angolo ed esegui di nuovo la scansione."
+            "value" : "Nessuna tessera nell’angolo segnato. Appoggia la tessera in quell’angolo come mostrato e ripeti la scansione."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geen kaart gevonden in die hoek. Leg de kaart liggend in de hoek en scan opnieuw."
+            "value" : "Geen identiteitskaart gevonden in de gemarkeerde hoek. Leg de kaart zoals afgebeeld in die hoek en scan opnieuw."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W tym rogu nie znaleziono karty. Przyłóż kartę poziomo do rogu i zeskanuj ponownie."
+            "value" : "Nie znaleziono karty w oznaczonym rogu. Przyłóż kartę do tego rogu jak na rysunku i zeskanuj ponownie."
+          }
+        }
+      }
+    },
+    "No ID card found in the opposite corner. Press the card into that corner as shown and scan again." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karşı köşede kimlik kartı bulunamadı. Kartı resimdeki gibi o köşeye dayayın ve yeniden tarayın."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Ausweiskarte in der gegenüberliegenden Ecke gefunden. Legen Sie die Karte wie abgebildet in diese Ecke und scannen Sie erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune carte d’identité dans le coin opposé. Placez la carte dans ce coin comme illustré et numérisez à nouveau."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontró ninguna tarjeta en la esquina opuesta. Coloca la tarjeta en esa esquina como se muestra y vuelve a escanear."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna tessera nell’angolo opposto. Appoggia la tessera in quell’angolo come mostrato e ripeti la scansione."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen identiteitskaart gevonden in de tegenoverliggende hoek. Leg de kaart zoals afgebeeld in die hoek en scan opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie znaleziono karty w przeciwległym rogu. Przyłóż kartę do tego rogu jak na rysunku i zeskanuj ponownie."
           }
         }
       }
@@ -3405,6 +4317,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Brak dostępu do sieci lokalnej: zezwól aplikacji Beam Scan w Ustawieniach › Prywatność i ochrona › Sieć lokalna."
+          }
+        }
+      }
+    },
+    "No folder chosen. You can try again with “Save PDF”." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klasör seçilmedi. “PDF Kaydet” ile yeniden deneyebilirsiniz."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Ordner gewählt. Sie können es mit „PDF speichern“ erneut versuchen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun dossier choisi. Vous pouvez réessayer avec « Enregistrer le PDF »."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se eligió ninguna carpeta. Puede volver a intentarlo con «Guardar PDF»."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna cartella scelta. Puoi riprovare con «Salva PDF»."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen map gekozen. U kunt het opnieuw proberen met ‘PDF opslaan’."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie wybrano folderu. Możesz spróbować ponownie, używając „Zapisz PDF”."
           }
         }
       }
@@ -3655,60 +4615,6 @@
         }
       }
     },
-    "Finish" : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finish"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bitir"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fertigstellen"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminer"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finalizar"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termina"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voltooien"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zakończ"
-          }
-        }
-      }
-    },
     "Open Settings" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -3757,6 +4663,54 @@
         }
       }
     },
+    "Opposite Corner" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karşı Köşe"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gegenüberliegende Ecke"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coin opposé"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esquina opuesta"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angolo opposto"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tegenoverliggende hoek"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeciwległy róg"
+          }
+        }
+      }
+    },
     "Optional" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -3801,6 +4755,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opcjonalne"
+          }
+        }
+      }
+    },
+    "Options" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçenekler"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optionen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Options"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opciones"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opzioni"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opties"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcje"
           }
         }
       }
@@ -4045,6 +5047,102 @@
         }
       }
     },
+    "Paste" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yapıştır"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einsetzen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coller"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pegar"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incolla"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plak"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wklej"
+          }
+        }
+      }
+    },
+    "Photos %@ touch the edge of the glass, so those sides may be cut off." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ numaralı fotoğraflar camın kenarına değiyor, bu yüzden o tarafları kesik çıkabilir."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Fotos %@ berühren den Rand des Glases, daher können diese Seiten abgeschnitten sein."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les photos %@ touchent le bord de la vitre : ces côtés peuvent être coupés."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las fotos %@ tocan el borde del cristal, así que esos lados pueden salir cortados."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le foto %@ toccano il bordo del vetro, quindi quei lati potrebbero risultare tagliati."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De foto's %@ raken de rand van de glasplaat, dus die kanten kunnen zijn afgesneden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdjęcia %@ dotykają krawędzi szyby, więc te strony mogą zostać obcięte."
+          }
+        }
+      }
+    },
     "Place the cards face down on the glass" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -4185,108 +5283,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Połóż zdjęcia na szybie stroną z obrazem do dołu"
-          }
-        }
-      }
-    },
-    "Press an ID card lengthwise into the top-left corner of the glass, where the scan starts, and close the lid." : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir kimlik kartını yatay olarak camın sol üst köşesine, taramanın başladığı yere dayayın ve kapağı kapatın."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Legen Sie eine Ausweiskarte quer in die obere linke Ecke des Glases, wo der Scan beginnt, und schließen Sie den Deckel."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Placez une carte d’identité à l’horizontale contre le coin supérieur gauche de la vitre, là où commence le scan, et fermez le capot."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Coloca una tarjeta de identidad en horizontal contra la esquina superior izquierda del cristal, donde empieza el escaneo, y cierra la tapa."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appoggia una tessera in orizzontale nell’angolo in alto a sinistra del vetro, dove inizia la scansione, e chiudi il coperchio."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leg een identiteitskaart liggend tegen de linkerbovenhoek van de glasplaat, waar de scan begint, en sluit de klep."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przyłóż kartę identyfikacyjną poziomo do lewego górnego rogu szyby, w którym zaczyna się skan, i zamknij pokrywę."
-          }
-        }
-      }
-    },
-    "Previous" : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Previous"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geri"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zurück"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Précédent"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anterior"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indietro"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vorige"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wstecz"
           }
         }
       }
@@ -4507,56 +5503,50 @@
         }
       }
     },
-    "Next" : {
+    "Press an ID card into the corner of the glass with the small mark, as shown, against both edges, and close the lid." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İleri"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next"
+            "value" : "Bir kimlik kartını resimdeki gibi camın küçük işaretli köşesine, iki kenara da dayayın ve kapağı kapatın."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weiter"
+            "value" : "Legen Sie eine Ausweiskarte wie abgebildet in die Ecke des Glases mit der kleinen Markierung, an beide Kanten gedrückt, und schließen Sie den Deckel."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suivant"
+            "value" : "Placez une carte d’identité comme illustré dans le coin de la vitre portant le petit repère, contre les deux bords, et fermez le capot."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Siguiente"
+            "value" : "Coloca una tarjeta de identidad como se muestra en la esquina del cristal con la pequeña marca, contra ambos bordes, y cierra la tapa."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avanti"
+            "value" : "Appoggia una tessera come mostrato nell’angolo del vetro con il piccolo segno, contro entrambi i bordi, e chiudi il coperchio."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Volgende"
+            "value" : "Leg een identiteitskaart zoals afgebeeld in de hoek van de glasplaat met het kleine teken, tegen beide randen, en sluit de klep."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dalej"
+            "value" : "Przyłóż kartę identyfikacyjną jak na rysunku do rogu szyby z małym znacznikiem, do obu krawędzi, i zamknij pokrywę."
           }
         }
       }
@@ -4663,6 +5653,54 @@
         }
       }
     },
+    "Print job sent (%@, cards enlarged to fill the page)." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazdırma işi gönderildi (%@, kartlar sayfayı dolduracak şekilde büyütüldü)."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druckauftrag gesendet (%@, Karten auf Seitengröße vergrößert)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impression envoyée (%@, cartes agrandies pour remplir la page)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trabajo de impresión enviado (%@, tarjetas ampliadas para llenar la página)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stampa inviata (%@, tessere ingrandite per riempire la pagina)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afdruktaak verzonden (%@, kaarten vergroot tot paginavullend)."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wysłano do druku (%@, karty powiększone do rozmiaru strony)."
+          }
+        }
+      }
+    },
     "Printer update available" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -4755,6 +5793,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Przetwarzane na tym iPhonie. Żadne dane nie opuszczają urządzenia."
+          }
+        }
+      }
+    },
+    "Processing backs" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arka yüzler işleniyor"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückseiten verarbeiten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traitement des versos"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procesando reversos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elaborazione retro"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Achterkanten verwerken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przetwarzanie tyłów"
+          }
+        }
+      }
+    },
+    "Processing fronts" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ön yüzler işleniyor"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorderseiten verarbeiten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traitement des rectos"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procesando anversos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elaborazione fronti"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voorkanten verwerken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przetwarzanie przodów"
           }
         }
       }
@@ -5095,6 +6229,102 @@
         }
       }
     },
+    "Saved with the last settings: %@ in “%@”" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son ayarlarla “%2$@” klasörüne kaydedildi: %1$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit den letzten Einstellungen gesichert: %1$@ in „%2$@“"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistré avec les derniers réglages : %1$@ dans « %2$@ »"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado con los últimos ajustes: %1$@ en «%2$@»"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvato con le ultime impostazioni: %1$@ in «%2$@»"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaard met de laatste instellingen: %1$@ in ‘%2$@’"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisano z ostatnimi ustawieniami: %1$@ w „%2$@”"
+          }
+        }
+      }
+    },
+    "Saves to “%@” with the last settings" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son ayarlarla “%@” klasörüne kaydeder"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichert mit den letzten Einstellungen in „%@“"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistre dans « %@ » avec les derniers réglages"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda en «%@» con los últimos ajustes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva in «%@» con le ultime impostazioni"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaart in ‘%@’ met de laatste instellingen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisuje w „%@” z ostatnimi ustawieniami"
+          }
+        }
+      }
+    },
     "Scale" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -5299,6 +6529,54 @@
         }
       }
     },
+    "Scan both sides of ID cards. Scan photos at the scanner's highest resolution. For documents, use the feeder to create a multi-page PDF." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kimlik kartlarının iki yüzünü tarayın. Fotoğrafları tarayıcının en yüksek çözünürlüğünde tarayın. Belgeler için besleyiciyi kullanarak çok sayfalı PDF oluşturun."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scannen Sie beide Seiten von Ausweisen. Scannen Sie Fotos mit der höchsten Auflösung des Scanners. Erstellen Sie für Dokumente über den Einzug mehrseitige PDFs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numérisez les deux faces des cartes d’identité. Numérisez les photos à la résolution maximale du scanner. Pour les documents, utilisez le chargeur pour créer un PDF de plusieurs pages."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escanea ambas caras de los documentos de identidad. Escanea fotos a la máxima resolución del escáner. Para documentos, usa el alimentador para crear un PDF de varias páginas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scansiona entrambi i lati delle carte d’identità. Scansiona foto alla massima risoluzione dello scanner. Per i documenti, usa l’alimentatore per creare un PDF multipagina."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan beide zijden van identiteitskaarten. Scan foto’s op de hoogste resolutie van de scanner. Gebruik voor documenten de invoer om een PDF met meerdere pagina’s te maken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanuj obie strony dokumentów tożsamości. Skanuj zdjęcia w najwyższej rozdzielczości skanera. Do dokumentów użyj podajnika, aby utworzyć wielostronicowy PDF."
+          }
+        }
+      }
+    },
     "Scan canceled because Beam Scan moved to the background." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -5343,6 +6621,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skanowanie anulowane, ponieważ Beam Scan przeszedł w tło."
+          }
+        }
+      }
+    },
+    "Scanners on Your Network" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağınızdaki Tarayıcılar"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanner in Ihrem Netzwerk"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanners de votre réseau"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escáneres de tu red"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanner nella tua rete"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanners in je netwerk"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanery w Twojej sieci"
           }
         }
       }
@@ -5444,6 +6770,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Przeszukiwalny PDF dla dokumentów (OCR)"
+          }
+        }
+      }
+    },
+    "Select All" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tümünü Seç"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles auswählen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout sélectionner"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleccionar todo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleziona tutto"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecteer alles"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaznacz wszystko"
           }
         }
       }
@@ -12900,54 +14274,6 @@
         }
       }
     },
-    "New Batch Scan" : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yeni Çoklu Tarama"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neuer Mehrfachscan"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouvelle numérisation multiple"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuevo escaneo múltiple"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuova scansione multipla"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nieuwe batchscan"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nowe skanowanie wielu kart"
-          }
-        }
-      }
-    },
     "New Card" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -19978,6 +21304,54 @@
         }
       }
     },
+    "Skip Backs" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arka Yüzleri Atla"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückseiten auslassen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer les versos"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir reversos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salta retro"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Achterkanten overslaan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomiń tyły"
+          }
+        }
+      }
+    },
     "Sleeps after %@" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -20626,6 +22000,102 @@
         }
       }
     },
+    "Text could not be read" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metin okunamadı"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text nicht lesbar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte illisible"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo leer el texto"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testo non leggibile"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekst niet leesbaar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie odczytano tekstu"
+          }
+        }
+      }
+    },
+    "The ID card moved from the marked corner to the opposite corner of the glass." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kimlik kartı camın işaretli köşesinden karşı köşesine taşınıyor."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ausweiskarte, von der markierten in die gegenüberliegende Ecke des Glases verschoben."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La carte d’identité, déplacée du coin marqué au coin opposé de la vitre."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tarjeta de identidad, movida de la esquina marcada a la opuesta del cristal."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tessera, spostata dall’angolo segnato a quello opposto del vetro."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De identiteitskaart, verplaatst van de gemarkeerde naar de tegenoverliggende hoek van de glasplaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karta identyfikacyjna przesunięta z oznaczonego do przeciwległego rogu szyby."
+          }
+        }
+      }
+    },
     "The PDF could not be read." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -20958,6 +22428,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Karty pomniejszono, aby zmieściły się na A4."
+          }
+        }
+      }
+    },
+    "The empty glass, seen from above." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boş cam, yukarıdan görünüş."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das leere Glas, von oben gesehen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vitre vide, vue de dessus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El cristal vacío, visto desde arriba."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il vetro vuoto, visto dall’alto."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De lege glasplaat, van boven gezien."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pusta szyba, widok z góry."
           }
         }
       }
@@ -21645,6 +23163,54 @@
         }
       }
     },
+    "The photos will be saved to this folder as one PDF." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoğraflar bu klasöre tek bir PDF olarak kaydedilecek."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Fotos werden in diesem Ordner als ein PDF gesichert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les photos seront enregistrées dans ce dossier en un seul PDF."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las fotos se guardarán en esta carpeta como un solo PDF."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le foto verranno salvate in questa cartella come un unico PDF."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De foto's worden in deze map als één pdf bewaard."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdjęcia zostaną zapisane w tym folderze jako jeden plik PDF."
+          }
+        }
+      }
+    },
     "The printer cannot print within %lld mm of the paper edge: parts near the edge may be clipped." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -21880,6 +23446,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skaner nie rozpoczął zadania skanowania."
+          }
+        }
+      }
+    },
+    "The scanner does not show the outer %@ mm of the glass there, so that side of the card is cut off. Move the card 3–5 mm in from the edge and scan again." : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarayıcı camın o kenarındaki en dış %@ mm'yi göstermez, kartın o tarafı kesik çıkar. Kartı kenardan 3–5 mm içeri alıp yeniden tarayın."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Scanner zeigt dort die äußersten %@ mm des Glases nicht, diese Seite der Karte wird abgeschnitten. Schieben Sie die Karte 3–5 mm vom Rand weg und scannen Sie erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le scanner ne montre pas les %@ mm extérieurs de la vitre à cet endroit : ce côté de la carte sera coupé. Éloignez la carte de 3–5 mm du bord et numérisez à nouveau."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El escáner no muestra los %@ mm exteriores del cristal en ese lado, así que ese lado de la tarjeta sale cortado. Separa la tarjeta 3–5 mm del borde y vuelve a escanear."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo scanner non mostra gli ultimi %@ mm del vetro su quel lato, quindi quel lato della tessera risulta tagliato. Sposta la tessera di 3–5 mm verso l'interno e ripeti la scansione."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De scanner toont daar de buitenste %@ mm van de glasplaat niet, dus die kant van de kaart wordt afgesneden. Leg de kaart 3–5 mm van de rand en scan opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skaner nie pokazuje tam skrajnych %@ mm szyby, więc ta strona karty zostanie obcięta. Odsuń kartę 3–5 mm od krawędzi i zeskanuj ponownie."
           }
         }
       }
@@ -22466,6 +24080,54 @@
         }
       }
     },
+    "The search for scanners stopped. Trying again…" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarayıcı araması durdu. Yeniden deneniyor…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Suche nach Scannern wurde unterbrochen. Neuer Versuch …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recherche de scanners s'est arrêtée. Nouvel essai…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La búsqueda de escáneres se detuvo. Reintentando…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ricerca degli scanner si è interrotta. Nuovo tentativo…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het zoeken naar scanners is gestopt. Opnieuw proberen…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyszukiwanie skanerów zostało przerwane. Ponawianie…"
+          }
+        }
+      }
+    },
     "Then click “Scan Fronts”." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -22958,60 +24620,6 @@
         }
       }
     },
-    "Four scanning modes" : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dört tarama modu"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Four scanning modes"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vier Scanmodi"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quatre modes de numérisation"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuatro modos de escaneo"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quattro modalità di scansione"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vier scanmodi"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cztery tryby skanowania"
-          }
-        }
-      }
-    },
     "This scanner has no glass, only a feeder. Use Documents to scan pages through the feeder." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -23408,14 +25016,62 @@
         }
       }
     },
-    "Top-Left Corner" : {
+    "Took too long" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sol Üst Köşe"
+            "value" : "Çok uzun sürdü"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dauerte zu lange"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trop long"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tardó demasiado"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Troppo lento"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duurde te lang"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trwało za długo"
+          }
+        }
+      }
+    },
+    "Top-left corner" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sol üst köşe"
           }
         },
         "de" : {
@@ -23452,6 +25108,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lewy górny róg"
+          }
+        }
+      }
+    },
+    "Top-right corner" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağ üst köşe"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecke oben rechts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coin supérieur droit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esquina superior derecha"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angolo in alto a destra"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechterbovenhoek"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prawy górny róg"
           }
         }
       }
@@ -23746,6 +25450,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Typ"
+          }
+        }
+      }
+    },
+    "Type not recognized" : {
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tür tanınmadı"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typ nicht erkannt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type non reconnu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo no reconocido"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo non riconosciuto"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type niet herkend"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie rozpoznano typu"
           }
         }
       }

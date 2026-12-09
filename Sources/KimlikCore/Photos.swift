@@ -121,11 +121,16 @@ public enum PhotoScan {
     public static func extractPhoto(from scan: ScanImage, limits: PhotoSizeLimits = .standard) -> ExtractedCard {
         let millimetre = Units.pixelsPerMillimetre(dpi: scan.dpi)
         // Photos keep the orientation they lay in: unlike ID cards they are not forced to landscape.
-        guard let quad = Deskew.inkQuad(in: scan)?.leastTurned(), limits.admits(quad.sizeInMillimetres(millimetre)),
-              let straight = Deskew.straighten(scan, quad: quad.expanded(by: -edgeTrimMillimetres * millimetre))
-        else { return ExtractedCard(image: scan, correctedAngle: 0, foundEdges: false) }
+        guard let quad = Deskew.inkQuad(in: scan)?.leastTurned(), limits.admits(quad.sizeInMillimetres(millimetre)) else {
+            return ExtractedCard(image: scan, correctedAngle: 0, foundEdges: false)
+        }
+        let trimmed = quad.expanded(by: -edgeTrimMillimetres * millimetre)
+        guard let straight = Deskew.straighten(scan, quad: trimmed) else {
+            return ExtractedCard(image: scan, correctedAngle: 0, foundEdges: false)
+        }
         var photo = ExtractedCard(image: straight, correctedAngle: quad.angle, foundEdges: true)
         photo.cardSize = quad.sizeInMillimetres(millimetre)
+        photo.corners = trimmed.corners(imageHeight: scan.pixelSize.height)
         return photo
     }
 }

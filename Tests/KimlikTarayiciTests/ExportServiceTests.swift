@@ -33,6 +33,35 @@ import Testing
     #expect(!names.contains { $0.hasSuffix(".part") })
 }
 
+// Saving one PDF again goes straight into the last folder under the next free number, and a folder chosen for it
+// (the sandbox's way to grant one) becomes the folder of every later save.
+@MainActor
+@Test func savingOnePDFAgainNumbersTheFileAndKeepsTheChosenFolder() async throws {
+    let suite = "ExportServiceTests.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let folder = FileManager.default.temporaryDirectory.appending(path: "export-\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+
+    let board = StatusBoard()
+    let settings = OutputSettings(defaults: defaults)
+    let deck = CardDeck(board: board, settings: settings)
+    deck.cards = [try cardWithFront(name: "Test Card")]
+    let service = ExportService(deck: deck, settings: settings, board: board, defaults: defaults)
+    let first = folder.appending(path: "Scan.pdf")
+    try Data("keep".utf8).write(to: first)
+    _ = service.finishExport(.success(first))
+
+    let again = await service.saveAgain(deck.cards)
+
+    #expect(again.map(\.lastPathComponent) == ["Scan_2.pdf"])
+    #expect(try Data(contentsOf: first) == Data("keep".utf8))
+    #expect(service.lastSave?.folder.lastPathComponent == folder.lastPathComponent)
+    #expect(defaults.url(for: .lastExportFolder) != nil, "The folder is stored without raising")
+    #expect(service.finishSaveAgain(in: folder) == nil, "Nothing waits for a folder after a direct save")
+}
+
 private func cardWithFront(name: String) throws -> CardEntry {
     let context = try #require(CGContext(
         data: nil, width: 4, height: 4, bitsPerComponent: 8, bytesPerRow: 0,

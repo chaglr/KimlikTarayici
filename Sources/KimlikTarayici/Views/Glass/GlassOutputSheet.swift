@@ -9,7 +9,8 @@ struct GlassOutputSheet: View {
     @Environment(AppState.self) private var state
     @Environment(\.dismiss) private var dismiss
 
-    private static let previewSize = CGSize(width: 232, height: 328)
+    /// An A4 page that, with the layouts and the name under it, keeps the sheet inside a 620 pt window.
+    private static let previewSize = CGSize(width: 164, height: 232)
     /// Save and Print wait for the sheet to close: a panel cannot open over a closing sheet.
     private static let closeDelay = Duration.milliseconds(250)
     private static let previewDelay = Duration.milliseconds(300)
@@ -29,7 +30,8 @@ struct GlassOutputSheet: View {
     /// Changes whenever a choice that shapes the page changes, so the preview is built again.
     private var previewKey: String {
         let settings = state.settings
-        return "\(settings.arrangement)|\(settings.paper)|\(settings.fileSizeLimit)|\(settings.blackAndWhite)|\(settings.watermark)"
+        return "\(settings.arrangement)|\(settings.paper)|\(settings.fillsPage)|\(settings.fileSizeLimit)|"
+            + "\(settings.blackAndWhite)|\(settings.watermark)"
     }
 
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -76,13 +78,19 @@ struct GlassOutputSheet: View {
                         .formStyle(.grouped)
                         .scrollContentBackground(.hidden)
                         .frame(height: Self.previewSize.height, alignment: .top)
+                        // The grouped form sets its sections in by its own inset: taken back, they meet the sheet's
+                        // margin and the preview's top, as the rows under them do.
+                        .padding([.horizontal, .top], -GlassMetrics.formInset)
                 }
                 if showsLayout { GlassLayoutChoices() }
                 if showsNames { nameFields }
             }
-            buttons
+            if !isStacked { buttons }
         }
-        .padding(GlassMetrics.margin)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if isStacked { buttons.padding(GlassMetrics.margin) }
+        }
+        .padding(isStacked ? 0 : GlassMetrics.margin)
         .frame(width: isStacked ? nil : 620)
         .onAppear { documentType = CardDeck.documentTypes(of: state.outputCards) }
         .task(id: previewKey) {
@@ -98,17 +106,20 @@ struct GlassOutputSheet: View {
     // MARK: - Preview
 
     private var previewBox: some View {
-        preview.frame(width: Self.previewSize.width, height: Self.previewSize.height)
+        // On the phone photos and pages get the row's full width; the page-shaped box left them in one tiny column.
+        preview.frame(width: isStacked && !mode.usesCards ? nil : Self.previewSize.width, height: Self.previewSize.height)
     }
 
     @ViewBuilder
     private var preview: some View {
         switch mode {
         case .photos:
-            GlassTileGrid(images: state.photos.photos.prefix(4).map(\.thumbnail), ratio: 1.5) { number, _ in loc("Photo \(number)") }
+            GlassTileGrid(images: state.photos.photos.prefix(4).map(\.thumbnail), ratio: 1.5, smallestTile: 0) { number, _ in
+                loc("Photo \(number)")
+            }
         case .documents:
             let pages = state.documents.pages.prefix(4).map { ($0.thumbnail ?? $0.image).cgImage }
-            GlassTileGrid(images: pages, ratio: GlassMetrics.pageRatio) { number, _ in
+            GlassTileGrid(images: pages, ratio: GlassMetrics.pageRatio, smallestTile: 0) { number, _ in
                 loc("Page \(number)")
             }
         default:
@@ -119,62 +130,27 @@ struct GlassOutputSheet: View {
 
     // MARK: - Options
 
-    @ViewBuilder
-    private var options: some View {
-        switch mode {
-        case .photos:
-            Picker("File format", selection: Bindable(state.photos).format) {
-                ForEach(PhotoFormat.allCases) { Text(verbatim: $0.title).tag($0) }
-            }
-        case .documents:
-            Toggle("Searchable PDF for documents (OCR)", isOn: Bindable(state.settings).searchablePDF)
-            pdfOptions
-        default:
-            cardOptions
-            pdfOptions
-        }
-    }
-
-    /// Colour and password for every PDF; the password is used for saving and sharing, never for printing.
-    @ViewBuilder
-    private var pdfOptions: some View {
-        Toggle("Black and white", isOn: Bindable(state.settings).blackAndWhite)
-        // An iOS Form shows a field's prompt, not its label; LabeledContent shows the label on both platforms.
-        LabeledContent("PDF password") {
-            SecureField("PDF password", text: Bindable(state.settings).pdfPassword, prompt: Text("Optional")).labelsHidden()
-        }
-    }
+    private var options: some View { GlassOutputOptions(separateFiles: $separateFiles) }
 
     private var pageOptions: OutputSettings.PageOptions {
         OutputSettings.PageOptions(mode: state.scanMode, sideCount: state.outputCards.reduce(0) { $0 + $1.pageSides.count })
     }
 
-    /// The layout is chosen from the page previews under the form (`GlassLayoutChoices`).
-    @ViewBuilder
-    private var cardOptions: some View {
-        if state.outputCards.count > 1 {
-            Picker("Save as", selection: $separateFiles) {
-                Text("One PDF").tag(false)
-                Text("Separate files").tag(true)
-            }
-            .pickerStyle(.segmented)
-        }
-        Picker("Paper", selection: Bindable(state.settings).paper) {
-            ForEach(Paper.allCases) { Text(verbatim: $0.title).tag($0) }
-        }
-        Picker("File", selection: Bindable(state.settings).fileSizeLimit) {
-            ForEach(FileSizeLimit.allCases) { Text($0.title).tag($0) }
-        }
-        LabeledContent("Watermark") {
-            TextField("Watermark", text: Bindable(state.settings).watermarkText, prompt: Text("Copy only for …")).labelsHidden()
-        }
-    }
-
     // MARK: - File name
 
-    /// `Surname_Name_Date_Type`: the parts the user fills in here, with the scan date between them.
+    /// `Surname_Name_Date_Type`: the parts the user fills in here, with the scan date between them, under one header
+    /// that shows the name they make.
     private var nameFields: some View {
         VStack(alignment: .leading, spacing: GlassMetrics.unit) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("File Name").font(.headline).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: GlassMetrics.unit)
+                Text(verbatim: fileName + ".pdf")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
             let fields = isStacked ? AnyLayout(VStackLayout(spacing: GlassMetrics.unit))
                 : AnyLayout(HStackLayout(spacing: GlassMetrics.unit))
             fields {
@@ -183,11 +159,6 @@ struct GlassOutputSheet: View {
                 TextField("Document type", text: $documentType)
             }
             .textFieldStyle(.roundedBorder)
-            Text(verbatim: fileName + ".pdf")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .truncationMode(.middle)
         }
     }
 
@@ -201,13 +172,20 @@ struct GlassOutputSheet: View {
     /// One row while the titles fit; stacked full width when a language makes them wrap (German on an iPhone).
     private var buttons: some View {
         GlassEffectContainer(spacing: GlassMetrics.unit) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: GlassMetrics.unit) { buttonItems }.fixedSize()
-                VStack(spacing: GlassMetrics.unit) { buttonItems }.buttonSizing(.flexible)
+            Group {
+                if isStacked {
+                    GlassSheetButtonLayout(spacing: GlassMetrics.unit) { buttonItems }
+                        .buttonSizing(.flexible)
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: GlassMetrics.unit) { buttonItems }.fixedSize()
+                        VStack(spacing: GlassMetrics.unit) { buttonItems }.buttonSizing(.flexible)
+                    }
+                }
             }
             .controlSize(.large)
         }
-        .frame(maxWidth: .infinity, alignment: .trailing)
+        .frame(maxWidth: .infinity, alignment: isStacked ? .center : .trailing)
     }
 
     @ViewBuilder
@@ -236,13 +214,25 @@ struct GlassOutputSheet: View {
     }
 
     private var saveTitle: LocalizedStringKey {
-        mode == .photos ? "Save Photos…" : separateFiles ? "Save to Folder…" : "Save PDF"
+        switch mode {
+        case .photos:
+            let photos = state.photos
+            return photos.format != .pdf ? "Save Photos…" : photos.separateFiles && photos.photos.count > 1 ? "Save to Folder…" : "Save PDF"
+        case .documents: return state.documents.savesToFolder ? "Save to Folder…" : "Save PDF"
+        default: return separateFiles ? "Save to Folder…" : "Save PDF"
+        }
     }
 
     private var canSave: Bool { mode == .photos ? state.photos.canSave : state.canSave }
 
     private func save(fileName: String?) async {
-        if mode == .photos { state.photos.requestSave() } else { await state.savePDF(fileName: fileName) }
+        if mode == .photos {
+            state.photos.requestSave()
+        } else if mode == .documents, state.documents.savesToFolder {
+            state.export.importRequest = .documentsFolder
+        } else {
+            await state.savePDF(fileName: fileName)
+        }
     }
 
     private func later(_ work: @escaping @MainActor () async -> Void) {
@@ -266,13 +256,14 @@ extension View {
 }
 
 /// The page layouts side by side, each drawn with the cards where they would land on its first page; a click picks
-/// that layout. Each is a system glass button, tinted while chosen, like the round controls that are on.
+/// that layout. Each is a plain system glass button; the chosen one has its title in the accent with a checkmark, so
+/// Save stays the one prominent thing in the sheet.
 private struct GlassLayoutChoices: View {
     @Environment(AppState.self) private var state
 
-    private let pageHeight: CGFloat = 120
+    private let pageHeight: CGFloat = 80
     /// An A4 page's width at `pageHeight`; a wider paper (US Letter) is scaled to it, so three fit an iPhone row.
-    private let pageWidth: CGFloat = 85
+    private let pageWidth: CGFloat = 57
 
     var body: some View {
         GlassEffectContainer(spacing: GlassMetrics.unit * 2) {
@@ -291,19 +282,24 @@ private struct GlassLayoutChoices: View {
         } label: {
             VStack(spacing: GlassMetrics.unit) {
                 page(pages.first)
-                // Two lines kept for every title, so the page counts under them line up.
-                Text(arrangement.title)
-                    .font(.caption)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2, reservesSpace: true)
-                if pages.count > 1 {
-                    Text(loc("Pages: \(pages.count)")).font(.caption2)
+                // Two lines kept for every title, so the three tiles are one height, and a one-line title centred in
+                // them, so the tile's content stays centred. The preview shows the page count.
+                let title = Label {
+                    Text(arrangement.title)
+                } icon: {
+                    if isSelected { Image(systemName: "checkmark") }
                 }
+                .labelStyle(.titleAndIcon)
+                .font(.caption)
+                .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                .multilineTextAlignment(.center)
+                title.lineLimit(2, reservesSpace: true).hidden()
+                    .overlay { title.lineLimit(2) }
             }
             .padding(.vertical, GlassMetrics.unit)
             .frame(maxWidth: .infinity)
         }
-        .glassStyle(prominent: isSelected)
+        .buttonStyle(.glass)
         .buttonBorderShape(.roundedRectangle(radius: GlassMetrics.tileRadius))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

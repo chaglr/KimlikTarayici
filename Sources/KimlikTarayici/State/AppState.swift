@@ -31,10 +31,20 @@ final class AppState {
     /// Photos: photographs at the highest resolution, see `PhotosController`.
     /// True when the last mode change moved to a later segment (the content slides in from the right).
     var modeMovesForward = true
+    /// The warning (and ID cards' expiry dates) each type left when another was chosen, by its place in the type switch.
+    /// Memory only; Clear All empties it.
+    var tabWarnings: [Int: (warning: String?, expired: Set<Date>)] = [:]
     var scanMode = ScanMode.single {
         didSet {
             // Set before the view is rebuilt, so the slide follows the segments: later means from the right.
             modeMovesForward = scanMode.pickerPosition >= oldValue.pickerPosition
+            // Each type keeps its own warning: the Photos tab's edge notes showed under the empty ID Cards pane.
+            if scanMode.pickerPosition != oldValue.pickerPosition {
+                tabWarnings[oldValue.pickerPosition] = (board.warning, board.expiredDocuments)
+                let restored = tabWarnings.removeValue(forKey: scanMode.pickerPosition)
+                board.warning = restored?.warning
+                board.expiredDocuments = restored?.expired ?? []
+            }
             settings.use(scanMode)
             settings.adopt(resolutions: connection.resolutions)
             guard !scanner.isScanning else { return }
@@ -60,7 +70,7 @@ final class AppState {
             scanner: scanner, connection: connection, settings: settings, deck: deck, board: board, export: export
         )
         documents = DocumentsController(scanner: scanner, connection: connection, settings: settings, board: board)
-        photos = PhotosController(scanner: scanner, connection: connection, board: board, export: export)
+        photos = PhotosController(scanner: scanner, connection: connection, settings: settings, board: board, export: export)
         readyNotifier = ScannerReadyNotifier(board: board)
         // A settings change cancels running recognitions; the scanned cards without a result are recognised again.
         intelligence.onRecognitionCancelled = { [weak self] in self?.deck.restartMissingRecognition() }

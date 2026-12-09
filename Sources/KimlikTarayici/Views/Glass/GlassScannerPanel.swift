@@ -26,8 +26,15 @@ struct GlassScannerPanel: View {
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
         // The one-line header is the column's pinned name (rule 18); a separate title line would make it scroll (rule 12).
-        .pinnedOnTop {
-            header.padding(.horizontal, GlassMetrics.margin).padding(.top, GlassMetrics.unit * 2)
+        // A plain inset, not a bar: the bar drew a lighter band under the header (rule 12: no seam). The column does not
+        // scroll, so it needs no scroll edge.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            header
+                .padding(.leading, GlassMetrics.formInset)
+                #if os(macOS)
+                .padding(.trailing, GlassMetrics.formInset)
+                #endif
+                .padding(.top, GlassMetrics.unit * 2)
         }
         .closesOnEscape { panels.showsScanner = false }
         .takesKeysOnAppear()
@@ -47,9 +54,12 @@ struct GlassScannerPanel: View {
         let connection = state.connection
         return VStack(alignment: .leading, spacing: GlassMetrics.unit) {
             HStack(spacing: GlassMetrics.unit * 1.5) {
-                Image(systemName: "scanner").font(.title2).symbolRenderingMode(.hierarchical)
+                // Drawn to its outline, without a font's side bearing, so it starts on the sections' edge.
+                Image(systemName: "scanner").resizable().scaledToFit().symbolRenderingMode(.hierarchical)
+                    .frame(width: GlassMetrics.headerSymbolWidth, height: GlassMetrics.symbolHeight)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: connection.scannerName).font(.headline).lineLimit(1).minimumScaleFactor(0.75)
+                    // The device's name is the Device row's value; the header names the column, as Apple Intelligence's does.
+                    Text("Scanner").font(.headline).lineLimit(1).accessibilityAddTraits(.isHeader)
                     Label {
                         Text(connection.printer.health.title)
                     } icon: {
@@ -62,7 +72,8 @@ struct GlassScannerPanel: View {
                 actions
             }
             .help(connection.printer.health.detail)
-            if let problem = connection.discovery.problem {
+            // The network search does not concern the Demo Scanner.
+            if let problem = connection.discovery.problem, !connection.isDemo {
                 Label(problem, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.orange)
             }
         }
@@ -106,16 +117,25 @@ struct GlassScannerPanel: View {
         if connection.offersDemoScanner {
             Button("Try the Demo Scanner") { connection.selectedScannerID = ScannerConnection.demoScannerID }
         }
-        // A scanner without a built-in profile cuts with generic values until it is calibrated.
-        if connection.suggestsCalibration {
-            Button("Calibrate…") { showsCalibration = true }.disabled(state.scanner.isScanning)
-        }
         if connection.isManual {
             LabeledContent("IP address") { ManualAddressField(connection: connection) }
         }
-        // The address and when it was last reached: one quiet line.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: GlassMetrics.unit) {
+                address(connection).fixedSize()
+                Spacer(minLength: 0)
+                calibrationButton(connection)
+            }
+            VStack(alignment: .leading, spacing: GlassMetrics.unit) {
+                address(connection)
+                calibrationButton(connection)
+            }
+        }
+    }
+
+    private func address(_ connection: ScannerConnection) -> some View {
         HStack(spacing: 4) {
-            Text(verbatim: connection.printer.host ?? "–").textSelection(.enabled)
+            Text(verbatim: connection.printer.host ?? "–").textSelection(.enabled).truncationMode(.middle)
             Text(verbatim: "·")
             if let checked = connection.printer.lastChecked {
                 Text(checked, format: .relative(presentation: .named))
@@ -124,7 +144,19 @@ struct GlassScannerPanel: View {
             }
         }
         .font(.footnote)
-        .foregroundStyle(.tertiary)
+        // `.secondary`, not `.tertiary`: tertiary footnote text measured 2.2:1 on the dark column glass.
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
+    }
+
+    @ViewBuilder
+    private func calibrationButton(_ connection: ScannerConnection) -> some View {
+        if connection.suggestsCalibration {
+            Button("Calibrate…") { showsCalibration = true }
+                .controlSize(.small)
+                .fixedSize()
+                .disabled(state.scanner.isScanning)
+        }
     }
 
     @ViewBuilder

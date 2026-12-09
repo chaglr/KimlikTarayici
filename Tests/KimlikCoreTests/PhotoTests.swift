@@ -146,6 +146,10 @@ struct PhotoTests {
         #expect(abs(size.width - 60) < 1.5)
         #expect(abs(size.height - 90) < 1.5)
         #expect(abs(abs(photo.correctedAngle) - 5) < 0.5)
+        // Cutting again along the stored corners gives the same photo: a hand crop starts from what was cut.
+        let corners = try #require(photo.corners)
+        let again = try #require(Deskew.cutOut(scan, corners: corners)).sizeInMillimeters
+        #expect(abs(again.width - size.width) < 1 && abs(again.height - size.height) < 1)
     }
 
     @Test func blankRegionIsKeptAsScanned() {

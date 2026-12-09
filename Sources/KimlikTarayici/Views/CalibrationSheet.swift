@@ -1,8 +1,8 @@
 import KimlikCore
 import SwiftUI
 
-/// The scanner calibration wizard: the empty glass, an ID card in the top-left corner and in the bottom-right corner,
-/// then what was measured, to save or discard.
+/// The scanner calibration wizard: the empty glass, an ID card in the corner the scanner marks and then in the opposite
+/// corner (the scan's top-left and bottom-right), each shown in `CalibrationGuide`, then what was measured.
 struct CalibrationSheet: View {
     @Environment(AppState.self) private var state
     @Environment(\.dismiss) private var dismiss
@@ -42,8 +42,8 @@ struct CalibrationSheet: View {
             }
         }
         #if os(macOS)
-        // A step is a few lines; the summary scrolls once its details are open.
-        .frame(width: 440, height: calibration.result == nil ? 300 : 380)
+        // A step is its picture and a few lines; the summary scrolls once its details are open.
+        .frame(width: 440, height: calibration.result == nil ? 300 + CalibrationGuide.height + GlassMetrics.margin * 2 : 380)
         #endif
         // However the sheet closes (Cancel, or a swipe down on iPhone), a calibration scan still running stops.
         .onDisappear { state.scanner.cancel() }
@@ -52,6 +52,7 @@ struct CalibrationSheet: View {
     private var stepSection: some View {
         let scanner = state.scanner
         return Section {
+            CalibrationGuide(step: calibration.step)
             Text(instruction)
             if let problem = calibration.problem {
                 Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
@@ -71,16 +72,18 @@ struct CalibrationSheet: View {
     private var title: LocalizedStringKey {
         switch calibration.step {
         case .emptyGlass: "Empty Glass"
-        case .topLeft: "Top-Left Corner"
-        case .bottomRight, .summary: "Bottom-Right Corner"
+        // By the scanner's own mark, not by sides or the hinge, which differ between printers (owner, 2026-11-09): the
+        // scan starts at the marked corner (`.topLeft` in the scan), the second corner is the diagonal opposite.
+        case .topLeft: "Marked Corner"
+        case .bottomRight, .summary: "Opposite Corner"
         }
     }
 
     private var instruction: LocalizedStringKey {
         switch calibration.step {
         case .emptyGlass: "Remove everything from the glass and close the lid."
-        case .topLeft: "Press an ID card lengthwise into the top-left corner of the glass, where the scan starts, and close the lid."
-        case .bottomRight, .summary: "Move the card into the opposite corner, pressed against both edges, and close the lid."
+        case .topLeft: "Press an ID card into the corner of the glass with the small mark, as shown, against both edges, and close the lid."
+        case .bottomRight, .summary: "Move the card diagonally into the opposite corner, as shown, against both edges, and close the lid."
         }
     }
 

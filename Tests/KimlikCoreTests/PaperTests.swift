@@ -6,6 +6,22 @@ import Testing
 struct PaperTests {
     private static let id1 = CGSize(width: 85.6, height: 53.98)
 
+    /// Filling the page enlarges the cards to the margins but keeps the real-size page split.
+    @Test func fillsPageEnlargesCardsAndKeepsPaging() {
+        let single = PageLayout(sizes: [Self.id1, Self.id1], arrangement: .automatic, fillsPage: true)
+        #expect(single.scale > 1)
+        let printable = PageLayout.defaultMargin - 0.001...PageLayout.a4.width - PageLayout.defaultMargin + 0.001
+        let bounds = single.frames.reduce(CGRect.null) { $0.union($1) }
+        #expect(printable.contains(bounds.minX) && printable.contains(bounds.maxX))
+        #expect(abs(single.frames[0].width / single.frames[0].height - Self.id1.width / Self.id1.height) < 0.001)
+
+        let cards = Array(repeating: [Self.id1, Self.id1], count: 6)
+        let real = PagePlan(cards: cards, arrangement: .automatic)
+        let filled = PagePlan(cards: cards, arrangement: .automatic, fillsPage: true)
+        #expect(filled.cardCounts == real.cardCounts)
+        #expect(filled.pages.allSatisfy { $0.scale >= 1 })
+    }
+
     @Test(arguments: [Arrangement.stacked, .automatic])
     func fourCardsWithBacksFitOnLetterAtRealSize(arrangement: Arrangement) throws {
         let plan = PagePlan(cards: Array(repeating: [Self.id1, Self.id1], count: 4), arrangement: arrangement,
@@ -20,6 +36,18 @@ struct PaperTests {
             #expect(abs(frame.width - Self.id1.width) < 0.001 && abs(frame.height - Self.id1.height) < 0.001)
             #expect(printable.insetBy(dx: -0.001, dy: -0.001).contains(frame))
         }
+    }
+
+    /// A5 takes one card with its back, at real size and inside the margins; the next card starts a new page.
+    @Test func a5HoldsOneCardWithItsBackAtRealSize() throws {
+        let plan = PagePlan(cards: Array(repeating: [Self.id1, Self.id1], count: 2), arrangement: .automatic,
+                            page: Paper.a5.size)
+        #expect(plan.cardCounts == [1, 1])
+        let page = try #require(plan.pages.first)
+        #expect(page.page == PageLayout.a5)
+        #expect(page.scale == 1)
+        let printable = CGRect(origin: .zero, size: PageLayout.a5).insetBy(dx: PageLayout.defaultMargin, dy: PageLayout.defaultMargin)
+        #expect(page.frames.allSatisfy { printable.insetBy(dx: -0.001, dy: -0.001).contains($0) })
     }
 
     @Test func defaultPaperFollowsMeasurementSystem() {

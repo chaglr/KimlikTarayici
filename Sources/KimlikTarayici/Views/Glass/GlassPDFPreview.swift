@@ -11,7 +11,9 @@ struct GlassPDFPreview {
         let view = PDFView()
         view.autoScales = true
         view.displayMode = .singlePageContinuous
-        view.displaysPageBreaks = false
+        // The system's page shadow shows the white page's edge on light glass; it needs the page breaks.
+        view.displaysPageBreaks = true
+        view.pageShadowsEnabled = true
         view.backgroundColor = .clear
         return view
     }

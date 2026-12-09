@@ -23,6 +23,9 @@ import Testing
     try Data("card".utf8).write(to: share.appending(path: "Scan.pdf"))
     try Data("card".utf8).write(to: folder.appending(path: "left.pdf"))
     state.lastShareFolder = share
+    // The last save's name may be the holder's; Clear All forgets it.
+    _ = await state.export.exportSeparatePages(state.deck.cards, to: folder)
+    #expect(state.export.lastSave != nil)
 
     let undo = UndoManager()
     undo.groupsByEvent = false
@@ -41,6 +44,7 @@ import Testing
     #expect(state.photos.photos.isEmpty)
     #expect(state.documents.pages.isEmpty)
     #expect(!undo.canUndo)
+    #expect(state.export.lastSave == nil)
     let left = try FileManager.default.contentsOfDirectory(atPath: folder.path(percentEncoded: false))
     #expect(left == ["share"])
     #expect(FileManager.default.fileExists(atPath: share.appending(path: "Scan.pdf").path(percentEncoded: false)))

@@ -10,6 +10,15 @@ struct ScannedPhoto: Identifiable, Sendable {
     let thumbnail: CGImage
     /// False when no outline was found and the photo is the region (or glass) as scanned.
     let foundEdges: Bool
+    /// The scan the photo was cut from, before any turn; nil while `image` is still that scan.
+    var original: ScanImage?
+    /// Where the photo was cut from `original` (pixels, top-left origin: top-left, top-right, bottom-right, bottom-left).
+    var corners: [CGPoint]?
+    /// Quarter turns clockwise since the scan; a crop of `original` turns them again.
+    var turns = 0
+
+    /// The scan the crop editor shows.
+    var source: ScanImage { original ?? image }
 }
 
 /// Photos mode: every photo on the glass is located in a preview, then scanned on its own at the scanner's
@@ -18,7 +27,9 @@ struct ScannedPhoto: Identifiable, Sendable {
 @Observable
 final class PhotosController {
     private(set) var photos: [ScannedPhoto] = []
-    var format = PhotoFormat.jpeg
+    var format = SaveFormat.jpeg
+    /// As PDF: one PDF per photo instead of one for all.
+    var separateFiles = false
     /// Where the photos were saved last; nil until saved.
     private(set) var savedFolder: URL?
     /// True while photos are written to a folder; Clear All waits for it.
@@ -29,10 +40,12 @@ final class PhotosController {
     private let connection: ScannerConnection
     private let board: StatusBoard
     private let export: ExportService
+    private let settings: OutputSettings
     let limits = PhotoSizeLimits.standard
 
-    init(scanner: ScanController, connection: ScannerConnection, board: StatusBoard, export: ExportService) {
+    init(scanner: ScanController, connection: ScannerConnection, settings: OutputSettings, board: StatusBoard, export: ExportService) {
         self.scanner = scanner
+        self.settings = settings
         self.connection = connection
         self.board = board
         self.export = export
@@ -76,6 +89,13 @@ final class PhotosController {
               let turned = await scanner.processor.rotatedPhoto(photo) else { return }
         // A skipped replace registers nothing, so the name would land on the previous undo entry.
         if replace(photoID, with: turned, undoManager: undoManager) { undoManager?.setActionName(loc("Rotate 90°")) }
+    }
+
+    /// Cuts a photo out of its scan along `corners`; undoable through `undoManager`.
+    func crop(_ photoID: ScannedPhoto.ID, corners: [CGPoint], undoManager: UndoManager? = nil) async {
+        guard !scanner.isScanning, let photo = photos.first(where: { $0.id == photoID }),
+              let cropped = await scanner.processor.croppedPhoto(photo, corners: corners) else { return }
+        if replace(photoID, with: cropped, undoManager: undoManager) { undoManager?.setActionName(loc("Crop")) }
     }
 
     /// Puts `replacement` in place of a photo, keeping the selection on it; undo puts the photo back.
@@ -123,45 +143,46 @@ final class PhotosController {
     }
 
     func folderNotChosen() {
-        board.report(loc("No folder chosen. You can try again with “Save Photos…”."))
+        // Named after the button the sheet showed.
+        board.report(
+            format != .pdf ? loc("No folder chosen. You can try again with “Save Photos…”.")
+                : separateFiles && photos.count > 1 ? loc("No folder chosen. You can try again with “Save to Folder…”.")
+                : loc("No folder chosen. You can try again with “Save PDF”.")
+        )
     }
 
-    /// Writes every photo into `folder` as `Photo_<date>_<n>`, never overwriting a file; returns the files.
+    /// Writes the photos into `folder`, never overwriting a file; returns the files. As images, one `Photo_<date>_<n>`
+    /// file each. As PDF, one page per photo on the chosen paper: in one `Photos_<date>.pdf`, or one PDF per photo.
     func save(to folder: URL) async -> [URL] {
         guard canSave else { return [] }
         isSaving = true
         defer { isSaving = false }
-        let scoped = folder.startAccessingSecurityScopedResource()
-        defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
-        let format = format
-        let names = PhotoNaming.uniqueNames(count: photos.count, date: scanDate, format: format) { name in
-            FileManager.default.fileExists(atPath: folder.appending(path: name).path)
-        }
-        var written: [URL] = []
-        var failures: [String] = []
+        let images = photos.map(\.image), stamp = PhotoNaming.dateStamp(scanDate), processor = scanner.processor
         board.status = loc("Saving photos…")
-        for (photo, name) in zip(photos, names) {
-            let target = folder.appending(path: name)
-            // Write under a hidden name, then move into place: no half-written files.
-            let partial = folder.appending(path: ".\(UUID().uuidString).part")
-            do {
-                try await scanner.processor.writePhoto(photo.image, format: format, to: partial)
-                try FileManager.default.moveItem(at: partial, to: target)
-                written.append(target)
-            } catch {
-                try? FileManager.default.removeItem(at: partial)
-                failures.append(name)
-                if error is CancellationError { break }
+        let written: [URL]
+        if let format = format.imageFormat {
+            written = await FolderWriter.write(
+                count: images.count, in: folder, board: board,
+                name: { PhotoNaming.fileName(date: scanDate, number: $0, format: format) },
+                write: { index, url in try await processor.writePhoto(images[index], format: format, to: url) }
+            )
+        } else {
+            let pages = settings.pages(for: images), settings = settings
+            func pdf(_ pages: [OutputPage], to url: URL) async throws {
+                try await processor.writePDF(pages, to: url, limit: settings.fileSizeLimit, searchable: false,
+                                             grayscale: settings.blackAndWhite, password: settings.pdfPassword)
             }
+            written = separateFiles && pages.count > 1
+                ? await FolderWriter.write(
+                    count: pages.count, in: folder, board: board, name: { "Photo_\(stamp)_\($0).pdf" },
+                    write: { index, url in try await pdf([pages[index]], to: url) }
+                )
+                : await FolderWriter.write(
+                    count: 1, in: folder, board: board, name: { $0 == 1 ? "Photos_\(stamp).pdf" : "Photos_\(stamp)_\($0).pdf" },
+                    write: { _, url in try await pdf(pages, to: url) }
+                )
         }
-        if !written.isEmpty {
-            savedFolder = folder
-            board.report(loc("Saved: \(written.map(\.lastPathComponent).formatted(.list(type: .and)))"))
-        }
-        if !failures.isEmpty {
-            board.warning = loc("Not saved: \(failures.formatted(.list(type: .and)))")
-            if written.isEmpty { board.report(loc("Saving failed.")) }
-        }
+        if !written.isEmpty { savedFolder = folder }
         return written
     }
 
@@ -186,6 +207,7 @@ final class PhotosController {
             ? loc("No photo found, scanning the whole glass at \(jobs.first?.dpi ?? 0) dpi…")
             : loc("Photos found: \(analysis.photos.count). Scanning each one at \(jobs.first?.dpi ?? 0) dpi…")
         var scanned: [ScannedPhoto] = []
+        var atEdge: [Int] = []
         for (index, job) in jobs.enumerated() {
             if jobs.count > 1 {
                 scanner.beginItem(loc("Photo \(index + 1) of \(jobs.count)"))
@@ -205,16 +227,30 @@ final class PhotosController {
             if job.region != nil, !photo.foundEdges {
                 notes.append(loc("Photo \(index + 1): edge not found; it is kept as scanned, with some glass around it."))
             }
-            if let rect = job.previewRect, !AutoCrop.touchedEdges(rect, of: preview).isEmpty {
-                notes.append(loc("Photo \(index + 1) touches the edge of the glass, so that side may be cut off."))
+            // Only a photo that touches an edge, and not where the scanner is calibrated to show its whole glass.
+            if let rect = job.previewRect {
+                let edges = AutoCrop.touchedEdges(rect, of: preview)
+                if !edges.isEmpty, connection.scannerProfile.cuttingEdges(edges)?.isEmpty != true { atEdge.append(index + 1) }
             }
             scanned.append(photo)
         }
+        if let note = Self.edgeNote(atEdge) { notes.append(note) }
         photos = scanned
         scanDate = .now
         savedFolder = nil
         board.status = loc("Photos scanned: \(scanned.count).") + " " + loc("Check them, then click “Save Photos…”.")
         board.warning = notes.isEmpty ? nil : notes.joined(separator: "\n")
+    }
+
+    /// One sentence for every photo at the edge, not one per photo: six of them filled half the screen.
+    static func edgeNote(_ numbers: [Int]) -> String? {
+        switch numbers.count {
+        case 0: return nil
+        case 1: return loc("Photo \(numbers[0]) touches the edge of the glass, so that side may be cut off.")
+        default:
+            let list = numbers.map(String.init).formatted(.list(type: .and))
+            return loc("Photos \(list) touch the edge of the glass, so those sides may be cut off.")
+        }
     }
 }
 
@@ -231,8 +267,11 @@ extension ImageProcessor {
             let scan = try ImageLoader.load(data, dpi: Double(dpi))
             let photo = extract ? PhotoScan.extractPhoto(from: scan, limits: limits) : nil
             let image = photo?.image ?? scan
+            // The region scan is kept only when a photo was cut from it, so a hand crop can start from there.
+            let found = photo?.foundEdges ?? false
             return ScannedPhoto(
-                image: image, thumbnail: image.thumbnail(maxPixelSize: Self.thumbnailPixels), foundEdges: photo?.foundEdges ?? false
+                image: image, thumbnail: image.thumbnail(maxPixelSize: Self.thumbnailPixels), foundEdges: found,
+                original: found ? scan : nil, corners: found ? photo?.corners : nil
             )
         }
     }
@@ -240,8 +279,21 @@ extension ImageProcessor {
     func rotatedPhoto(_ photo: ScannedPhoto) async -> ScannedPhoto? {
         try? await run {
             photo.image.rotatedClockwise().map {
-                ScannedPhoto(image: $0, thumbnail: $0.thumbnail(maxPixelSize: Self.thumbnailPixels), foundEdges: photo.foundEdges)
+                ScannedPhoto(
+                    image: $0, thumbnail: $0.thumbnail(maxPixelSize: Self.thumbnailPixels), foundEdges: photo.foundEdges,
+                    original: photo.source, corners: photo.corners, turns: (photo.turns + 1) % 4
+                )
             }
+        }
+    }
+
+    /// The photo cut out of its scan along `corners`, keeping its turns.
+    func croppedPhoto(_ photo: ScannedPhoto, corners: [CGPoint]) async -> ScannedPhoto? {
+        await cut(photo.source, corners: corners, turns: photo.turns).map {
+            ScannedPhoto(
+                image: $0, thumbnail: $0.thumbnail(maxPixelSize: Self.thumbnailPixels), foundEdges: true,
+                original: photo.source, corners: corners, turns: photo.turns
+            )
         }
     }
 

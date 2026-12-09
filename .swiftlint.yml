@@ -3,4 +3,4 @@ included:
   - Tests
 line_length: 140
 identifier_name:
-  excluded: [id, x, y, a4, rs]
+  excluded: [id, x, y, a4, a5, rs]

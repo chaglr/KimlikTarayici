@@ -17,6 +17,9 @@ public struct ExtractedCard: Sendable {
     public var sizeMismatch = false
     /// The card was cut off by the edge of the scan and the missing strip was filled with its edge colour.
     public var completedEdge = false
+    /// The card's corners in the scan (pixels, top-left origin: top-left, top-right, bottom-right, bottom-left), where a
+    /// crop by hand starts; nil when no outline was found.
+    public var corners: [CGPoint]?
 }
 
 public enum Deskew {
@@ -92,11 +95,10 @@ public enum Deskew {
                         around: straight, margin: (margin + extra) * millimetre,
                         knownCorner: fitted == nil ? nil : CardGeometry.id1CornerRadius * millimetre
                     ) ?? straight
-                    var card = ExtractedCard(image: shown, correctedAngle: quad.angle, foundEdges: true)
-                    card.cardSize = quad.sizeInMillimetres(millimetre)
-                    card.sizeMismatch = mismatch
-                    card.completedEdge = filled
-                    return card
+                    return ExtractedCard(
+                        image: shown, correctedAngle: quad.angle, foundEdges: true, cardSize: quad.sizeInMillimetres(millimetre),
+                        sizeMismatch: mismatch, completedEdge: filled, corners: quad.corners(imageHeight: image.pixelSize.height)
+                    )
                 }
             }
         }
@@ -147,6 +149,11 @@ public enum Deskew {
             let isCardShaped = (lengths.max() ?? 0) / max(lengths.min() ?? 1, 1) >= CardGeometry.minimumCardRatio
             let pool = isCardShaped ? options.filter { $0.topLength >= $0.sideLength } : options
             return pool.min { abs($0.angle) < abs($1.angle) } ?? self
+        }
+
+        /// The corners in image pixels with a top-left origin: top-left, top-right, bottom-right, bottom-left.
+        func corners(imageHeight: Double) -> [CGPoint] {
+            [topLeft, topRight, bottomRight, bottomLeft].map { CGPoint(x: $0.x, y: imageHeight - $0.y) }
         }
 
         var topLength: Double { hypot(topRight.x - topLeft.x, topRight.y - topLeft.y) }
@@ -224,8 +231,9 @@ public enum Deskew {
     /// Raw measurement before any snapping: the data for calibrating scale and edge loss
     /// (`log stream --level debug --predicate 'subsystem == "local.kimliktarayici.app"'`).
     /// The lid-following ink outline, or when that is too far from an ID-1 card to be fitted, the one closest to ID-1
-    /// among a few darker thresholds. The lid's shadow along a card lying askew is pale grey; at the lid-following
-    /// level it added up to 7 mm to the outline, and a darker level leaves it out. Darker levels are only a fallback:
+    /// among a few darker thresholds that fits one; with none that fits, the lid-following outline stays. The lid's
+    /// shadow along a card lying askew is pale grey; at the lid-following level it added up to 7 mm to the outline,
+    /// and a darker level leaves it out. Darker levels are only a fallback:
     /// they also eat into a card's pale rim, which moved well measured cards by a fraction of a millimetre.
     /// The darker levels lie `ScanTuning.shadowFreeOffsets` below the profile's lid, or below the lid this image shows
     /// when the profile has none.
@@ -241,8 +249,11 @@ public enum Deskew {
             return silhouette(of: image, threshold: threshold, followsLid: profile.lidLevel == nil)
                 .flatMap { inkQuad(in: image, shape: $0, fit: fit) }
         }
-        return ([lidFollowing].compactMap { $0 } + darker)
+        // A darker level only helps when it finds an ID-1 card. A larger document (a passport's tinted page) faded
+        // into the lid there and left only its print, which was then cut out at ID-1 size.
+        let card = darker.filter { $0.sizeError(to: CardGeometry.id1, millimetre: millimetre) <= fit }
             .min { $0.sizeError(to: CardGeometry.id1, millimetre: millimetre) < $1.sizeError(to: CardGeometry.id1, millimetre: millimetre) }
+        return card ?? lidFollowing ?? darker.first
     }
 
     /// A white card's print stops millimetres short of its edges: an ink outline well short of ID-1 on either side.
@@ -333,5 +344,20 @@ public enum Deskew {
             flattened, from: extent, format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)
         ) else { return nil }
         return ScanImage(cgImage: straightened, dpi: image.dpi)
+    }
+}
+
+extension Deskew {
+    /// Cuts a document out of `image` along `corners` placed by hand (pixels, top-left origin: top-left, top-right,
+    /// bottom-right, bottom-left), removing tilt and perspective. Nil for anything but four corners.
+    public static func cutOut(_ image: ScanImage, corners: [CGPoint]) -> ScanImage? {
+        guard corners.count == 4 else { return nil }
+        let height = image.pixelSize.height
+        func flipped(_ point: CGPoint) -> CGPoint { CGPoint(x: point.x, y: height - point.y) }
+        let quad = Quad(
+            topLeft: flipped(corners[0]), topRight: flipped(corners[1]),
+            bottomLeft: flipped(corners[3]), bottomRight: flipped(corners[2])
+        )
+        return straighten(image, quad: quad)
     }
 }

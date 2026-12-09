@@ -1,28 +1,44 @@
 import KimlikCore
 import SwiftUI
 
-/// The glass interface, built from the system's own parts: the window toolbar (the tabs picker for the type, Share), a
+/// The glass interface, built from the system's own parts: the window toolbar (the type switch, Share), a
 /// clear glass pane, the step's buttons in the bottom bar, and a floating glass column for the scanner. It reads the
 /// same `AppState` as the classic `ContentView`.
 struct GlassRootView: View {
     @Environment(AppState.self) private var state
     @State private var panels = GlassPanels()
+    @State private var paneMidX: CGFloat?
+    /// The kind the pane shows: it follows `shownMode` once the old kind's words have faded out.
+    @State private var displayedMode: ScanMode?
+    @State private var isLeaving = false
+    @State private var kindChange: Task<Void, Never>?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    static let minimumSize = CGSize(width: 420, height: 460)
+    /// 480 pt: narrower, the toolbar pushed the type switch off the axis (470 pt) and then into its overflow menu
+    /// (430 pt); it keeps the switch's size from its first layout, so the switch cannot narrow with the window instead.
+    static let minimumSize = CGSize(width: 480, height: 460)
 
     /// Single and Batch are one flow here, shown under "ID Cards".
     private var shownMode: ScanMode { state.scanMode.usesCards ? .single : state.scanMode }
 
     var body: some View {
         GlassNavigation {
-            // No transition between types: the frame is the same in all three, so only its words change.
-            workspace
+            // No transition between types: the frame is the same in all three, so only its words change. The ZStack
+            // keeps one view for the toolbar to hang on: on the switching `workspace` the toolbar was rebuilt with each
+            // type, and the type switch lost where its frame was.
+            ZStack { workspace }
+                .environment(\.kindIsLeaving, isLeaving)
+                .onChange(of: shownMode) { _, mode in changeKind(to: mode) }
+                #if os(iOS)
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).midX } action: { paneMidX = $0 }
+                #endif
                 .modifier(GlassSwipeModes())
-                .modifier(GlassColumns())
-                .animation(.smooth(duration: 0.4), value: panels.showsScanner)
-                .animation(.smooth(duration: 0.4), value: panels.showsIntelligence)
+                .animation(reduceMotion ? nil : .smooth(duration: 0.4), value: panels.showsScanner)
+                .animation(reduceMotion ? nil : .smooth(duration: 0.4), value: panels.showsIntelligence)
                 .toolbar {
-                    ToolbarItem(placement: .principal) { GlassTypeSwitch() }
+                    // The switch draws its own track: the toolbar's capsule sat 1.5 pt below it and cut the lens's top.
+                    ToolbarItem(placement: .principal) { GlassTypeSwitch(paneMidX: paneMidX) }
+                        .sharedBackgroundVisibility(.hidden)
                     ToolbarItem(placement: .primaryAction) { GlassShareButton() }
                 }
                 .modifier(GlassWindowChrome())
@@ -33,9 +49,26 @@ struct GlassRootView: View {
         .modifier(GlassWindowBehavior())
     }
 
+    /// A soft change of kind (owner): the old pane's content fades out, then the new kind replaces it without an
+    /// animation and its words fade in (GlassHintPane). Animating the swap itself flashed the pane: the leaving and the
+    /// arriving glass overlapped, and new glass materialised.
+    private func changeKind(to mode: ScanMode) {
+        kindChange?.cancel()
+        guard !reduceMotion else { displayedMode = mode; return }
+        withAnimation(.easeOut(duration: Self.fadeOut)) { isLeaving = true }
+        kindChange = Task {
+            try? await Task.sleep(for: .seconds(Self.fadeOut))
+            guard !Task.isCancelled else { return }
+            displayedMode = mode
+            isLeaving = false
+        }
+    }
+
+    private static let fadeOut = 0.15
+
     @ViewBuilder
     private var workspace: some View {
-        switch shownMode {
+        switch displayedMode ?? shownMode {
         case .photos: GlassPhotosFlow()
         case .documents: GlassDocumentsFlow()
         case .single, .multi: GlassIDFlow()
@@ -61,7 +94,8 @@ private struct GlassMinimumSize: ViewModifier {
 }
 
 /// Share, where a Mac puts it. Importing a file lives on the Scan button, and Settings in the app menu (⌘,). An iPhone
-/// has no app menu, so there the same slot is one menu: Share, Settings and Help, the last two as sheets (rule 5).
+/// has no app menu, so there the same slot is one menu: Share, Clear All, Settings and Help, the last two as sheets
+/// (rule 5).
 private struct GlassShareButton: View {
     @Environment(AppState.self) private var state
     @State private var showsSettings = false
@@ -69,10 +103,14 @@ private struct GlassShareButton: View {
 
     var body: some View {
         #if os(macOS)
-        share.help("Share…")
+        // The sharing menu points at this button; anchored on the window it opened over the type switch.
+        share.help("Share…").background(SharingPresenter(urls: Bindable(state).shareURLs))
         #else
         Menu {
             share
+            // Photos' Save button is a plain prominent button (a menu loses the tint), so Clear All lives here.
+            Button(loc("Clear All…"), systemImage: "trash", role: .destructive) { state.confirmsClearAll = true }
+                .disabled(!state.canClearAll)
             Button("Settings", systemImage: "gearshape") { showsSettings = true }
             Button("Beam Scan Help", systemImage: "questionmark.circle") { showsHelp = true }
         } label: {
@@ -130,8 +168,9 @@ private struct GlassWindowChrome: ViewModifier {
 
 /// The scanner column and the Apple Intelligence column. On the Mac they float at the window's edges (the scanner's at
 /// the left, Apple Intelligence's at the right, like the buttons that open them), on the same glass surface as the
-/// pane: no panel of their own, no seam. On iPhone and iPad they are sheets.
-private struct GlassColumns: ViewModifier {
+/// pane: no panel of their own, no seam. They sit beside the pane, ending where it ends, so the bottom bar under both
+/// keeps its place when one opens. On iPhone and iPad they are sheets.
+struct GlassColumns: ViewModifier {
     @Environment(GlassPanels.self) private var panels
 
     func body(content: Content) -> some View {
@@ -144,9 +183,8 @@ private struct GlassColumns: ViewModifier {
                         .frame(width: GlassScannerPanel.width)
                         // Its form scrolls on under the toolbar otherwise (see GlassScaffold).
                         .clipShape(.rect(cornerRadius: GlassMetrics.paneRadius))
-                        .glassEffect(.clear, in: .rect(cornerRadius: GlassMetrics.paneRadius))
-                        .padding(.leading, GlassMetrics.margin)
-                        .padding(.bottom, GlassMetrics.margin)
+                        .paneGlass()
+                        .padding(.trailing, GlassMetrics.margin)
                         .transition(.move(edge: .leading).combined(with: .opacity))
                 }
             }
@@ -156,9 +194,8 @@ private struct GlassColumns: ViewModifier {
                         // The column's width, as the scanner's; on iPhone the sheet is the screen's width.
                         .frame(width: GlassScannerPanel.width)
                         .clipShape(.rect(cornerRadius: GlassMetrics.paneRadius))
-                        .glassEffect(.clear, in: .rect(cornerRadius: GlassMetrics.paneRadius))
-                        .padding(.trailing, GlassMetrics.margin)
-                        .padding(.bottom, GlassMetrics.margin)
+                        .paneGlass()
+                        .padding(.leading, GlassMetrics.margin)
                         .transition(.move(edge: .trailing).combined(with: .opacity))
                 }
             }
@@ -197,4 +234,10 @@ private struct GlassSwipeModes: ViewModifier {
         )
         #endif
     }
+}
+
+extension EnvironmentValues {
+    /// The kind is being switched away from: its pane's content fades out before the next kind replaces it (see
+    /// `changeKind` and GlassScaffold).
+    @Entry var kindIsLeaving = false
 }

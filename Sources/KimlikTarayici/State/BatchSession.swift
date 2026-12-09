@@ -31,6 +31,10 @@ enum ScanMode: String, CaseIterable, Identifiable, Sendable {
         case .documents: loc("Documents")
         }
     }
+
+    /// The name under the symbol in the type switch: short enough for its slot in every language ("Documentos de
+    /// identidad" did not fit), the full `title` in its tooltip and for VoiceOver.
+    var shortTitle: String { usesCards ? loc("ID") : title }
 }
 
 /// One card of a batch: its front and, after the backs pass, its back (paired by position on the glass).

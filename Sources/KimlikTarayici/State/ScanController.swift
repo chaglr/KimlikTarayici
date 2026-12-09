@@ -180,12 +180,22 @@ final class ScanController {
         phaseStart = clock.now
     }
 
-    /// Why a card at the edge of the glass is a problem, after the sentence naming the edges.
-    static var edgeAdvice: String {
-        loc("""
-            The scanner cannot see the outermost ~2 mm of the glass, so that side of the card is cut off. \
+    /// What to say about a card touching the glass at `edges`, by what this scanner is known to lose there: nil where
+    /// it loses nothing, the measured cut-off where it does, and only a hint for a scanner not yet calibrated.
+    /// `names` lists the edges that matter, for the sentence before the advice.
+    static func edgeAdvice(touching edges: [AutoCrop.Edge], profile: ScannerProfile) -> (names: String, advice: String)? {
+        let cutting = profile.cuttingEdges(edges)
+        let shown = cutting ?? edges
+        guard !shown.isEmpty else { return nil }
+        let names = shown.map(\.title).formatted(.list(type: .and))
+        guard cutting != nil else {
+            return (names, loc("If that side comes out cut off, move the card 3–5 mm in from the edge and scan again."))
+        }
+        let millimetres = profile.lostMillimetres(at: shown).formatted(.number.precision(.fractionLength(0...1)))
+        return (names, loc("""
+            The scanner does not show the outer \(millimetres) mm of the glass there, so that side of the card is cut off. \
             Move the card 3–5 mm in from the edge and scan again.
-            """)
+            """))
     }
 
     // MARK: - Private
@@ -226,11 +236,10 @@ final class ScanController {
         try await deck.accept(image, for: side, cardID: cardID, profile: connection.scannerProfile)
         board.status += " " + deck.guidance
         var notes = analysis.warnings.map(\.message)
-        if let cardRect {
-            let edges = AutoCrop.touchedEdges(cardRect, of: preview).map(\.title)
-            if !edges.isEmpty {
-                notes.append(loc("The card touches the edge of the glass (\(edges.formatted(.list(type: .and)))).") + " " + Self.edgeAdvice)
-            }
+        if let cardRect, let edge = Self.edgeAdvice(
+            touching: AutoCrop.touchedEdges(cardRect, of: preview), profile: connection.scannerProfile
+        ) {
+            notes.append(loc("The card touches the edge of the glass (\(edge.names)).") + " " + edge.advice)
         }
         board.warning = notes.isEmpty ? nil : notes.joined(separator: "\n")
     }

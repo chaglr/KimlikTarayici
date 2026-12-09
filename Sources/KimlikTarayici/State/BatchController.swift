@@ -37,7 +37,7 @@ final class BatchController {
         case .backs: loc("Scan Backs")
         case .choosing: loc("How to Save?")
         case .naming: loc("Name Cards")
-        case .done: loc("New Batch Scan")
+        case .done: loc("New Scan")
         }
     }
 
@@ -234,7 +234,7 @@ final class BatchController {
             board.warning = ([hint] + glassNotes).joined(separator: "\n")
             return
         }
-        guard !stopsAtEdges(rects, in: preview, notes: glassNotes) else { return }
+        guard !stopsAtEdges(rects, in: preview, profile: connection.scannerProfile, notes: glassNotes) else { return }
         board.status = loc("\(rects.count) cards found.") + " " + loc("Scanning only the cards' area at \(dpi) dpi…")
         scanner.expectScan(of: rects.dropFirst().reduce(first) { $0.union($1) }, in: preview, showing: rects)
         scanner.enter(.scanning)
@@ -251,7 +251,7 @@ final class BatchController {
         let cut = try await processor.extractCards(
             from: scan, found: (rects, preview.dpi), region: region, expected: expected, profile: connection.scannerProfile
         )
-        var notes = glassNotes + Self.edgeNotes(rects, in: preview, cards: cut.map(\.card))
+        var notes = glassNotes + Self.edgeNotes(rects, in: preview, cards: cut.map(\.card), profile: connection.scannerProfile)
         for (index, card) in cut.map(\.card).enumerated() {
             if !card.foundEdges {
                 notes.append(loc("Card \(index + 1): edge not found; in Single mode you can select the card and crop it by hand."))
@@ -314,13 +314,13 @@ extension BatchController {
         return files
     }
 
-    /// "New Batch Scan": the cards of the last batch leave the page too. Undo brings back both.
+    /// "New Scan": the cards of the last batch leave the page too. Undo brings back both.
     func startOver(undoManager: UndoManager?) {
         guard !scanner.isScanning else { return }
         let before = snapshot
         deck.remove(deck.cards.map(\.id))
         restart()
-        registerUndo(to: before, named: loc("New Batch Scan"), undoManager: undoManager)
+        registerUndo(to: before, named: loc("New Scan"), undoManager: undoManager)
     }
 
     struct Snapshot {

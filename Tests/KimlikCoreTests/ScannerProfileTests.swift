@@ -66,6 +66,35 @@ struct ScannerProfileTests {
         }
     }
 
+    /// The glass edge a card is cut off at is the HP's own: a scanner not calibrated claims nothing, and a calibrated
+    /// one only where it measured a loss.
+    @Test func cutOffEdgesFollowTheScannerNotTheHP() {
+        #expect(ScannerProfile.hpOfficeJet5200.cuttingEdges([.left, .top]) == [.left, .top])
+        #expect(ScannerProfile.hpOfficeJet5200.lostMillimetres(at: [.left]) == 2)
+        #expect(ScannerProfile.default.cuttingEdges([.left]) == nil)
+        var calibrated = ScannerProfile.default
+        calibrated.lostEdgeMillimetres = ["left": 0, "top": 0.2, "right": 1.4, "bottom": 0]
+        #expect(calibrated.cuttingEdges([.left, .top, .right]) == [.right])
+        #expect(calibrated.lostMillimetres(at: [.right]) == 1.4)
+    }
+
+    /// A profile saved before the lost edges were kept still decodes, and the HP keeps its own values.
+    @Test func profilesSavedWithoutLostEdgesStillLoad() throws {
+        var old = ScannerProfile.hpOfficeJet5200
+        old.lostEdgeMillimetres = nil
+        old.lidLevel = 240
+        let json = try JSONEncoder().encode(old)
+        #expect(String(bytes: json, encoding: .utf8)?.contains("lostEdgeMillimetres") == false)
+        #expect(try JSONDecoder().decode(ScannerProfile.self, from: json) == old)
+        let hp = ScannerCapabilities( // swiftlint:disable:this identifier_name
+            version: "2.63", platenResolutions: [300], maxWidth: 2550, maxHeight: 3508,
+            uuid: "1C852A4D-B800-1F08-ABCD-0123456789AB", makeAndModel: "OfficeJet 5200 All-in-One Printer series"
+        )
+        let loaded = ScannerProfile.profile(for: hp, saved: ["1c852a4d-b800-1f08-abcd-0123456789ab": json])
+        #expect(loaded.lidLevel == 240)
+        #expect(loaded.lostEdgeMillimetres == ScannerProfile.hpOfficeJet5200.lostEdgeMillimetres)
+    }
+
     @Test func profilesAreSavedPerScannerUUID() throws {
         let hp = ScannerCapabilities( // swiftlint:disable:this identifier_name
             version: "2.63", platenResolutions: [300], maxWidth: 2550, maxHeight: 3508,

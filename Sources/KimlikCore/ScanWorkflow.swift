@@ -55,4 +55,25 @@ public enum FileNaming {
             return name
         }
     }
+
+    /// The name a save again gets in the folder of the last save: the last name while it is free, else the next
+    /// number (`_2`, `_3`, …), never one for which `exists` returns true. A last name that already ends in a number
+    /// counts on from it, so `Scan_2` is followed by `Scan_3`, not `Scan_2_2`.
+    public static func nameForSavingAgain(_ lastName: String, exists: (String) -> Bool) -> String {
+        var base = lastName, counter = 1
+        if let underscore = lastName.lastIndex(of: "_") {
+            let digits = lastName[lastName.index(after: underscore)...]
+            // Capped so a typed name like `Scan_9223372036854775807` cannot overflow the counter.
+            if let number = Int(digits), number > 1, number < 1_000_000, String(number) == digits {
+                base = String(lastName[..<underscore])
+                counter = number
+            }
+        }
+        var name = lastName
+        while exists(name) {
+            counter += 1
+            name = "\(base)_\(counter)"
+        }
+        return name
+    }
 }

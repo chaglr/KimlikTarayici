@@ -1,5 +1,18 @@
+import CoreML
 import Foundation
 import Vision
+
+extension VNRecognizeTextRequest {
+    /// A text request whose main stage stays off the Neural Engine, whose system compiler sometimes never answered.
+    /// The first accurate read still builds a model once (57 s on a fresh install); `DocumentRecognition.warmUp`
+    /// does that at launch.
+    static func onCPU() -> VNRecognizeTextRequest {
+        let request = VNRecognizeTextRequest()
+        let cpu = MLComputeDevice.allComputeDevices.first { if case .cpu = $0 { true } else { false } }
+        if let cpu { request.setComputeDevice(cpu, for: .main) }
+        return request
+    }
+}
 
 /// Finds which way up a straightened card is by checking in which orientation its printed text reads
 /// as real words. Only the word shapes are scored; the text itself is discarded.
@@ -51,7 +64,7 @@ public enum TextOrientation {
     /// The fast recogniser does not auto-rotate, which is exactly what makes it useful here.
     static func readFast(_ image: ScanImage?) -> [String] {
         guard let image else { return [] }
-        let request = VNRecognizeTextRequest()
+        let request = VNRecognizeTextRequest.onCPU()
         request.recognitionLevel = .fast
         request.usesLanguageCorrection = false
         do {

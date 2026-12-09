@@ -233,6 +233,14 @@ final class CardDeck {
         board.status = loc("Cropped by hand. Check both sides before saving the PDF.")
     }
 
+    /// Crops `side` along four corners placed on its uncropped scan.
+    func crop(_ side: CardSide, corners: [CGPoint]) async {
+        // The corners were placed on the scan shown now; a redaction meanwhile replaced it.
+        let shown = image(for: side)?.cgImage
+        guard await edit(side, expecting: shown, { await $0.cropped($1, corners: corners) }) else { return }
+        board.status = loc("Cropped by hand. Check both sides before saving the PDF.")
+    }
+
     func redact(_ side: CardSide, _ pixelRects: [CGRect]) async {
         // Like a crop, the boxes were drawn on the image shown now.
         let shown = image(for: side)?.cgImage

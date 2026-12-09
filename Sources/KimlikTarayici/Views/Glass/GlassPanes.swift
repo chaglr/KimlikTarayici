@@ -8,19 +8,35 @@ struct GlassHintPane: View {
     let title: String
     let text: String
     @Environment(AppState.self) private var state
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Each kind's pane is a new view, so its words fade in as the kind changes (owner), after the old kind's have
+    /// faded out (GlassRootView): an even cross-fade overlapped the two titles halfway.
+    @State private var isShown = false
 
     /// The details under the cards' and photos' title.
     static var spacing: String { loc("Keep them 1 cm apart and 3–5 mm in from the edges.") }
 
     var body: some View {
         ContentUnavailableView {
-            Label(title, systemImage: mode.symbol)
+            // What to do is primary, not the system's grey title (dropping files needs no line: the window shows it).
+            Label {
+                // The kind's name above the instruction, so an empty pane also says which of the three it is.
+                VStack(spacing: GlassMetrics.unit / 2) {
+                    Text(verbatim: mode.title).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                    Text(verbatim: title).foregroundStyle(.primary)
+                }
+            } icon: {
+                // As tall as the tallest of the three symbols, so the lines under it stand at the same height in every
+                // mode (owner: the Documents text sat 6 pt lower than the ID Cards text); bottom-aligned, so the gap
+                // from symbol to text stays the same too.
+                ZStack(alignment: .bottom) {
+                    ForEach(ScanMode.pickerModes, id: \.self) { Image(systemName: $0.symbol).hidden() }
+                    Image(systemName: mode.symbol)
+                }
+            }
         } description: {
-            #if os(macOS)
-            Text(verbatim: text + "\n" + loc("You can also drop files here."))
-            #else
-            Text(verbatim: text)
-            #endif
+            // `.secondary`, not the view's own fainter grey, which was hard to read on the iPhone's dark glass.
+            Text(verbatim: text.keepingUnitsWithNumbers).foregroundStyle(.secondary)
         } actions: {
             if state.connection.offersDemoScanner {
                 Button("Try the Demo Scanner", systemImage: "scanner") {
@@ -28,6 +44,15 @@ struct GlassHintPane: View {
                 }
             }
         }
+        #if os(macOS)
+        // Without a button the system view keeps about 16 pt more room under its text than above its symbol, so the
+        // hint sat 8 pt above the pane's centre (owner checked the axes); with the button it sat 2 pt below.
+        // shortcut: measured on macOS 27, re-measure if the system view's padding changes.
+        .padding(state.connection.offersDemoScanner ? .bottom : .top,
+                 state.connection.offersDemoScanner ? GlassMetrics.unit / 2 : GlassMetrics.unit * 2)
+        #endif
+        .opacity(isShown || reduceMotion ? 1 : 0)
+        .onAppear { withAnimation(.easeOut(duration: 0.3)) { isShown = true } }
     }
 }
 
@@ -50,12 +75,17 @@ struct GlassFindingPane: View {
 /// The full scan: everything the preview found, cut out of it and standing where it lies on the scanner glass, numbered
 /// in the scanning order. The rest of the glass stays transparent, so the lid's white never shows.
 struct GlassScanPreviewPane: View {
+    /// Given by the caller, not read here: the scan's end clears it in the same update that removes this pane, and
+    /// the leaving pane must keep its cards so they can slide to their places in the grid.
+    let preview: ScanController.GlassPreview?
+    /// The zoom id of each found card's place in the grid that follows, if it has one.
+    var matchIDs: [String?] = []
+    var namespace: Namespace.ID?
     /// "3 cards found.", "2 photos found.": the chip at the top.
     let foundText: (Int) -> String
-    @Environment(AppState.self) private var state
 
     var body: some View {
-        if let preview = state.scanner.glassPreview {
+        if let preview {
             GeometryReader { proxy in
                 let size = CGSize(width: preview.image.width, height: preview.image.height)
                 let room = CGSize(
@@ -64,13 +94,13 @@ struct GlassScanPreviewPane: View {
                 )
                 let scale = max(0, min(room.width / size.width, room.height / size.height))
                 let fitted = CGSize(width: size.width * scale, height: size.height * scale)
-                ZStack(alignment: .topLeading) {
+                ZStack {
                     ForEach(Array(preview.rects.enumerated()), id: \.offset) { index, rect in
                         found(in: preview.image, number: index + 1, rect: rect, scale: scale)
                     }
                 }
-                // The offsets count from the glass's top-left corner, so the cards must start there too.
-                .frame(width: fitted.width, height: fitted.height, alignment: .topLeading)
+                // The positions count from the glass's top-left corner, so the cards must start there too.
+                .frame(width: fitted.width, height: fitted.height)
                 .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
             }
             .overlay(alignment: .top) {
@@ -95,15 +125,26 @@ struct GlassScanPreviewPane: View {
         }
         .frame(width: rect.width * scale, height: rect.height * scale)
         // No more than a card's own corner at this size: the tile's rounding cut into small cards.
-        .clipShape(.rect(cornerRadius: min(GlassMetrics.tileRadius,
-                                           rect.width * scale * CardGeometry.id1CornerRadius / CardGeometry.id1LongSide)))
-        .overlay(alignment: .topLeading) {
-            Image(systemName: "\(number).circle.fill")
-                .font(.title3)
-                .foregroundStyle(.tint)
-                .padding(GlassMetrics.unit)
-        }
-        .offset(x: rect.minX * scale, y: rect.minY * scale)
+        .clipShape(.rect(cornerRadius: min(GlassMetrics.tileRadius, GlassMetrics.cardRadius(width: rect.width * scale))))
+        .overlay(alignment: .bottomTrailing) { GlassNumberBadge(number: number).padding(GlassMetrics.unit) }
+        .modifier(GlassMatch(id: matchIDs.indices.contains(number - 1) ? matchIDs[number - 1] : nil, namespace: namespace))
+        // A layout position, not an offset, so the match measures the card where it lies on the glass.
+        .position(x: rect.midX * scale, y: rect.midY * scale)
+    }
+}
+
+/// A card's number in its bottom-right corner, where a card's printed title never is: the digit on a circle of the
+/// same glass as the chips, so it reads on any card in either appearance, and the step's main button stays the one
+/// tinted thing.
+struct GlassNumberBadge: View {
+    let number: Int
+
+    var body: some View {
+        Text(number, format: .number)
+            .font(.caption.weight(.semibold))
+            .monospacedDigit()
+            .frame(width: GlassMetrics.unit * 2.5, height: GlassMetrics.unit * 2.5)
+            .glassEffect(.regular, in: .circle)
     }
 }
 
@@ -113,8 +154,6 @@ struct GlassImageTile: View {
     let placeholder: String
     let width: CGFloat
     var ratio = GlassMetrics.cardRatio
-    /// The place the next scan fills: its outline takes the accent.
-    var isNext = false
     /// The selected tile's image is outlined in the accent.
     var isSelected = false
     /// The same id in the grid and in the focused view zooms the tile from one place to the other.
@@ -127,9 +166,8 @@ struct GlassImageTile: View {
             .frame(width: width, height: width / ratio)
     }
 
-    @ViewBuilder
     private func matched(_ view: some View) -> some View {
-        if let matchID, let namespace { view.matchedGeometryEffect(id: matchID, in: namespace) } else { view }
+        view.modifier(GlassMatch(id: matchID, namespace: namespace))
     }
 
     private var content: some View {
@@ -145,9 +183,10 @@ struct GlassImageTile: View {
             } else {
                 Text(placeholder)
                     .font(.callout)
-                    .foregroundStyle(isNext ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                    .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(.quaternary, in: .rect(cornerRadius: GlassMetrics.tileRadius))
+                    // The card's own corner, so a front and its missing back read as one pair.
+                    .background(.quaternary, in: .rect(cornerRadius: imageRadius))
             }
         }
     }
@@ -156,10 +195,20 @@ struct GlassImageTile: View {
     /// sheet of paper's small corner, not a card's.
     private var imageRadius: CGFloat {
         switch ratio {
-        case GlassMetrics.cardRatio: width * CardGeometry.id1CornerRadius / CardGeometry.id1LongSide
+        case GlassMetrics.cardRatio: GlassMetrics.cardRadius(width: width)
         case GlassMetrics.pageRatio: GlassMetrics.unit / 2
         default: GlassMetrics.tileRadius
         }
+    }
+}
+
+/// `matchedGeometryEffect` when there is an id and a namespace to match in.
+struct GlassMatch: ViewModifier {
+    let id: String?
+    let namespace: Namespace.ID?
+
+    func body(content: Content) -> some View {
+        if let id, let namespace { content.matchedGeometryEffect(id: id, in: namespace) } else { content }
     }
 }
 
@@ -177,7 +226,7 @@ struct GlassTileGrid<Actions: View>: View {
     @ViewBuilder var actions: (Int) -> Actions
 
     private let gap = GlassMetrics.unit * 2
-    private let smallestTile: CGFloat = 96
+    var smallestTile: CGFloat = 96
 
     var body: some View {
         GeometryReader { proxy in
@@ -233,7 +282,117 @@ struct GlassTileGrid<Actions: View>: View {
 
 extension GlassTileGrid where Actions == EmptyView {
     /// A grid that only shows its tiles.
-    init(images: [CGImage], ratio: CGFloat, label: @escaping (Int, Int) -> String) {
-        self.init(images: images, ratio: ratio, label: label) { _ in EmptyView() }
+    init(images: [CGImage], ratio: CGFloat, smallestTile: CGFloat = 96, label: @escaping (Int, Int) -> String) {
+        self.init(images: images, ratio: ratio, label: label, actions: { _ in EmptyView() }, smallestTile: smallestTile)
+    }
+}
+
+/// The "beam": while the scanner reads the glass, a soft band of the accent moves down the pane with the progress, as the
+/// scan head moves under the cards. Only while scanning, and never with Reduce Motion.
+struct GlassBeam: View {
+    @Environment(AppState.self) private var state
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let scanner = state.scanner
+        let slice = ScanPhase.scanning.slice
+        let share = min(1, max(0, (scanner.progress - slice.lowerBound) / (slice.upperBound - slice.lowerBound)))
+        GeometryReader { proxy in
+            if !reduceMotion, scanner.isScanning, scanner.phase == .scanning {
+                LinearGradient(colors: [.accentColor.opacity(0), .accentColor.opacity(0.25), .accentColor.opacity(0)],
+                               startPoint: .top, endPoint: .bottom)
+                    .frame(height: GlassMetrics.unit * 12)
+                    .offset(y: share * proxy.size.height - GlassMetrics.unit * 6)
+                    // The progress ticks; a short linear glide between ticks keeps the band moving steadily. The next
+                    // photo of a multi-photo scan starts again at 0: the band jumps back to the top, it does not glide.
+                    .animation(share == 0 ? nil : .linear(duration: 0.2), value: share)
+                    .transition(.opacity)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// While a scan runs the step's buttons give way to one: the progress and a way out.
+struct GlassCancelButton: View {
+    /// What the processing says it works on ("Processing backs"); the scanner's own phase title without one.
+    var processing: String?
+    @Environment(AppState.self) private var state
+
+    var body: some View {
+        Button(role: .cancel) { state.scanner.cancel() } label: {
+            Label {
+                // Cutting out the cards can take many seconds after the transfer: a spinner, not a stuck 100 %.
+                HStack(spacing: GlassMetrics.unit) {
+                    if isProcessing { ProgressView().controlSize(.small) }
+                    Text(verbatim: value).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                    if !isProcessing {
+                        ProgressView(value: state.scanner.progress).controlSize(.mini).frame(width: GlassMetrics.unit * 8)
+                    }
+                }
+            } icon: {
+                Image(systemName: "xmark").foregroundStyle(.secondary) // only the way out is quiet
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .controlSize(GlassMetrics.stepControlSize)
+        .buttonStyle(.glass)
+        .frame(width: GlassStepButton.width)
+        .help(Text("Cancel"))
+        .accessibilityLabel(Text("Cancel"))
+        .accessibilityValue(Text(verbatim: value))
+    }
+
+    private var isProcessing: Bool { state.scanner.phase == .processing }
+
+    private var value: String {
+        isProcessing ? processing ?? ScanPhase.processing.title : state.scanner.progress.formatted(.percent.precision(.fractionLength(0)))
+    }
+}
+
+/// Equal widths need room for the widest ideal button, rather than the sum of unequal titles.
+struct GlassSheetButtonLayout: Layout {
+    let spacing: CGFloat
+
+    /// The buttons' indices per row: all in one row while every slot holds the widest title; otherwise the last (Save)
+    /// takes a row of its own, under the others in one row if they fit, else one per row.
+    static func rows(widths: [CGFloat], available: CGFloat, spacing: CGFloat) -> [[Int]] {
+        func fits(_ row: [Int]) -> Bool {
+            (row.map { widths[$0] }.max() ?? 0) * CGFloat(row.count) + spacing * CGFloat(max(0, row.count - 1)) <= available
+        }
+        let all = Array(widths.indices)
+        if fits(all) { return [all] }
+        let others = Array(all.dropLast())
+        if others.count > 1, fits(others) { return [others, [all.count - 1]] }
+        return all.map { [$0] }
+    }
+
+    private func frames(in width: CGFloat, _ subviews: Subviews) -> [CGRect] {
+        let rows = Self.rows(widths: subviews.map { $0.sizeThatFits(.unspecified).width }, available: width, spacing: spacing)
+        var frames = [CGRect](repeating: .zero, count: subviews.count)
+        var y: CGFloat = 0
+        for row in rows {
+            let slot = max(0, width - spacing * CGFloat(row.count - 1)) / CGFloat(row.count)
+            let height = row.map { subviews[$0].sizeThatFits(.init(width: slot, height: nil)).height }.max() ?? 0
+            for (column, index) in row.enumerated() {
+                frames[index] = CGRect(x: CGFloat(column) * (slot + spacing), y: y, width: slot, height: height)
+            }
+            y += height + spacing
+        }
+        return frames
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? subviews.map { $0.sizeThatFits(.unspecified).width }.reduce(0, +)
+            + spacing * CGFloat(max(0, subviews.count - 1))
+        return CGSize(width: width, height: frames(in: width, subviews).map(\.maxY).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (view, frame) in zip(subviews, frames(in: bounds.width, subviews)) {
+            view.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                       proposal: .init(frame.size))
+        }
     }
 }

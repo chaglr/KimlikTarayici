@@ -1,5 +1,7 @@
+import CoreML
 import Foundation
 import Testing
+import Vision
 @testable import KimlikCore
 
 struct DocumentRecognitionTests {
@@ -12,6 +14,12 @@ struct DocumentRecognitionTests {
         "7408122F1204159UTO<<<<<<<<<<<6",
         "ERIKSSON<<ANNA<MARIA<<<<<<<<<<"
     ]
+
+    /// The Neural Engine's model compiler froze the processing of backs; text recognition stays on the CPU.
+    @Test func textRequestsRunOnTheCPU() throws {
+        let device = try #require(VNRecognizeTextRequest.onCPU().computeDevice(for: .main))
+        guard case .cpu = device else { Issue.record("Expected the CPU, got \(device)"); return }
+    }
 
     @Test func td3() {
         let result = MRZParser.parse(passport)

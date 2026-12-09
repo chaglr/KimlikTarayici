@@ -184,6 +184,9 @@ public enum Calibration {
         var profile = measuring(base: base, glass: glass)
         profile.xScale = xScale ?? base.xScale
         profile.yScale = yScale ?? base.yScale
+        if !lost.isEmpty {
+            profile.lostEdgeMillimetres = Dictionary(uniqueKeysWithValues: lost.map { ($0.key.rawValue, ($0.value * 10).rounded() / 10) })
+        }
         let falls = cards.compactMap(\.edgeFall).sorted()
         if !falls.isEmpty {
             profile.edgeStep = min(base.edgeStep, max(lowestEdgeStep, falls[falls.count / 2] / 2))

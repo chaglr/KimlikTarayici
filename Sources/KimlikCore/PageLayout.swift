@@ -17,14 +17,27 @@ public enum Arrangement: String, CaseIterable, Identifiable, Sendable {
 
 /// Paper the card pages are laid out on.
 public enum Paper: String, CaseIterable, Identifiable, Sendable {
-    case a4, letter
+    /// A5 holds one ID card with its back at real size; more cards go on further pages.
+    case a4, a5, letter
 
     public var id: Self { self }
 
     /// Size in millimetres, portrait.
-    public var size: CGSize { self == .a4 ? PageLayout.a4 : PageLayout.letter }
+    public var size: CGSize {
+        switch self {
+        case .a4: PageLayout.a4
+        case .a5: PageLayout.a5
+        case .letter: PageLayout.letter
+        }
+    }
 
-    public var title: String { self == .a4 ? "A4" : loc("US Letter") }
+    public var title: String {
+        switch self {
+        case .a4: "A4"
+        case .a5: "A5"
+        case .letter: loc("US Letter")
+        }
+    }
 
     /// Letter where the region measures in US units, A4 everywhere else.
     public static func `default`(for locale: Locale) -> Paper {
@@ -32,16 +45,16 @@ public enum Paper: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// The cards spread over as many pages as needed. Cards always stay at their real size: a page takes as many
-/// as fit, and the rest continue on the next page.
+/// The cards spread over as many pages as needed. A page takes as many cards as fit at real size, and the rest
+/// continue on the next page; `fillsPage` then enlarges each page's cards to fill it.
 public struct PagePlan: Sendable, Equatable {
     public let pages: [PageLayout]
     /// How many cards each page holds, in order.
     public let cardCounts: [Int]
 
-    public init(cards: [[CGSize]], arrangement: Arrangement, page: CGSize = PageLayout.a4) {
-        func layout(_ group: Range<Int>) -> PageLayout {
-            PageLayout(cards: Array(cards[group]), arrangement: arrangement, page: page)
+    public init(cards: [[CGSize]], arrangement: Arrangement, page: CGSize = PageLayout.a4, fillsPage: Bool = false) {
+        func layout(_ group: Range<Int>, fillsPage: Bool = false) -> PageLayout {
+            PageLayout(cards: Array(cards[group]), arrangement: arrangement, page: page, fillsPage: fillsPage)
         }
         var pages: [PageLayout] = [], counts: [Int] = []
         var start = 0
@@ -49,7 +62,7 @@ public struct PagePlan: Sendable, Equatable {
             // Take cards while they still fit at real size; a card too big on its own gets a page anyway.
             var end = start + 1
             while end < cards.count, layout(start..<(end + 1)).scale >= 1 { end += 1 }
-            pages.append(layout(start..<end))
+            pages.append(layout(start..<end, fillsPage: fillsPage))
             counts.append(end - start)
             start = end
         }
@@ -71,6 +84,7 @@ public struct PagePlan: Sendable, Equatable {
 
 public struct PageLayout: Sendable, Equatable {
     public static let a4 = CGSize(width: 210, height: 297)
+    public static let a5 = CGSize(width: 148, height: 210)
     /// US Letter, 8.5 × 11 in.
     public static let letter = CGSize(width: 215.9, height: 279.4)
     /// Default page margin in millimetres.
@@ -85,27 +99,30 @@ public struct PageLayout: Sendable, Equatable {
     /// Item frames in millimetres with a top-left page origin.
     public let frames: [CGRect]
     public let page: CGSize
-    /// Uniform reduction applied to fit the page; 1 means real size.
+    /// Uniform scale applied to fit the page; 1 means real size, above 1 only when filling the page.
     public let scale: Double
 
-    /// One full document at real size on A4, using landscape for a rotated page.
-    public init(documentSize: CGSize) {
-        page = documentSize.width > documentSize.height ? CGSize(width: Self.a4.height, height: Self.a4.width) : Self.a4
+    /// One full document centred on `paper`, turned to landscape for a landscape document. It keeps its real size
+    /// unless that does not fit (an A4 scan on Letter or A5), when it is scaled down; `fillsPage` scales it to fill.
+    public init(documentSize: CGSize, page paper: CGSize = PageLayout.a4, fillsPage: Bool = false) {
+        let long = max(paper.width, paper.height), short = min(paper.width, paper.height)
+        page = documentSize.width > documentSize.height ? CGSize(width: long, height: short) : CGSize(width: short, height: long)
         arrangement = .stacked
-        scale = 1
-        frames = [CGRect(
-            x: (page.width - documentSize.width) / 2, y: (page.height - documentSize.height) / 2,
-            width: documentSize.width, height: documentSize.height
-        )]
+        let fit = min(page.width / max(documentSize.width, 1), page.height / max(documentSize.height, 1))
+        scale = fillsPage ? fit : min(1, fit)
+        let size = CGSize(width: documentSize.width * scale, height: documentSize.height * scale)
+        frames = [CGRect(x: (page.width - size.width) / 2, y: (page.height - size.height) / 2, width: size.width, height: size.height)]
     }
 
     /// Single document convenience: its sides on one page.
     public init(
         sizes: [CGSize], arrangement: Arrangement,
         page: CGSize = PageLayout.a4, margin: Double = defaultMargin, gap: Double = defaultGap,
-        sideGap: Double = defaultSideGap
+        sideGap: Double = defaultSideGap, fillsPage: Bool = false
     ) {
-        self.init(cards: [sizes], arrangement: arrangement, page: page, margin: margin, gap: gap, sideGap: sideGap)
+        self.init(
+            cards: [sizes], arrangement: arrangement, page: page, margin: margin, gap: gap, sideGap: sideGap, fillsPage: fillsPage
+        )
     }
 
     /// Places several documents on a portrait page, each at the size it was scanned at.
@@ -114,11 +131,11 @@ public struct PageLayout: Sendable, Equatable {
     /// which back belongs to which front.
     /// Side by side puts one document per row with its back on the right. Stacked puts the back under the
     /// front and fills two columns of documents. Frames come back flattened in the same order.
-    /// Oversized content is scaled down uniformly, never up.
+    /// Oversized content is scaled down uniformly; `fillsPage` also scales small content up to the margins.
     public init(
         cards: [[CGSize]], arrangement requested: Arrangement,
         page: CGSize = PageLayout.a4, margin: Double = defaultMargin, gap: Double = defaultGap,
-        sideGap: Double = defaultSideGap
+        sideGap: Double = defaultSideGap, fillsPage: Bool = false
     ) {
         self.page = page
         let normalised = cards
@@ -137,14 +154,15 @@ public struct PageLayout: Sendable, Equatable {
         }
         func shrink(_ arrangement: Arrangement) -> Double {
             let natural = place(arrangement, scale: 1).size
-            return min(1, available.width / max(natural.width, 1), available.height / max(natural.height, 1))
+            let fit = min(available.width / max(natural.width, 1), available.height / max(natural.height, 1))
+            return fillsPage ? fit : min(1, fit)
         }
 
         let resolved: Arrangement
         switch requested {
         case .automatic:
             // Back beside the front when it fits the width, unless back-under-front keeps the cards larger.
-            let fitsInRows = normalised.allSatisfy { Self.rowWidth($0, gap: sideGap) <= available.width }
+            let fitsInRows = fillsPage || normalised.allSatisfy { Self.rowWidth($0, gap: sideGap) <= available.width }
             resolved = fitsInRows && shrink(.sideBySide) >= shrink(.stacked) ? .sideBySide : .stacked
         default:
             resolved = requested

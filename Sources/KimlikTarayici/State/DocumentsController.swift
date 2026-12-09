@@ -5,6 +5,15 @@ struct DocumentPage: Identifiable, Sendable {
     let id = UUID()
     var image: ScanImage
     var thumbnail: ScanImage?
+    /// The page as scanned, before any crop or turn; nil while `image` is still that scan.
+    var original: ScanImage?
+    /// The crop placed by hand on `original` (pixels, top-left origin: top-left, top-right, bottom-right, bottom-left).
+    var corners: [CGPoint]?
+    /// Quarter turns clockwise since the scan; a crop of `original` turns them again.
+    var turns = 0
+
+    /// The scan the crop editor shows.
+    var source: ScanImage { original ?? image }
 }
 
 /// Pages belong to documents mode and never pass through card extraction or recognition.
@@ -15,6 +24,9 @@ final class DocumentsController {
     private(set) var isEditing = false
     private(set) var isExporting = false
     var exportRequest: PDFExport?
+    var format = SaveFormat.pdf
+    /// As PDF: one PDF per page into a folder instead of one PDF for all.
+    var separateFiles = false
     /// The save panel's starting folder: the picked PDF's folder while adding to it, else the panel's default.
     private(set) var exportFolder: URL?
     private let scanner: ScanController
@@ -132,21 +144,38 @@ final class DocumentsController {
         undoManager?.setActionName(original < 0 ? loc("Move Page Earlier") : loc("Move Page Later"))
     }
 
-    /// Gives a page another image; undo puts the previous one back. False when the page is gone.
+    /// Changes a page with `change`; undo puts the whole previous page back. False when the page is gone.
     @discardableResult
-    func setImage(_ id: DocumentPage.ID, _ image: ScanImage, thumbnail: ScanImage?, undoManager: UndoManager? = nil) -> Bool {
+    func update(_ id: DocumentPage.ID, undoManager: UndoManager? = nil, _ change: (inout DocumentPage) -> Void) -> Bool {
         guard let index = pages.firstIndex(where: { $0.id == id }) else { return false }
         let previous = pages[index]
-        pages[index].image = image
-        pages[index].thumbnail = thumbnail
+        change(&pages[index])
         undoManager?.registerUndo(withTarget: self) { target in
             guard target.canEdit else {
                 target.board.status = loc("This change can no longer be undone.")
                 return
             }
-            target.setImage(id, previous.image, thumbnail: previous.thumbnail, undoManager: undoManager)
+            target.update(id, undoManager: undoManager) { $0 = previous }
         }
         return true
+    }
+
+    /// Cuts the page out of its scan along `corners`, keeping its turns; undoable.
+    func crop(_ id: DocumentPage.ID, corners: [CGPoint], undoManager: UndoManager? = nil) async {
+        guard canEdit, let page = pages.first(where: { $0.id == id }) else { return }
+        isEditing = true
+        defer { isEditing = false }
+        do {
+            guard let cut = await scanner.processor.cut(page.source, corners: corners, turns: page.turns) else { return }
+            let thumbnail = try await scanner.processor.documentThumbnail(cut)
+            let changed = update(id, undoManager: undoManager) {
+                $0.original = page.source
+                $0.corners = corners
+                $0.image = cut
+                $0.thumbnail = thumbnail
+            }
+            if changed { undoManager?.setActionName(loc("Crop")) }
+        } catch { board.present(error) }
     }
 
     func rotate(_ id: DocumentPage.ID, undoManager: UndoManager? = nil) async {
@@ -158,7 +187,13 @@ final class DocumentsController {
             guard let rotated = try await scanner.processor.rotateDocument(source) else { return }
             let thumbnail = try await scanner.processor.documentThumbnail(rotated)
             // A skipped edit registers nothing, so the name would land on the previous undo entry.
-            if setImage(id, rotated, thumbnail: thumbnail, undoManager: undoManager) { undoManager?.setActionName(loc("Rotate 90°")) }
+            let changed = update(id, undoManager: undoManager) {
+                $0.original = $0.source
+                $0.turns = ($0.turns + 1) % 4
+                $0.image = rotated
+                $0.thumbnail = thumbnail
+            }
+            if changed { undoManager?.setActionName(loc("Rotate 90°")) }
         } catch { board.present(error) }
     }
 
@@ -197,9 +232,39 @@ final class DocumentsController {
         return try Data(contentsOf: url)
     }
 
+    /// Every page on the chosen paper, at real size or filling it; the same for saving, sharing and adding to a PDF.
+    var outputPages: [OutputPage] { settings.pages(for: pages.map(\.image)) }
+
+    /// Saving as one PDF goes through the save panel; images and one PDF per page go into a folder.
+    var savesToFolder: Bool { format != .pdf || (separateFiles && pages.count > 1) }
+
+    /// Writes one file per page into `folder` as `Page_<date>_<n>`, never overwriting a file; returns the files.
+    func save(to folder: URL) async -> [URL] {
+        guard canSave else { return [] }
+        isExporting = true
+        defer { isExporting = false }
+        let images = pages.map(\.image), output = outputPages, stamp = PhotoNaming.dateStamp(.now)
+        let format = format, settings = settings, processor = scanner.processor
+        return await FolderWriter.write(
+            count: images.count, in: folder, board: board, name: { "Page_\(stamp)_\($0).\(format.fileExtension)" },
+            write: { index, url in
+                if let image = format.imageFormat {
+                    try await processor.writePhoto(images[index], format: image, to: url)
+                } else {
+                    try await processor.writePDF([output[index]], to: url, limit: settings.fileSizeLimit,
+                                                 searchable: settings.searchablePDF, grayscale: settings.blackAndWhite,
+                                                 password: settings.pdfPassword)
+                }
+            }
+        )
+    }
+
+    func folderNotChosen() {
+        board.report(loc("No folder chosen. You can try again with “Save to Folder…”."))
+    }
+
     private func pagesPDF(password: String) async throws -> Data {
-        let output = pages.map { OutputPage(layout: Documents.layout(for: $0.image), images: [$0.image]) }
-        return try await scanner.processor.pdfData(output, searchable: settings.searchablePDF,
+        try await scanner.processor.pdfData(outputPages, limit: settings.fileSizeLimit, searchable: settings.searchablePDF,
                                                    grayscale: settings.blackAndWhite, password: password)
     }
 

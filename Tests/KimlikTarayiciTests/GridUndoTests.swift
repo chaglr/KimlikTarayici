@@ -30,7 +30,8 @@ import Testing
 
     let original = first.image.cgImage
     undo.beginUndoGrouping()
-    documents.setImage(first.id, try makeImage(), thumbnail: nil, undoManager: undo)
+    let replacement = try makeImage()
+    documents.update(first.id, undoManager: undo) { $0.image = replacement }
     undo.endUndoGrouping()
     #expect(documents.pages[1].image.cgImage !== original)
     undo.undo()
@@ -74,7 +75,7 @@ import Testing
     #expect(photos.photos.map(\.id) == [turned.id, second.id])
     // A photo that is gone is not replaced, and nothing is registered to rename.
     #expect(!photos.replace(UUID(), with: try makePhoto(), undoManager: undo))
-    #expect(makeControllers(defaults).documents.setImage(UUID(), try makeImage(), thumbnail: nil) == false)
+    #expect(makeControllers(defaults).documents.update(UUID()) { _ in } == false)
 }
 
 @MainActor
@@ -85,7 +86,7 @@ private func makeControllers(_ defaults: UserDefaults) -> (photos: PhotosControl
     let deck = CardDeck(board: board, settings: settings)
     let scanner = ScanController(connection: connection, settings: settings, deck: deck, board: board)
     let export = ExportService(deck: deck, settings: settings, board: board)
-    let photos = PhotosController(scanner: scanner, connection: connection, board: board, export: export)
+    let photos = PhotosController(scanner: scanner, connection: connection, settings: settings, board: board, export: export)
     let documents = DocumentsController(scanner: scanner, connection: connection, settings: settings, board: board)
     return (photos, documents)
 }

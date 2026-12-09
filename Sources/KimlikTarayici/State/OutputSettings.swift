@@ -13,11 +13,13 @@ enum DefaultsKey: String {
     case lastExportFolder
     case saveRawScans
     case blackAndWhite
-    case paper
+    case paper, fillsPage
 }
 
 extension UserDefaults {
     func set(_ value: Any?, for key: DefaultsKey) { set(value, forKey: key.rawValue) }
+    /// A URL is not a property list: through `Any` it raised and ended the app after every saved PDF.
+    func set(_ url: URL?, for key: DefaultsKey) { set(url, forKey: key.rawValue) }
     func object(for key: DefaultsKey) -> Any? { object(forKey: key.rawValue) }
     func string(for key: DefaultsKey) -> String? { string(forKey: key.rawValue) }
     func url(for key: DefaultsKey) -> URL? { url(forKey: key.rawValue) }
@@ -49,7 +51,8 @@ final class OutputSettings {
         return text.isEmpty ? "" : text + " · " + Date.now.formatted(date: .numeric, time: .omitted)
     }
 
-    var dpi: Int { didSet { defaults.set(dpi, forKey: key(.dpi)) } }
+    @ObservationIgnored private var adoptingResolution = false
+    var dpi: Int { didSet { if !adoptingResolution { defaults.set(dpi, forKey: key(.dpi)) } } }
     var color: ScanColor { didSet { defaults.set(color.rawValue, forKey: key(.color)) } }
     var scanIntent: ScanIntent { didSet { defaults.set(scanIntent.rawValue, forKey: key(.scanIntent)) } }
 
@@ -100,10 +103,14 @@ final class OutputSettings {
         dpi = defaults.object(forKey: key(.dpi)) as? Int ?? preset.dpi
         color = ScanColor(rawValue: defaults.string(forKey: key(.color)) ?? "") ?? preset.color
         scanIntent = ScanIntent(rawValue: defaults.string(forKey: key(.scanIntent)) ?? "") ?? preset.intent
+        fillsPage = defaults.bool(forKey: key(.fillsPage))
     }
     /// Paper the card pages are laid out, saved and printed on.
     var paper: Paper { didSet { defaults.set(paper.rawValue, for: .paper) } }
     var arrangement: Arrangement { didSet { defaults.set(arrangement.rawValue, for: .arrangement) } }
+    /// Cards, pages or photos enlarged to fill the paper instead of kept at real size; kept per kind of page, so an
+    /// enlarged photo never turns the next ID copy into one that is not real size.
+    var fillsPage: Bool { didSet { defaults.set(fillsPage, forKey: key(.fillsPage)) } }
     var fileSizeLimit: FileSizeLimit { didSet { defaults.set(fileSizeLimit.rawValue, for: .fileSizeLimit) } }
 
     /// Scan resolution used until the user picks one, and preferred when the scanner offers a different set.
@@ -139,13 +146,18 @@ final class OutputSettings {
         color = ScanColor(rawValue: defaults.string(for: .color) ?? "") ?? .color
         scanIntent = ScanIntent(rawValue: defaults.string(for: .scanIntent) ?? "") ?? .automatic
         arrangement = Arrangement(rawValue: defaults.string(for: .arrangement) ?? "") ?? .automatic
+        fillsPage = defaults.bool(for: .fillsPage)
         paper = Paper(rawValue: defaults.string(for: .paper) ?? "") ?? .default(for: .current)
         fileSizeLimit = FileSizeLimit(rawValue: defaults.object(for: .fileSizeLimit) as? Int ?? -1) ?? .twoMB
     }
 
-    /// Keeps the resolution valid for the scanner: the supported value nearest 300 dpi otherwise.
+    /// A scanner's temporary fallback must not replace the user's per-mode preference.
     func adopt(resolutions: [Int]) {
-        guard !resolutions.isEmpty, !resolutions.contains(dpi) else { return }
-        dpi = resolutions.min { abs($0 - Self.defaultDPI) < abs($1 - Self.defaultDPI) } ?? Self.defaultDPI
+        guard !resolutions.isEmpty else { return }
+        let preferred = defaults.object(forKey: key(.dpi)) as? Int ?? group.preset.dpi
+        adoptingResolution = true
+        defer { adoptingResolution = false }
+        dpi = resolutions.contains(preferred) ? preferred
+            : resolutions.min { abs($0 - Self.defaultDPI) < abs($1 - Self.defaultDPI) } ?? Self.defaultDPI
     }
 }

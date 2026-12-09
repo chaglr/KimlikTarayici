@@ -57,6 +57,12 @@ struct AppCommands: Commands {
 
     private var isScanning: Bool { (state?.scanner.isScanning ?? true) || (state?.isImporting ?? false) }
 
+    /// The standard edit action, to whatever has the keys (a text field, a list with `onDeleteCommand`).
+    @MainActor
+    private static func send(_ action: Selector) {
+        NSApp.sendAction(action, to: nil, from: nil)
+    }
+
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
             Button("New Card") { state?.deck.addCard() }
@@ -82,10 +88,19 @@ struct AppCommands: Commands {
             Button(loc("Clear All…")) { state?.confirmsClearAll = true }
                 .disabled(state?.canClearAll != true)
         }
-        CommandGroup(after: .pasteboard) {
-            Button("Delete") { deleteSelection?.action() }
-                .keyboardShortcut(.delete, modifiers: [])
-                .disabled(deleteSelection?.enabled != true)
+        // The system's own group plus a Delete of ours listed "Delete" twice; this is the system group with one Delete.
+        CommandGroup(replacing: .pasteboard) {
+            Button("Cut") { Self.send(#selector(NSText.cut(_:))) }.keyboardShortcut("x")
+            Button("Copy") { Self.send(#selector(NSText.copy(_:))) }.keyboardShortcut("c")
+            Button("Paste") { Self.send(#selector(NSText.paste(_:))) }.keyboardShortcut("v")
+            if let deleteSelection, deleteSelection.enabled {
+                // A card, photo or page is selected: the Delete key removes it (undoable).
+                Button("Delete") { deleteSelection.action() }.keyboardShortcut(.delete, modifiers: [])
+            } else {
+                // No shortcut here, so Backspace in a text field still deletes one character.
+                Button("Delete") { Self.send(#selector(NSText.delete(_:))) }
+            }
+            Button("Select All") { Self.send(#selector(NSText.selectAll(_:))) }.keyboardShortcut("a")
         }
         CommandGroup(replacing: .printItem) {
             Button("Print…") {

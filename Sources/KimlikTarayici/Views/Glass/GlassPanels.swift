@@ -25,7 +25,7 @@ struct GlassPanelTitle: ViewModifier {
                 .foregroundStyle(.primary)
                 .accessibilityAddTraits(.isHeader)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, GlassMetrics.margin)
+                .padding(.horizontal, GlassMetrics.formInset)
                 .padding(.top, GlassMetrics.unit * 2)
         }
     }

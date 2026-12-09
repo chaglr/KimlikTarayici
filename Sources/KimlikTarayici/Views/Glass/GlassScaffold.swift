@@ -5,19 +5,23 @@ import SwiftUI
 /// information under those. What differs between ID Cards, Photos and Documents is only what goes in the pane and on
 /// the buttons. Everything in it is a system control.
 struct GlassScaffold<Pane: View, Buttons: View>: View {
+    var showsBeam = true
     @ViewBuilder let pane: Pane
     @ViewBuilder let buttons: Buttons
     @Environment(AppState.self) private var state
+    @Environment(\.kindIsLeaving) private var isLeaving
 
     var body: some View {
         pane
+            .opacity(isLeaving ? 0 : 1)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            // A scroll view's content runs on into the safe area (under the toolbar and the bottom bar): keep it
-            // inside the pane.
+            .overlay { if showsBeam { GlassBeam() } }
+            // Scrolled content runs on into the safe area (under the toolbar and bottom bar): keep it in the pane.
             .clipShape(.rect(cornerRadius: GlassMetrics.paneRadius))
-            .glassEffect(.clear, in: .rect(cornerRadius: GlassMetrics.paneRadius))
+            .paneGlass()
             // Over the pane, not in the bottom bar, so the buttons never move for it.
             .overlay(alignment: .top) { GlassNotice() }
+            .modifier(GlassColumns())
             .padding(.horizontal, GlassMetrics.margin)
             // The system's bottom bar: the step's buttons and the information, in one row.
             .safeAreaBar(edge: .bottom) { GlassBottomBar { buttons } }
@@ -43,7 +47,7 @@ private struct GlassNotice: View {
                     .glassEffect(.regular, in: .capsule)
                     .padding(.top, GlassMetrics.unit * 2)
                     .padding(.horizontal, GlassMetrics.margin)
-                    .transition(.blurReplace)
+                    .transition(.opacity)
             }
         }
         .animation(reduceMotion ? nil : .smooth, value: board.notice)
@@ -81,7 +85,7 @@ private struct GlassBottomBar<Buttons: View>: View {
                 narrowRow(steps(stacked: true))
             }
         }
-        .controlSize(.large)
+        .controlSize(GlassMetrics.stepControlSize)
         // The first button would otherwise start with the keyboard focus ring around it.
         .focusEffectDisabled()
         .padding(.horizontal, GlassMetrics.margin)
@@ -91,9 +95,7 @@ private struct GlassBottomBar<Buttons: View>: View {
         }
     }
 
-    private var steps: some View {
-        steps(stacked: false)
-    }
+    private var steps: some View { steps(stacked: false) }
 
     private func narrowRow(_ steps: some View) -> some View {
         VStack(spacing: GlassMetrics.unit * 2) {
@@ -149,11 +151,16 @@ struct GlassStepButton: View {
     var startOver: (() -> Void)?
     /// Makes it a split button whose menu offers "Clear All…" even without `startOver`.
     var offersClearAll = false
+    /// One more way to do the step, in the button's context menu (Save PDF's "Save PDF…" once it saves in one click).
+    /// Not a menu button: a button with a menu loses the prominent tint.
+    var menuItem: (title: String, action: () -> Void)?
+    /// The tooltip when the title alone does not say what a click does.
+    var help: String?
     let action: () -> Void
 
-    /// The width of every step button. Two must fit side by side on a 402 pt iPhone inside the 24 pt margins.
+    /// Every step button's width: two fit a 402 pt iPhone; on the Mac the scan capsule's, so the two mirror on the axis.
     #if os(macOS)
-    static let width: CGFloat = 176
+    static let width: CGFloat = GlassStepSplitButton.width
     #else
     static let width: CGFloat = 168
     #endif
@@ -168,7 +175,7 @@ struct GlassStepButton: View {
         Group {
             if startOver != nil || offersClearAll {
                 Menu {
-                    if let startOver { Button(loc("New Batch Scan"), action: startOver) }
+                    if let startOver { Button(loc("New Scan"), action: startOver) }
                     Button(loc("Clear All…")) { state.confirmsClearAll = true }
                         .disabled(!state.canClearAll)
                 } label: {
@@ -178,22 +185,49 @@ struct GlassStepButton: View {
                 }
                 // Without it the menu draws its own bezel and the prominent glass never reaches it.
                 .menuStyle(.button)
+            } else if let menuItem {
+                Button(action: action) { label }
+                    .contextMenu { Button(menuItem.title, action: menuItem.action) }
             } else {
                 Button(action: action) { label }
             }
         }
-        .controlSize(.large)
+        .controlSize(GlassMetrics.stepControlSize)
         .glassStyle(prominent: isPrimary)
         // A menu sizes itself to its title unless told to fill the width it gets.
         .buttonSizing(.flexible)
         .frame(width: Self.width)
         .disabled(!isEnabled)
-        .help(Text(verbatim: title))
+        .help(Text(verbatim: help ?? title))
     }
 
     private var label: some View {
-        Text(verbatim: title).lineLimit(Self.lines).multilineTextAlignment(.center).minimumScaleFactor(0.7)
+        Self.label(title)
+    }
+
+    /// Try a single shrinking line before allowing a long title to wrap.
+    static func label(_ title: String) -> some View {
+        ViewThatFits(in: .horizontal) {
+            GlassShrinkingLineLayout {
+                Text(verbatim: title).lineLimit(1).minimumScaleFactor(0.7)
+            }
             .frame(maxWidth: .infinity)
+            Text(verbatim: title).lineLimit(lines).minimumScaleFactor(0.7)
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// ViewThatFits tests the width at the smallest permitted font, then offers the line its actual available width.
+private struct GlassShrinkingLineLayout: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideal = subviews[0].sizeThatFits(.unspecified)
+        return CGSize(width: proposal.width ?? ideal.width * 0.7, height: ideal.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews[0].place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center, proposal: .init(bounds.size))
     }
 }
 
@@ -205,26 +239,55 @@ struct GlassStepSplitButton: View {
     var isEnabled = true
     let scan: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The resolution emblem was pressed: the capsule shows every resolution in its place until one is chosen.
+    @State private var choosesResolution = false
+
     var body: some View {
-        HStack(spacing: 0) {
-            GlassColorToggle()
-            Button(action: scan) { Image(systemName: "doc.viewfinder").font(GlassMetrics.scanSymbolFont).frame(width: Self.segment) }
-                .disabled(!isEnabled)
-                .help(Text(verbatim: title))
-                .accessibilityLabel(Text(verbatim: title))
-            GlassResolutionButton()
+        Group {
+            if choosesResolution {
+                // Fades, never blurs (rule 1): one frame of blurred symbols showed as the wheel opened.
+                GlassResolutionChooser(isOpen: $choosesResolution).transition(.opacity)
+            } else {
+                // Each symbol centred in its third, so the scan symbol sits on the window's axis; equal gaps put it
+                // 6 pt left of it, as the resolution emblem is wider than the colour symbol (owner checked the axes).
+                HStack(spacing: 0) {
+                    GlassColorToggle().frame(maxWidth: .infinity)
+                    Button(action: scan) { Self.tapArea(Self.symbol("doc.viewfinder", height: GlassMetrics.scanSymbolHeight)) }
+                        .foregroundStyle(isPrimary ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary)) // the step's one main action
+                        .disabled(!isEnabled)
+                        .help(Text(verbatim: title))
+                        .accessibilityLabel(Text(verbatim: title))
+                        .frame(maxWidth: .infinity)
+                    GlassResolutionButton { choosesResolution = true }.frame(maxWidth: .infinity)
+                }
+                .transition(.opacity)
+            }
         }
-        // The three have the same width and one capsule of glass behind them, like the type tabs.
-        .buttonStyle(.borderless)
+        // Plain: `.borderless` added its own inset on the iPhone, so the gaps between the symbols outgrew the ends.
+        .buttonStyle(.plain)
         .foregroundStyle(.primary)
-        .frame(height: GlassMetrics.controlHeight)
-        .glassEffect(.regular.interactive(), in: .capsule)
+        .frame(width: Self.width, height: GlassMetrics.controlHeight)
+        // Not `.interactive()`: its press glow lit the middle of the empty capsule while the wheel faded in (step 2).
+        .glassEffect(.regular, in: .capsule)
+        .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: choosesResolution)
     }
 
-    /// The width of each of the three.
-    static let segment = GlassMetrics.capsuleSegment
-    /// The weight and colour of the type tabs above: semibold symbols in the primary colour.
-    static let symbolFont = GlassMetrics.symbolFont
+    /// The capsule's width, as wide as three of the old equal segments so nothing around it moves.
+    static let width = GlassMetrics.capsuleSegment * 3
+    /// The tap area each symbol gets on either side: 8 pt, so even the narrowest symbol is 44 pt wide on the iPhone.
+    static let pad = GlassMetrics.unit
+
+    /// A symbol drawn to `height`, its frame its own outline: a symbol at a font size carries side bearings (wider on the
+    /// large scan symbol), which made equal spacers look unequal.
+    static func symbol(_ name: String, height: CGFloat) -> some View {
+        Image(systemName: name).resizable().scaledToFit().fontWeight(.semibold).frame(height: height)
+    }
+
+    /// A symbol with `pad` on each side and the capsule's full height as its tap area.
+    static func tapArea(_ symbol: some View) -> some View {
+        symbol.padding(.horizontal, pad).frame(maxHeight: .infinity).contentShape(Rectangle())
+    }
 }
 
 /// Reading from a file instead of the scanner: a round control next to the scanner's status.
@@ -233,9 +296,10 @@ private struct GlassImportButton: View {
 
     var body: some View {
         Button { state.export.requestFiles() } label: {
-            Image(systemName: "square.and.arrow.down").font(GlassStepSplitButton.symbolFont).foregroundStyle(.primary)
+            GlassStepSplitButton.symbol("square.and.arrow.down", height: GlassMetrics.symbolHeight).foregroundStyle(.primary)
+                .frame(width: GlassMetrics.iconSymbolBox, height: GlassMetrics.iconSymbolBox)
         }
-            .glassIconButton()
+            .glassIconButton(size: .extraLarge)
             .disabled(state.scanner.isScanning || state.isImporting)
             .help(Text("From File"))
             .accessibilityLabel(Text("From File"))
@@ -251,52 +315,15 @@ struct GlassStepMenu<Content: View>: View {
         Menu {
             content
         } label: {
-            Text(verbatim: title).lineLimit(GlassStepButton.lines).multilineTextAlignment(.center).minimumScaleFactor(0.7)
-                .frame(maxWidth: .infinity)
+            GlassStepButton.label(title)
         }
         .menuStyle(.button)
-        .controlSize(.large)
+        .menuIndicator(.hidden)
+        .controlSize(GlassMetrics.stepControlSize)
         .glassStyle(prominent: false)
         .buttonSizing(.flexible)
         .frame(width: GlassStepButton.width)
         .help(Text(verbatim: title))
-    }
-}
-
-/// While a scan runs the step's buttons give way to one: the progress and a way out.
-struct GlassCancelButton: View {
-    @Environment(AppState.self) private var state
-
-    var body: some View {
-        Button(role: .cancel) { state.scanner.cancel() } label: {
-            Label {
-                if isProcessing {
-                    // Cutting out the cards can take many seconds after the transfer: a spinner, not a stuck 100 %.
-                    HStack(spacing: GlassMetrics.unit) {
-                        ProgressView().controlSize(.small)
-                        Text(verbatim: value).lineLimit(1).minimumScaleFactor(0.7)
-                    }
-                } else {
-                    Text(verbatim: value).monospacedDigit()
-                }
-            } icon: {
-                Image(systemName: "xmark")
-            }
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity)
-        }
-        .controlSize(.large)
-        .buttonStyle(.glass)
-        .frame(width: GlassStepButton.width)
-        .help(Text("Cancel"))
-        .accessibilityLabel(Text("Cancel"))
-        .accessibilityValue(Text(verbatim: value))
-    }
-
-    private var isProcessing: Bool { state.scanner.phase == .processing }
-
-    private var value: String {
-        isProcessing ? ScanPhase.processing.title : state.scanner.progress.formatted(.percent.precision(.fractionLength(0)))
     }
 }
 
@@ -311,8 +338,9 @@ private struct GlassStatusButton: View {
         Button { withAnimation { panels.showsScanner.toggle() } } label: {
             let health = connection.printer.health
             Image(systemName: symbol(health)).font(GlassMetrics.symbolFont).foregroundStyle(health.color)
+                .frame(width: GlassMetrics.iconSymbolBox, height: GlassMetrics.iconSymbolBox)
         }
-        .glassIconButton(isOn: panels.showsScanner)
+        .glassIconButton(isOn: panels.showsScanner, size: .extraLarge)
         .help(loc("Scanner network status: \(connection.printer.health.title)"))
         .accessibilityLabel(Text(verbatim: connection.scannerName))
         .accessibilityValue(Text(verbatim: connection.printer.health.title))
@@ -338,63 +366,33 @@ private struct GlassIntelligenceButton: View {
             Image(systemName: "apple.intelligence").font(GlassMetrics.symbolFont).foregroundStyle(
                     AngularGradient(colors: [.orange, .pink, .purple, .blue, .cyan, .orange], center: .center)
                 )
+                .frame(width: GlassMetrics.iconSymbolBox, height: GlassMetrics.iconSymbolBox)
         }
-        .glassIconButton(isOn: panels.showsIntelligence)
+        .glassIconButton(isOn: panels.showsIntelligence, size: .extraLarge)
         .help(Text(verbatim: "Apple Intelligence"))
         .accessibilityLabel(Text(verbatim: "Apple Intelligence"))
     }
 }
 
-/// Colour or grey, as the symbol shows: a palette in its own colours while the scan is in colour, a half-filled circle
-/// in grey. One press switches.
+/// Colour or grey, as the symbol shows: a palette while scanning in colour (in one colour: Scan is the step's one
+/// tinted symbol), a half-filled circle in grey. One press switches.
 private struct GlassColorToggle: View {
     @Environment(AppState.self) private var state
-    private static let symbolFont = GlassStepSplitButton.symbolFont
+    /// The palette's width at the symbol height (measured 20–21 pt on the Mac); the half circle centres in it.
+    private static let symbolWidth = GlassMetrics.symbolHeight * 1.25
 
     var body: some View {
         let isColor = state.settings.color == .color
-        Button { state.settings.color = isColor ? .gray : .color } label: {
-            if isColor {
-                Image(systemName: "paintpalette.fill").font(Self.symbolFont)
-                    .frame(width: GlassStepSplitButton.segment)
-            } else {
-                Image(systemName: "circle.lefthalf.filled").font(Self.symbolFont).frame(width: GlassStepSplitButton.segment)
-            }
+        Button { withAnimation { state.settings.color = isColor ? .gray : .color } } label: {
+            GlassStepSplitButton.tapArea(
+                // One box for both symbols (no shift, owner's choice); the system's replace effect swaps them.
+                GlassStepSplitButton.symbol(isColor ? "paintpalette.fill" : "circle.lefthalf.filled", height: GlassMetrics.symbolHeight)
+                    .frame(width: Self.symbolWidth).contentTransition(.symbolEffect(.replace))
+            )
         }
         .disabled(state.scanner.isScanning)
         .help(Text(verbatim: state.settings.color.title))
         .accessibilityLabel(Text("Color"))
         .accessibilityValue(Text(verbatim: state.settings.color.title))
-    }
-}
-
-/// The resolution as a button that says it ("300 dpi"); it opens the system's sliding tabs with every value the scanner
-/// offers, and closes once one is chosen.
-private struct GlassResolutionButton: View {
-    @Environment(AppState.self) private var state
-    @State private var isOpen = false
-
-    var body: some View {
-        Button { isOpen.toggle() } label: {
-            Text(verbatim: "\(state.scanner.effectiveDPI) dpi").font(GlassMetrics.symbolFont).foregroundStyle(.primary)
-                .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, GlassMetrics.unit)
-                .frame(width: GlassStepSplitButton.segment)
-        }
-        .disabled(state.scanner.isScanning)
-        .help(Text(verbatim: "\(loc("Resolution")): \(state.scanner.effectiveDPI) dpi"))
-        .accessibilityLabel(Text("Resolution"))
-        .accessibilityValue(Text(verbatim: "\(state.scanner.effectiveDPI) dpi"))
-        .popover(isPresented: $isOpen) {
-            Picker("Resolution", selection: Bindable(state.settings).dpi) {
-                ForEach(state.connection.resolutions, id: \.self) { Text(verbatim: "\($0)").tag($0) }
-            }
-            .pickerStyle(.tabs)
-            .labelsHidden()
-            .fixedSize()
-            .padding(GlassMetrics.unit)
-            .onChange(of: state.settings.dpi) { isOpen = false }
-            // A small popover on iPhone too, instead of a sheet over the whole screen.
-            .presentationCompactAdaptation(.popover)
-        }
     }
 }

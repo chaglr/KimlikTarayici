@@ -21,6 +21,9 @@ final class ImageProcessor: Sendable {
     static let shared = ImageProcessor()
     /// Longest side in pixels of the thumbnails kept for the rail, the batch list and the page preview.
     static let thumbnailPixels = 480
+    /// A page tile grows to 400 pt wide (about 570 pt tall), so on a 2× screen 480 px was stretched and the text went
+    /// soft; 1024 px covers the usual tile without scaling up (about 3 MB a page).
+    static let documentThumbnailPixels = 1024
 
     private let queue = DispatchQueue(label: "\(AppIdentity.prefix).image-processor", qos: .userInitiated)
     /// Document recognition gets its own queue so batch OCR never delays scans, edits or exports.
@@ -62,11 +65,21 @@ final class ImageProcessor: Sendable {
     }
 
     func documentThumbnail(_ image: ScanImage) async throws -> ScanImage? {
-        try await run { ScanImage(cgImage: image.thumbnail(maxPixelSize: Self.thumbnailPixels), dpi: image.dpi) }
+        try await run { ScanImage(cgImage: image.thumbnail(maxPixelSize: Self.documentThumbnailPixels), dpi: image.dpi) }
     }
 
     func rotateDocument(_ image: ScanImage) async throws -> ScanImage? {
         try await run { image.rotatedClockwise() }
+    }
+
+    /// Cuts `scan` along hand-placed `corners`, then turns it `turns` quarter turns clockwise: a page or photo cropped
+    /// again after it was rotated keeps its rotation.
+    func cut(_ scan: ScanImage, corners: [CGPoint], turns: Int) async -> ScanImage? {
+        try? await run {
+            var image = Deskew.cutOut(scan, corners: corners)
+            for _ in 0..<turns { image = image?.rotatedClockwise() }
+            return image
+        }
     }
 
     func load(contentsOf url: URL) async throws -> ScanImage {
@@ -111,6 +124,11 @@ final class ImageProcessor: Sendable {
 
     /// Entries still held: recognitions in flight, plus finished ones not yet released (tests check this).
     var cachedRecognitionCount: Int { recognitionCache.withLock { $0.count } }
+
+    /// Builds Vision's text model in the background, so the first card is not kept waiting (`DocumentRecognition.warmUp`).
+    func warmUpTextRecognition() {
+        recognitionQueue.async { DocumentRecognition.warmUp() }
+    }
 
     func cancelRecognition() {
         recognitionCache.withLock { cache in
@@ -171,7 +189,9 @@ final class ImageProcessor: Sendable {
 
     func rotated(_ side: SideImage) async -> SideImage? {
         await perform {
-            side.current.rotatedClockwise().map { Self.makeSide(original: side.original, current: $0, cardSize: side.cardSize) }
+            side.current.rotatedClockwise().map {
+                Self.makeSide(original: side.original, current: $0, cardSize: side.cardSize, corners: side.corners)
+            }
         }
     }
 
@@ -181,7 +201,20 @@ final class ImageProcessor: Sendable {
             side.current.cropped(to: pixelRect).map { crop in
                 let size = crop.sizeInMillimeters
                 let cardSize = CGSize(width: max(size.width, size.height), height: min(size.width, size.height))
-                return Self.makeSide(original: side.original, current: crop, cardSize: cardSize)
+                return Self.makeSide(original: side.original, current: crop, cardSize: cardSize, corners: side.corners)
+            }
+        }
+    }
+
+    /// A crop by hand along four `corners` placed on the uncropped scan: tilt and perspective are taken out, the text is
+    /// turned upright as after a scan, and the size becomes the measured card size.
+    func cropped(_ side: SideImage, corners: [CGPoint]) async -> SideImage? {
+        await perform {
+            Deskew.cutOut(side.original, corners: corners).map { cut in
+                let upright = TextOrientation.upright(cut).image
+                let size = upright.sizeInMillimeters
+                let cardSize = CGSize(width: max(size.width, size.height), height: min(size.width, size.height))
+                return Self.makeSide(original: side.original, current: upright, cardSize: cardSize, corners: corners)
             }
         }
     }
@@ -195,7 +228,7 @@ final class ImageProcessor: Sendable {
     }
 
     func restored(_ side: SideImage) async -> SideImage {
-        await perform { Self.makeSide(original: side.original, current: side.original, cardSize: side.cardSize) }
+        await perform { Self.makeSide(original: side.original, current: side.original, cardSize: side.cardSize, corners: side.corners) }
     }
 
     /// The finished PDF (one page per entry) in memory, e.g. for the save panel or the print system.
@@ -230,14 +263,15 @@ final class ImageProcessor: Sendable {
         from image: ScanImage, expectedSize: CGSize?, completesCutEdges: Bool = false, profile: ScannerProfile
     ) -> (side: SideImage, card: ExtractedCard) {
         let card = Deskew.extractCard(from: image, expectedSize: expectedSize, completesCutEdges: completesCutEdges, profile: profile)
-        return (makeSide(original: image, current: card.image, cardSize: card.cardSize), card)
+        return (makeSide(original: image, current: card.image, cardSize: card.cardSize, corners: card.corners), card)
     }
 
     /// A side with a fresh thumbnail and readability check of `current`.
-    private static func makeSide(original: ScanImage, current: ScanImage, cardSize: CGSize?) -> SideImage {
+    private static func makeSide(original: ScanImage, current: ScanImage, cardSize: CGSize?, corners: [CGPoint]? = nil) -> SideImage {
         SideImage(
             original: original, current: current, cardSize: cardSize,
-            thumbnail: current.thumbnail(maxPixelSize: thumbnailPixels), readability: Readability.issues(of: current)
+            thumbnail: current.thumbnail(maxPixelSize: thumbnailPixels), readability: Readability.issues(of: current),
+            corners: corners
         )
     }
 }

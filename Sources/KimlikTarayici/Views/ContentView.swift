@@ -71,6 +71,7 @@ struct ContentView: View {
                 guide.isPresented = true
                 hasShownGuide = true
             }
+            ImageProcessor.shared.warmUpTextRecognition()
             state.connection.start()
         }
         .sheet(isPresented: Bindable(guide).isPresented) { GuideView() }

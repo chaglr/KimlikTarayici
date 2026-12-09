@@ -74,7 +74,7 @@ public enum Documents {
         }
     }
 
-    public static func layout(for image: ScanImage) -> PageLayout {
-        PageLayout(documentSize: image.sizeInMillimeters)
+    public static func layout(for image: ScanImage, page: CGSize = PageLayout.a4, fillsPage: Bool = false) -> PageLayout {
+        PageLayout(documentSize: image.sizeInMillimeters, page: page, fillsPage: fillsPage)
     }
 }

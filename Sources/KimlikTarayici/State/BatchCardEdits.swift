@@ -54,6 +54,19 @@ extension BatchController {
         registerUndo(to: before, named: loc("Crop"), undoManager: undoManager)
     }
 
+    /// Crops `side` of the card along four `corners` placed on its uncropped scan. Undo brings the side before back.
+    func crop(_ itemID: BatchItem.ID, side: CardSide, corners: [CGPoint], undoManager: UndoManager?) async {
+        guard !scanner.isScanning else { return }
+        let before = snapshot
+        let uncropped = undoState
+        let applied = await edit(
+            itemID, side, drawn: true, inDeck: { await $0.crop(side, corners: corners) }, image: { await $0.cropped($1, corners: corners) }
+        )
+        guard applied, undoState != uncropped, session.items.contains(where: { $0.id == itemID }) else { return }
+        board.status = loc("Cropped by hand. Check both sides before saving the PDF.")
+        registerUndo(to: before, named: loc("Crop"), undoManager: undoManager)
+    }
+
     /// Covers `pixelRects` of `side`, drawn on the image shown now, with black boxes. Undo brings the uncovered side back.
     func redact(_ itemID: BatchItem.ID, side: CardSide, _ pixelRects: [CGRect], undoManager: UndoManager?) async {
         guard !scanner.isScanning else { return }

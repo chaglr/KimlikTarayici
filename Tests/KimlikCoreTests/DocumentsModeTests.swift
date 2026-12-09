@@ -134,6 +134,22 @@ struct DocumentsModeTests {
         #expect(Documents.layout(for: rotated).frames.first?.size == rotated.sizeInMillimeters)
     }
 
+    /// A scan that does not fit the paper is scaled down whole; Fill grows it to the paper, keeping its shape.
+    @Test func documentLayoutFitsThePaper() {
+        let a4 = PageLayout.a4
+        let onLetter = PageLayout(documentSize: a4, page: Paper.letter.size)
+        #expect(onLetter.scale < 1)
+        #expect(onLetter.frames[0].height <= PageLayout.letter.height + 0.001)
+        let onA5 = PageLayout(documentSize: a4, page: Paper.a5.size)
+        #expect(abs(onA5.frames[0].width - PageLayout.a5.width) < 0.01 || abs(onA5.frames[0].height - PageLayout.a5.height) < 0.01)
+        let receipt = CGSize(width: 80, height: 150)
+        #expect(PageLayout(documentSize: receipt, page: a4).scale == 1)
+        let filled = PageLayout(documentSize: receipt, page: a4, fillsPage: true)
+        #expect(filled.scale > 1)
+        #expect(abs(filled.frames[0].height - a4.height) < 0.01)
+        #expect(abs(filled.frames[0].width / filled.frames[0].height - receipt.width / receipt.height) < 0.001)
+    }
+
     @Test func documentPDFHasOneA4PagePerImage() throws {
         let image = try ImageLoader.load(Fixture.jpeg(), dpi: 300)
         let rotated = try #require(image.rotatedClockwise())

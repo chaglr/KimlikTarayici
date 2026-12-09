@@ -19,10 +19,14 @@ public struct ScannerProfile: Codable, Equatable, Sendable {
     /// do not read it, so a scaled scan is not corrected.
     public var xScale: Double
     public var yScale: Double
+    /// Millimetres of a card this scanner does not show at each glass edge (keys are `AutoCrop.Edge` raw values), from
+    /// calibration; nil while not measured. Optional, so profiles saved before it existed still decode.
+    public var lostEdgeMillimetres: [String: Double]?
 
     public init(
         frameMillimetres: Double, id1FitMillimetres: Double, lidLevel: Int?, lidOpenMargin: Int,
-        edgeStep: Double, sizeTolerance: Double, xScale: Double = 1, yScale: Double = 1
+        edgeStep: Double, sizeTolerance: Double, xScale: Double = 1, yScale: Double = 1,
+        lostEdgeMillimetres: [String: Double]? = nil
     ) {
         self.frameMillimetres = frameMillimetres
         self.id1FitMillimetres = id1FitMillimetres
@@ -32,13 +36,30 @@ public struct ScannerProfile: Codable, Equatable, Sendable {
         self.sizeTolerance = sizeTolerance
         self.xScale = xScale
         self.yScale = yScale
+        self.lostEdgeMillimetres = lostEdgeMillimetres
+    }
+
+    /// Less than this lost at an edge does not show on a card.
+    public static let cutOffMillimetres = 0.5
+
+    /// Of the `edges` a card touches, those where this scanner is known to cut a card off; nil while that is not
+    /// measured, so the app does not claim a cut-off it cannot know.
+    public func cuttingEdges(_ edges: [AutoCrop.Edge]) -> [AutoCrop.Edge]? {
+        lostEdgeMillimetres.map { lost in edges.filter { (lost[$0.rawValue] ?? 0) >= Self.cutOffMillimetres } }
+    }
+
+    /// The most this scanner loses at any of `edges`, in millimetres.
+    public func lostMillimetres(at edges: [AutoCrop.Edge]) -> Double {
+        edges.compactMap { lostEdgeMillimetres?[$0.rawValue] }.max() ?? 0
     }
 
     /// The values the app was tuned with on the HP OfficeJet 5200: a white lid at 252, open below 200.
     public static let hpOfficeJet5200 = Self(
         frameMillimetres: ScanTuning.glassFrameMillimetres, id1FitMillimetres: CardGeometry.id1FitMillimetres,
         lidLevel: ScanTuning.whiteLid, lidOpenMargin: ScanTuning.whiteLid - ScanTuning.lidOpenMeanGray,
-        edgeStep: ScanTuning.registrationStep, sizeTolerance: ScanTuning.registrationSizeTolerance
+        edgeStep: ScanTuning.registrationStep, sizeTolerance: ScanTuning.registrationSizeTolerance,
+        // It does not show the outer ~2 mm of the glass on any side.
+        lostEdgeMillimetres: Dictionary(uniqueKeysWithValues: AutoCrop.Edge.allCases.map { ($0.rawValue, 2.0) })
     )
 
     /// Any other scanner until it is calibrated: the lid is read from each scan, so a grey lid is not taken for an
@@ -70,8 +91,11 @@ public struct ScannerProfile: Codable, Equatable, Sendable {
     /// automatic one for its model. A scanner without a UUID cannot have one saved.
     public static func profile(for capabilities: ScannerCapabilities?, saved: [String: Any]) -> Self {
         let stored = RememberedScanner.normalizedUUID(capabilities?.uuid).flatMap { saved[$0] as? Data }
-        return stored.flatMap { try? JSONDecoder().decode(Self.self, from: $0) }
-            ?? automatic(makeAndModel: capabilities?.makeAndModel)
+        let automatic = automatic(makeAndModel: capabilities?.makeAndModel)
+        guard var profile = stored.flatMap({ try? JSONDecoder().decode(Self.self, from: $0) }) else { return automatic }
+        // Saved before calibration kept the lost edges: the model's own values, if it has any.
+        if profile.lostEdgeMillimetres == nil { profile.lostEdgeMillimetres = automatic.lostEdgeMillimetres }
+        return profile
     }
 
     /// Whether `saved` holds a profile for this scanner's UUID.

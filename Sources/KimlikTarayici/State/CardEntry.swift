@@ -22,6 +22,9 @@ struct SideImage: Sendable {
     let thumbnail: CGImage
     /// Advisory: `current` may be blurred or show glare, so a rescan may read better. Never blocks saving.
     var readability: Set<ReadabilityIssue> = []
+    /// Where the card lies in `original` (pixels, top-left origin: top-left, top-right, bottom-right, bottom-left), where
+    /// a crop by hand starts; nil when no outline was found.
+    var corners: [CGPoint]?
 }
 
 /// One document on the page with its front and optional back.

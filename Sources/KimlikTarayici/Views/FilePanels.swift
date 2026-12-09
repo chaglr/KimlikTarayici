@@ -56,7 +56,7 @@ private struct FilePanels: ViewModifier {
             .fileDialogDefaultDirectory(state.documents.exportFolder ?? state.export.exportFolder)
             .fileImporter(isPresented: isRequest(.existingPDF), allowedContentTypes: [.pdf]) { handleExistingPDF($0) }
             .fileImporter(
-                isPresented: isRequest(.folder, .photosFolder),
+                isPresented: isRequest(.folder, .photosFolder, .documentsFolder, .saveAgainFolder),
                 allowedContentTypes: [.folder]
             ) { result in
                 handleFolderImport(result)
@@ -84,12 +84,21 @@ private struct FilePanels: ViewModifier {
             }
     }
 
-    private var choosesFolder: Bool { state.export.importRequest == .folder || state.export.importRequest == .photosFolder }
+    private var choosesFolder: Bool {
+        [.folder, .photosFolder, .documentsFolder, .saveAgainFolder].contains(state.export.importRequest)
+    }
 
     private var folderMessage: Text? {
         switch state.export.importRequest {
         case .folder: Text("Each card will be saved to this folder as its own PDF.")
-        case .photosFolder: Text("Each photo will be saved to this folder as its own file.")
+        case .photosFolder:
+            if state.photos.format == .pdf && !(state.photos.separateFiles && state.photos.photos.count > 1) {
+                Text("The photos will be saved to this folder as one PDF.")
+            } else {
+                Text("Each photo will be saved to this folder as its own file.")
+            }
+        case .documentsFolder: Text("Each page will be saved to this folder as its own file.")
+        case .saveAgainFolder: Text("Choose the folder once; Save PDF then saves straight into it.")
         case .files, .existingPDF, nil: nil
         }
     }
@@ -114,27 +123,37 @@ private struct FilePanels: ViewModifier {
         let request = state.export.pendingImport
         state.export.importRequest = nil
         switch (request, result) {
-        case (.folder, .success(let folder)):
+        case (.saveAgainFolder, _):
+            if let file = state.export.finishSaveAgain(in: try? result.get()) { Finder.reveal([file]) }
+        case (.some(let request), .success(let folder)):
             Task {
-                // A batch saved as separate pages writes its cards; the glass output sheet writes the cards on the page.
-                let files = state.scanMode == .multi && state.batch.session.layout == .separatePages
-                    ? await state.batch.exportSeparatePages(to: folder)
-                    : await state.export.exportSeparatePages(state.outputCards, to: folder)
-                if !files.isEmpty { Finder.reveal(files) }
-            }
-        case (.photosFolder, .success(let folder)):
-            Task {
-                let files = await state.photos.save(to: folder)
+                let files = await save(request, into: folder)
                 if !files.isEmpty { Finder.reveal(files) }
             }
         case (.folder, .failure):
             state.export.folderNotChosen()
         case (.photosFolder, .failure):
             state.photos.folderNotChosen()
+        case (.documentsFolder, .failure):
+            state.documents.folderNotChosen()
         case (_, .failure(let error)):
             state.board.present(error)
         default:
             break
+        }
+    }
+
+    /// Writes what `request` asked a folder for into `folder`; returns the files.
+    private func save(_ request: ImportRequest, into folder: URL) async -> [URL] {
+        switch request {
+        case .folder:
+            // A batch saved as separate pages writes its cards; the glass output sheet writes the cards on the page.
+            state.scanMode == .multi && state.batch.session.layout == .separatePages
+                ? await state.batch.exportSeparatePages(to: folder)
+                : await state.export.exportSeparatePages(state.outputCards, to: folder)
+        case .photosFolder: await state.photos.save(to: folder)
+        case .documentsFolder: await state.documents.save(to: folder)
+        case .files, .existingPDF, .saveAgainFolder: []
         }
     }
 

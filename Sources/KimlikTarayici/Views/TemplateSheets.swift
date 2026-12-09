@@ -144,7 +144,6 @@ struct NewTemplateForm: View {
                 Toggle("Has a back", isOn: $hasBack)
                     .toggleStyle(.switch)
                     .controlSize(.small)
-                    .tint(Theme.accent)
                     .fixedSize()
                 Button("Add", action: add)
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)

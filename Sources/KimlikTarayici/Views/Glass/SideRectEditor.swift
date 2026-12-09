@@ -23,7 +23,7 @@ struct SideRectEditor: View {
                 if let selection { preview(selection, in: proxy.size) }
             }
             // The image is clipped here, not by the card focus, so the buttons can stand below it.
-            .clipShape(.rect(cornerRadius: GlassMetrics.tileRadius))
+            .clipShape(.rect(cornerRadius: GlassMetrics.cardRadius(width: proxy.size.width)))
             .contentShape(.rect)
             .gesture(DragGesture(minimumDistance: 4).onChanged { value in
                 let (start, end) = (value.startLocation, value.location)

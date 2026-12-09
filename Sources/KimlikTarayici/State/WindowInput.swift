@@ -64,11 +64,13 @@ extension AppState {
         deck.cardAwaitingTemplate = nil
         photos.removeAll()
         documents.removeAll()
+        export.forgetLastSave()
         scanner.processor.cancelRecognition()
         IntelligenceActivity.shared.reset()
         undoManager?.removeAllActions()
         PrivateTemp.removeContents(of: temporaryFolder, keeping: lastShareFolder)
         board.warning = nil
+        tabWarnings.removeAll()
         board.report(loc("Everything was cleared."))
     }
 
@@ -173,11 +175,14 @@ extension AppState {
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             var urls: [URL] = []
-            if scanMode == .photos {
-                let format = photos.format
-                for (index, photo) in photos.photos.enumerated() {
-                    let url = folder.appending(path: "Photo_\(index + 1).\(format.fileExtension)")
-                    try await scanner.processor.writePhoto(photo.image, format: format, to: url)
+            // Photos and Documents are shared in the format chosen for saving: image files, or one PDF.
+            let images = scanMode == .photos ? photos.photos.map(\.image) : documents.pages.map(\.image)
+            let imageFormat = scanMode == .photos ? photos.format.imageFormat : scanMode == .documents ? documents.format.imageFormat : nil
+            if let imageFormat {
+                let prefix = scanMode == .photos ? "Photo" : "Page"
+                for (index, image) in images.enumerated() {
+                    let url = folder.appending(path: "\(prefix)_\(index + 1).\(imageFormat.fileExtension)")
+                    try await scanner.processor.writePhoto(image, format: imageFormat, to: url)
                     urls.append(url)
                 }
             } else if scanMode == .multi, batch.session.layout == .separatePages {
@@ -193,7 +198,9 @@ extension AppState {
             } else {
                 let pages: [OutputPage]
                 if scanMode == .documents {
-                    pages = documents.pages.map { OutputPage(layout: Documents.layout(for: $0.image), images: [$0.image]) }
+                    pages = documents.outputPages
+                } else if scanMode == .photos {
+                    pages = settings.pages(for: images)
                 } else {
                     let cards = outputCards
                     let plan = export.plan(for: cards)
@@ -204,7 +211,7 @@ extension AppState {
                 let searchable = scanMode == .documents && settings.searchablePDF
                 try await scanner.processor.writePDF(pages, to: url, limit: settings.fileSizeLimit, searchable: searchable,
                                                      grayscale: settings.blackAndWhite, password: settings.pdfPassword,
-                                                     watermark: scanMode == .documents ? "" : settings.watermark)
+                                                     watermark: [.single, .multi].contains(scanMode) ? settings.watermark : "")
                 urls = [url]
             }
             shareURLs = urls

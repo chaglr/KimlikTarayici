@@ -101,6 +101,8 @@ struct CalibrationTests {
         #expect(abs((result.lostMillimetres[.top] ?? 0) - 2) < 1e-9)
         #expect(abs((result.lostMillimetres[.right] ?? 0) - 1) < 1e-9)
         #expect(abs((result.lostMillimetres[.bottom] ?? 0) - 3) < 1e-9)
+        // The profile keeps them, so the app warns only where this scanner cuts a card off.
+        #expect(result.profile.lostEdgeMillimetres == ["left": 0, "top": 2, "right": 1, "bottom": 3])
         #expect(result.profile.lidLevel == 240)
         #expect(result.profile.frameMillimetres == 2.5)
         // Median fall 100 would allow a step of 50: it stays the base's.

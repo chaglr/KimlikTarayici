@@ -61,6 +61,29 @@ struct FileNamingTests {
         let names = FileNaming.uniqueNames(for: ["Reisepass"]) { existing.contains($0) }
         #expect(try #require(names.first) == "Reisepass_3")
     }
+
+    @Test func savingAgainKeepsAFreeName() {
+        #expect(FileNaming.nameForSavingAgain("Yilmaz_2026-11-04") { _ in false } == "Yilmaz_2026-11-04")
+    }
+
+    @Test func savingAgainNeverOverwritesAndCountsOn() {
+        let existing: Set = ["Scan", "Scan_2"]
+        #expect(FileNaming.nameForSavingAgain("Scan") { existing.contains($0) } == "Scan_3")
+        // The last save was already numbered: the next number, not Scan_2_2.
+        #expect(FileNaming.nameForSavingAgain("Scan_2") { existing.contains($0) } == "Scan_3")
+    }
+
+    @Test func savingAgainLeavesNumbersThatAreNotACount() {
+        // A date, a zero-padded number and a 1 are part of the name.
+        #expect(FileNaming.nameForSavingAgain("Doe_2026-11-04") { $0 == "Doe_2026-11-04" } == "Doe_2026-11-04_2")
+        #expect(FileNaming.nameForSavingAgain("Scan_007") { $0 == "Scan_007" } == "Scan_007_2")
+        #expect(FileNaming.nameForSavingAgain("Scan_1") { $0 == "Scan_1" } == "Scan_1_2")
+    }
+
+    @Test func savingAgainAfterAHugeNumberDoesNotOverflow() {
+        let name = "Scan_9223372036854775807"
+        #expect(FileNaming.nameForSavingAgain(name) { $0 == name } == name + "_2")
+    }
 }
 
 struct PagePlanUsageTests {

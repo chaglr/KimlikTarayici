@@ -47,6 +47,10 @@ enum ImportRequest: Equatable {
     case files
     case folder
     case photosFolder
+    /// The folder for the documents' pages as images, or as one PDF each.
+    case documentsFolder
+    /// The folder Save PDF saves into from now on, asked once when the sandbox granted only the last file.
+    case saveAgainFolder
     /// A PDF that the documents' pages are added to, in a new file.
     case existingPDF
 }

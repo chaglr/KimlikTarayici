@@ -111,12 +111,18 @@ final class ScannerDiscovery {
         case .waiting(let error):
             problem = Self.isPolicyDenied(error) ? Self.permissionMessage : nil
         case .failed(let error):
-            problem = Self.isPolicyDenied(error) ? Self.permissionMessage : error.localizedDescription
-            // Allow `start()` to try again later.
+            // The system ends the search when the iPhone app goes to the background (DefunctConnection); its raw
+            // text meant nothing to anyone, so say what happens and start again.
+            problem = Self.isPolicyDenied(error) ? Self.permissionMessage : loc("The search for scanners stopped. Trying again…")
             browsers[type]?.cancel()
             browsers[type] = nil
             resultsByType[type] = nil
             updateScanners()
+            guard !Self.isPolicyDenied(error) else { return }
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(2))
+                self?.start()
+            }
         default:
             break
         }

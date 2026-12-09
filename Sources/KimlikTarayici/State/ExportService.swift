@@ -21,6 +21,20 @@ final class ExportService {
     /// True while a PDF is built for saving or printing, or cards are written to a folder; Clear All waits for it.
     private(set) var isBusy = false
 
+    /// How the last save of this session went, so Save PDF can do it again in one click. Memory only: the name may be
+    /// the card holder's, which is never stored.
+    struct LastSave {
+        let folder: URL
+        let fileName: String
+        let separateFiles: Bool
+        /// The cards it saved; other cards are saved under the deck's own name, never the last holder's.
+        let cards: [CardEntry.ID]
+    }
+    private(set) var lastSave: LastSave?
+
+    /// Clear All forgets the last save too: its name may be the last holder's.
+    func forgetLastSave() { lastSave = nil; pendingSaveAgain = nil }
+
     private let deck: CardDeck
     private let settings: OutputSettings
     private let board: StatusBoard
@@ -38,14 +52,15 @@ final class ExportService {
         self.defaults = defaults
     }
 
-    /// The loaded cards spread over pages of the chosen paper, always at real size; cards that do not fit continue on the next page.
+    /// The loaded cards spread over pages of the chosen paper at real size (or enlarged to fill each page); cards that do not
+    /// fit continue on the next page.
     var plan: PagePlan { plan(for: deck.cardsOnPage) }
 
     /// `cards` spread over pages of the chosen paper under `arrangement` (the current one by default), each at the size it was
     /// scanned at.
     func plan(for cards: [CardEntry], arrangement: Arrangement? = nil) -> PagePlan {
         PagePlan(cards: cards.map { $0.pageImages.map(\.sizeInMillimeters) }, arrangement: arrangement ?? settings.arrangement,
-                 page: settings.paper.size)
+                 page: settings.paper.size, fillsPage: settings.fillsPage)
     }
 
     /// The preview's pages with the sides placed on each (thumbnails for the small page).
@@ -119,6 +134,8 @@ final class ExportService {
         switch result {
         case .success(let url):
             defaults.set(url.deletingLastPathComponent(), for: .lastExportFolder)
+            lastSave = LastSave(folder: url.deletingLastPathComponent(), fileName: url.deletingPathExtension().lastPathComponent,
+                                separateFiles: false, cards: deck.cardsOnPage.map(\.id))
             let size = Int64(export?.data.count ?? 0).formatted(.byteCount(style: .file))
             board.report(loc("Saved: \(url.lastPathComponent) — \(size) · \(export?.summary ?? settings.paper.title)"))
             return url
@@ -126,6 +143,81 @@ final class ExportService {
             board.present(error)
             return nil
         }
+    }
+
+    /// Saves `cards` again as the last save did, straight into its folder; a file already there is never replaced, the
+    /// new one takes the next number (`FileNaming.nameForSavingAgain`). Returns the files written. Where the folder
+    /// cannot be written without asking (the sandbox granted only the last file), the save panel opens there instead.
+    /// `cards` is used only by a separate-files save; one PDF is built from the page, as the first save was.
+    func saveAgain(_ cards: [CardEntry]) async -> [URL] {
+        guard !isBusy, let last = lastSave else { return [] }
+        if last.separateFiles {
+            let written = await exportSeparatePages(cards, to: last.folder)
+            if !written.isEmpty {
+                let names = written.map(\.lastPathComponent).formatted(.list(type: .and))
+                board.report(loc("Saved with the last settings: \(names) in “\(last.folder.lastPathComponent)”"))
+            }
+            return written
+        }
+        isBusy = true
+        defer { isBusy = false }
+        let folder = last.folder
+        do {
+            let base = last.cards == deck.cardsOnPage.map(\.id) ? last.fileName : deck.fileBaseName
+            guard let built = try await pagePDF(fileName: base) else { return [] }
+            let name = FileNaming.nameForSavingAgain(built.fileName) {
+                FileManager.default.fileExists(atPath: folder.appending(path: $0 + ".pdf").path)
+            }
+            let export = PDFExport(data: built.data, fileName: name, summary: built.summary)
+            do {
+                return [try write(export, in: folder)]
+            } catch CocoaError.fileWriteNoPermission, CocoaError.fileWriteFileExists {
+                // The sandbox granted only the last file: ask once for the folder, then later saves go straight in.
+                // It may hide the folder's other files, so a taken name can also mean that. A full disk or a lost
+                // folder is reported below.
+                pendingSaveAgain = export
+                importRequest = .saveAgainFolder
+                return []
+            }
+        } catch {
+            board.present(error)
+            return []
+        }
+    }
+
+    /// The PDF waiting for the folder panel of `ImportRequest.saveAgainFolder`.
+    private var pendingSaveAgain: PDFExport?
+
+    /// The folder panel for saving again closed: write the waiting PDF there (renumbered for that folder), and save
+    /// there from now on. Returns the file written.
+    func finishSaveAgain(in folder: URL?) -> URL? {
+        guard let export = pendingSaveAgain else { return nil }
+        pendingSaveAgain = nil
+        guard let folder else {
+            board.report(loc("No folder chosen. You can try again with “Save PDF”."))
+            return nil
+        }
+        let name = FileNaming.nameForSavingAgain(export.fileName) {
+            FileManager.default.fileExists(atPath: folder.appending(path: $0 + ".pdf").path)
+        }
+        do {
+            return try write(PDFExport(data: export.data, fileName: name, summary: export.summary), in: folder)
+        } catch {
+            board.present(error)
+            return nil
+        }
+    }
+
+    /// Writes one PDF into `folder` without replacing a file, and remembers it as the last save.
+    private func write(_ export: PDFExport, in folder: URL) throws -> URL {
+        let url = folder.appending(path: export.fileName + ".pdf")
+        let scoped = folder.startAccessingSecurityScopedResource()
+        defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
+        try export.data.write(to: url, options: .withoutOverwriting)
+        defaults.set(folder, for: .lastExportFolder)
+        lastSave = LastSave(folder: folder, fileName: export.fileName, separateFiles: false, cards: deck.cardsOnPage.map(\.id))
+        board.report(loc("Saved with the last settings: \(url.lastPathComponent) in “\(folder.lastPathComponent)”"))
+        return url
     }
 
     /// Sends the page straight to a printer at 100 % scale (real card size).
@@ -148,7 +240,9 @@ final class ExportService {
     /// The print panel closed: say whether the job went out, and warn about paper that does not suit the layout.
     func printFinished(sent: Bool, warnings: [String]) {
         if sent {
-            board.report(loc("Print job sent (\(settings.paper.title), \(OutputSettings.fullScale) scale – cards at real size)."))
+            board.report(settings.fillsPage
+                ? loc("Print job sent (\(settings.paper.title), cards enlarged to fill the page).")
+                : loc("Print job sent (\(settings.paper.title), \(OutputSettings.fullScale) scale – cards at real size)."))
             board.warning = warnings.isEmpty ? nil : warnings.joined(separator: "\n")
         } else {
             board.report(loc("Printing canceled."))
@@ -196,6 +290,7 @@ final class ExportService {
             }
         }
         if !written.isEmpty {
+            lastSave = LastSave(folder: folder, fileName: "", separateFiles: true, cards: cards.map(\.id))
             board.report(loc("Saved: \(written.map(\.lastPathComponent).formatted(.list(type: .and)))"))
         }
         if let first = failures.first {
@@ -223,7 +318,7 @@ final class ExportService {
         return zip(cards, names).map { entry, name in
             let images = entry.pageImages
             let layout = PageLayout(cards: [images.map(\.sizeInMillimeters)], arrangement: settings.arrangement,
-                                    page: settings.paper.size)
+                                    page: settings.paper.size, fillsPage: settings.fillsPage)
             return PageJob(page: OutputPage(layout: layout, images: images), url: folder.appending(path: name + ".pdf"))
         }
     }

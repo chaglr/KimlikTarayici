@@ -24,6 +24,8 @@ swift Tools/check-strings.swift
 ```
 
 ## Open tasks
+0. Glass polish plan for the scan capsule and the type switch: `docs/plans/glass-dials-plan.md` (11 steps, two
+   owner decisions; nothing built yet). Findings and decisions log: `UI_AUDIT.md`.
 1. Final compliance check:
    - Swift 6 warnings set to 0.
    - Accessibility and HIG review.
@@ -62,7 +64,7 @@ Idea: replace the guessed edge and scale constants (`ScanTuning.edgeToleranceMil
 Built from a ranked idea list (product, UX and GPT-6 Astra reviewers), each verified and committed, then cross-reviewed (Claude Swift reviewer, Astra, glass-ui-reviewer) and fixed in 4b6527c.
 - White card detected twice: print inside a card outline no longer grows into a second card (c6937d3).
 - Glass: Cmd-1 kept out of Single mode, step-button tooltips, colorless scanner status symbols, drop overlay only for accepted drops.
-- Undo for New Batch Scan, card delete and rotate; a stale undo is refused with a status note. Save/print/cancel results show as a short notice.
+- Undo for New Scan, card delete and rotate; a stale undo is refused with a status note. Save/print/cancel results show as a short notice.
 - VoiceOver labels and announcements; From File button and drop hint in empty panes.
 - Output sheet: Cmd-S/Cmd-P open it, One page / Separate files, opt-in black and white, optional PDF password (memory only), US Letter paper (locale default), opt-in purpose watermark burned into the card pixels and kept out of the OCR layer.
 - Card focus: rotate the shown side and delete the card.
@@ -78,3 +80,9 @@ Redaction (black out fields, must also remove the OCR text), "certified true cop
 - App Intent "Scan Cards to PDF" (fronts only); tried with the real scanner: 8 cards, one A4 page, 43 s.
 - Card focus: manual crop and Redact on the Mac, Swap Back With / No back. Redaction burns pixels, becomes the original (Reset cannot undo it), the text layer is read from the redacted image, save/share wait for it.
 - Open: Redact mode reuses Crop's VoiceOver texts ("Crop area", "Apply Crop"); none of the new controls was tried in the running Mac app (screen locked).
+
+## Symmetry round 2 (2026-11-05, uncommitted)
+- Shared type/dpi wheels retain tapped choices through settling, keep their selected content sharp above the glass lens, and preserve animated scrolling. The iPhone type switch uses global content geometry to correct its toolbar centre.
+- Output sheets measure equal button slots before choosing a row, pin stacked actions below the scrolling form, and fit preview thumbnails. Step labels shrink on one line before wrapping; scanner headers, address rows and the import outline follow the symmetry spec.
+- Stacked sheet buttons: one equal-width row when the widest title fits every slot, else Cancel and Print share a row above a full-width Save, else one per row (`GlassSheetButtonLayout`, in GlassPanes.swift). Phone photo/page previews in the sheet use the full row width.
+- Checked: `Tools/verify.sh` green outside the sandbox; iPhone Duo simulator: wheel taps commit (type and dpi), selected item legible in light and dark, type wheel on the pane axis, no truncated sheet buttons, scanner header edges and both header titles aligned. Mac not looked at.
