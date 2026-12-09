@@ -1,71 +1,98 @@
-# ID Scanner (Kimlik Tarayici)
+<p align="center">
+  <img src="Design/IconLayers/rendered-macos.png" width="128" alt="Beam Scan app icon">
+</p>
 
-A native SwiftUI app for macOS 27+ (Apple Silicon) using the macOS 27 design language (Liquid Glass). It scans the front and back of ID cards on the glass of an HP OfficeJet 5220, finds the card, straightens it, crops it with a 2 mm margin and places it on a single portrait A4 PDF page. Files are never sent to the internet.
+<h1 align="center">Beam Scan</h1>
 
-The source language of the app is English. Turkish, German, French, Spanish, Italian, Dutch and Polish are translations in the String Catalogs (`Sources/KimlikTarayici/Resources`).
+<p align="center">
+  Scan ID cards, passports, documents and photos from any AirScan scanner on your network,<br>
+  and get a clean, true-to-size PDF. Everything stays on your device.
+</p>
 
-**Window layout**
-- **Sidebar:** the cards on the page (thumbnail, "Front ✓ · Back –" status). At the bottom **Add Card** (template menu) and **Templates**. Right-click to change the type or remove a card.
-- **Toolbar:** **Scan Next** (⌘T) in the middle; the scanner menu on the left; Save PDF (⌘S), Print (⌘P) and the preview panel toggle on the right. A scanner · dpi · color summary sits under the title.
-- **Center:** the front and back of the selected card; scan / from file / rotate / reset buttons below the image. Warnings appear in an orange strip.
-- **Right panel:** A4 preview, Scanner (status, address, device, resolution, color) and Page (layout, size, file limit).
+<p align="center">
+  <img alt="macOS 27+" src="https://img.shields.io/badge/macOS-27%2B-black?logo=apple">
+  <img alt="iOS 27+" src="https://img.shields.io/badge/iOS-27%2B-black?logo=apple">
+  <img alt="Swift 6.2" src="https://img.shields.io/badge/Swift-6.2-F05138?logo=swift&logoColor=white">
+  <img alt="SwiftUI and Liquid Glass" src="https://img.shields.io/badge/UI-SwiftUI%20%C2%B7%20Liquid%20Glass-0A84FF">
+</p>
 
-**Scanner network status**
-- The colored dot in the toolbar refreshes every 4 seconds: green Ready, yellow Busy (scan/copy/print), red Unreachable (asleep or Wi-Fi lost), orange Problem, gray Searching.
-- Click the dot for the device name, IP address and the time of the last check. **Open Web Page** opens the printer's own web page; **Reconnect** looks for the address again (if the IP changed).
-- While the scanner is unreachable the scan buttons are disabled. The last known address is remembered.
-- **Cancel** (Esc) is available during a scan and also cancels the job on the printer. If the scanner does not respond for 20 seconds during a scan, the scan is stopped and a warning is shown.
+---
 
-## How it scans
+Beam Scan is a native SwiftUI app for macOS 27+ that talks to network scanners directly over **eSCL / AirScan**. No driver, Image Capture or vendor app is needed. It finds each card on the glass, straightens it, crops it at its real size and lays the cards out on A4 or US Letter pages, ready to save, share or print at 100 %.
 
-The app talks to the printer directly over **eSCL / AirScan** (HTTP on the local network); no driver, Image Capture or HP Smart is needed.
+It was built and tested against an HP OfficeJet 5200. Most network scanners from Canon, Epson, Brother, HP, Xerox, Kyocera, Ricoh and Lexmark speak AirScan as well.
 
-1. The scanner is found automatically with Bonjour (`_uscan._tcp`). If it is not found, choose **By IP Address…** in the list and enter the address (e.g. `192.168.1.20`; port 8080 if none is given).
-2. A scan first makes a quick 75 dpi preview and finds the card edges.
-3. It then scans only the card area (with a 3 mm margin) at the chosen resolution. Even 600 dpi takes only a few seconds.
-4. The final image is cropped tightly again. The resolution is kept, so the physical size of the card (mm) is known.
+## Features
 
-## Usage
+**Scanning**
+- **ID cards and passports.** Scan one card at a time with guidance (front, turn over, back), or put several cards on the glass at once. Backs are matched to fronts by their position.
+- **Documents.** Multipage scans from the automatic document feeder (ADF), with reorder, rotate and delete. Single pages can be added from the glass.
+- **Photos.** Several prints on the glass are detected, then each one is scanned on its own at high resolution, straightened and saved as JPEG or TIFF.
+- **Automatic discovery** over Bonjour (`_uscan._tcp`), or connect by IP address. A live status shows ready, busy, asleep, ink levels, paper jams and an open feeder cover.
+- **Demo Scanner** with built-in sample cards, so every step can be tried without hardware.
 
-1. Put the card on the glass, 3–5 mm away from the edges (the scanner cannot see the outermost ~2 mm of the glass; the app warns if the card touches the edge). A skewed card is fine: it is straightened. Close the lid.
-2. Choose **Resolution** and **Color**. 600 dpi with a 2 MB limit gives the best quality/size balance.
-3. **Scan Next** (⌘T): the app follows the sequence itself. After the front it says "turn the card over", then "place the next card".
-4. After the first scan the app asks **What did you scan?**; pick a template (Personalausweis, Reisepass, Fuehrerschein, Aufenthaltstitel, Gesundheitskarte, Schwerbehindertenausweis). Templates such as Reisepass have no back side.
-5. **Several cards:** pick a template from the **Add Card** menu. Each card becomes one row of the page: front on the left, back on the right, cards one below the other. Four ID cards fit at real size; more are scaled down.
-6. **Templates…** lets you add or delete your own (name + "has a back"). Names are stored as plain ASCII (umlauts become ae/oe/ue, ß becomes ss) and persist between launches.
-7. Cropping: the card is cut with a **2 mm margin** and the rounded corners stay visible. If the result is wrong, press **Reset**, then drag around the card in the image. **Rotate** turns by 90°.
-8. In the **A4 Output** panel:
-   - **Layout:** *Automatic (by size)*: front | back per row if the cards fit, otherwise one column. *Stacked* or *Side by side (back on the right)* can be forced.
-   - **Size:** *Actual size (as scanned)* or *ID card (85.6 mm)*.
-   - **File:** *Up to 1 / 2 / 5 MB* or *Unlimited*. The highest JPEG quality below the limit is used; the physical size is kept.
-9. **Save A4 PDF…** (⌘S): the file name is suggested from the cards, e.g. `Personalausweis_Fuehrerschein.pdf`. **Print…** (⌘P): the page is always printed at real size.
+**Image processing**
+- A quick preview finds the card, then only the card area is scanned at the chosen resolution.
+- Deskew, tight cropping at the ISO ID-1 size (85.60 × 53.98 mm) with rounded corners, and text-based rotation of upside-down cards.
+- Readability checks warn about blur and glare.
+- A per-scanner calibration measures how much of each edge the scanner loses.
 
-**From File** also imports JPG, PNG, TIFF, HEIC or PDF (first page, 300 dpi).
+**Recognition (on device)**
+- Reads the machine-readable zone (MRZ) of passports, ID cards and residence permits (TD1, TD2 and TD3) and verifies the check digits.
+- Without an MRZ, document-title rules and, when Apple Intelligence is turned on, the on-device Foundation Models framework estimate the document type and country.
+- Suggests file names and templates, warns about expired documents, and flags a back that does not match its front.
+- Built-in document templates per country. You can add your own.
 
-## Build
+**Output**
+- PDF pages printed at true scale: real size or normalised to the ID card size, with automatic, stacked or side-by-side layouts.
+- One PDF or separate files, an optional file-size limit (1, 2 or 5 MB), black and white output and searchable PDFs (OCR) for documents.
+- **Redaction** blacks out an area in the image and leaves it out of the PDF's text layer.
+- An optional purpose watermark is drawn into the card pixels, and an optional PDF password can be set.
+- Save, share or print. A Shortcuts action, *Scan Cards to PDF*, is included.
+
+**Privacy**
+- Scanning, recognition and PDF creation run entirely on the device. The app sends no data to the internet.
+- Recognised text is never stored. Temporary files live in a private folder and are cleaned up.
+- A saved scanner is checked against its device identity before use. With HTTPS scanners the certificate is remembered and a changed certificate is refused.
+
+**Languages:** English, German, French, Spanish, Italian, Dutch, Polish and Turkish.
+
+## Platforms
+
+| Platform | Status |
+|---|---|
+| macOS 27+ (Apple Silicon) | Main app, built from this repository |
+| iOS 27+ (iPhone) | Uses the same SwiftUI code and core library from this repository. The Xcode project lives in a separate repository, `BeamScanIOS`. |
+
+## Building
+
+You need Xcode with the macOS 27 SDK (Swift 6.2). [`xcbeautify`](https://github.com/cpisciotta/xcbeautify) and [SwiftLint](https://github.com/realm/SwiftLint) are optional but used by the scripts.
 
 ```sh
-./build.command
+./build.command                 # builds and ad-hoc signs KimlikTarayici.app (release)
+swift test                      # Swift Testing suites
+swiftlint                       # lint
+swift Tools/check-strings.swift # String Catalogs complete and consistent
+Tools/verify.sh                 # all of the above plus an iOS simulator build, one line each
 ```
 
-Builds the Swift package in release mode (output goes through `xcbeautify` if installed), creates `KimlikTarayici.app` and signs it ad hoc. Do not keep the project in a folder synced by iCloud (e.g. `~/Documents`): the file attributes iCloud adds break code signing.
+Don't keep the checkout in an iCloud-synced folder such as `~/Documents`. The file attributes iCloud adds break code signing.
 
-Tests (Swift Testing):
+On first launch macOS asks for **Local Network** access. Allow it, or the scanner can't be found.
 
-```sh
-swift test
+## Project layout
+
+```
+Sources/KimlikCore         Logic only: eSCL client, scanner discovery, deskew and crop,
+                           MRZ parsing, document recognition, page layout, PDF composer
+Sources/KimlikTarayici     The app: State/ (observable models) and Views/ (SwiftUI, Glass/)
+  Resources/               String Catalogs (*.xcstrings) and the in-app help per language
+Tests/KimlikCoreTests      Swift Testing suites, with scrubbed eSCL fixtures
+Tools/                     Verification, string catalog and snapshot scripts
 ```
 
-Localization check (catalogs complete and consistent with the sources, no Turkish outside the catalogs):
+The code keeps view, state and logic apart, and uses strict Swift 6 concurrency (`@MainActor` UI, `Sendable` models). Vision work runs on a dedicated actor with its own serial executor.
 
-```sh
-swift Tools/check-strings.swift
-```
+## Licence
 
-## Source layout
-
-- `Sources/KimlikCore`: logic layer. `ESCLClient` (eSCL scanning), `AutoCrop` (card detection), `Deskew` (straightening, 2 mm margin), `PageLayout` (multi-card A4 layout), `PDFComposer` (size limit), `DocumentTemplate` (templates), `ScanImage`.
-- `Sources/KimlikTarayici/State`: `AppState` (`@MainActor @Observable`), `TemplateStore` (your own templates), `ScannerDiscovery` (Bonjour), `PagePrinter`, `ImageProcessor` (runs image work off the main actor).
-- `Sources/KimlikTarayici/Views`: SwiftUI views.
-- `Sources/KimlikTarayici/Resources`: String Catalogs (English keys; Turkish and other languages as translations).
-- `Tests/KimlikCoreTests`: layout, cropping, PDF and eSCL tests.
+Beam Scan is released under the [MIT License](LICENSE).
