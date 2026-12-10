@@ -27,6 +27,8 @@
   <a href="#screenshots">Screenshots</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#getting-started">Getting started</a> ·
+  <a href="#scanner-compatibility">Scanners</a> ·
+  <a href="#troubleshooting">Troubleshooting</a> ·
   <a href="#privacy">Privacy</a> ·
   <a href="#project-layout">Project layout</a>
 </p>
@@ -127,6 +129,13 @@ open "Beam Scan.app"
 
 On first launch macOS asks for **Local Network** access. Allow it, or the scanner can't be found. Don't build in an iCloud-synced folder such as `~/Documents`, because the file attributes iCloud adds break code signing.
 
+### Your first scan
+
+1. Open the **scanner panel** (the scanner button at the bottom left). Your scanner appears there once it is found. No scanner at hand? Choose **Demo Scanner**.
+2. Pick **ID cards**, **Photos** or **Documents** with the tabs at the top.
+3. Put the cards face down on the glass, 3–5 mm in from the edges and about 1 cm apart, and press scan. Turn them over in the same places to scan the backs.
+4. Check the result, then save, share or print. Print at 100 %: a card should measure 85.6 mm across.
+
 ### Development
 
 ```sh
@@ -138,7 +147,47 @@ Tools/verify.sh                 # all of the above plus an iOS simulator build, 
 
 ### iPhone
 
-The iPhone app (iOS 27+) uses the same SwiftUI code and core library from this repository. Its Xcode/Tuist project lives in a separate repository, `BeamScanIOS`, which expects this checkout next to it in a folder named `KimlikTarayici` (the project's original, Turkish name: "ID scanner").
+The iPhone app (iOS 27+) runs the same SwiftUI code and core library from this repository; `Tools/verify.sh` builds both for the iOS Simulator. Its thin Xcode project lives in a separate repository that is not public yet.
+
+## Scanner compatibility
+
+Beam Scan works with scanners that speak **eSCL**, the protocol behind Apple's AirScan. To check yours, run this in Terminal while the scanner is on:
+
+```sh
+dns-sd -B _uscan._tcp           # plain HTTP scanners; use _uscans._tcp for HTTPS
+```
+
+If your scanner is listed, Beam Scan should find it.
+
+| Scanner | Status |
+|---|---|
+| HP OfficeJet 5200 series | Tested: glass, feeder, status and ink levels |
+| Other AirScan scanners (Canon, Epson, Brother, HP, Xerox, Kyocera, Ricoh, Lexmark) | Expected to work through the standard protocol; not yet tested |
+
+Tried Beam Scan with another model? Please [open an issue](https://github.com/chaglr/BeamScan/issues) with the model name and what worked, so it can be added here.
+
+## Troubleshooting
+
+<details>
+<summary><b>The scanner is not found</b></summary>
+
+- Make sure the Mac and the scanner are on the same network, and that Beam Scan has **Local Network** access in System Settings › Privacy & Security › Local Network.
+- In the scanner panel, choose **By IP Address…** and type the scanner's address. Without a port, the usual ports (80, 443, 8080) are tried; for an encrypted connection, start the address with `https://`.
+- Some HP printers switch themselves off after a while. Set **Auto-Off** to **Never** on the printer's web page; the scanner panel shows this setting and links to the page.
+</details>
+
+<details>
+<summary><b>A card's edge is cut off, or the printed card has the wrong size</b></summary>
+
+- Leave 3–5 mm between the cards and the edge of the glass; many scanners lose a few millimetres there. When Beam Scan sees this, the scanner panel offers **Calibrate…**, which measures the edges your scanner loses.
+- Print at 100 % (no "fit to page"). A correctly printed card is 85.6 mm wide.
+</details>
+
+<details>
+<summary><b>The Documents tab cannot scan from the feeder</b></summary>
+
+Scanners without a document feeder fall back to the glass, one page at a time. Never feed ID cards through a feeder; scan them on the glass.
+</details>
 
 ## Privacy
 
@@ -163,6 +212,10 @@ Tools/                     Verification, string catalog and snapshot scripts
 ```
 
 The code keeps view, state and logic apart, and uses strict Swift 6 concurrency (`@MainActor` UI, `Sendable` models). Vision work runs on a dedicated actor with its own serial executor.
+
+## Contributing
+
+Issues and pull requests are welcome, especially reports from scanners other than the HP OfficeJet 5200. Before opening a pull request, run `Tools/verify.sh` and make sure every line is clean. Code, comments and docs are in English; user-facing text goes into the String Catalogs in all eight languages.
 
 ## License
 
