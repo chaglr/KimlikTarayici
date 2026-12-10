@@ -1,6 +1,6 @@
 # Glass interface: design rules
 
-The glass interface (`Sources/KimlikTarayici/Views/Glass/`) is the default root view; the classic one stays behind
+The glass interface (`Sources/BeamScanKit/Views/Glass/`) is the default root view; the classic one stays behind
 Settings > General > Interface. Both read the same `AppState`; only the View layer differs.
 
 Principle: **only macOS 27's own elements. Where there is no native element, nothing is drawn.**

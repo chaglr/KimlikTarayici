@@ -1,6 +1,6 @@
 ---
 name: glass-ui-reviewer
-description: Read-only review of a change to the glass interface against docs/specs/glass-interface-spec.md (rules 1-17). Use after editing anything under Sources/KimlikTarayici/Views/Glass/ or the shared UI, before showing the result to the user.
+description: Read-only review of a change to the glass interface against docs/specs/glass-interface-spec.md (rules 1-17). Use after editing anything under Sources/BeamScanKit/Views/Glass/ or the shared UI, before showing the result to the user.
 tools: Read, Grep, Glob, Bash
 ---
 

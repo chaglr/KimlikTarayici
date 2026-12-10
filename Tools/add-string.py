@@ -1,14 +1,14 @@
 """Add one key to a String Catalog in all languages without reformatting the rest of the file.
 
 Usage: python3 Tools/add-string.py "English key" tr="..." de="..." fr="..." es="..." it="..." nl="..." pl="..."
-       [--catalog Sources/KimlikTarayici/Resources/InfoPlist.xcstrings]
+       [--catalog Sources/BeamScanKit/Resources/InfoPlist.xcstrings]
 The English text is the key itself. Inserts the entry in sorted position the way Xcode writes it, like merge-strings.py.
 """
 import json, sys
 
 LANGUAGES = ['tr', 'de', 'fr', 'es', 'it', 'nl', 'pl']
 args = sys.argv[1:]
-path = 'Sources/KimlikTarayici/Resources/Localizable.xcstrings'
+path = 'Sources/BeamScanKit/Resources/Localizable.xcstrings'
 if '--catalog' in args:
     i = args.index('--catalog')
     path = args[i + 1]

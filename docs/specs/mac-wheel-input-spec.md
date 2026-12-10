@@ -1,6 +1,6 @@
 # Mac wheel input: trackpad, mouse drag and arrow keys that slide
 
-Follows `docs/specs/type-switch-wheel-spec.md`. `GlassWheel` in `Sources/KimlikTarayici/Views/Glass/GlassTypeSwitch.swift`
+Follows `docs/specs/type-switch-wheel-spec.md`. `GlassWheel` in `Sources/BeamScanKit/Views/Glass/GlassTypeSwitch.swift`
 is the dial used by the dpi chooser (`GlassResolutionChooser`) and the toolbar type switch (`GlassTypeSwitch`). It is
 built on a horizontal `ScrollView` with `.scrollTargetBehavior(.viewAligned)`, which works with a finger on iPhone. On
 the Mac it does not: a `#if os(macOS)` overlay (`Color.clear` with a `DragGesture`) was added so a mouse drag and a
@@ -31,9 +31,9 @@ commit.
   (a value applies only after the user moved the wheel).
 - The type switch in the toolbar uses the same Mac wheel, so it gets the same trackpad, drag and click behaviour.
 - Put the pure step arithmetic (drag or scroll delta to a target index, clamped to the values) in a small `Sendable`
-  helper and test it with Swift Testing in `Tests/KimlikTarayiciTests/` (a drag of 1.4 cells steps 1, of -2.6 cells
+  helper and test it with Swift Testing in `Tests/BeamScanKitTests/` (a drag of 1.4 cells steps 1, of -2.6 cells
   steps -3, clamped at both ends, a press under 4 pt on the slot right of the centre steps +1).
-- No new Swift files (a new file must also be added to the git-ignored `KimlikTarayici.xcodeproj/project.pbxproj` for
+- No new Swift files (a new file must also be added to the git-ignored `BeamScan.xcodeproj/project.pbxproj` for
   the iOS check); keep files under 400 lines for swiftlint (move helpers into an existing Glass file if needed).
 - No new user-visible strings.
 

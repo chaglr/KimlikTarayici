@@ -9,5 +9,5 @@ tests="$(print -- "$test_out" | grep -oE 'Test run with [0-9]+ tests?' | awk '{n
 # A crashed test process prints no ✘ and drops its suites from the count; only the exit status shows it.
 (( test_status == 0 )) || tests+=" — swift test exited with $test_status"
 strings=$(swift Tools/check-strings.swift 2>&1 | tail -1)
-ios=$(perl -e 'alarm 500; exec @ARGV' xcodebuild -scheme KimlikTarayici -destination 'generic/platform=iOS Simulator' -derivedDataPath .build/ios build 2>&1 | grep -cE "error:")
+ios=$(perl -e 'alarm 500; exec @ARGV' xcodebuild -scheme BeamScanKit -destination 'generic/platform=iOS Simulator' -derivedDataPath .build/ios build 2>&1 | grep -cE "error:")
 print "lint: $lint issues | build: $build issues | $tests | strings: $strings | ios: $ios errors"

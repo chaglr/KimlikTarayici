@@ -13,7 +13,7 @@ c) Batch pairing check: warn (non-blocking, in the existing status UI) when a ba
    differs from its front's.
 
 ## Design rules
-- Logic in `Sources/KimlikCore` (new file, e.g. `DocumentRecognition.swift`). State in `State/`, UI in `Views/`.
+- Logic in `Sources/BeamScanCore` (new file, e.g. `DocumentRecognition.swift`). State in `State/`, UI in `Views/`.
 - Pipeline:
   1. Vision `RecognizeTextRequest` (or VNRecognizeTextRequest) on the extracted card image.
   2. Deterministic first: MRZ parsing (TD1/TD3: doc code P/I/A/C, issuing country, expiry) in plain Swift.
@@ -36,7 +36,7 @@ c) Batch pairing check: warn (non-blocking, in the existing status UI) when a ba
   each entry in sorted position without reformatting the file. Then run `swift Tools/check-strings.swift`.
 - File name: ASCII-safe, through the existing `ASCIIName`/`FileNaming` helpers. Use the date of the scan.
 
-## Tests (Swift Testing, in Tests/KimlikCoreTests)
+## Tests (Swift Testing, in Tests/BeamScanCoreTests)
 - MRZ parser: TD1 and TD3 samples, check digits, garbage input, and lines with OCR noise
   (O and 0, < spacing).
 - Name builder and type mapping. Do not test the LLM itself.

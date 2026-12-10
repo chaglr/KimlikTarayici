@@ -1,9 +1,9 @@
 # Task: Apple Intelligence as fast and user-controlled
 
-Repo: a Swift 6.2 SwiftPM macOS 26 app. Read HANDOFF.md and Sources/KimlikCore/DocumentRecognition.swift first.
+Repo: a Swift 6.2 SwiftPM macOS 26 app. Read HANDOFF.md and Sources/BeamScanCore/DocumentRecognition.swift first.
 
 Rules:
-- Code in English. Keep View, State and Logic separate (logic in KimlikCore).
+- Code in English. Keep View, State and Logic separate (logic in BeamScanCore).
 - Strict concurrency. Use Swift Testing.
 - `swiftlint --fix && swiftlint` must give 0 warnings.
 - Strings go into Localizable.xcstrings:
@@ -36,7 +36,7 @@ Add a new `IntelligenceSettings` (@MainActor @Observable, UserDefaults) with:
 - `autoSelectTemplate`: default true (new, see 4).
 - `warnExpired`: default true (new, see 5).
 
-Put the gating decisions in a pure KimlikCore `RecognitionPolicy` so they can be tested.
+Put the gating decisions in a pure BeamScanCore `RecognitionPolicy` so they can be tested.
 
 ## 2. Settings UI: new "Intelligence" tab (symbol "sparkles") in SettingsView
 - Availability line: "Apple Intelligence is ready", "turned off in System Settings", "not available on this
@@ -77,7 +77,7 @@ Put the gating decisions in a pure KimlikCore `RecognitionPolicy` so they can be
   - residencePermit: Aufenthaltstitel, Ikamet Izni, Titre de sejour, TIE, Residence Permit.
 - Look the templates up by their `kind`, not by display text.
 - Show a short status, e.g. "Recognized as passport. Template set."
-- Never override a manual choice. Keep the mapping as a pure function in KimlikCore.
+- Never override a manual choice. Keep the mapping as a pure function in BeamScanCore.
 
 ## 5. Expiry warning
 - MRZ parsing already reads the expiry (YYMMDD). Carry it in memory as `CardInfo.expiry: Date?`
@@ -85,7 +85,7 @@ Put the gating decisions in a pure KimlikCore `RecognitionPolicy` so they can be
 - When warnExpired is on and the expiry is before today, show a warning in the existing banner:
   "This document expired on <localized date>." Never store it.
 
-## 6. Tests (KimlikCore)
+## 6. Tests (BeamScanCore)
 - RecognitionPolicy: every combination of the gating settings.
 - The prompt trimming: limit, line filtering, order.
 - Expiry parsing and the expired check with a fixed "today".

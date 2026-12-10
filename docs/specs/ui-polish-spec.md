@@ -1,4 +1,4 @@
-# UI polish A (views only, no KimlikCore behaviour change)
+# UI polish A (views only, no BeamScanCore behaviour change)
 1. Mode picker (ID / Photos / Documents segmented control): segment titles must stay fully readable at normal window widths (min window width included). Use icon+short label or ViewThatFits fallback to icon-only with help tooltips; never truncate.
 2. Switching modes causes overlapping views during the transition. Make the content swap clean (single container keyed by mode, no stacked leftovers; respect Reduce Motion).
 3. Documents screen: align its styling with the ID/Photos screens (same toolbar/footer layout, spacing, materials). Remove the duplicated scan button and the duplicated status text so each appears once.

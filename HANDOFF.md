@@ -1,12 +1,14 @@
-# Handoff — Beam Scan (repo: KimlikTarayici)
+# Handoff — Beam Scan (local folder: KimlikTarayici)
 
 State: see `git log` (main). Green at last run: build, swiftlint (0 violations), `Tools/check-strings.swift`, and 350 tests (`Tools/verify.sh`).
 
 ## Project
 - Swift 6.2 SwiftPM app for macOS 27+, using SwiftUI and Liquid Glass. It scans ID cards from an HP OfficeJet 5200 over eSCL/AirScan (Bonjour `_uscan._tcp`).
 - Code layout:
-  - `Sources/KimlikCore` holds the logic: eSCL client, deskew/crop, PageLayout/PagePlan, PDFComposer, MultiCard.
-  - `Sources/KimlikTarayici` holds the app: `State/` for the models and `Views/` for SwiftUI.
+  - `Sources/BeamScanCore` holds the logic: eSCL client, deskew/crop, PageLayout/PagePlan, PDFComposer, MultiCard.
+  - `Sources/BeamScanKit` holds the app: `State/` for the models and `Views/` for SwiftUI.
+  - `Sources/BeamScan` is the Mac `main`. The targets were renamed from KimlikCore/KimlikTarayici; the bundle ids
+    became `local.beamscan.app` / `.ios` and the process `BeamScan`. Settings saved under `local.kimliktarayici.app` were not migrated.
 - Localization is done with String Catalogs (`Resources/*.xcstrings`). The source language is `en`, with 8 languages, and every entry has `generatesSymbol: false`.
 - Rules:
   - The code must be entirely in English.
@@ -17,7 +19,7 @@ State: see `git log` (main). Green at last run: build, swiftlint (0 violations),
 
 ## Commands
 ```
-./build.command                                   # builds KimlikTarayici.app
+./build.command                                   # builds "Beam Scan.app"
 swift test                                        # Vision tests are .serialized
 swiftlint
 swift Tools/check-strings.swift
@@ -56,7 +58,7 @@ Idea: replace the guessed edge and scale constants (`ScanTuning.edgeToleranceMil
 - The scanner cannot detect cards. Its capabilities (eSCL 2.63, OfficeJet 5200) list `EdgeAutoDetection` only for the feeder (BottomEdge), nothing on the glass. It reports risky margins (left 16, right 0, top 35, bottom 35 units of 1/300 in, about 1.4 / 0 / 3.0 / 3.0 mm) that the app does not read yet.
 - A printed sheet measures scale X/Y and skew, but not edge loss (the printer cannot print within about 3 mm of the page edge). Edge loss is measured with a real ID card pressed into the glass corners; its ISO size (85.60 x 53.98 mm) also anchors the absolute scale.
 - Step 0 is in the working tree, uncommitted: `Deskew.cutOut` logs the raw outline before snapping. Read it with
-  `log stream --level debug --predicate 'subsystem == "local.kimliktarayici.app"'`
+  `log stream --level debug --predicate 'subsystem == "local.beamscan.app"'`
   and scan one card in the top-left corner (A), in the middle (B) and in the bottom-right corner (C). B gives the scale error, A and C the lost millimetres per edge.
 - Then, only if the numbers are large: a calibration wizard (Settings > Scanner > Calibrate: print sheet, scan sheet, card top-left, card bottom-right), a per-scanner profile, used for pixel-to-mm, the "card touches the edge" warning and region padding.
 

@@ -2,7 +2,7 @@
 
 The working tree on `main` holds a large uncommitted change set from the owner's design round (glass interface,
 symmetry, dpi chooser). Build on it: never revert, reformat or "clean up" changes you did not make, and do not commit.
-Shared UI lives in `Sources/KimlikTarayici/Views/Glass/`; platform differences use `#if os(iOS)` / `#if os(macOS)`.
+Shared UI lives in `Sources/BeamScanKit/Views/Glass/`; platform differences use `#if os(iOS)` / `#if os(macOS)`.
 The owner wants everything meticulously symmetric and Apple-native, on Mac and iPhone alike.
 
 ## 1. The type switch becomes a wheel like the dpi chooser
@@ -12,7 +12,7 @@ frame. The owner wants the same wheel as `GlassResolutionChooser` in the same fi
 
 - Extract the wheel into one generic view (for example `GlassWheel<Value: Hashable, Item: View>`) and use it for both,
   so both behave and look exactly alike. Keep it in `GlassTypeSwitch.swift` (no new Swift files: a new file must also be
-  added to the git-ignored `KimlikTarayici.xcodeproj/project.pbxproj` for the iOS check in `Tools/verify.sh`).
+  added to the git-ignored `BeamScan.xcodeproj/project.pbxproj` for the iOS check in `Tools/verify.sh`).
 - Mechanics, as the dpi chooser has them now: horizontal `ScrollView` + `.scrollTargetLayout()` +
   `.scrollTargetBehavior(.viewAligned)`, `.contentMargins` of half the free width so the first and last item can reach
   the middle, `.scrollPosition(id:anchor: .center)`; a tap on an item scrolls it to the middle with
@@ -59,10 +59,10 @@ offsets that only hold for one font size:
 ## 3. The ID Cards resolution resets on launch (Mac)
 
 At launch the app showed 1200 dpi in the ID Cards capsule while the stored value was 300, and afterwards `defaults read
-local.kimliktarayici.app dpi` gave 1200 without the user touching the resolution. Find what rewrites it (look at
+local.beamscan.app dpi` gave 1200 without the user touching the resolution. Find what rewrites it (look at
 `OutputSettings.use(_:)`, `OutputSettings.adopt(resolutions:)`, `ScannerConnection` and `AppState.scanMode.didSet`),
 fix the cause so a stored per-mode resolution survives a launch and a scanner's resolution list arriving, and add a
-Swift Testing test in `Tests/KimlikTarayiciTests/` that fails before the fix.
+Swift Testing test in `Tests/BeamScanKitTests/` that fails before the fix.
 
 ## Done when
 

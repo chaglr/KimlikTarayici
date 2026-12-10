@@ -3,14 +3,14 @@
 Repo: a Swift 6.2 SwiftPM macOS 26 SwiftUI app for an HP OfficeJet 5200 over eSCL. Read HANDOFF.md first.
 
 Rules:
-- Code in English. Keep View, State and Logic separate (logic in Sources/KimlikCore).
+- Code in English. Keep View, State and Logic separate (logic in Sources/BeamScanCore).
 - Strict concurrency: @MainActor for UI, Sendable models. Use Swift Testing.
 - `swiftlint --fix && swiftlint` must give 0 warnings. Pipe builds through xcbeautify.
 - Vision and Core Image never run on the Swift cooperative pool. Use `ImageProcessor` (its private dispatch queue).
 - Never use `isolated deinit` on NSView subclasses.
 
 Strings:
-- Every new user-facing string goes into Sources/KimlikTarayici/Resources/Localizable.xcstrings.
+- Every new user-facing string goes into Sources/BeamScanKit/Resources/Localizable.xcstrings.
 - Languages: en (source), tr, de, fr, es, it, nl and pl.
 - Use "extractionState": "manual" and "generatesSymbol": false.
 - Insert each entry textually in sorted position. Never re-serialize the file.
@@ -22,7 +22,7 @@ Do NOT:
 - commit,
 - edit outside your worktree.
 
-The scanner's real capabilities are in Tests/KimlikCoreTests/Fixtures/HP/ScannerCapabilities.xml, which tests can load through `Bundle.module`. They include:
+The scanner's real capabilities are in Tests/BeamScanCoreTests/Fixtures/HP/ScannerCapabilities.xml, which tests can load through `Bundle.module`. They include:
 - Platen up to 1200 dpi.
 - An ADF (simplex, 35 sheets, up to 600 dpi, paper-loaded detection via `scan:AdfState` ScannerAdfLoaded/Empty).
 - Intents: Document, Photo, Preview, TextAndGraphic.
@@ -31,7 +31,7 @@ The scanner's real capabilities are in Tests/KimlikCoreTests/Fixtures/HP/Scanner
 
 Both tasks add a case to `ScanMode` (State/BatchSession.swift) and to the mode picker in TopBar. Keep those
 shared edits small: put your code in NEW files (State/<Mode>Controller.swift, Views/<Mode>Workspace.swift,
-KimlikCore/<Mode>.swift) and only add your case and its branch where the existing code switches on the mode.
+BeamScanCore/<Mode>.swift) and only add your case and its branch where the existing code switches on the mode.
 
 ## Task A: Photos mode (old photographs at the highest resolution)
 - Flow:

@@ -25,14 +25,14 @@ EOF
 
 if [[ $which != ios ]]; then
   ./build.command 2>&1 | xcbeautify | grep -E "error|✖"
-  pkill -x KimlikTarayici
+  pkill -x BeamScan
   # The old process must be gone, or `open` brings it back instead of the new build.
-  for _ in {1..50}; do pgrep -x KimlikTarayici >/dev/null || break; sleep 0.1; done
+  for _ in {1..50}; do pgrep -x BeamScan >/dev/null || break; sleep 0.1; done
   open "Beam Scan.app"
   for _ in {1..100}; do id=$(window_id); [[ -n $id ]] && break; sleep 0.2; done
   if [[ -z ${id:-} ]]; then print "mac: no window"; else
     for size in "860 620" "480 620"; do
-      osascript -e "tell application \"System Events\" to tell process \"KimlikTarayici\" to set size of window 1 to {${size% *}, ${size#* }}"
+      osascript -e "tell application \"System Events\" to tell process \"BeamScan\" to set size of window 1 to {${size% *}, ${size#* }}"
       sleep 1
       screencapture -o -l "$(window_id)" "$out/mac-${size% *}x${size#* }.png"
     done

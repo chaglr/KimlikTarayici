@@ -1,6 +1,6 @@
 // Checks the app's String Catalogs. Run from the package root:  swift Tools/check-strings.swift
 //
-// 1. Sources/KimlikTarayici/Resources/Localizable.xcstrings and InfoPlist.xcstrings are valid JSON catalogs
+// 1. Sources/BeamScanKit/Resources/Localizable.xcstrings and InfoPlist.xcstrings are valid JSON catalogs
 //    with source language en (the keys are the English texts).
 // 2. Every key is translated (state "translated") into tr, de, fr, es, it, nl and pl. English plural
 //    variations, if any, are checked like the other languages.
@@ -17,7 +17,7 @@
 import Foundation
 
 let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-let catalogs = root.appending(path: "Sources/KimlikTarayici/Resources")
+let catalogs = root.appending(path: "Sources/BeamScanKit/Resources")
 let sourceLanguage = "en"
 let languages = ["tr", "de", "fr", "es", "it", "nl", "pl"]
 let infoPlistKeys: Set = ["CFBundleDisplayName", "CFBundleName", "NSLocalNetworkUsageDescription"]
@@ -256,7 +256,7 @@ let turkishScalars: [UInt32] = [0xE7, 0x11F, 0x131, 0x130, 0xF6, 0x15F, 0xFC, 0x
 /// The letters of those that German also uses (o-umlaut, u-umlaut and capitals).
 let germanScalars: Set<UInt32> = [0xF6, 0xFC, 0xD6, 0xDC]
 /// Files with German test data (template names, ASCII folding): only the non-German Turkish letters count there.
-let germanFixtureFiles: Set = ["Sources/KimlikCore/DocumentTemplate.swift", "Tests/KimlikCoreTests/DocumentTests.swift"]
+let germanFixtureFiles: Set = ["Sources/BeamScanCore/DocumentTemplate.swift", "Tests/BeamScanCoreTests/DocumentTests.swift"]
 let checkedExtensions: Set = ["swift", "sh", "command", "yml", "yaml", "md", "plist"]
 let skippedDirectories: Set = [".build", ".git", ".swiftpm", ".design-shots"]
 

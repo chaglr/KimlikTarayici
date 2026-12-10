@@ -9,13 +9,13 @@
 	<key>CFBundleDisplayName</key>
 	<string>Beam Scan</string>
 	<key>CFBundleExecutable</key>
-	<string>KimlikTarayici</string>
+	<string>BeamScan</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIconName</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>local.kimliktarayici.app</string>
+	<string>local.beamscan.app</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>tr</string>

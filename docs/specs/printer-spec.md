@@ -3,7 +3,7 @@
 Repo: Swift 6.2 SwiftPM macOS 26 app. Read HANDOFF.md first. Code in English, View/State/Logic separation,
 strict concurrency (@MainActor UI, Sendable models), Swift Testing, `swiftlint --fix && swiftlint` 0 warnings.
 
-## Background (probed on the user's HP OfficeJet 5200, see Tests/KimlikCoreTests/Fixtures/HP/*.xml)
+## Background (probed on the user's HP OfficeJet 5200, see Tests/BeamScanCoreTests/Fixtures/HP/*.xml)
 Besides eSCL (port 8080) the printer serves HP LEDM XML on port 80 at the same host:
 - `/DevMgmt/ProductStatusDyn.xml`: `StatusCategory` values, e.g. `inPowerSave`, `ready`, `cartridgeLow`,
   `cartridgeVeryLow`, `cartridgeMissing`, `scannerAdfJam`, `scannerAdfDoorOpen`, `trayEmptyOrOpen`,
@@ -15,7 +15,7 @@ Besides eSCL (port 8080) the printer serves HP LEDM XML on port 80 at the same h
 - Non-HP scanners do not have these: a 404, a timeout or garbage means no details, shown silently.
 
 ## Build
-1. KimlikCore `HPDeviceInfo.swift`:
+1. BeamScanCore `HPDeviceInfo.swift`:
    - Parsers using the existing `ESCLXMLNode`, which is namespace-agnostic.
    - `HPPrinterStatus` with: the categories, as known enum cases plus a raw fallback; `isInPowerSave`;
      ink levels `[InkLevel(label, percent, state)]`; and power settings (sleep after, auto-off after, enabled).
@@ -23,7 +23,7 @@ Besides eSCL (port 8080) the printer serves HP LEDM XML on port 80 at the same h
    - Fetch with a short timeout (3 s) via `URLSession` and a size cap. Use a URLSession test seam like
      `ESCLClient`'s, with the existing `StubProtocol` in tests.
    - Only GET. NEVER send PUT/POST to the printer.
-2. State: `PrinterMonitor` (Sources/KimlikTarayici/State) fetches the HP details:
+2. State: `PrinterMonitor` (Sources/BeamScanKit/State) fetches the HP details:
    - When the scanner answers after not answering, then at most every 60 s.
    - Store them in an observable `deviceInfo`.
    - It must not slow or break the eSCL status check.
@@ -38,7 +38,7 @@ Besides eSCL (port 8080) the printer serves HP LEDM XML on port 80 at the same h
      ignored.
    - While in power save, show "Asleep: wakes up when you scan" next to Ready.
    Follow the existing Theme and Design components. HIG-compliant, Dynamic Type friendly.
-4. Strings: add every new user-facing string to Sources/KimlikTarayici/Resources/Localizable.xcstrings in
+4. Strings: add every new user-facing string to Sources/BeamScanKit/Resources/Localizable.xcstrings in
    en (source), tr, de, fr, es, it, nl and pl.
    - Use "extractionState": "manual" and "generatesSymbol": false.
    - Insert each entry textually in sorted position. Do NOT re-serialize the file.

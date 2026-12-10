@@ -2,7 +2,7 @@
 
 The working tree on `main` holds a large uncommitted change set from the owner's design round. Build on it: never
 revert, reformat or "clean up" changes you did not make, and do not commit. Shared UI lives in
-`Sources/KimlikTarayici/Views/Glass/`; platform differences use `#if os(iOS)` / `#if os(macOS)`. All rules in
+`Sources/BeamScanKit/Views/Glass/`; platform differences use `#if os(iOS)` / `#if os(macOS)`. All rules in
 `docs/specs/glass-interface-spec.md` stay binding.
 
 ## Problem

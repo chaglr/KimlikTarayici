@@ -1,6 +1,6 @@
 # Apple Intelligence / Neural Engine activity UI
 Goal: make on-device AI work visible and honest. There is NO public API for per-app Neural Engine utilization: never fake core counts or load graphs.
-1. KimlikCore: DocumentRecognition (and its Foundation Models path) reports a Sendable trace per card: steps [visionOCR, mrzParse, modelClassify] each with state (skipped/running/done/failed) and duration (ContinuousClock). Pure value types, Swift Testing tests.
+1. BeamScanCore: DocumentRecognition (and its Foundation Models path) reports a Sendable trace per card: steps [visionOCR, mrzParse, modelClassify] each with state (skipped/running/done/failed) and duration (ContinuousClock). Pure value types, Swift Testing tests.
 2. Top bar "Intelligence" pill (SF Symbol "apple.intelligence", fallback "sparkles"):
    - Ready (available), Working (soft animated gradient glow/shimmer in Apple Intelligence colors while any step runs; static when Reduce Motion), Unavailable (reason from SystemLanguageModel.availability: device not eligible / not enabled / model not ready), Off (disabled in Settings > Intelligence).
 3. Click opens a popover:

@@ -138,7 +138,7 @@ Tools/verify.sh                 # all of the above plus an iOS simulator build, 
 
 ### iPhone
 
-The iPhone app (iOS 27+) uses the same SwiftUI code and core library from this repository. Its Xcode/Tuist project lives in a separate repository, `BeamScanIOS`, which expects this checkout next to it in a folder named `KimlikTarayici`.
+The iPhone app (iOS 27+) uses the same SwiftUI code and core library from this repository. Its Xcode/Tuist project lives in a separate repository, `BeamScanIOS`, which expects this checkout next to it in a folder named `KimlikTarayici` (the project's original, Turkish name: "ID scanner").
 
 ## Privacy
 
@@ -152,15 +152,17 @@ Beam Scan handles identity documents, so it is built to keep them local.
 ## Project layout
 
 ```
-Sources/KimlikCore         Logic only: eSCL client, scanner discovery, deskew and crop,
+Sources/BeamScanCore       Logic only: eSCL client, scanner discovery, deskew and crop,
                            MRZ parsing, document recognition, page layout, PDF composer
-Sources/KimlikTarayici     The app: State/ (observable models) and Views/ (SwiftUI, Glass/)
+Sources/BeamScanKit        The app: State/ (observable models) and Views/ (SwiftUI, Glass/)
   Resources/               String Catalogs (*.xcstrings) and the in-app help per language
-Tests/KimlikCoreTests      Swift Testing suites, with scrubbed eSCL fixtures
+Sources/BeamScan           The Mac app's entry point
+Tests/BeamScanCoreTests    Swift Testing suites, with scrubbed eSCL fixtures
+Tests/BeamScanKitTests     Swift Testing suites for the app state
 Tools/                     Verification, string catalog and snapshot scripts
 ```
 
-The code keeps view, state and logic apart, and uses strict Swift 6 concurrency (`@MainActor` UI, `Sendable` models). Vision work runs on a dedicated actor with its own serial executor. The package and folder names (`KimlikTarayici`, Turkish for "ID scanner") predate the Beam Scan name.
+The code keeps view, state and logic apart, and uses strict Swift 6 concurrency (`@MainActor` UI, `Sendable` models). Vision work runs on a dedicated actor with its own serial executor.
 
 ## License
 

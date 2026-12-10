@@ -3,15 +3,15 @@
 Repo: a Swift 6.2 SwiftPM macOS 26 SwiftUI app; it scans over eSCL/AirScan. Read HANDOFF.md first.
 
 Rules:
-- Code in English. Keep View, State and Logic separate (logic in Sources/KimlikCore).
+- Code in English. Keep View, State and Logic separate (logic in Sources/BeamScanCore).
 - Strict concurrency. Use Swift Testing.
 - `swiftlint --fix && swiftlint` must give 0 warnings.
-- Strings go into Sources/KimlikTarayici/Resources/Localizable.xcstrings:
+- Strings go into Sources/BeamScanKit/Resources/Localizable.xcstrings:
   - Languages: en (source), tr, de, fr, es, it, nl and pl.
   - Use "extractionState": "manual" and "generatesSymbol": false.
   - Insert each entry textually in sorted position. Never re-serialize the file.
   - `swift Tools/check-strings.swift` must print OK.
-- Fixtures for the user's HP are in Tests/KimlikCoreTests/Fixtures/HP; tests load them via `Bundle.module`.
+- Fixtures for the user's HP are in Tests/BeamScanCoreTests/Fixtures/HP; tests load them via `Bundle.module`.
 
 Do NOT:
 - launch the app,
@@ -54,7 +54,7 @@ Keep edits to shared files small.
    - The ignored-region crop.
 
 ## Task B: brand-neutral printer status via IPP
-1. KimlikCore `IPPClient.swift`: a minimal IPP/1.1 Get-Printer-Attributes over HTTP POST,
+1. BeamScanCore `IPPClient.swift`: a minimal IPP/1.1 Get-Printer-Attributes over HTTP POST,
    `Content-Type: application/ipp`, to `http://host:631/ipp/print`.
    - The path comes from the `_ipp._tcp` TXT `rp` when known. Otherwise try `/ipp/print`, then `/ipp`.
    - HP also answers on port 80, but use 631 first.
@@ -67,7 +67,7 @@ Keep edits to shared files small.
      Fuzz-safe: never trap on malformed input. Cap the size at 1 MB. Timeout 3 s. Read-only: only this
      operation.
 2. Model:
-   - Generalize the existing `HPPrinterStatus` (Sources/KimlikCore/HPDeviceInfo.swift) into a
+   - Generalize the existing `HPPrinterStatus` (Sources/BeamScanCore/HPDeviceInfo.swift) into a
      brand-neutral `PrinterDetails`:
      - ink and toner levels (name, percent, color hex),
      - power save or sleeping,

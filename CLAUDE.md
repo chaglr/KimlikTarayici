@@ -1,15 +1,15 @@
-# Beam Scan (GitHub: chaglr/BeamScan, local folder and package: KimlikTarayici)
+# Beam Scan (GitHub: chaglr/BeamScan, local folder: KimlikTarayici, package: BeamScan)
 
 Swift 6.2 SwiftPM app for macOS 27+ (SwiftUI, Liquid Glass). Scans ID cards from an HP OfficeJet 5200 over eSCL/AirScan (Bonjour `_uscan._tcp`) and lays them out on one A4 PDF.
 
 ## Layout
-- `Sources/KimlikCore`: logic only (eSCL client, deskew/crop, PageLayout/PagePlan, PDFComposer, MultiCard).
-- `Sources/KimlikTarayici`: app. `State/` holds models, `Views/` holds SwiftUI.
-- `Sources/KimlikTarayici/Resources/*.xcstrings`: String Catalogs. Source language `en`, 8 other languages, every entry has `generatesSymbol: false`.
+- `Sources/BeamScanCore`: logic only (eSCL client, deskew/crop, PageLayout/PagePlan, PDFComposer, MultiCard).
+- `Sources/BeamScanKit`: app. `State/` holds models, `Views/` holds SwiftUI.
+- `Sources/BeamScanKit/Resources/*.xcstrings`: String Catalogs. Source language `en`, 8 other languages, every entry has `generatesSymbol: false`.
 
 ## iPhone
 The iPhone app lives in its own repo, `chaglr/BeamScanIOS` (checked out next to this one at `../BeamScanIOS`). It only holds
-the Xcode/Tuist shell; the UI and logic stay here. Keep `KimlikTarayici` (library) and `KimlikCore` building for iOS:
+the Xcode/Tuist shell; the UI and logic stay here. Keep `BeamScanKit` (library) and `BeamScanCore` building for iOS:
 `Tools/verify.sh` includes the iOS simulator build. Platform differences use `#if os(macOS)` in this repo.
 
 ## Rules
@@ -22,7 +22,7 @@ the Xcode/Tuist shell; the UI and logic stay here. Keep `KimlikTarayici` (librar
 
 ## Commands
 ```
-./build.command                 # builds KimlikTarayici.app
+./build.command                 # builds "Beam Scan.app"
 swift test                      # Vision tests are .serialized
 swiftlint
 swift Tools/check-strings.swift

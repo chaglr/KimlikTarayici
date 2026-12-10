@@ -1,0 +1,3 @@
+import BeamScanKit
+
+BeamScanApp.main()

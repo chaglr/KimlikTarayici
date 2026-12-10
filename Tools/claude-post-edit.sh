@@ -16,7 +16,7 @@ warnings=()
 # and French test data use the shared ones (c with cedilla, o and u with umlaut) legitimately.
 turkish=$(perl -CSD -ne 'print "$.:$_" if /[\x{11f}\x{131}\x{15f}\x{11e}\x{130}\x{15e}]/' "$f" | head -3)
 [[ -n $turkish ]] && warnings+=("Turkish text in $f (all code, comments and tests are English):"$'\n'"$turkish")
-if [[ $f == */Sources/KimlikTarayici/* ]] && ! grep -qE '#if (os\(macOS\)|canImport\(AppKit\))' "$f"; then
+if [[ $f == */Sources/BeamScanKit/* ]] && ! grep -qE '#if (os\(macOS\)|canImport\(AppKit\))' "$f"; then
   appkit=$(grep -nE '\b(import AppKit|NS(Color|Image|View|Workspace|Application|App|PrintInfo|SharingService)\b|onExitCommand|SettingsLink)' "$f" | head -3)
   [[ -n $appkit ]] && warnings+=("AppKit outside a macOS guard in $f breaks the iPhone build; wrap it in #if os(macOS):"$'\n'"$appkit")
 fi
