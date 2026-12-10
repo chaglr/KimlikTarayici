@@ -25,9 +25,9 @@ EOF
 
 if [[ $which != ios ]]; then
   ./build.command 2>&1 | xcbeautify | grep -E "error|✖"
-  pkill -x BeamScan
+  pkill -f "Beam Scan.app/Contents/MacOS/BeamScan"
   # The old process must be gone, or `open` brings it back instead of the new build.
-  for _ in {1..50}; do pgrep -x BeamScan >/dev/null || break; sleep 0.1; done
+  for _ in {1..50}; do pgrep -f "Beam Scan.app/Contents/MacOS/BeamScan" >/dev/null || break; sleep 0.1; done
   open "Beam Scan.app"
   for _ in {1..100}; do id=$(window_id); [[ -n $id ]] && break; sleep 0.2; done
   if [[ -z ${id:-} ]]; then print "mac: no window"; else
